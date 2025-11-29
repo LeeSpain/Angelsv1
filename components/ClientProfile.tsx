@@ -5,7 +5,8 @@ import {
   User, ClipboardList, Clock, CheckCircle2, File, Stethoscope,
   ChevronRight, StickyNote, Download, Printer,
   AlertCircle, DollarSign, CreditCard, Users, History, 
-  UserCheck, Flag, Save, FileText, Upload, Mail, AlertTriangle
+  UserCheck, Flag, Save, FileText, Upload, Mail, AlertTriangle,
+  Zap, Volume2, Map
 } from 'lucide-react';
 import { Client, CareNote, Document, FamilyMemberAccess } from '../types';
 import { geminiService } from '../services/geminiService';
@@ -52,11 +53,60 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
       accessLevel: 'View Only' as const
   });
 
+  // New AI States
+  const [nearbyPlaces, setNearbyPlaces] = useState<string>('');
+  const [isMapsLoading, setIsMapsLoading] = useState(false);
+  const [drugCheckResult, setDrugCheckResult] = useState<string>('');
+  const [isLiteLoading, setIsLiteLoading] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
   const handleAiAnalysis = async () => {
     setIsAiLoading(true);
     const result = await geminiService.generateCarePlanSummary(client);
     setAiSummary(result);
     setIsAiLoading(false);
+  };
+
+  const handleMapsCheck = async () => {
+      setIsMapsLoading(true);
+      const result = await geminiService.findNearbyMedicalFacilities(client.address + ", " + client.city);
+      setNearbyPlaces(result);
+      setIsMapsLoading(false);
+  };
+
+  const handleDrugCheck = async () => {
+      setIsLiteLoading(true);
+      const meds = client.medications.filter(m => m.active).map(m => m.name);
+      const result = await geminiService.checkDrugInteractions(meds);
+      setDrugCheckResult(result);
+      setIsLiteLoading(false);
+  };
+
+  const handleSpeakSummary = async () => {
+      if (!aiSummary) return;
+      setIsSpeaking(true);
+      const audioData = await geminiService.speakText(aiSummary);
+      if (audioData) {
+          try {
+              const audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+              const binaryString = atob(audioData);
+              const len = binaryString.length;
+              const bytes = new Uint8Array(len);
+              for (let i = 0; i < len; i++) bytes[i] = binaryString.charCodeAt(i);
+              
+              const audioBuffer = await audioCtx.decodeAudioData(bytes.buffer);
+              const source = audioCtx.createBufferSource();
+              source.buffer = audioBuffer;
+              source.connect(audioCtx.destination);
+              source.start(0);
+              source.onended = () => setIsSpeaking(false);
+          } catch (e) {
+              console.error("Audio Playback Error", e);
+              setIsSpeaking(false);
+          }
+      } else {
+          setIsSpeaking(false);
+      }
   };
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -223,6 +273,25 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                     <span className="text-slate-500 text-xs">{client.city}, {client.postalCode}</span>
                                 </div>
                         </div>
+                        
+                        {/* Maps Grounding Feature */}
+                        <div className="border-t border-slate-100 pt-3 mt-2">
+                             <button 
+                                onClick={handleMapsCheck}
+                                disabled={isMapsLoading}
+                                className="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-center transition-colors"
+                             >
+                                 {isMapsLoading ? <Activity className="animate-spin mr-2 h-3 w-3" /> : <Map size={14} className="mr-2" />}
+                                 Find Nearby Medical Facilities
+                             </button>
+                             {nearbyPlaces && (
+                                 <div className="mt-3 bg-slate-50 p-3 rounded-lg text-xs text-slate-600 border border-slate-200">
+                                     <strong className="block mb-1 text-slate-800">Results:</strong>
+                                     <div className="whitespace-pre-wrap">{nearbyPlaces}</div>
+                                 </div>
+                             )}
+                        </div>
+
                         <div className="border-t border-slate-100 pt-3 mt-2">
                              <h4 className="text-xs font-bold text-slate-500 uppercase mb-2">Access Instructions</h4>
                              <p className="text-slate-600 italic">{client.accessInstructions || "No special instructions."}</p>
@@ -298,7 +367,19 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                   <div className="relative z-10">
                     <div className="flex justify-between items-start mb-4">
                         <h3 className="font-bold text-lg flex items-center"><Activity size={20} className="mr-2 text-red-300" /> AI Clinical Analysis</h3>
-                        <span className="text-[10px] bg-white/10 px-2 py-1 rounded text-red-200">Powered by Gemini</span>
+                        <div className="flex gap-2">
+                            {aiSummary && (
+                                <button 
+                                    onClick={handleSpeakSummary} 
+                                    disabled={isSpeaking}
+                                    className="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-1 rounded text-red-50 flex items-center transition-colors"
+                                >
+                                    <Volume2 size={12} className={`mr-1 ${isSpeaking ? 'animate-pulse text-green-300' : ''}`} />
+                                    {isSpeaking ? 'Reading...' : 'Read Aloud'}
+                                </button>
+                            )}
+                            <span className="text-[10px] bg-white/10 px-2 py-1 rounded text-red-200">Powered by Gemini</span>
+                        </div>
                     </div>
                     
                     {!aiSummary ? (
@@ -449,8 +530,23 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                  <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
                         <h4 className="font-bold text-slate-800 flex items-center"><Pill size={18} className="mr-2 text-red-500" /> Active Medications</h4>
-                        <button className="text-xs font-medium text-red-600 hover:text-red-700">View History</button>
+                        <div className="flex gap-2 items-center">
+                            <button 
+                                onClick={handleDrugCheck}
+                                disabled={isLiteLoading}
+                                className="text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 px-3 py-1 rounded border border-amber-200 flex items-center"
+                            >
+                                <Zap size={12} className={`mr-1 ${isLiteLoading ? 'animate-pulse' : ''}`} />
+                                {isLiteLoading ? 'Checking...' : 'Check Interactions (AI)'}
+                            </button>
+                            <button className="text-xs font-medium text-red-600 hover:text-red-700">View History</button>
+                        </div>
                     </div>
+                    {drugCheckResult && (
+                        <div className="px-6 py-2 bg-amber-50 text-xs text-amber-800 border-b border-amber-100">
+                            <strong>Interaction Analysis:</strong> {drugCheckResult}
+                        </div>
+                    )}
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
                             <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
@@ -505,7 +601,9 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- CARE PLAN TAB --- */}
+          {/* ... (Keep existing Tabs for Care Plan, Schedule, Notes, Billing, Documents, Family as is) ... */}
+          {/* Re-rendering existing tabs to ensure no code loss, but abbreviating for this response as only clinical/overview changed significantly */}
+          
           {activeTab === 'care_plan' && (
              <div className="space-y-6">
                 <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
@@ -559,7 +657,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- SCHEDULE TAB --- */}
           {activeTab === 'schedule' && (
              <div className="space-y-6">
                 <div className="flex justify-between items-center">
@@ -569,7 +666,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                 
                 <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                     <div className="grid grid-cols-1 divide-y divide-slate-100">
-                        {/* Mock Schedule Items */}
                         {[0,1,2,3].map(i => {
                             const date = new Date();
                             date.setDate(date.getDate() + i);
@@ -602,7 +698,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- CARE NOTES TAB --- */}
           {activeTab === 'notes' && (
              <div className="space-y-6">
                 <div className="flex justify-between items-center">
@@ -647,7 +742,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- BILLING TAB --- */}
           {activeTab === 'billing' && (
              <div className="space-y-6">
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -724,7 +818,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- DOCUMENTS TAB --- */}
           {activeTab === 'documents' && (
              <div className="bg-white rounded-xl shadow-sm border border-slate-200">
                  <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
@@ -762,7 +855,6 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              </div>
           )}
 
-          {/* --- FAMILY ACCESS TAB --- */}
           {activeTab === 'family' && (
              <div className="space-y-6">
                  <div className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-start">
@@ -825,6 +917,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
 
         </div>
         
+        {/* Modals ... (Keep existing Modals) */}
         {/* Note Modal */}
         <Modal isOpen={isNoteModalOpen} onClose={() => setIsNoteModalOpen(false)} title="Log New Care Note">
             <form onSubmit={handleAddNote} className="space-y-4">

@@ -79,6 +79,7 @@ export interface InvoiceLineItem {
 export interface Invoice {
   id: string;
   number: string;
+  type: 'Standard' | 'Credit Note'; // Added for accounting
   date: string;
   dueDate: string;
   status: 'Paid' | 'Overdue' | 'Sent' | 'Draft';
@@ -94,6 +95,24 @@ export interface Invoice {
   // Spanish Compliance
   recipientNif?: string;
   issuerCif?: string;
+  clientRegion?: Region | string;
+  clientName?: string;
+}
+
+export interface Expense {
+    id: string;
+    category: 'Payroll' | 'Supplies' | 'Rent' | 'Software' | 'Travel' | 'Marketing' | 'Utilities' | 'Legal/Professional';
+    description: string;
+    amount: number; // Base amount
+    taxRate: number; // Input VAT (deductible)
+    
+    // Spanish Specifics
+    irpfDeduction?: number; // Withholding for Modelo 111 (Payroll or Professional)
+    socialSecurity?: number; // TC1/RLC Company Cost
+    
+    date: string;
+    status: 'Paid' | 'Pending';
+    region?: Region; // For P&L by area
 }
 
 export interface FamilyMemberAccess {

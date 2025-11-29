@@ -1,5 +1,108 @@
 
-import { Client, Staff, Shift, KPIData, AuditLog } from '../types';
+import { Client, Staff, Shift, KPIData, AuditLog, Expense } from '../types';
+
+export const mockExpenses: Expense[] = [
+    // Payroll: High amount, No VAT, High Social Security, IRPF retention (Modelo 111)
+    { 
+        id: 'ex1', 
+        category: 'Payroll', 
+        description: 'Staff Salaries - Oct', 
+        amount: 8500, 
+        taxRate: 0, 
+        irpfDeduction: 1020, 
+        socialSecurity: 2550, 
+        date: '2023-10-28', 
+        status: 'Paid',
+        region: 'Costa del Sol'
+    },
+    { 
+        id: 'ex1b', 
+        category: 'Payroll', 
+        description: 'Staff Salaries - Oct', 
+        amount: 4000, 
+        taxRate: 0, 
+        irpfDeduction: 480, 
+        socialSecurity: 1200, 
+        date: '2023-10-28', 
+        status: 'Paid',
+        region: 'Costa Blanca'
+    },
+    // Rent
+    { 
+        id: 'ex2', 
+        category: 'Rent', 
+        description: 'Office Rent Marbella', 
+        amount: 1200, 
+        taxRate: 21, 
+        irpfDeduction: 228, 
+        date: '2023-10-01', 
+        status: 'Paid',
+        region: 'Costa del Sol'
+    },
+    // Supplies
+    { 
+        id: 'ex3', 
+        category: 'Supplies', 
+        description: 'Medical Consumables', 
+        amount: 350, 
+        taxRate: 21, 
+        date: '2023-10-15', 
+        status: 'Paid',
+        region: 'Costa del Sol'
+    },
+    { 
+        id: 'ex3b', 
+        category: 'Supplies', 
+        description: 'PPE & Uniforms', 
+        amount: 150, 
+        taxRate: 21, 
+        date: '2023-10-15', 
+        status: 'Paid',
+        region: 'Costa Almeria'
+    },
+    // Professional Services
+    { 
+        id: 'ex_legal', 
+        category: 'Legal/Professional', 
+        description: 'Gestoría & Legal Services', 
+        amount: 300, 
+        taxRate: 21, 
+        irpfDeduction: 45, 
+        date: '2023-10-05', 
+        status: 'Paid',
+        region: 'Costa del Sol' // HQ Cost
+    },
+    { 
+        id: 'ex4', 
+        category: 'Software', 
+        description: 'SaaS Licenses', 
+        amount: 150, 
+        taxRate: 21, 
+        date: '2023-10-05', 
+        status: 'Pending',
+        region: 'Costa del Sol' // HQ Cost
+    },
+    { 
+        id: 'ex5', 
+        category: 'Marketing', 
+        description: 'Google Ads', 
+        amount: 300, 
+        taxRate: 21, 
+        date: '2023-10-10', 
+        status: 'Paid',
+        region: 'Costa del Sol' // HQ Cost
+    },
+    { 
+        id: 'ex6', 
+        category: 'Utilities', 
+        description: 'Electricity Endesa', 
+        amount: 180, 
+        taxRate: 21, 
+        date: '2023-10-20', 
+        status: 'Paid',
+        region: 'Costa Blanca'
+    },
+];
 
 export const mockStaff: Staff[] = [
   {
@@ -267,7 +370,8 @@ export const mockClients: Client[] = [
     invoices: [
        { 
          id: 'inv1', 
-         number: 'ANC-2024-00001', 
+         number: 'ANC-2024-00001',
+         type: 'Standard',
          date: '2024-03-01', 
          dueDate: '2024-03-31', 
          status: 'Paid', 
@@ -281,7 +385,8 @@ export const mockClients: Client[] = [
        },
        { 
          id: 'inv2', 
-         number: 'ANC-2024-00002', 
+         number: 'ANC-2024-00002',
+         type: 'Standard', 
          date: '2024-04-01', 
          dueDate: '2024-04-30', 
          status: 'Sent', 
@@ -347,6 +452,7 @@ export const mockClients: Client[] = [
        { 
          id: 'inv3', 
          number: 'ANC-2024-00003', 
+         type: 'Standard', 
          date: '2024-03-01', 
          dueDate: '2024-03-31', 
          status: 'Paid', 

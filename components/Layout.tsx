@@ -14,6 +14,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { User } from '../types';
+import ChatBot from './ChatBot';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -125,7 +126,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto h-full bg-gray-50 p-4 md:p-8 scroll-smooth">
+      <main className="flex-1 overflow-y-auto h-full bg-gray-50 p-4 md:p-8 scroll-smooth relative">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">
@@ -191,6 +192,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           </div>
         </header>
         {children}
+        {/* ChatBot Overlay */}
+        <ChatBot />
       </main>
     </div>
   );

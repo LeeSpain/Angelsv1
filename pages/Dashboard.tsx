@@ -1,69 +1,219 @@
-import React from 'react';
-import { Users, UserCheck, Calendar, AlertTriangle } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+import React, { useState, useMemo } from 'react';
+import { 
+  Users, UserCheck, Calendar, AlertTriangle, MapPin, 
+  TrendingUp, Activity, BarChart3, PieChart, ArrowRight,
+  Briefcase, HeartPulse
+} from 'lucide-react';
+import { 
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
+  BarChart, Bar, Legend, Cell, PieChart as RePieChart, Pie 
+} from 'recharts';
 import StatCard from '../components/StatCard';
-import { mockKPIs, mockShifts } from '../services/mockData';
+import { mockClients, mockStaff, mockShifts } from '../services/mockData';
+import { Region } from '../types';
 
 const Dashboard: React.FC = () => {
-  // Mock data for chart
-  const chartData = [
-    { name: 'Mon', visits: 40 },
-    { name: 'Tue', visits: 52 },
-    { name: 'Wed', visits: 48 },
-    { name: 'Thu', visits: 61 },
-    { name: 'Fri', visits: 55 },
-    { name: 'Sat', visits: 38 },
-    { name: 'Sun', visits: 32 },
-  ];
+  const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
+
+  // --- DATA PROCESSING ---
+
+  // 1. Filtered Data Sets
+  const filteredClients = useMemo(() => {
+    return selectedRegion === 'All' 
+      ? mockClients 
+      : mockClients.filter(c => c.region === selectedRegion);
+  }, [selectedRegion]);
+
+  const filteredStaff = useMemo(() => {
+    return selectedRegion === 'All'
+      ? mockStaff
+      : mockStaff.filter(s => s.region === selectedRegion);
+  }, [selectedRegion]);
+
+  const filteredShifts = useMemo(() => {
+    if (selectedRegion === 'All') return mockShifts;
+    // Filter shifts based on Client's region
+    const clientIdsInRegion = new Set(mockClients.filter(c => c.region === selectedRegion).map(c => c.id));
+    return mockShifts.filter(s => clientIdsInRegion.has(s.clientId));
+  }, [selectedRegion]);
+
+  // 2. KPI Calculations
+  const kpis = useMemo(() => {
+    const activeClients = filteredClients.filter(c => c.status === 'Active').length;
+    const activeStaff = filteredStaff.filter(s => s.status === 'Active').length;
+    const upcomingShifts = filteredShifts.filter(s => s.status === 'Scheduled').length;
+    
+    // Mock Incident Logic (using flagged notes as proxy)
+    const incidents = filteredClients.reduce((acc, client) => 
+      acc + client.recentNotes.filter(n => n.isFlagged).length, 0);
+
+    // Capacity Calculation
+    const staffClientRatio = activeClients > 0 ? (activeStaff / activeClients).toFixed(2) : '0';
+
+    return { activeClients, activeStaff, upcomingShifts, incidents, staffClientRatio };
+  }, [filteredClients, filteredStaff, filteredShifts]);
+
+  // 3. Chart Data: Visit Volume (Mock Trend)
+  const volumeData = useMemo(() => {
+    const base = selectedRegion === 'All' ? 50 : 15;
+    return [
+      { name: 'Mon', visits: base + Math.floor(Math.random() * 10) },
+      { name: 'Tue', visits: base + Math.floor(Math.random() * 15) },
+      { name: 'Wed', visits: base + Math.floor(Math.random() * 12) },
+      { name: 'Thu', visits: base + Math.floor(Math.random() * 20) },
+      { name: 'Fri', visits: base + Math.floor(Math.random() * 18) },
+      { name: 'Sat', visits: base - Math.floor(Math.random() * 5) },
+      { name: 'Sun', visits: base - Math.floor(Math.random() * 8) },
+    ];
+  }, [selectedRegion]);
+
+  // 4. Regional Comparison Data (Only for All view)
+  const regionalComparisonData = useMemo(() => {
+    if (selectedRegion !== 'All') return [];
+    const regions: Region[] = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria'];
+    return regions.map(r => ({
+      name: r.replace('Costa ', ''),
+      clients: mockClients.filter(c => c.region === r && c.status === 'Active').length,
+      staff: mockStaff.filter(s => s.region === r && s.status === 'Active').length,
+    }));
+  }, [selectedRegion]);
+
+  // 5. Care Level Distribution
+  const careLevelData = useMemo(() => {
+    const levels = { Low: 0, Medium: 0, High: 0, Palliative: 0 };
+    filteredClients.forEach(c => {
+      if (c.careLevel) levels[c.careLevel]++;
+    });
+    return Object.entries(levels).map(([name, value]) => ({ name, value }));
+  }, [filteredClients]);
+
+  const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      {/* Header & Controls */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">
+            {selectedRegion === 'All' ? 'Global Command Center' : `${selectedRegion} Hub`}
+          </h1>
+          <p className="text-slate-500 text-sm mt-1">
+            Real-time operational oversight and performance metrics.
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <select 
+              value={selectedRegion}
+              onChange={(e) => setSelectedRegion(e.target.value as any)}
+              className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm hover:border-red-300 transition-colors cursor-pointer"
+            >
+              <option value="All">All Regions (HQ)</option>
+              <option value="Costa del Sol">Costa del Sol</option>
+              <option value="Costa Blanca">Costa Blanca</option>
+              <option value="Costa Almeria">Costa Almeria</option>
+              <option value="Costa Calida">Costa Calida</option>
+            </select>
+            <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-500" size={18} />
+          </div>
+          {selectedRegion !== 'All' && (
+             <span className="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full animate-in fade-in">
+                Live View
+             </span>
+          )}
+        </div>
+      </div>
+
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Active Clients" 
-          value={mockKPIs.activeClients} 
-          trend="12%" 
+          value={kpis.activeClients} 
+          trend={selectedRegion === 'All' ? "Total Census" : "Regional Census"} 
           trendUp={true} 
           icon={Users} 
-          color="red" 
+          color="blue" 
         />
         <StatCard 
           title="Active Staff" 
-          value={mockKPIs.activeStaff} 
-          trend="4%" 
-          trendUp={true} 
+          value={kpis.activeStaff} 
+          trend={`ratio: ${kpis.staffClientRatio} staff/client`}
+          trendUp={parseFloat(kpis.staffClientRatio) > 0.5} 
           icon={UserCheck} 
           color="green" 
         />
         <StatCard 
-          title="Upcoming Shifts" 
-          value={mockKPIs.upcomingShifts} 
-          trend="2%" 
-          trendUp={false} 
+          title="Scheduled Visits" 
+          value={kpis.upcomingShifts} 
+          trend="Next 7 Days" 
+          trendUp={true} 
           icon={Calendar} 
           color="purple" 
         />
         <StatCard 
-          title="Pending Actions" 
-          value={mockKPIs.pendingIncidents} 
-          trend="Fixed 3" 
-          trendUp={true} 
+          title="Critical Actions" 
+          value={kpis.incidents} 
+          trend="Incidents / Alerts" 
+          trendUp={kpis.incidents === 0} 
           icon={AlertTriangle} 
-          color="orange" 
+          color={kpis.incidents > 0 ? 'red' : 'green'} 
         />
       </div>
 
-      {/* Main Chart Section */}
+      {/* Regional Comparison (Only for HQ View) */}
+      {selectedRegion === 'All' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-4">
+           {['Costa del Sol', 'Costa Blanca', 'Costa Almeria'].map(region => {
+              const rClients = mockClients.filter(c => c.region === region && c.status === 'Active').length;
+              const rStaff = mockStaff.filter(s => s.region === region && s.status === 'Active').length;
+              const rRevenue = rClients * 2450; // Est. monthly value
+              
+              return (
+                <div key={region} className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-red-200 transition-colors group cursor-pointer" onClick={() => setSelectedRegion(region as Region)}>
+                    <div className="flex justify-between items-center mb-4">
+                        <h3 className="font-bold text-slate-800 flex items-center">
+                            <MapPin size={16} className="mr-2 text-slate-400 group-hover:text-red-500 transition-colors" />
+                            {region}
+                        </h3>
+                        <ArrowRight size={16} className="text-slate-300 group-hover:text-red-500 transition-colors" />
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                        <div className="bg-slate-50 p-2 rounded-lg">
+                            <div className="text-xs text-slate-500 mb-1">Clients</div>
+                            <div className="font-bold text-slate-800">{rClients}</div>
+                        </div>
+                        <div className="bg-slate-50 p-2 rounded-lg">
+                            <div className="text-xs text-slate-500 mb-1">Staff</div>
+                            <div className="font-bold text-slate-800">{rStaff}</div>
+                        </div>
+                        <div className="bg-slate-50 p-2 rounded-lg">
+                            <div className="text-xs text-slate-500 mb-1">Est. Rev</div>
+                            <div className="font-bold text-emerald-600">€{(rRevenue/1000).toFixed(1)}k</div>
+                        </div>
+                    </div>
+                </div>
+              );
+           })}
+        </div>
+      )}
+
+      {/* Main Analytical Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Weekly Visit Volume</h3>
+        
+        {/* Chart 1: Volume Trend */}
+        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+          <h3 className="font-bold text-slate-800 mb-6 flex items-center">
+             <Activity size={20} className="mr-2 text-red-500" />
+             Weekly Visit Volume ({selectedRegion === 'All' ? 'Global' : selectedRegion})
+          </h3>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
+              <AreaChart data={volumeData}>
                 <defs>
                   <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.2}/>
+                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/>
                     <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
@@ -71,7 +221,7 @@ const Dashboard: React.FC = () => {
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8'}} />
                 <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8'}} />
                 <Tooltip 
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                 />
                 <Area type="monotone" dataKey="visits" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorVisits)" />
               </AreaChart>
@@ -79,31 +229,106 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Activity Feed */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
-          <div className="space-y-4">
-            {mockShifts.slice(0, 4).map((shift, idx) => (
-              <div key={idx} className="flex items-start pb-4 border-b border-gray-50 last:border-0 last:pb-0">
-                <div className={`w-2 h-2 mt-2 rounded-full mr-3 ${
-                  shift.status === 'Completed' ? 'bg-green-500' : 
-                  shift.status === 'In Progress' ? 'bg-red-500' : 'bg-gray-300'
-                }`}></div>
-                <div>
-                  <p className="text-sm font-medium text-gray-800">
-                    {shift.type} - {shift.status}
-                  </p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Staff {shift.staffId} at Client {shift.clientId}
-                  </p>
-                  <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full mt-2 inline-block">
-                    {shift.startTime}
-                  </span>
-                </div>
-              </div>
-            ))}
+        {/* Chart 2: Client/Care Distribution */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+          <h3 className="font-bold text-slate-800 mb-6 flex items-center">
+             <HeartPulse size={20} className="mr-2 text-purple-500" />
+             Client Dependency Levels
+          </h3>
+          <div className="h-56 w-full relative">
+             <ResponsiveContainer width="100%" height="100%">
+                <RePieChart>
+                    <Pie
+                        data={careLevelData}
+                        innerRadius={60}
+                        outerRadius={80}
+                        paddingAngle={5}
+                        dataKey="value"
+                    >
+                        {careLevelData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                    </Pie>
+                    <Tooltip contentStyle={{borderRadius: '8px', border: 'none'}} />
+                    <Legend verticalAlign="bottom" height={36} iconType="circle" />
+                </RePieChart>
+             </ResponsiveContainer>
+             <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-10 text-center">
+                <div className="text-3xl font-bold text-slate-800">{filteredClients.length}</div>
+                <div className="text-xs text-slate-400 font-bold uppercase">Total Clients</div>
+             </div>
+          </div>
+          <div className="mt-4 p-3 bg-slate-50 rounded-lg text-xs text-slate-500 text-center">
+              Highest demand in <strong>{careLevelData.sort((a,b) => b.value - a.value)[0]?.name}</strong> care.
           </div>
         </div>
+      </div>
+
+      {/* Operational Feed */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+              <h3 className="font-bold text-slate-800 mb-4 flex items-center">
+                  <Briefcase size={18} className="mr-2 text-emerald-600" /> Recent Shifts
+              </h3>
+              <div className="space-y-4">
+                  {filteredShifts.slice(0, 4).map((shift, idx) => (
+                      <div key={idx} className="flex items-start pb-3 border-b border-slate-50 last:border-0 last:pb-0">
+                          <div className={`mt-1.5 w-2 h-2 rounded-full mr-3 shrink-0 ${
+                              shift.status === 'Completed' ? 'bg-emerald-500' : 
+                              shift.status === 'In Progress' ? 'bg-blue-500' : 'bg-slate-300'
+                          }`}></div>
+                          <div>
+                              <div className="text-sm font-medium text-slate-800">
+                                  {mockClients.find(c => c.id === shift.clientId)?.firstName} • {shift.type}
+                              </div>
+                              <div className="text-xs text-slate-500 mt-0.5">
+                                  {shift.date} • {shift.startTime}
+                              </div>
+                          </div>
+                          <div className="ml-auto text-xs bg-slate-50 px-2 py-1 rounded text-slate-500 font-medium">
+                              {mockStaff.find(s => s.id === shift.staffId)?.firstName || 'Unassigned'}
+                          </div>
+                      </div>
+                  ))}
+                  {filteredShifts.length === 0 && <div className="text-slate-400 text-sm italic">No recent shifts in this region.</div>}
+              </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+              <h3 className="font-bold text-slate-800 mb-4 flex items-center">
+                  <AlertTriangle size={18} className="mr-2 text-orange-500" /> Pending Actions
+              </h3>
+              <div className="space-y-3">
+                  {filteredClients.filter(c => c.status === 'Assessment').map(client => (
+                      <div key={client.id} className="flex items-center justify-between p-3 bg-orange-50 border border-orange-100 rounded-lg">
+                          <div className="flex items-center">
+                              <UserCheck size={16} className="text-orange-600 mr-2" />
+                              <span className="text-sm font-medium text-orange-900">New Admission: {client.firstName} {client.lastName}</span>
+                          </div>
+                          <button className="text-xs bg-white border border-orange-200 text-orange-700 px-2 py-1 rounded font-medium hover:bg-orange-100">
+                              Assess
+                          </button>
+                      </div>
+                  ))}
+                  {filteredStaff.filter(s => s.complianceStatus !== 'Compliant').slice(0, 3).map(staff => (
+                      <div key={staff.id} className="flex items-center justify-between p-3 bg-red-50 border border-red-100 rounded-lg">
+                          <div className="flex items-center">
+                              <AlertTriangle size={16} className="text-red-600 mr-2" />
+                              <span className="text-sm font-medium text-red-900">Compliance: {staff.firstName} {staff.lastName}</span>
+                          </div>
+                          <button className="text-xs bg-white border border-red-200 text-red-700 px-2 py-1 rounded font-medium hover:bg-red-100">
+                              Review
+                          </button>
+                      </div>
+                  ))}
+                  {filteredClients.filter(c => c.status === 'Assessment').length === 0 && filteredStaff.filter(s => s.complianceStatus !== 'Compliant').length === 0 && (
+                      <div className="flex flex-col items-center justify-center py-8 text-slate-400">
+                          <UserCheck size={32} className="mb-2 opacity-50" />
+                          <p className="text-sm">All clear! No pending actions.</p>
+                      </div>
+                  )}
+              </div>
+          </div>
       </div>
     </div>
   );

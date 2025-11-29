@@ -1,3 +1,4 @@
+
 import { Client, Staff, Shift, KPIData } from '../types';
 
 export const mockStaff: Staff[] = [
@@ -10,6 +11,19 @@ export const mockStaff: Staff[] = [
     status: 'Active',
     complianceStatus: 'Compliant',
     phone: '+34 600 123 456',
+    email: 'elena.r@angelsnursing.es',
+    nif: '12345678A',
+    socialSecurityNumber: '29/12345678',
+    contractType: 'Full-time',
+    startDate: '2020-05-15',
+    address: 'Calle Real 45',
+    city: 'Marbella',
+    qualifications: [
+      { id: 'q1', name: 'Enfermería Degree', issuer: 'Universidad de Málaga', dateObtained: '2015-06-30', status: 'Valid' },
+      { id: 'q2', name: 'Advanced Life Support', issuer: 'ERC', dateObtained: '2023-01-10', expiryDate: '2025-01-10', status: 'Valid' }
+    ],
+    leaveRequests: [],
+    assignedClientIds: ['c1', 'c3']
   },
   {
     id: 's2',
@@ -20,6 +34,21 @@ export const mockStaff: Staff[] = [
     status: 'Active',
     complianceStatus: 'Docs Expiring',
     phone: '+34 600 999 888',
+    email: 'david.m@angelsnursing.es',
+    nif: 'X9876543B',
+    socialSecurityNumber: '29/87654321',
+    contractType: 'Part-time',
+    startDate: '2022-02-01',
+    address: 'Av. Ricardo Soriano 12',
+    city: 'Marbella',
+    qualifications: [
+      { id: 'q3', name: 'Care Certificate', issuer: 'UK Health', dateObtained: '2019-09-01', status: 'Valid' },
+      { id: 'q4', name: 'Manual Handling', issuer: 'Training Co', dateObtained: '2022-10-01', expiryDate: '2023-11-01', status: 'Expiring Soon' }
+    ],
+    leaveRequests: [
+      { id: 'l1', type: 'Annual', startDate: '2023-12-20', endDate: '2023-12-27', status: 'Approved' }
+    ],
+    assignedClientIds: ['c1']
   },
   {
     id: 's3',
@@ -30,6 +59,21 @@ export const mockStaff: Staff[] = [
     status: 'On Leave',
     complianceStatus: 'Compliant',
     phone: '+34 611 222 333',
+    email: 'sarah.j@angelsnursing.es',
+    nif: 'Y1234567C',
+    socialSecurityNumber: '03/11223344',
+    contractType: 'Full-time',
+    startDate: '2021-11-10',
+    address: 'Carrer de la Mar 5',
+    city: 'Alicante',
+    qualifications: [
+      { id: 'q5', name: 'NVQ Level 3 Health & Social Care', issuer: 'City & Guilds', dateObtained: '2018-07-15', status: 'Valid' },
+      { id: 'q6', name: 'Dementia Care Award', issuer: 'Alzheimers Soc', dateObtained: '2021-05-20', status: 'Valid' }
+    ],
+    leaveRequests: [
+      { id: 'l2', type: 'Sick', startDate: '2023-10-20', endDate: '2023-10-25', status: 'Approved', reason: 'Flu' }
+    ],
+    assignedClientIds: ['c2']
   },
 ];
 
@@ -95,8 +139,9 @@ export const mockClients: Client[] = [
     ],
     billingType: 'Private',
     invoices: [
-       { id: 'inv1', number: 'ANC-2023-1001', date: '2023-10-01', dueDate: '2023-10-31', amount: 2450.00, status: 'Paid' },
-       { id: 'inv2', number: 'ANC-2023-1101', date: '2023-11-01', dueDate: '2023-11-30', amount: 2450.00, status: 'Sent' }
+       // VAT calculation: 2024.79 * 0.21 = 425.2059 -> 425.21. Total = 2450.00
+       { id: 'inv1', number: 'ANC-2024-00001', date: '2024-03-01', dueDate: '2024-03-31', status: 'Paid', subtotal: 2024.79, taxRate: 21, taxAmount: 425.21, total: 2450.00 },
+       { id: 'inv2', number: 'ANC-2024-00002', date: '2024-04-01', dueDate: '2024-04-30', status: 'Sent', subtotal: 2024.79, taxRate: 21, taxAmount: 425.21, total: 2450.00 }
     ]
   },
   {
@@ -148,7 +193,7 @@ export const mockClients: Client[] = [
     ],
     billingType: 'Insurance',
     invoices: [
-       { id: 'inv3', number: 'ANC-2023-1002', date: '2023-10-01', dueDate: '2023-10-31', amount: 1200.00, status: 'Paid' }
+       { id: 'inv3', number: 'ANC-2024-00003', date: '2024-03-01', dueDate: '2024-03-31', status: 'Paid', subtotal: 1000.00, taxRate: 21, taxAmount: 210.00, total: 1210.00 }
     ]
   },
   {

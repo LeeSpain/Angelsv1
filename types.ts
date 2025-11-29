@@ -55,7 +55,8 @@ export interface Document {
   name: string;
   type: 'PDF' | 'Image';
   date: string;
-  category: 'Legal' | 'Medical' | 'Contract' | 'ID';
+  category: 'Legal' | 'Medical' | 'Contract' | 'ID' | 'Certification';
+  expiryDate?: string;
   url?: string;
 }
 
@@ -71,9 +72,18 @@ export interface Invoice {
   number: string;
   date: string;
   dueDate: string;
-  amount: number;
   status: 'Paid' | 'Overdue' | 'Sent' | 'Draft';
   pdfUrl?: string;
+  
+  // Financials
+  subtotal: number;
+  taxRate: number; // IVA %
+  taxAmount: number;
+  total: number; // amount
+  
+  // Spanish Compliance
+  recipientNif?: string;
+  issuerCif?: string;
 }
 
 export interface FamilyMemberAccess {
@@ -137,6 +147,25 @@ export interface Client {
   invoices: Invoice[];
 }
 
+export interface StaffQualification {
+  id: string;
+  name: string; // e.g., "Manual Handling", "Dementia Care L2"
+  issuer: string;
+  dateObtained: string;
+  expiryDate?: string;
+  status: 'Valid' | 'Expiring Soon' | 'Expired';
+  docUrl?: string;
+}
+
+export interface StaffLeave {
+  id: string;
+  type: 'Annual' | 'Sick' | 'Unpaid' | 'Maternity/Paternity';
+  startDate: string;
+  endDate: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  reason?: string;
+}
+
 export interface Staff {
   id: string;
   firstName: string;
@@ -146,6 +175,21 @@ export interface Staff {
   status: 'Active' | 'On Leave' | 'Suspended';
   complianceStatus: 'Compliant' | 'Docs Expiring' | 'Non-Compliant';
   phone: string;
+  email: string;
+  avatarUrl?: string;
+  
+  // Spanish Employment Details
+  nif?: string; // DNI/NIE
+  socialSecurityNumber?: string;
+  contractType?: 'Full-time' | 'Part-time' | 'Autónomo';
+  startDate: string;
+  address?: string;
+  city?: string;
+
+  // Extended
+  qualifications: StaffQualification[];
+  leaveRequests: StaffLeave[];
+  assignedClientIds: string[]; // Clients where they are key carer
 }
 
 export interface Shift {

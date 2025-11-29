@@ -86,7 +86,7 @@ const Clients: React.FC = () => {
              </div>
              <button 
                 onClick={() => setIsAddModalOpen(true)}
-                className="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 shadow-sm transition-colors"
+                className="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition-colors"
              >
                 <Plus size={20} />
              </button>
@@ -97,14 +97,14 @@ const Clients: React.FC = () => {
                 <input 
                   type="text" 
                   placeholder="Search name, NIE..." 
-                  className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm transition-all"
+                  className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm transition-all"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
              </div>
              <div className="relative">
                 <select 
-                  className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-2 pl-3 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-sm cursor-pointer"
+                  className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-2 pl-3 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 text-sm cursor-pointer"
                   value={regionFilter}
                   onChange={(e) => setRegionFilter(e.target.value)}
                 >
@@ -126,11 +126,11 @@ const Clients: React.FC = () => {
                 onClick={() => setSelectedClient(client)}
                 className={`
                    p-4 border-b border-slate-100 cursor-pointer transition-all hover:bg-slate-50 relative group
-                   ${selectedClient?.id === client.id ? 'bg-blue-50 border-l-4 border-l-blue-600 shadow-inner' : 'border-l-4 border-l-transparent'}
+                   ${selectedClient?.id === client.id ? 'bg-red-50 border-l-4 border-l-red-600 shadow-inner' : 'border-l-4 border-l-transparent'}
                 `}
               >
                  <div className="flex justify-between items-start mb-1">
-                    <span className={`font-semibold text-sm ${selectedClient?.id === client.id ? 'text-blue-900' : 'text-slate-900'}`}>
+                    <span className={`font-semibold text-sm ${selectedClient?.id === client.id ? 'text-red-900' : 'text-slate-900'}`}>
                         {client.firstName} {client.lastName}
                     </span>
                     <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
@@ -146,7 +146,7 @@ const Clients: React.FC = () => {
                     <MapPin size={12} className="mr-1" />
                     {client.city}
                  </div>
-                 <ChevronRight className={`absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity ${selectedClient?.id === client.id ? 'opacity-100 text-blue-400' : ''}`} size={16} />
+                 <ChevronRight className={`absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity ${selectedClient?.id === client.id ? 'opacity-100 text-red-400' : ''}`} size={16} />
               </div>
            ))}
            {filteredClients.length === 0 && (
@@ -191,7 +191,7 @@ const Clients: React.FC = () => {
                     <input 
                         type="text" 
                         required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.firstName}
                         onChange={e => setNewClient({...newClient, firstName: e.target.value})}
                     />
@@ -201,7 +201,7 @@ const Clients: React.FC = () => {
                     <input 
                         type="text" 
                         required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.lastName}
                         onChange={e => setNewClient({...newClient, lastName: e.target.value})}
                     />
@@ -212,7 +212,7 @@ const Clients: React.FC = () => {
                 <input 
                     type="text" 
                     required
-                    className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                     value={newClient.nie}
                     onChange={e => setNewClient({...newClient, nie: e.target.value})}
                 />
@@ -221,7 +221,7 @@ const Clients: React.FC = () => {
                  <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Region</label>
                     <select 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.region}
                         onChange={e => setNewClient({...newClient, region: e.target.value as any})}
                     >
@@ -234,7 +234,7 @@ const Clients: React.FC = () => {
                     <label className="block text-sm font-medium text-slate-700 mb-1">City</label>
                     <input 
                         type="text" 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.city}
                         onChange={e => setNewClient({...newClient, city: e.target.value})}
                     />
@@ -251,7 +251,7 @@ const Clients: React.FC = () => {
                 </button>
                 <button 
                     type="submit" 
-                    className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center"
+                    className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
                 >
                     <Save size={16} className="mr-2" /> Create Client
                 </button>

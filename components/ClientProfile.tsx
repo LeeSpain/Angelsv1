@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { 
-  X, Phone, Mail, MapPin, Calendar, Shield, Activity, 
-  Pill, FileText, AlertTriangle, BrainCircuit, HeartPulse,
+  X, Phone, MapPin, Calendar, Shield, Activity, 
+  Pill, AlertOctagon, BrainCircuit, HeartPulse,
   User, ClipboardList, Clock, CheckCircle2, File, Stethoscope,
-  ChevronRight, AlertOctagon, StickyNote, Download, Printer,
-  AlertCircle, DollarSign, CreditCard, Users, Briefcase,
-  History, UserCheck, Flag, Save
+  ChevronRight, StickyNote, Download, Printer,
+  AlertCircle, DollarSign, CreditCard, Users, History, 
+  UserCheck, Flag, Save, FileText, Upload, Mail, AlertTriangle
 } from 'lucide-react';
-import { Client, CareNote } from '../types';
+import { Client, CareNote, Document, FamilyMemberAccess } from '../types';
 import { geminiService } from '../services/geminiService';
 import { mockStaff } from '../services/mockData';
 import Modal from './Modal';
@@ -33,6 +33,25 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
       isFlagged: false
   });
 
+  // Document State
+  const [documents, setDocuments] = useState<Document[]>(client.documents);
+  const [isDocModalOpen, setIsDocModalOpen] = useState(false);
+  const [newDoc, setNewDoc] = useState({
+      name: '',
+      category: 'Medical' as const,
+      type: 'PDF' as const
+  });
+
+  // Family State
+  const [familyMembers, setFamilyMembers] = useState<FamilyMemberAccess[]>(client.familyAccess);
+  const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
+  const [newFamily, setNewFamily] = useState({
+      name: '',
+      email: '',
+      relationship: '',
+      accessLevel: 'View Only' as const
+  });
+
   const handleAiAnalysis = async () => {
     setIsAiLoading(true);
     const result = await geminiService.generateCarePlanSummary(client);
@@ -51,6 +70,30 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
       setNotes([note, ...notes]);
       setIsNoteModalOpen(false);
       setNewNote({ content: '', category: 'General', isFlagged: false });
+  };
+
+  const handleAddDocument = (e: React.FormEvent) => {
+      e.preventDefault();
+      const doc: Document = {
+          id: `d${Date.now()}`,
+          date: new Date().toISOString().split('T')[0],
+          ...newDoc
+      };
+      setDocuments([doc, ...documents]);
+      setIsDocModalOpen(false);
+      setNewDoc({ name: '', category: 'Medical', type: 'PDF' });
+  };
+
+  const handleInviteFamily = (e: React.FormEvent) => {
+      e.preventDefault();
+      const member: FamilyMemberAccess = {
+          id: `fam${Date.now()}`,
+          userId: `u_${Date.now()}`,
+          ...newFamily
+      };
+      setFamilyMembers([...familyMembers, member]);
+      setIsFamilyModalOpen(false);
+      setNewFamily({ name: '', email: '', relationship: '', accessLevel: 'View Only' });
   };
 
   const calculateAge = (dob: string) => {
@@ -75,7 +118,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
             <div className="flex justify-between items-start mb-6">
               <div className="flex items-start space-x-5">
                 <div className="relative">
-                    <div className="h-20 w-20 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 text-2xl font-bold border-4 border-white shadow-md">
+                    <div className="h-20 w-20 rounded-xl bg-red-100 flex items-center justify-center text-red-600 text-2xl font-bold border-4 border-white shadow-md">
                     {client.firstName[0]}{client.lastName[0]}
                     </div>
                     <div className={`absolute -bottom-2 -right-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shadow-sm ${
@@ -99,7 +142,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
               </div>
               
               <div className="flex items-start gap-3">
-                 <button className="hidden md:flex items-center px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
+                 <button className="hidden md:flex items-center px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
                     <Phone size={14} className="mr-2" /> Call Client
                  </button>
                 <button 
@@ -140,11 +183,11 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                   className={`
                     flex items-center px-4 py-3 text-sm font-medium transition-all whitespace-nowrap border-b-2
                     ${activeTab === tab.id
-                      ? 'border-blue-600 text-blue-700 bg-blue-50/50 rounded-t-lg' 
+                      ? 'border-red-600 text-red-700 bg-red-50/50 rounded-t-lg' 
                       : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-t-lg'}
                   `}
                 >
-                  <tab.icon size={16} className={`mr-2 ${activeTab === tab.id ? 'text-blue-600' : 'text-slate-400'}`} />
+                  <tab.icon size={16} className={`mr-2 ${activeTab === tab.id ? 'text-red-600' : 'text-slate-400'}`} />
                   {tab.label}
                 </button>
               ))}
@@ -163,7 +206,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
               <div className="space-y-6 xl:col-span-1">
                  <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
                     <h3 className="text-slate-800 font-bold mb-4 flex items-center text-sm uppercase tracking-wide">
-                        <User size={16} className="mr-2 text-blue-500" /> Contact Details
+                        <User size={16} className="mr-2 text-red-500" /> Contact Details
                     </h3>
                     <div className="space-y-4 text-sm">
                         <div className="flex items-center justify-between group cursor-pointer hover:bg-slate-50 p-2 rounded -mx-2">
@@ -171,7 +214,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                 <Phone size={16} className="text-slate-400 mr-3" />
                                 <span className="text-slate-700 font-medium">{client.phone}</span>
                              </div>
-                             <span className="text-xs text-blue-600 opacity-0 group-hover:opacity-100">Call</span>
+                             <span className="text-xs text-red-600 opacity-0 group-hover:opacity-100">Call</span>
                         </div>
                         <div className="flex items-start p-2 -mx-2">
                                 <MapPin size={16} className="text-slate-400 mr-3 mt-0.5" />
@@ -204,13 +247,13 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                              <div className="flex-1">
                                  <p className="text-sm font-bold text-slate-800">{client.gpName || "No GP Assigned"}</p>
                                  <p className="text-xs text-slate-500">{client.gpClinic}</p>
-                                 <p className="text-xs text-blue-600 mt-0.5">{client.gpPhone}</p>
+                                 <p className="text-xs text-red-600 mt-0.5">{client.gpPhone}</p>
                              </div>
                         </div>
                         {/* Key Carer */}
                         {keyCarer ? (
                             <div className="flex items-start gap-3">
-                                <div className="bg-blue-100 p-2 rounded-lg text-blue-600 font-bold text-xs w-9 h-9 flex items-center justify-center">
+                                <div className="bg-red-100 p-2 rounded-lg text-red-600 font-bold text-xs w-9 h-9 flex items-center justify-center">
                                     {keyCarer.firstName[0]}{keyCarer.lastName[0]}
                                 </div>
                                 <div className="flex-1">
@@ -231,7 +274,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                         <span className="text-xs bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">{ec.relationship}</span>
                                     </div>
                                     <div className="flex justify-between items-center mt-1">
-                                        <span className="text-xs text-blue-600">{ec.phone}</span>
+                                        <span className="text-xs text-red-600">{ec.phone}</span>
                                         <div className="flex gap-1">
                                             {ec.isNextOfKin && <span className="text-[10px] text-rose-600 border border-rose-100 px-1 rounded">NOK</span>}
                                             {ec.hasPowerOfAttorney && <span className="text-[10px] text-purple-600 border border-purple-100 px-1 rounded">POA</span>}
@@ -248,30 +291,30 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
               <div className="xl:col-span-2 space-y-6">
                 
                 {/* AI Summary Card */}
-                <div className="bg-gradient-to-br from-indigo-900 to-slate-800 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div className="bg-gradient-to-br from-red-900 to-slate-900 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-10">
                     <BrainCircuit size={120} />
                   </div>
                   <div className="relative z-10">
                     <div className="flex justify-between items-start mb-4">
-                        <h3 className="font-bold text-lg flex items-center"><Activity size={20} className="mr-2 text-indigo-400" /> AI Clinical Analysis</h3>
-                        <span className="text-[10px] bg-white/10 px-2 py-1 rounded text-indigo-200">Powered by Gemini</span>
+                        <h3 className="font-bold text-lg flex items-center"><Activity size={20} className="mr-2 text-red-300" /> AI Clinical Analysis</h3>
+                        <span className="text-[10px] bg-white/10 px-2 py-1 rounded text-red-200">Powered by Gemini</span>
                     </div>
                     
                     {!aiSummary ? (
                       <div className="text-center py-6">
-                          <p className="text-indigo-200 text-sm mb-4">Generate a real-time clinical summary based on recent notes, vitals, and conditions.</p>
+                          <p className="text-red-200 text-sm mb-4">Generate a real-time clinical summary based on recent notes, vitals, and conditions.</p>
                           <button 
                             onClick={handleAiAnalysis}
                             disabled={isAiLoading}
-                            className="bg-indigo-500 hover:bg-indigo-400 text-white px-6 py-2 rounded-full text-sm font-semibold transition-all shadow-lg shadow-indigo-900/50 flex items-center mx-auto"
+                            className="bg-red-500 hover:bg-red-400 text-white px-6 py-2 rounded-full text-sm font-semibold transition-all shadow-lg shadow-red-900/50 flex items-center mx-auto"
                           >
                             {isAiLoading ? <Activity className="animate-spin mr-2 h-4 w-4" /> : <BrainCircuit className="mr-2 h-4 w-4" />}
                             {isAiLoading ? 'Analyzing...' : 'Generate Clinical Snapshot'}
                           </button>
                       </div>
                     ) : (
-                      <div className="bg-white/5 rounded-lg p-4 text-sm text-indigo-50 border border-white/10 animate-in fade-in">
+                      <div className="bg-white/5 rounded-lg p-4 text-sm text-red-50 border border-white/10 animate-in fade-in">
                         <div className="prose prose-invert prose-sm max-w-none">
                           <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed">{aiSummary}</pre>
                         </div>
@@ -300,7 +343,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                 ))}
                              </div>
                         </div>
-                        <button onClick={() => setActiveTab('clinical')} className="mt-4 text-xs text-blue-600 font-medium hover:underline flex items-center">
+                        <button onClick={() => setActiveTab('clinical')} className="mt-4 text-xs text-red-600 font-medium hover:underline flex items-center">
                             View Full Medical History <ChevronRight size={12} />
                         </button>
                     </div>
@@ -323,7 +366,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                  <div className="text-xs text-slate-400 pl-6">+ {client.careTasks.length - 3} more tasks</div>
                              )}
                         </div>
-                        <button onClick={() => setActiveTab('care_plan')} className="mt-4 text-xs text-blue-600 font-medium hover:underline flex items-center">
+                        <button onClick={() => setActiveTab('care_plan')} className="mt-4 text-xs text-red-600 font-medium hover:underline flex items-center">
                             View Full Care Plan <ChevronRight size={12} />
                         </button>
                     </div>
@@ -386,7 +429,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                         <span className="text-xs text-slate-500 uppercase font-bold">Heart Rate</span>
                         <div className="text-2xl font-bold text-slate-800 mt-1">72 <span className="text-xs font-normal text-slate-400">bpm</span></div>
                         <div className="mt-2 h-1 bg-slate-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-blue-500 w-1/2"></div>
+                            <div className="h-full bg-red-500 w-1/2"></div>
                         </div>
                     </div>
                     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -405,8 +448,8 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                  {/* Medications */}
                  <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                     <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
-                        <h4 className="font-bold text-slate-800 flex items-center"><Pill size={18} className="mr-2 text-blue-500" /> Active Medications</h4>
-                        <button className="text-xs font-medium text-blue-600 hover:text-blue-700">View History</button>
+                        <h4 className="font-bold text-slate-800 flex items-center"><Pill size={18} className="mr-2 text-red-500" /> Active Medications</h4>
+                        <button className="text-xs font-medium text-red-600 hover:text-red-700">View History</button>
                     </div>
                     <table className="w-full text-left text-sm">
                         <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
@@ -469,7 +512,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                             <h3 className="text-xl font-bold text-slate-800">Care Plan: {client.careLevel} Support</h3>
                             <p className="text-slate-500">Effective Date: 01/01/2024 • Review Due: 01/04/2024</p>
                         </div>
-                        <button className="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium shadow-sm">Edit Plan</button>
+                        <button className="text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 font-medium shadow-sm">Edit Plan</button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -478,7 +521,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                             {client.careTasks?.map(task => (
                                 <div key={task.id} className="flex items-start p-3 bg-slate-50 rounded-lg border border-slate-100">
                                     <div className="mr-3 mt-0.5">
-                                        {task.mandatory ? <AlertCircle className="text-rose-500" size={18} /> : <CheckCircle2 className="text-blue-500" size={18} />}
+                                        {task.mandatory ? <AlertCircle className="text-rose-500" size={18} /> : <CheckCircle2 className="text-red-500" size={18} />}
                                     </div>
                                     <div className="flex-1">
                                         <p className="font-medium text-slate-800 text-sm">{task.description}</p>
@@ -536,7 +579,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                     </div>
                                     <div className="flex-1">
                                         <div className="flex items-center mb-1">
-                                            <Clock size={14} className="text-blue-500 mr-2" />
+                                            <Clock size={14} className="text-red-500 mr-2" />
                                             <span className="font-bold text-slate-800 text-sm">09:00 - 11:00</span>
                                             <span className="mx-2 text-slate-300">|</span>
                                             <span className="text-sm text-slate-600">Morning Personal Care</span>
@@ -564,7 +607,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                     <h3 className="text-lg font-bold text-slate-800">Care Timeline</h3>
                     <button 
                         onClick={() => setIsNoteModalOpen(true)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors"
+                        className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors"
                     >
                         + Add Care Note
                     </button>
@@ -593,7 +636,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                 <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-line">{note.content}</p>
                                 <div className="mt-3 pt-3 border-t border-slate-50 flex justify-between items-center">
                                     <span className="text-xs text-slate-500 font-medium">Logged by {note.author}</span>
-                                    <button className="text-xs text-blue-600 hover:text-blue-800 opacity-0 group-hover:opacity-100 transition-opacity">Details</button>
+                                    <button className="text-xs text-red-600 hover:text-red-800 opacity-0 group-hover:opacity-100 transition-opacity">Details</button>
                                 </div>
                             </div>
                         </div>
@@ -631,7 +674,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                          <h4 className="font-bold mb-1">Next Invoice Estimate</h4>
                          <div className="text-3xl font-bold mb-4">€1,240.50</div>
                          <div className="text-xs text-slate-400 mb-6">Period: 01 Oct - 31 Oct</div>
-                         <button className="w-full bg-blue-600 hover:bg-blue-500 text-white py-2 rounded-lg text-sm font-medium transition-colors">
+                         <button className="w-full bg-red-600 hover:bg-red-500 text-white py-2 rounded-lg text-sm font-medium transition-colors">
                              View Proforma
                          </button>
                      </div>
@@ -664,7 +707,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                          }`}>{inv.status}</span>
                                      </td>
                                      <td className="px-6 py-4 text-right">
-                                         <button className="text-blue-600 hover:underline text-xs font-medium">Download PDF</button>
+                                         <button className="text-red-600 hover:underline text-xs font-medium">Download PDF</button>
                                      </td>
                                  </tr>
                              ))}
@@ -682,18 +725,21 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
              <div className="bg-white rounded-xl shadow-sm border border-slate-200">
                  <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
                    <span className="font-bold text-slate-800">Client Documents</span>
-                   <button className="text-xs bg-blue-600 text-white font-medium px-3 py-1.5 rounded-lg hover:bg-blue-700 flex items-center shadow-sm">
-                      <Download size={14} className="mr-1" /> Upload New
+                   <button 
+                       onClick={() => setIsDocModalOpen(true)}
+                       className="text-xs bg-red-600 text-white font-medium px-3 py-1.5 rounded-lg hover:bg-red-700 flex items-center shadow-sm"
+                   >
+                      <Upload size={14} className="mr-1" /> Upload New
                    </button>
                 </div>
                 <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                   {client.documents.map((doc) => (
-                      <div key={doc.id} className="group p-4 border border-slate-200 rounded-xl hover:shadow-md transition-all cursor-pointer bg-white hover:border-blue-300 flex items-start gap-3">
-                         <div className="bg-blue-50 p-2.5 rounded-lg border border-blue-100 shrink-0 text-blue-500 group-hover:bg-blue-100 transition-colors">
+                   {documents.map((doc) => (
+                      <div key={doc.id} className="group p-4 border border-slate-200 rounded-xl hover:shadow-md transition-all cursor-pointer bg-white hover:border-red-300 flex items-start gap-3">
+                         <div className="bg-red-50 p-2.5 rounded-lg border border-red-100 shrink-0 text-red-500 group-hover:bg-red-100 transition-colors">
                             <FileText size={20} />
                          </div>
                          <div className="overflow-hidden flex-1">
-                            <p className="font-bold text-slate-800 text-sm truncate group-hover:text-blue-700" title={doc.name}>{doc.name}</p>
+                            <p className="font-bold text-slate-800 text-sm truncate group-hover:text-red-700" title={doc.name}>{doc.name}</p>
                             <div className="flex items-center text-xs text-slate-500 mt-1">
                                <span className="capitalize bg-slate-100 px-1.5 rounded">{doc.category}</span>
                                <span className="mx-2 text-slate-300">|</span>
@@ -702,7 +748,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                          </div>
                       </div>
                    ))}
-                   {client.documents.length === 0 && (
+                   {documents.length === 0 && (
                       <div className="col-span-full text-center py-10 text-slate-400">
                          <File className="mx-auto mb-2 opacity-50" size={40} />
                          <p>No documents uploaded.</p>
@@ -715,18 +761,23 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
           {/* --- FAMILY ACCESS TAB --- */}
           {activeTab === 'family' && (
              <div className="space-y-6">
-                 <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 flex items-start">
-                     <Users className="text-blue-500 mt-0.5 mr-3" size={20} />
+                 <div className="bg-red-50 border border-red-100 rounded-lg p-4 flex items-start">
+                     <Users className="text-red-500 mt-0.5 mr-3" size={20} />
                      <div>
-                         <h4 className="font-bold text-blue-900 text-sm">Family Portal Access</h4>
-                         <p className="text-blue-800 text-xs mt-1">Manage which family members can view care notes, schedules, and medical information via the Family Portal app.</p>
+                         <h4 className="font-bold text-red-900 text-sm">Family Portal Access</h4>
+                         <p className="text-red-800 text-xs mt-1">Manage which family members can view care notes, schedules, and medical information via the Family Portal app.</p>
                      </div>
                  </div>
 
                  <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex justify-between items-center">
                          <h4 className="font-bold text-slate-800">Authorized Family Members</h4>
-                         <button className="text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-50 font-medium">Invite User</button>
+                         <button 
+                             onClick={() => setIsFamilyModalOpen(true)}
+                             className="text-xs bg-white border border-slate-300 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-50 font-medium"
+                         >
+                             Invite User
+                         </button>
                      </div>
                      <table className="w-full text-left text-sm">
                          <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
@@ -739,7 +790,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                              </tr>
                          </thead>
                          <tbody className="divide-y divide-slate-100">
-                             {client.familyAccess?.map(fam => (
+                             {familyMembers.map(fam => (
                                  <tr key={fam.id} className="hover:bg-slate-50">
                                      <td className="px-6 py-4">
                                          <div className="font-bold text-slate-900">{fam.name}</div>
@@ -757,7 +808,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                                      </td>
                                  </tr>
                              ))}
-                             {(!client.familyAccess || client.familyAccess.length === 0) && (
+                             {familyMembers.length === 0 && (
                                  <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400 italic">No family members invited yet.</td></tr>
                              )}
                          </tbody>
@@ -774,7 +825,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                 <div>
                     <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
                     <select 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newNote.category}
                         onChange={e => setNewNote({...newNote, category: e.target.value as any})}
                     >
@@ -789,7 +840,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                     <textarea 
                         required
                         rows={6}
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         placeholder="Enter detailed care notes here..."
                         value={newNote.content}
                         onChange={e => setNewNote({...newNote, content: e.target.value})}
@@ -799,7 +850,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                     <input 
                         type="checkbox" 
                         id="flagNote"
-                        className="rounded text-blue-600 focus:ring-blue-500 h-4 w-4 border-gray-300"
+                        className="rounded text-red-600 focus:ring-red-500 h-4 w-4 border-gray-300"
                         checked={newNote.isFlagged}
                         onChange={e => setNewNote({...newNote, isFlagged: e.target.checked})}
                     />
@@ -815,9 +866,118 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                     </button>
                     <button 
                         type="submit" 
-                        className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center"
+                        className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
                     >
                         <Save size={16} className="mr-2" /> Save Note
+                    </button>
+                </div>
+            </form>
+        </Modal>
+
+        {/* Upload Document Modal */}
+        <Modal isOpen={isDocModalOpen} onClose={() => setIsDocModalOpen(false)} title="Upload Document">
+            <form onSubmit={handleAddDocument} className="space-y-4">
+                <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Document Name</label>
+                    <input 
+                        type="text" required
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        value={newDoc.name}
+                        onChange={e => setNewDoc({...newDoc, name: e.target.value})}
+                    />
+                </div>
+                <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                    <select 
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        value={newDoc.category}
+                        onChange={e => setNewDoc({...newDoc, category: e.target.value as any})}
+                    >
+                        <option value="Medical">Medical</option>
+                        <option value="Legal">Legal</option>
+                        <option value="Contract">Contract</option>
+                        <option value="ID">ID</option>
+                    </select>
+                </div>
+                <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 flex flex-col items-center justify-center text-slate-500 bg-slate-50 cursor-pointer hover:bg-slate-100 transition-colors">
+                    <Upload size={32} className="mb-2" />
+                    <span className="text-sm">Click to select file</span>
+                    <span className="text-xs text-slate-400 mt-1">PDF, JPG, PNG up to 10MB</span>
+                </div>
+                 <div className="pt-4 flex justify-end gap-3">
+                    <button 
+                        type="button" 
+                        onClick={() => setIsDocModalOpen(false)}
+                        className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit" 
+                        className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
+                    >
+                        <Save size={16} className="mr-2" /> Upload
+                    </button>
+                </div>
+            </form>
+        </Modal>
+
+        {/* Invite Family Modal */}
+        <Modal isOpen={isFamilyModalOpen} onClose={() => setIsFamilyModalOpen(false)} title="Invite Family Member">
+            <form onSubmit={handleInviteFamily} className="space-y-4">
+                <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+                    <input 
+                        type="text" required
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        value={newFamily.name}
+                        onChange={e => setNewFamily({...newFamily, name: e.target.value})}
+                    />
+                </div>
+                <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+                    <input 
+                        type="email" required
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        value={newFamily.email}
+                        onChange={e => setNewFamily({...newFamily, email: e.target.value})}
+                    />
+                </div>
+                 <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Relationship</label>
+                    <input 
+                        type="text" required
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        placeholder="e.g. Daughter, Husband"
+                        value={newFamily.relationship}
+                        onChange={e => setNewFamily({...newFamily, relationship: e.target.value})}
+                    />
+                </div>
+                <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">Access Level</label>
+                    <select 
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        value={newFamily.accessLevel}
+                        onChange={e => setNewFamily({...newFamily, accessLevel: e.target.value as any})}
+                    >
+                        <option value="View Only">View Only</option>
+                        <option value="Full Access">Full Access</option>
+                        <option value="Billing Only">Billing Only</option>
+                    </select>
+                </div>
+                <div className="pt-4 flex justify-end gap-3">
+                    <button 
+                        type="button" 
+                        onClick={() => setIsFamilyModalOpen(false)}
+                        className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
+                    >
+                        Cancel
+                    </button>
+                    <button 
+                        type="submit" 
+                        className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
+                    >
+                        <Mail size={16} className="mr-2" /> Send Invitation
                     </button>
                 </div>
             </form>

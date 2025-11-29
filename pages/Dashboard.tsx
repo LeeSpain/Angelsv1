@@ -26,7 +26,7 @@ const Dashboard: React.FC = () => {
           trend="12%" 
           trendUp={true} 
           icon={Users} 
-          color="blue" 
+          color="red" 
         />
         <StatCard 
           title="Active Staff" 
@@ -63,8 +63,8 @@ const Dashboard: React.FC = () => {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="colorVisits" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.2}/>
+                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -73,7 +73,7 @@ const Dashboard: React.FC = () => {
                 <Tooltip 
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                 />
-                <Area type="monotone" dataKey="visits" stroke="#0ea5e9" strokeWidth={3} fillOpacity={1} fill="url(#colorVisits)" />
+                <Area type="monotone" dataKey="visits" stroke="#ef4444" strokeWidth={3} fillOpacity={1} fill="url(#colorVisits)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -87,7 +87,7 @@ const Dashboard: React.FC = () => {
               <div key={idx} className="flex items-start pb-4 border-b border-gray-50 last:border-0 last:pb-0">
                 <div className={`w-2 h-2 mt-2 rounded-full mr-3 ${
                   shift.status === 'Completed' ? 'bg-green-500' : 
-                  shift.status === 'In Progress' ? 'bg-blue-500' : 'bg-gray-300'
+                  shift.status === 'In Progress' ? 'bg-red-500' : 'bg-gray-300'
                 }`}></div>
                 <div>
                   <p className="text-sm font-medium text-gray-800">

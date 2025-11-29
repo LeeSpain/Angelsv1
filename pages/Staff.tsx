@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { 
   Mail, Phone, MoreVertical, FileCheck, AlertCircle, Save, Search, 
@@ -591,55 +590,57 @@ const Staff: React.FC = () => {
                                      <Plus size={14} className="mr-1" /> Request Leave
                                  </button>
                              </div>
-                             <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                                    <tr>
-                                        <th className="px-6 py-3 font-medium">Type</th>
-                                        <th className="px-6 py-3 font-medium">Dates</th>
-                                        <th className="px-6 py-3 font-medium">Reason</th>
-                                        <th className="px-6 py-3 font-medium">Status</th>
-                                        <th className="px-6 py-3 font-medium text-right">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {selectedStaff.leaveRequests.map(leave => (
-                                        <tr key={leave.id} className="hover:bg-slate-50">
-                                            <td className="px-6 py-4 font-medium text-slate-900">{leave.type}</td>
-                                            <td className="px-6 py-4 text-slate-600">{leave.startDate} → {leave.endDate}</td>
-                                            <td className="px-6 py-4 text-slate-500 italic">{leave.reason || '-'}</td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
-                                                    leave.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
-                                                    leave.status === 'Rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                                                }`}>
-                                                    {leave.status}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-right">
-                                                {leave.status === 'Pending' && (
-                                                    <div className="flex justify-end space-x-2">
-                                                        <button 
-                                                            onClick={(e) => { e.stopPropagation(); handleLeaveAction(leave.id, 'Approved'); }}
-                                                            className="text-emerald-600 hover:text-emerald-800 font-medium text-xs bg-emerald-50 px-2 py-1 rounded border border-emerald-100"
-                                                        >
-                                                            Approve
-                                                        </button>
-                                                        <button 
-                                                            onClick={(e) => { e.stopPropagation(); handleLeaveAction(leave.id, 'Rejected'); }}
-                                                            className="text-red-600 hover:text-red-800 font-medium text-xs bg-red-50 px-2 py-1 rounded border border-red-100"
-                                                        >
-                                                            Reject
-                                                        </button>
-                                                    </div>
-                                                )}
-                                            </td>
+                             <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                        <tr>
+                                            <th className="px-6 py-3 font-medium">Type</th>
+                                            <th className="px-6 py-3 font-medium">Dates</th>
+                                            <th className="px-6 py-3 font-medium">Reason</th>
+                                            <th className="px-6 py-3 font-medium">Status</th>
+                                            <th className="px-6 py-3 font-medium text-right">Actions</th>
                                         </tr>
-                                    ))}
-                                    {selectedStaff.leaveRequests.length === 0 && (
-                                        <tr><td colSpan={5} className="p-8 text-center text-slate-400 italic">No leave history recorded.</td></tr>
-                                    )}
-                                </tbody>
-                             </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {selectedStaff.leaveRequests.map(leave => (
+                                            <tr key={leave.id} className="hover:bg-slate-50">
+                                                <td className="px-6 py-4 font-medium text-slate-900">{leave.type}</td>
+                                                <td className="px-6 py-4 text-slate-600">{leave.startDate} → {leave.endDate}</td>
+                                                <td className="px-6 py-4 text-slate-500 italic">{leave.reason || '-'}</td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
+                                                        leave.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
+                                                        leave.status === 'Rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                                                    }`}>
+                                                        {leave.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-4 text-right">
+                                                    {leave.status === 'Pending' && (
+                                                        <div className="flex justify-end space-x-2">
+                                                            <button 
+                                                                onClick={(e) => { e.stopPropagation(); handleLeaveAction(leave.id, 'Approved'); }}
+                                                                className="text-emerald-600 hover:text-emerald-800 font-medium text-xs bg-emerald-50 px-2 py-1 rounded border border-emerald-100"
+                                                            >
+                                                                Approve
+                                                            </button>
+                                                            <button 
+                                                                onClick={(e) => { e.stopPropagation(); handleLeaveAction(leave.id, 'Rejected'); }}
+                                                                className="text-red-600 hover:text-red-800 font-medium text-xs bg-red-50 px-2 py-1 rounded border border-red-100"
+                                                            >
+                                                                Reject
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        {selectedStaff.leaveRequests.length === 0 && (
+                                            <tr><td colSpan={5} className="p-8 text-center text-slate-400 italic">No leave history recorded.</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                             </div>
                         </div>
                     )}
 
@@ -658,52 +659,54 @@ const Staff: React.FC = () => {
                                      <Plus size={14} className="mr-1" /> Add Qualification
                                  </button>
                              </div>
-                             <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                                    <tr>
-                                        <th className="px-6 py-3 font-medium">Certification Name</th>
-                                        <th className="px-6 py-3 font-medium">Issuer</th>
-                                        <th className="px-6 py-3 font-medium">Date Obtained</th>
-                                        <th className="px-6 py-3 font-medium">Expiry</th>
-                                        <th className="px-6 py-3 font-medium">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {selectedStaff.qualifications.map(q => {
-                                        // Recalculate expiry status for display
-                                        let status = q.status;
-                                        if (q.expiryDate) {
-                                            const today = new Date();
-                                            const expiry = new Date(q.expiryDate);
-                                            const thirtyDays = new Date();
-                                            thirtyDays.setDate(today.getDate() + 30);
-                                            if (expiry < today) status = 'Expired';
-                                            else if (expiry < thirtyDays) status = 'Expiring Soon';
-                                            else status = 'Valid';
-                                        }
-
-                                        return (
-                                        <tr key={q.id} className="hover:bg-slate-50">
-                                            <td className="px-6 py-4 font-medium text-slate-900">{q.name}</td>
-                                            <td className="px-6 py-4 text-slate-600">{q.issuer}</td>
-                                            <td className="px-6 py-4 text-slate-600">{q.dateObtained}</td>
-                                            <td className="px-6 py-4 text-slate-600">{q.expiryDate || 'N/A'}</td>
-                                            <td className="px-6 py-4">
-                                                <span className={`flex items-center text-xs font-bold ${
-                                                    status === 'Valid' ? 'text-emerald-600' : 
-                                                    status === 'Expiring Soon' ? 'text-amber-600' : 'text-red-600'
-                                                }`}>
-                                                    {status === 'Valid' ? <CheckCircle size={14} className="mr-1" /> : <AlertCircle size={14} className="mr-1" />}
-                                                    {status}
-                                                </span>
-                                            </td>
+                             <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                        <tr>
+                                            <th className="px-6 py-3 font-medium">Certification Name</th>
+                                            <th className="px-6 py-3 font-medium">Issuer</th>
+                                            <th className="px-6 py-3 font-medium">Date Obtained</th>
+                                            <th className="px-6 py-3 font-medium">Expiry</th>
+                                            <th className="px-6 py-3 font-medium">Status</th>
                                         </tr>
-                                    )})}
-                                    {selectedStaff.qualifications.length === 0 && (
-                                        <tr><td colSpan={5} className="p-8 text-center text-slate-400 italic">No qualifications recorded.</td></tr>
-                                    )}
-                                </tbody>
-                             </table>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {selectedStaff.qualifications.map(q => {
+                                            // Recalculate expiry status for display
+                                            let status = q.status;
+                                            if (q.expiryDate) {
+                                                const today = new Date();
+                                                const expiry = new Date(q.expiryDate);
+                                                const thirtyDays = new Date();
+                                                thirtyDays.setDate(today.getDate() + 30);
+                                                if (expiry < today) status = 'Expired';
+                                                else if (expiry < thirtyDays) status = 'Expiring Soon';
+                                                else status = 'Valid';
+                                            }
+
+                                            return (
+                                            <tr key={q.id} className="hover:bg-slate-50">
+                                                <td className="px-6 py-4 font-medium text-slate-900">{q.name}</td>
+                                                <td className="px-6 py-4 text-slate-600">{q.issuer}</td>
+                                                <td className="px-6 py-4 text-slate-600">{q.dateObtained}</td>
+                                                <td className="px-6 py-4 text-slate-600">{q.expiryDate || 'N/A'}</td>
+                                                <td className="px-6 py-4">
+                                                    <span className={`flex items-center text-xs font-bold ${
+                                                        status === 'Valid' ? 'text-emerald-600' : 
+                                                        status === 'Expiring Soon' ? 'text-amber-600' : 'text-red-600'
+                                                    }`}>
+                                                        {status === 'Valid' ? <CheckCircle size={14} className="mr-1" /> : <AlertCircle size={14} className="mr-1" />}
+                                                        {status}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        )})}
+                                        {selectedStaff.qualifications.length === 0 && (
+                                            <tr><td colSpan={5} className="p-8 text-center text-slate-400 italic">No qualifications recorded.</td></tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                             </div>
                         </div>
                     )}
 

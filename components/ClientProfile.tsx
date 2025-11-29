@@ -451,32 +451,34 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                         <h4 className="font-bold text-slate-800 flex items-center"><Pill size={18} className="mr-2 text-red-500" /> Active Medications</h4>
                         <button className="text-xs font-medium text-red-600 hover:text-red-700">View History</button>
                     </div>
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                            <tr>
-                                <th className="px-6 py-3 font-medium">Medication</th>
-                                <th className="px-6 py-3 font-medium">Dosage</th>
-                                <th className="px-6 py-3 font-medium">Frequency</th>
-                                <th className="px-6 py-3 font-medium">Route</th>
-                                <th className="px-6 py-3 font-medium text-right">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                            {client.medications.map(m => (
-                                <tr key={m.id} className="hover:bg-slate-50 transition-colors">
-                                    <td className="px-6 py-4 font-medium text-slate-900">{m.name}</td>
-                                    <td className="px-6 py-4 text-slate-600 font-mono text-xs">{m.dosage}</td>
-                                    <td className="px-6 py-4 text-slate-600">{m.frequency}</td>
-                                    <td className="px-6 py-4 text-slate-600">{m.route}</td>
-                                    <td className="px-6 py-4 text-right">
-                                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${m.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
-                                            {m.active ? 'Active' : 'Stopped'}
-                                        </span>
-                                    </td>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                <tr>
+                                    <th className="px-6 py-3 font-medium">Medication</th>
+                                    <th className="px-6 py-3 font-medium">Dosage</th>
+                                    <th className="px-6 py-3 font-medium">Frequency</th>
+                                    <th className="px-6 py-3 font-medium">Route</th>
+                                    <th className="px-6 py-3 font-medium text-right">Status</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {client.medications.map(m => (
+                                    <tr key={m.id} className="hover:bg-slate-50 transition-colors">
+                                        <td className="px-6 py-4 font-medium text-slate-900">{m.name}</td>
+                                        <td className="px-6 py-4 text-slate-600 font-mono text-xs">{m.dosage}</td>
+                                        <td className="px-6 py-4 text-slate-600">{m.frequency}</td>
+                                        <td className="px-6 py-4 text-slate-600">{m.route}</td>
+                                        <td className="px-6 py-4 text-right">
+                                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${m.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+                                                {m.active ? 'Active' : 'Stopped'}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                  </div>
 
                  {/* Conditions List */}
@@ -546,7 +548,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                              <div className="bg-slate-50 border border-slate-100 rounded-lg p-4">
                                  <h5 className="font-bold text-slate-700 text-sm mb-2">Goal Outcomes</h5>
                                  <ul className="list-disc list-inside text-xs text-slate-600 space-y-1">
-                                     <li>Maintain BMI > 20</li>
+                                     <li>Maintain BMI &gt; 20</li>
                                      <li>Zero pressure ulcers</li>
                                      <li>Improve mobility score</li>
                                  </ul>
@@ -684,38 +686,40 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50">
                          <h4 className="font-bold text-slate-800">Invoice History</h4>
                      </div>
-                     <table className="w-full text-left text-sm">
-                         <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                             <tr>
-                                 <th className="px-6 py-3 font-medium">Invoice #</th>
-                                 <th className="px-6 py-3 font-medium">Date</th>
-                                 <th className="px-6 py-3 font-medium">Amount</th>
-                                 <th className="px-6 py-3 font-medium">Status</th>
-                                 <th className="px-6 py-3 font-medium text-right">Action</th>
-                             </tr>
-                         </thead>
-                         <tbody className="divide-y divide-slate-100">
-                             {client.invoices?.map(inv => (
-                                 <tr key={inv.id} className="hover:bg-slate-50">
-                                     <td className="px-6 py-4 font-medium text-slate-900">{inv.number}</td>
-                                     <td className="px-6 py-4 text-slate-600">{inv.date}</td>
-                                     <td className="px-6 py-4 font-mono text-slate-700">€{inv.amount.toFixed(2)}</td>
-                                     <td className="px-6 py-4">
-                                         <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
-                                             inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' :
-                                             inv.status === 'Overdue' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'
-                                         }`}>{inv.status}</span>
-                                     </td>
-                                     <td className="px-6 py-4 text-right">
-                                         <button className="text-red-600 hover:underline text-xs font-medium">Download PDF</button>
-                                     </td>
-                                 </tr>
-                             ))}
-                             {(!client.invoices || client.invoices.length === 0) && (
-                                 <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400 italic">No invoices found.</td></tr>
-                             )}
-                         </tbody>
-                     </table>
+                     <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                <tr>
+                                    <th className="px-6 py-3 font-medium">Invoice #</th>
+                                    <th className="px-6 py-3 font-medium">Date</th>
+                                    <th className="px-6 py-3 font-medium">Amount</th>
+                                    <th className="px-6 py-3 font-medium">Status</th>
+                                    <th className="px-6 py-3 font-medium text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {client.invoices?.map(inv => (
+                                    <tr key={inv.id} className="hover:bg-slate-50">
+                                        <td className="px-6 py-4 font-medium text-slate-900">{inv.number}</td>
+                                        <td className="px-6 py-4 text-slate-600">{inv.date}</td>
+                                        <td className="px-6 py-4 font-mono text-slate-700">€{inv.amount.toFixed(2)}</td>
+                                        <td className="px-6 py-4">
+                                            <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
+                                                inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' :
+                                                inv.status === 'Overdue' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'
+                                            }`}>{inv.status}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-right">
+                                            <button className="text-red-600 hover:underline text-xs font-medium">Download PDF</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {(!client.invoices || client.invoices.length === 0) && (
+                                    <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400 italic">No invoices found.</td></tr>
+                                )}
+                            </tbody>
+                        </table>
+                     </div>
                  </div>
              </div>
           )}
@@ -779,40 +783,42 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose }) => {
                              Invite User
                          </button>
                      </div>
-                     <table className="w-full text-left text-sm">
-                         <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                             <tr>
-                                 <th className="px-6 py-3 font-medium">Name</th>
-                                 <th className="px-6 py-3 font-medium">Relationship</th>
-                                 <th className="px-6 py-3 font-medium">Access Level</th>
-                                 <th className="px-6 py-3 font-medium">Last Login</th>
-                                 <th className="px-6 py-3 font-medium text-right">Actions</th>
-                             </tr>
-                         </thead>
-                         <tbody className="divide-y divide-slate-100">
-                             {familyMembers.map(fam => (
-                                 <tr key={fam.id} className="hover:bg-slate-50">
-                                     <td className="px-6 py-4">
-                                         <div className="font-bold text-slate-900">{fam.name}</div>
-                                         <div className="text-xs text-slate-500">{fam.email}</div>
-                                     </td>
-                                     <td className="px-6 py-4 text-slate-600">{fam.relationship}</td>
-                                     <td className="px-6 py-4">
-                                         <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
-                                             fam.accessLevel === 'Full Access' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600'
-                                         }`}>{fam.accessLevel}</span>
-                                     </td>
-                                     <td className="px-6 py-4 text-slate-500 text-xs">{fam.lastLogin || 'Never'}</td>
-                                     <td className="px-6 py-4 text-right">
-                                         <button className="text-slate-400 hover:text-slate-600">Edit</button>
-                                     </td>
-                                 </tr>
-                             ))}
-                             {familyMembers.length === 0 && (
-                                 <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400 italic">No family members invited yet.</td></tr>
-                             )}
-                         </tbody>
-                     </table>
+                     <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                <tr>
+                                    <th className="px-6 py-3 font-medium">Name</th>
+                                    <th className="px-6 py-3 font-medium">Relationship</th>
+                                    <th className="px-6 py-3 font-medium">Access Level</th>
+                                    <th className="px-6 py-3 font-medium">Last Login</th>
+                                    <th className="px-6 py-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                                {familyMembers.map(fam => (
+                                    <tr key={fam.id} className="hover:bg-slate-50">
+                                        <td className="px-6 py-4">
+                                            <div className="font-bold text-slate-900">{fam.name}</div>
+                                            <div className="text-xs text-slate-500">{fam.email}</div>
+                                        </td>
+                                        <td className="px-6 py-4 text-slate-600">{fam.relationship}</td>
+                                        <td className="px-6 py-4">
+                                            <span className={`px-2 py-1 rounded text-xs font-bold uppercase ${
+                                                fam.accessLevel === 'Full Access' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600'
+                                            }`}>{fam.accessLevel}</span>
+                                        </td>
+                                        <td className="px-6 py-4 text-slate-500 text-xs">{fam.lastLogin || 'Never'}</td>
+                                        <td className="px-6 py-4 text-right">
+                                            <button className="text-slate-400 hover:text-slate-600">Edit</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                                {familyMembers.length === 0 && (
+                                    <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-400 italic">No family members invited yet.</td></tr>
+                                )}
+                            </tbody>
+                        </table>
+                     </div>
                  </div>
              </div>
           )}

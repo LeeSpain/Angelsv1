@@ -1,3 +1,4 @@
+
 export type UserRole = 'super_admin' | 'admin' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member';
 
 export type Region = 'Costa del Sol' | 'Costa Calida' | 'Costa Blanca' | 'Costa Almeria';
@@ -67,6 +68,14 @@ export interface CareTask {
   mandatory: boolean;
 }
 
+export interface InvoiceLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
 export interface Invoice {
   id: string;
   number: string;
@@ -76,6 +85,7 @@ export interface Invoice {
   pdfUrl?: string;
   
   // Financials
+  lineItems?: InvoiceLineItem[];
   subtotal: number;
   taxRate: number; // IVA %
   taxAmount: number;
@@ -147,6 +157,8 @@ export interface Client {
   invoices: Invoice[];
 }
 
+// --- STAFF & HR TYPES ---
+
 export interface StaffQualification {
   id: string;
   name: string; // e.g., "Manual Handling", "Dementia Care L2"
@@ -164,6 +176,43 @@ export interface StaffLeave {
   endDate: string;
   status: 'Pending' | 'Approved' | 'Rejected';
   reason?: string;
+}
+
+export interface BankDetails {
+  bankName: string;
+  accountHolder: string;
+  iban: string;
+  swift?: string;
+}
+
+export interface StaffDocument {
+  id: string;
+  name: string;
+  type: 'PDF' | 'Image';
+  date: string;
+  category: 'Contract' | 'ID' | 'Payroll' | 'CV' | 'Medical' | 'Other';
+}
+
+export interface StaffAvailability {
+  day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+  shifts: ('Morning' | 'Afternoon' | 'Evening' | 'Night' | 'Live-in')[];
+}
+
+export interface StaffNote {
+  id: string;
+  date: string;
+  author: string;
+  category: 'General' | 'Disciplinary' | 'Commendation' | 'Interview' | 'Appraisal';
+  content: string;
+}
+
+export interface StaffPerformanceReview {
+  id: string;
+  date: string;
+  reviewer: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comments: string;
+  nextReviewDate: string;
 }
 
 export interface Staff {
@@ -185,11 +234,32 @@ export interface Staff {
   startDate: string;
   address?: string;
   city?: string;
+  
+  // Personal
+  emergencyContact?: {
+    name: string;
+    relationship: string;
+    phone: string;
+  };
+  languages?: string[];
+  bankDetails?: BankDetails;
+  
+  // Health & Equipment
+  uniformSize?: string;
+  vaccinations?: {
+    covid: boolean;
+    flu: boolean;
+    hepB: boolean;
+  };
 
-  // Extended
+  // HR Data
   qualifications: StaffQualification[];
   leaveRequests: StaffLeave[];
+  documents: StaffDocument[];
+  availability: StaffAvailability[];
   assignedClientIds: string[]; // Clients where they are key carer
+  notes?: StaffNote[];
+  performanceReviews?: StaffPerformanceReview[];
 }
 
 export interface Shift {
@@ -208,4 +278,14 @@ export interface KPIData {
   activeStaff: number;
   upcomingShifts: number;
   pendingIncidents: number;
+}
+
+export interface AuditLog {
+  id: string;
+  date: string;
+  action: string;
+  user: string;
+  category: string;
+  details: string;
+  severity: 'Low' | 'Medium' | 'High';
 }

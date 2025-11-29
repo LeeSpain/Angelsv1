@@ -11,8 +11,7 @@ import {
   X,
   LogOut,
   Bell,
-  CheckCircle,
-  AlertCircle
+  CheckCircle
 } from 'lucide-react';
 import { User } from '../types';
 
@@ -53,9 +52,9 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+    <div className="h-screen flex flex-col md:flex-row bg-gray-50 overflow-hidden">
       {/* Mobile Header */}
-      <div className="md:hidden bg-white border-b p-4 flex justify-between items-center sticky top-0 z-20">
+      <div className="md:hidden bg-white border-b p-4 flex justify-between items-center sticky top-0 z-20 shrink-0">
         <div className="font-bold text-xl text-primary-700">Angels Nursing</div>
         <button onClick={toggleSidebar} className="p-2 rounded-md hover:bg-gray-100">
           {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
@@ -66,7 +65,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       <div className={`
         fixed inset-y-0 left-0 transform ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         md:relative md:translate-x-0 transition duration-200 ease-in-out
-        z-30 w-64 bg-slate-900 text-white flex flex-col shadow-xl
+        z-30 w-64 bg-slate-900 text-white flex flex-col shadow-xl shrink-0
       `}>
         <div className="p-6 border-b border-slate-700 hidden md:block">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-red-400 to-orange-300 bg-clip-text text-transparent">
@@ -75,7 +74,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           <p className="text-xs text-slate-400 mt-1">Care Platform (Spain)</p>
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-2">
+        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
           {navigation.map((item) => {
             const isActive = location.pathname === item.href;
             return (
@@ -126,8 +125,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto h-screen bg-gray-50 p-4 md:p-8">
-        <header className="flex justify-between items-center mb-8">
+      <main className="flex-1 overflow-y-auto h-full bg-gray-50 p-4 md:p-8 scroll-smooth">
+        <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
             <h2 className="text-2xl font-bold text-gray-800">
               {pageTitle}
@@ -136,7 +135,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
               {new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-4 self-end md:self-auto">
             <div className="relative">
                 <button 
                     onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}

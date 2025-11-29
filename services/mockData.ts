@@ -1,5 +1,5 @@
 
-import { Client, Staff, Shift, KPIData } from '../types';
+import { Client, Staff, Shift, KPIData, AuditLog } from '../types';
 
 export const mockStaff: Staff[] = [
   {
@@ -18,12 +18,47 @@ export const mockStaff: Staff[] = [
     startDate: '2020-05-15',
     address: 'Calle Real 45',
     city: 'Marbella',
+    languages: ['Spanish', 'English', 'French'],
+    bankDetails: {
+        bankName: 'CaixaBank',
+        accountHolder: 'Elena Rodriguez',
+        iban: 'ES91 2100 0000 0000 0000 0000 0000',
+        swift: 'CAIXESBBXXX'
+    },
+    emergencyContact: {
+        name: 'Carlos Rodriguez',
+        relationship: 'Husband',
+        phone: '+34 600 000 001'
+    },
+    uniformSize: 'M',
+    vaccinations: {
+        covid: true,
+        flu: true,
+        hepB: true
+    },
     qualifications: [
       { id: 'q1', name: 'Enfermería Degree', issuer: 'Universidad de Málaga', dateObtained: '2015-06-30', status: 'Valid' },
       { id: 'q2', name: 'Advanced Life Support', issuer: 'ERC', dateObtained: '2023-01-10', expiryDate: '2025-01-10', status: 'Valid' }
     ],
     leaveRequests: [],
-    assignedClientIds: ['c1', 'c3']
+    documents: [
+        { id: 'sd1', name: 'Employment_Contract_2020.pdf', type: 'PDF', date: '2020-05-15', category: 'Contract' },
+        { id: 'sd2', name: 'DNI_Scan.jpg', type: 'Image', date: '2020-05-10', category: 'ID' }
+    ],
+    availability: [
+        { day: 'Monday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Tuesday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Wednesday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Thursday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Friday', shifts: ['Morning'] }
+    ],
+    assignedClientIds: ['c1', 'c3'],
+    notes: [
+        { id: 'sn1', date: '2023-09-01', author: 'Sarah Connor', category: 'Commendation', content: 'Client Arthur T. praised Elena for her patience during medication administration.' }
+    ],
+    performanceReviews: [
+        { id: 'pr1', date: '2023-06-15', reviewer: 'Sarah Connor', rating: 5, comments: 'Excellent clinical skills and bedside manner. Consistent reliability.', nextReviewDate: '2024-06-15' }
+    ]
   },
   {
     id: 's2',
@@ -41,14 +76,55 @@ export const mockStaff: Staff[] = [
     startDate: '2022-02-01',
     address: 'Av. Ricardo Soriano 12',
     city: 'Marbella',
+    languages: ['English', 'German'],
+    bankDetails: {
+        bankName: 'Unicaja',
+        accountHolder: 'David Miller',
+        iban: 'ES45 2103 0000 0000 0000 0000',
+    },
+    emergencyContact: {
+        name: 'Sarah Miller',
+        relationship: 'Sister',
+        phone: '+44 7700 900 000'
+    },
+    uniformSize: 'L',
+    vaccinations: {
+        covid: true,
+        flu: false,
+        hepB: true
+    },
     qualifications: [
       { id: 'q3', name: 'Care Certificate', issuer: 'UK Health', dateObtained: '2019-09-01', status: 'Valid' },
-      { id: 'q4', name: 'Manual Handling', issuer: 'Training Co', dateObtained: '2022-10-01', expiryDate: '2023-11-01', status: 'Expiring Soon' }
+      { 
+        id: 'q4', 
+        name: 'Manual Handling', 
+        issuer: 'Training Co', 
+        dateObtained: '2022-10-01', 
+        expiryDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Expires in 15 days
+        status: 'Expiring Soon' 
+      }
     ],
     leaveRequests: [
       { id: 'l1', type: 'Annual', startDate: '2023-12-20', endDate: '2023-12-27', status: 'Approved' }
     ],
-    assignedClientIds: ['c1']
+    documents: [
+        { id: 'sd3', name: 'Passport_Scan.jpg', type: 'Image', date: '2022-01-15', category: 'ID' },
+        { id: 'sd4', name: 'CV_2022.pdf', type: 'PDF', date: '2022-01-20', category: 'CV' },
+        { id: 'sd5', name: 'Contract_PartTime.pdf', type: 'PDF', date: '2022-02-01', category: 'Contract' }
+    ],
+    availability: [
+        { day: 'Monday', shifts: ['Morning', 'Evening'] },
+        { day: 'Wednesday', shifts: ['Morning', 'Evening'] },
+        { day: 'Friday', shifts: ['Night'] },
+        { day: 'Saturday', shifts: ['Night'] }
+    ],
+    assignedClientIds: ['c1'],
+    notes: [
+        { id: 'sn2', date: '2023-11-05', author: 'Sarah Connor', category: 'General', content: 'Requested to change shift pattern to include more night shifts.' }
+    ],
+    performanceReviews: [
+        { id: 'pr2', date: '2023-02-15', reviewer: 'Sarah Connor', rating: 4, comments: 'Good rapport with clients. Documentation needs slight improvement.', nextReviewDate: '2024-02-15' }
+    ]
   },
   {
     id: 's3',
@@ -66,6 +142,18 @@ export const mockStaff: Staff[] = [
     startDate: '2021-11-10',
     address: 'Carrer de la Mar 5',
     city: 'Alicante',
+    languages: ['English', 'Spanish'],
+    bankDetails: {
+        bankName: 'BBVA',
+        accountHolder: 'Sarah Jenkins',
+        iban: 'ES22 0182 0000 0000 0000 0000',
+    },
+    uniformSize: 'S',
+    vaccinations: {
+        covid: true,
+        flu: true,
+        hepB: false
+    },
     qualifications: [
       { id: 'q5', name: 'NVQ Level 3 Health & Social Care', issuer: 'City & Guilds', dateObtained: '2018-07-15', status: 'Valid' },
       { id: 'q6', name: 'Dementia Care Award', issuer: 'Alzheimers Soc', dateObtained: '2021-05-20', status: 'Valid' }
@@ -73,8 +161,46 @@ export const mockStaff: Staff[] = [
     leaveRequests: [
       { id: 'l2', type: 'Sick', startDate: '2023-10-20', endDate: '2023-10-25', status: 'Approved', reason: 'Flu' }
     ],
-    assignedClientIds: ['c2']
+    documents: [
+        { id: 'sd5', name: 'Employment_Contract.pdf', type: 'PDF', date: '2021-11-10', category: 'Contract' },
+        { id: 'sd6', name: 'NIE_Doc.jpg', type: 'Image', date: '2021-11-05', category: 'ID' }
+    ],
+    availability: [
+        { day: 'Monday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Tuesday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Wednesday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Thursday', shifts: ['Morning', 'Afternoon'] },
+        { day: 'Friday', shifts: ['Morning', 'Afternoon'] }
+    ],
+    assignedClientIds: ['c2'],
+    notes: [],
+    performanceReviews: []
   },
+  {
+    id: 's4',
+    firstName: 'Antonio',
+    lastName: 'Ruiz',
+    role: 'Care Assistant',
+    region: 'Costa Almeria',
+    status: 'Active',
+    complianceStatus: 'Non-Compliant',
+    phone: '+34 622 333 444',
+    email: 'antonio.r@angelsnursing.es',
+    nif: '12345678Z',
+    contractType: 'Full-time',
+    startDate: '2023-01-15',
+    address: 'Paseo Maritimo 10',
+    city: 'Mojacar',
+    qualifications: [],
+    leaveRequests: [],
+    documents: [], // Missing Contract and ID -> Non-Compliant
+    availability: [
+        { day: 'Monday', shifts: ['Morning'] },
+        { day: 'Wednesday', shifts: ['Morning'] },
+        { day: 'Friday', shifts: ['Morning'] }
+    ],
+    assignedClientIds: ['c4']
+  }
 ];
 
 export const mockClients: Client[] = [
@@ -139,9 +265,34 @@ export const mockClients: Client[] = [
     ],
     billingType: 'Private',
     invoices: [
-       // VAT calculation: 2024.79 * 0.21 = 425.2059 -> 425.21. Total = 2450.00
-       { id: 'inv1', number: 'ANC-2024-00001', date: '2024-03-01', dueDate: '2024-03-31', status: 'Paid', subtotal: 2024.79, taxRate: 21, taxAmount: 425.21, total: 2450.00 },
-       { id: 'inv2', number: 'ANC-2024-00002', date: '2024-04-01', dueDate: '2024-04-30', status: 'Sent', subtotal: 2024.79, taxRate: 21, taxAmount: 425.21, total: 2450.00 }
+       { 
+         id: 'inv1', 
+         number: 'ANC-2024-00001', 
+         date: '2024-03-01', 
+         dueDate: '2024-03-31', 
+         status: 'Paid', 
+         subtotal: 2024.79, 
+         taxRate: 21, 
+         taxAmount: 425.21, 
+         total: 2450.00,
+         lineItems: [
+            { id: 'li1', description: 'Full Time Care - February', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
+         ]
+       },
+       { 
+         id: 'inv2', 
+         number: 'ANC-2024-00002', 
+         date: '2024-04-01', 
+         dueDate: '2024-04-30', 
+         status: 'Sent', 
+         subtotal: 2024.79, 
+         taxRate: 21, 
+         taxAmount: 425.21, 
+         total: 2450.00,
+         lineItems: [
+            { id: 'li2', description: 'Full Time Care - March', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
+         ]
+       }
     ]
   },
   {
@@ -193,7 +344,20 @@ export const mockClients: Client[] = [
     ],
     billingType: 'Insurance',
     invoices: [
-       { id: 'inv3', number: 'ANC-2024-00003', date: '2024-03-01', dueDate: '2024-03-31', status: 'Paid', subtotal: 1000.00, taxRate: 21, taxAmount: 210.00, total: 1210.00 }
+       { 
+         id: 'inv3', 
+         number: 'ANC-2024-00003', 
+         date: '2024-03-01', 
+         dueDate: '2024-03-31', 
+         status: 'Paid', 
+         subtotal: 1000.00, 
+         taxRate: 21, 
+         taxAmount: 210.00, 
+         total: 1210.00,
+         lineItems: [
+             { id: 'li3', description: 'Nursing Care - 50 Hours', quantity: 50, unitPrice: 20.00, total: 1000.00 }
+         ]
+       }
     ]
   },
   {
@@ -246,14 +410,43 @@ export const mockClients: Client[] = [
     billingType: 'Private',
     invoices: []
   },
+  {
+      id: 'c4',
+      firstName: 'Elizabeth',
+      lastName: 'Windsor',
+      dob: '1948-04-21',
+      gender: 'Female',
+      nationality: 'British',
+      nie: 'Z55443322',
+      region: 'Costa Almeria',
+      status: 'Active',
+      careLevel: 'Low',
+      address: 'Paseo Maritimo 10',
+      city: 'Mojacar',
+      postalCode: '04638',
+      phone: '+34 600 111 999',
+      primaryCondition: 'Frailty',
+      keyCarerId: 's4',
+      medicalConditions: [],
+      medications: [],
+      allergies: [],
+      dnrStatus: false,
+      emergencyContacts: [],
+      familyAccess: [],
+      recentNotes: [],
+      documents: [],
+      billingType: 'Private',
+      invoices: []
+  }
 ];
 
 export const mockShifts: Shift[] = [
+  // Past Shifts
   {
     id: 'sh1',
     staffId: 's1',
     clientId: 'c1',
-    date: new Date().toISOString().split('T')[0],
+    date: new Date(Date.now() - 86400000).toISOString().split('T')[0], // Yesterday
     startTime: '09:00',
     endTime: '11:00',
     type: 'Visit',
@@ -263,22 +456,84 @@ export const mockShifts: Shift[] = [
     id: 'sh2',
     staffId: 's2',
     clientId: 'c3',
-    date: new Date().toISOString().split('T')[0],
+    date: new Date().toISOString().split('T')[0], // Today
     startTime: '14:00',
     endTime: '15:00',
     type: 'Visit',
     status: 'In Progress',
   },
+  // Upcoming Shifts for Schedule Demo
   {
     id: 'sh3',
     staffId: 's1',
-    clientId: 'c2',
+    clientId: 'c1',
     date: new Date().toISOString().split('T')[0],
-    startTime: '18:00',
-    endTime: '20:00',
+    startTime: '09:00',
+    endTime: '11:00',
     type: 'Visit',
     status: 'Scheduled',
   },
+  {
+    id: 'sh4',
+    staffId: 's2',
+    clientId: 'c2',
+    date: new Date().toISOString().split('T')[0],
+    startTime: '10:00',
+    endTime: '12:00',
+    type: 'Visit',
+    status: 'Scheduled',
+  },
+  {
+      id: 'sh5',
+      staffId: 's3',
+      clientId: 'c1',
+      date: new Date(Date.now() + 86400000).toISOString().split('T')[0], // Tomorrow
+      startTime: '09:00',
+      endTime: '11:00',
+      type: 'Visit',
+      status: 'Scheduled'
+  },
+  // Unassigned Shift for Queue
+  {
+      id: 'sh_ua1',
+      staffId: '', // Unassigned
+      clientId: 'c3',
+      date: new Date(Date.now() + 172800000).toISOString().split('T')[0], // Day after tomorrow
+      startTime: '18:00',
+      endTime: '20:00',
+      type: 'Visit',
+      status: 'Scheduled' // Use scheduled for unassigned in mock
+  }
+];
+
+export const mockAuditLogs: AuditLog[] = [
+    {
+        id: 'log1',
+        date: '2023-10-25 09:15',
+        action: 'Viewed Client Profile',
+        user: 'Elena Rodriguez',
+        category: 'Data Access',
+        details: 'Accessed clinical records for Arthur Thompson',
+        severity: 'Low'
+    },
+    {
+        id: 'log2',
+        date: '2023-10-25 10:30',
+        action: 'Failed Login Attempt',
+        user: 'Unknown IP',
+        category: 'Security',
+        details: 'Multiple failed attempts for admin account',
+        severity: 'High'
+    },
+    {
+        id: 'log3',
+        date: '2023-10-24 14:00',
+        action: 'Modified Care Plan',
+        user: 'Dr. Sarah Connor',
+        category: 'Modification',
+        details: 'Updated medication dosage for Maria Garcia',
+        severity: 'Medium'
+    }
 ];
 
 export const mockKPIs: KPIData = {

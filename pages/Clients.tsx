@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Search, Plus, Filter, MapPin, ChevronRight, User, Save } from 'lucide-react';
 import { mockClients } from '../services/mockData';
@@ -43,6 +44,7 @@ const Clients: React.FC = () => {
       familyAccess: [],
       recentNotes: [],
       documents: [],
+      careTasks: [],
       billingType: 'Private',
       invoices: []
     };

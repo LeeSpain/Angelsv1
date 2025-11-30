@@ -14,7 +14,10 @@
     "@google/genai": "^1.30.0",
     "react-router-dom": "^7.9.6",
     "lucide-react": "^0.555.0",
-    "recharts": "^3.5.1"
+    "recharts": "^3.5.1",
+    "dotenv": "^17.2.3",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Activity } from 'lucide-react';
+import { Activity, AlertCircle } from 'lucide-react';
 import { User } from '../types';
+import { api } from '../services/api';
 
 interface LoginProps {
   onLogin: (user: User) => void;
@@ -10,21 +11,22 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const [email, setEmail] = useState('admin@angelsnursing.es');
   const [password, setPassword] = useState('password');
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      onLogin({
-        id: 'u1',
-        name: 'Dr. Sarah Connor',
-        email: email,
-        role: 'admin',
-        avatarUrl: ''
-      });
+    setError(null);
+
+    try {
+      const response = await api.auth.login(email, password);
+      localStorage.setItem('token', response.token);
+      onLogin(response.user);
+    } catch (err) {
+      setError('Invalid credentials. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   return (
@@ -38,6 +40,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       </div>
 
       <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
+        {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg flex items-center text-red-700 text-sm">
+                <AlertCircle size={16} className="mr-2" /> {error}
+            </div>
+        )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>

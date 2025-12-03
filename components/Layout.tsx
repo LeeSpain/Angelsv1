@@ -11,7 +11,9 @@ import {
   X,
   LogOut,
   Bell,
-  CheckCircle
+  CheckCircle,
+  Files,
+  Bot
 } from 'lucide-react';
 import { User } from '../types';
 import ChatBot from './ChatBot';
@@ -38,7 +40,9 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { name: 'Clients', href: '/clients', icon: Users },
     { name: 'Staff & HR', href: '/staff', icon: Stethoscope },
     { name: 'Schedule', href: '/schedule', icon: CalendarDays },
+    { name: 'Documents', href: '/documents', icon: Files },
     { name: 'Billing', href: '/billing', icon: FileText }, 
+    { name: 'AI Assistant', href: '/ai-assistant', icon: Bot },
     { name: 'Settings', href: '/settings', icon: Settings }, 
   ];
 

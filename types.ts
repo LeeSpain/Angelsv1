@@ -54,11 +54,15 @@ export interface CareNote {
 export interface Document {
   id: string;
   name: string;
-  type: 'PDF' | 'Image';
+  type: 'PDF' | 'Image' | 'Word';
   date: string;
-  category: 'Legal' | 'Medical' | 'Contract' | 'ID' | 'Certification';
+  category: string; // Flexible category
   expiryDate?: string;
   url?: string;
+  // New Fields for Section 3
+  department?: 'Clinical' | 'Admin' | 'Finance' | 'Legal';
+  visibility?: 'Internal' | 'Staff' | 'Family';
+  status?: 'Active' | 'Archived' | 'Pending Review' | 'Expired';
 }
 
 export interface CareTask {
@@ -209,7 +213,10 @@ export interface StaffDocument {
   name: string;
   type: 'PDF' | 'Image';
   date: string;
-  category: 'Contract' | 'ID' | 'Payroll' | 'CV' | 'Medical' | 'Other';
+  category: string;
+  expiryDate?: string;
+  status?: 'Active' | 'Expired' | 'Pending Review';
+  linkedQualificationId?: string;
 }
 
 export interface StaffAvailability {
@@ -250,6 +257,7 @@ export interface Staff {
   nif?: string; // DNI/NIE
   socialSecurityNumber?: string;
   contractType?: 'Full-time' | 'Part-time' | 'Autónomo';
+  hourlyRate?: number; // PAYROLL RATE
   startDate: string;
   address?: string;
   city?: string;
@@ -307,4 +315,53 @@ export interface AuditLog {
   category: string;
   details: string;
   severity: 'Low' | 'Medium' | 'High';
+}
+
+// --- GLOBAL DOCUMENT CENTRE TYPES ---
+
+export interface CentralDocument {
+  id: string;
+  title: string;
+  type: 'PDF' | 'Image' | 'Word' | 'Excel';
+  category: string; 
+  department: 'Admin' | 'Clinical' | 'HR' | 'Finance' | 'Operations';
+  linkedEntityId?: string; 
+  linkedEntityType: 'Staff' | 'Client' | 'Invoice' | 'Company' | 'Policy' | 'None';
+  linkedEntityName?: string;
+  region: Region | 'All';
+  visibility: 'Internal' | 'Staff' | 'Family' | 'Public';
+  status: 'Active' | 'Expiring Soon' | 'Expired' | 'Pending Review' | 'Archived';
+  uploadDate: string;
+  expiryDate?: string;
+  url?: string;
+  version: number;
+  description?: string;
+  language?: string;
+}
+
+// --- AI CONTROL TYPES ---
+
+export interface AITrainingExample {
+  id: string;
+  input: string;
+  output: string;
+  category: 'Medical' | 'Policy' | 'Tone' | 'Billing';
+}
+
+export interface AIAccessControl {
+  clients: boolean; // Can read client data
+  staff: boolean; // Can read staff data
+  finance: boolean; // Can read invoices/expenses
+  policies: boolean; // Can read company policies
+  internet: boolean; // Can use Google Search grounding
+}
+
+export interface AIAuditLog {
+  id: string;
+  timestamp: string;
+  user: string;
+  prompt: string;
+  response: string;
+  tokensUsed: number;
+  model: string;
 }

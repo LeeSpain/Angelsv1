@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Search, Plus, Filter, MapPin, ChevronRight, User, Save } from 'lucide-react';
+import { Search, Plus, Filter, MapPin, ChevronRight, User, Save, Mail, Phone, Clock } from 'lucide-react';
 import { mockClients } from '../services/mockData';
 import { Client } from '../types';
 import ClientProfile from '../components/ClientProfile';
@@ -17,25 +17,31 @@ const Clients: React.FC = () => {
   const [newClient, setNewClient] = useState({
     firstName: '',
     lastName: '',
-    nie: '',
+    email: '',
+    phone: '',
     region: 'Costa del Sol' as const,
-    city: '',
-    status: 'Assessment' as const
+    city: ''
   });
 
   const handleAddClient = (e: React.FormEvent) => {
     e.preventDefault();
     const client: Client = {
       id: `c${Date.now()}`,
-      ...newClient,
-      dob: '1960-01-01', // Default
-      gender: 'Male',
-      nationality: 'Spanish',
-      phone: '',
+      firstName: newClient.firstName,
+      lastName: newClient.lastName,
+      email: newClient.email,
+      phone: newClient.phone,
+      region: newClient.region,
+      city: newClient.city,
+      status: 'Assessment', // Starts in Assessment/Onboarding phase
+      nie: '', 
+      dob: '',
+      gender: 'Female', // Default, updated later
+      nationality: '',
       address: '',
       postalCode: '',
-      careLevel: 'Medium',
-      primaryCondition: 'Under Assessment',
+      careLevel: 'Low',
+      primaryCondition: 'Pending Assessment',
       medicalConditions: [],
       medications: [],
       allergies: [],
@@ -51,15 +57,20 @@ const Clients: React.FC = () => {
     
     setClients([client, ...clients]);
     setIsAddModalOpen(false);
-    setSelectedClient(client);
-    setNewClient({
-        firstName: '',
-        lastName: '',
-        nie: '',
-        region: 'Costa del Sol',
-        city: '',
-        status: 'Assessment'
-    });
+    setSelectedClient(client); // Open profile immediately
+    setNewClient({ firstName: '', lastName: '', email: '', phone: '', region: 'Costa del Sol', city: '' });
+  };
+
+  const handleUpdateClient = (updatedClient: Client) => {
+    setClients(prevClients => prevClients.map(c => c.id === updatedClient.id ? updatedClient : c));
+    setSelectedClient(updatedClient);
+  };
+
+  const handleDeleteClient = (clientId: string) => {
+      if (window.confirm('Are you sure you want to permanently delete this client? This action cannot be undone.')) {
+          setClients(prev => prev.filter(c => c.id !== clientId));
+          setSelectedClient(null);
+      }
   };
 
   const filteredClients = clients.filter(c => {
@@ -70,6 +81,16 @@ const Clients: React.FC = () => {
     const matchesRegion = regionFilter === 'All' || c.region === regionFilter;
     return matchesSearch && matchesRegion;
   });
+
+  // Helper for Status Badge
+  const getStatusColor = (status: string) => {
+      switch(status) {
+          case 'Active': return 'bg-emerald-100 text-emerald-700';
+          case 'Assessment': return 'bg-purple-100 text-purple-700';
+          case 'Hospitalized': return 'bg-red-100 text-red-700';
+          default: return 'bg-slate-100 text-slate-600';
+      }
+  };
 
   return (
     <div className="h-full flex flex-row overflow-hidden -m-4 md:-m-8">
@@ -84,13 +105,13 @@ const Clients: React.FC = () => {
           <div className="flex justify-between items-center mb-4">
              <div>
                 <h2 className="text-xl font-bold text-slate-800">Clients</h2>
-                <p className="text-xs text-slate-400">{filteredClients.length} Active Records</p>
+                <p className="text-xs text-slate-400">{filteredClients.length} Records</p>
              </div>
              <button 
                 onClick={() => setIsAddModalOpen(true)}
-                className="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition-colors"
+                className="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 shadow-sm transition-colors text-xs font-bold flex items-center"
              >
-                <Plus size={20} />
+                <Plus size={16} className="mr-1" /> New Intake
              </button>
           </div>
           <div className="space-y-3">
@@ -135,18 +156,14 @@ const Clients: React.FC = () => {
                     <span className={`font-semibold text-sm ${selectedClient?.id === client.id ? 'text-red-900' : 'text-slate-900'}`}>
                         {client.firstName} {client.lastName}
                     </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${
-                       client.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 
-                       client.status === 'Hospitalized' ? 'bg-red-100 text-red-700' : 
-                       client.status === 'Assessment' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-600'
-                    }`}>
+                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${getStatusColor(client.status)}`}>
                        {client.status}
                     </span>
                  </div>
                  <div className="text-xs text-slate-500 mb-2 truncate font-medium">{client.primaryCondition}</div>
                  <div className="flex items-center text-xs text-slate-400">
                     <MapPin size={12} className="mr-1" />
-                    {client.city}
+                    {client.city || 'Unknown City'}
                  </div>
                  <ChevronRight className={`absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity ${selectedClient?.id === client.id ? 'opacity-100 text-red-400' : ''}`} size={16} />
               </div>
@@ -166,62 +183,90 @@ const Clients: React.FC = () => {
          ${selectedClient ? 'block w-full h-full' : 'hidden md:flex items-center justify-center'}
       `}>
         {selectedClient ? (
-            <ClientProfile client={selectedClient} onClose={() => setSelectedClient(null)} />
+            <ClientProfile 
+              client={selectedClient} 
+              onClose={() => setSelectedClient(null)} 
+              onUpdate={handleUpdateClient}
+              onDelete={handleDeleteClient}
+            />
         ) : (
             <div className="text-center p-8 max-w-md mx-auto">
                 <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm border border-slate-100">
                     <User size={40} className="text-slate-300" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">Select a Client</h3>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">Client Management</h3>
                 <p className="text-slate-400 text-sm">
-                    Choose a client from the list on the left to view their comprehensive profile, clinical records, care plans, and billing history.
+                    Select a client to view their profile or start a new intake by clicking "New Intake".
                 </p>
             </div>
         )}
       </div>
 
-      {/* Add Client Modal */}
+      {/* Add Client Modal (Intake) */}
       <Modal 
         isOpen={isAddModalOpen} 
         onClose={() => setIsAddModalOpen(false)} 
-        title="Add New Client"
+        title="New Client Intake"
       >
-        <form onSubmit={handleAddClient} className="space-y-4">
+        <form onSubmit={handleAddClient} className="space-y-5">
+            <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-xs text-blue-800 flex items-start">
+                 <Clock size={14} className="mr-2 mt-0.5 shrink-0" />
+                 <div>
+                     <strong>Quick Intake:</strong> Enter basic contact details to create a record. You can then send the onboarding questionnaire to auto-fill the rest.
+                 </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">First Name *</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">First Name *</label>
                     <input 
-                        type="text" 
-                        required
+                        type="text" required
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.firstName}
                         onChange={e => setNewClient({...newClient, firstName: e.target.value})}
                     />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Last Name *</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Last Name *</label>
                     <input 
-                        type="text" 
-                        required
+                        type="text" required
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.lastName}
                         onChange={e => setNewClient({...newClient, lastName: e.target.value})}
                     />
                 </div>
             </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">NIE / ID Number *</label>
-                <input 
-                    type="text" 
-                    required
-                    className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
-                    value={newClient.nie}
-                    onChange={e => setNewClient({...newClient, nie: e.target.value})}
-                />
+            
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Email (For Onboarding) *</label>
+                    <div className="relative">
+                        <input 
+                            type="email" required
+                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                            value={newClient.email}
+                            onChange={e => setNewClient({...newClient, email: e.target.value})}
+                        />
+                        <Mail size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    </div>
+                </div>
+                <div>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Phone</label>
+                    <div className="relative">
+                        <input 
+                            type="tel" 
+                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                            value={newClient.phone}
+                            onChange={e => setNewClient({...newClient, phone: e.target.value})}
+                        />
+                        <Phone size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    </div>
+                </div>
             </div>
+
             <div className="grid grid-cols-2 gap-4">
                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Region</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Region</label>
                     <select 
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
                         value={newClient.region}
@@ -233,7 +278,7 @@ const Clients: React.FC = () => {
                     </select>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">City</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">City</label>
                     <input 
                         type="text" 
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
@@ -243,7 +288,7 @@ const Clients: React.FC = () => {
                 </div>
             </div>
             
-            <div className="pt-4 flex justify-end gap-3">
+            <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-2">
                 <button 
                     type="button" 
                     onClick={() => setIsAddModalOpen(false)}
@@ -253,9 +298,9 @@ const Clients: React.FC = () => {
                 </button>
                 <button 
                     type="submit" 
-                    className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
+                    className="px-6 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
                 >
-                    <Save size={16} className="mr-2" /> Create Client
+                    <Save size={16} className="mr-2" /> Create Lead
                 </button>
             </div>
         </form>

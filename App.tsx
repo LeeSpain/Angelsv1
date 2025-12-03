@@ -8,6 +8,8 @@ import Schedule from './pages/Schedule';
 import Login from './pages/Login';
 import Billing from './pages/Billing';
 import Settings from './pages/Settings';
+import Documents from './pages/Documents';
+import AIAssistant from './pages/AIAssistant';
 import { User } from './types';
 
 function App() {
@@ -79,11 +81,35 @@ function App() {
           } 
         />
         <Route 
+          path="/documents" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <Documents />
+              </Layout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          } 
+        />
+        <Route 
           path="/billing" 
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
                 <Billing />
+              </Layout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          } 
+        />
+        <Route 
+          path="/ai-assistant" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <AIAssistant />
               </Layout>
             ) : (
               <Navigate to="/login" replace />

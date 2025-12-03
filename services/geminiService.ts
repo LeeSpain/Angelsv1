@@ -1,7 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import { Client } from "../types";
-
-// This service handles AI-powered features like generating care plan summaries or report analysis.
+import { Client, CentralDocument, Staff, Document } from "../types";
 
 export class GeminiService {
   private ai: GoogleGenAI | null = null;
@@ -153,6 +151,164 @@ export class GeminiService {
       } catch (e) {
           console.error("TTS Error:", e);
           return null;
+      }
+  }
+
+  // --- Feature: Document Analysis ---
+  // Model: gemini-2.5-flash
+  async analyzeDocument(doc: CentralDocument): Promise<string> {
+      if (!this.ai) return "AI Analysis Unavailable.";
+      try {
+          const prompt = `
+            You are a Compliance Assistant. Analyze the following document metadata and provide a structured summary.
+
+            **Document Metadata:**
+            - Title: ${doc.title}
+            - Category: ${doc.category}
+            - Department: ${doc.department}
+            - Linked Entity: ${doc.linkedEntityName} (${doc.linkedEntityType})
+            - Expiry Date: ${doc.expiryDate || 'None'}
+            - Current Status: ${doc.status}
+            - Description: ${doc.description || 'None'}
+
+            **Output Instructions:**
+            Provide a response in the following structured format (Markdown):
+            
+            **1. Overview:**
+            [A 1-sentence summary of what this document is.]
+
+            **2. Key Entities:**
+            - [List the primary staff/client linked to this]
+            
+            **3. Compliance Status:**
+            - Status: [Active/Expired/Expiring Soon]
+            - Risk Level: [Low/Medium/High based on expiry]
+            - Action: [Recommended action if any]
+          `;
+           const response = await this.ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: prompt,
+          });
+          return response.text || "No analysis generated.";
+      } catch (e) {
+          console.error("Doc Analysis Error:", e);
+          return "Analysis failed.";
+      }
+  }
+
+  // --- Feature: Global Compliance Check ---
+  // Model: gemini-2.5-flash
+  async checkGlobalCompliance(docs: CentralDocument[]): Promise<string> {
+       if (!this.ai) return "Compliance Check Unavailable.";
+       try {
+           const docSummary = docs.map(d => `- ${d.title} (${d.status}, Exp: ${d.expiryDate || '-'})`).join('\n');
+           const prompt = `
+             You are a compliance officer for a nursing agency in Spain. Review this list of documents:
+             ${docSummary}
+             
+             Identify:
+             1. Any critical documents that seem missing (e.g. GDPR, Insurance, Medical Licenses).
+             2. Risks related to expiring documents.
+             3. General compliance status summary.
+           `;
+           const response = await this.ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: prompt,
+          });
+          return response.text || "No compliance report generated.";
+       } catch (e) {
+           console.error("Compliance Error:", e);
+           return "Compliance check failed.";
+       }
+  }
+
+  // --- Feature: Staff HR Audit ---
+  // Model: gemini-2.5-flash
+  async analyzeStaffCompliance(staff: Staff, missingItems: string[], expiringItems: string[]): Promise<string> {
+      if (!this.ai) return "AI Audit: Staff is missing " + missingItems.length + " mandatory documents and " + expiringItems.length + " documents are expiring.";
+
+      try {
+          const docSummary = staff.documents.map(d => `${d.category} (${d.date})`).join(', ');
+          const prompt = `
+            Role: HR Compliance Auditor.
+            Subject: ${staff.firstName} ${staff.lastName} (${staff.role})
+            
+            Current Documents: ${docSummary || 'None'}
+            Missing Mandatory Items: ${missingItems.join(', ')}
+            Expiring Items: ${expiringItems.join(', ')}
+            
+            Task: Write a short, professional compliance summary (max 3 sentences). 
+            Highlight the most critical missing item or expiry risk first.
+            If fully compliant, say so.
+          `;
+
+          const response = await this.ai.models.generateContent({
+              model: 'gemini-2.5-flash',
+              contents: prompt,
+          });
+          return response.text || "Audit complete.";
+      } catch (e) {
+          return "Unable to perform AI Audit.";
+      }
+  }
+
+  // --- Feature: Generate Service Agreement (Draft) ---
+  async generateServiceAgreement(client: Client): Promise<string> {
+      if (!this.ai) return "Mock Agreement: This service agreement outlines care for " + client.firstName + ".";
+
+      try {
+          const prompt = `
+            Act as a legal assistant for a nursing agency in Spain.
+            Generate a draft Service Agreement for the following client:
+            
+            Client: ${client.firstName} ${client.lastName}
+            Address: ${client.address}
+            Care Level: ${client.careLevel}
+            Payment Type: ${client.billingType}
+            
+            Include:
+            1. Parties involved.
+            2. Scope of services (based on Care Level).
+            3. Fees and Billing (placeholder for rates).
+            4. Data Protection Clause (GDPR).
+            5. Termination Clause (30 days notice).
+            
+            Format as Markdown suitable for a legal document draft.
+          `;
+
+          const response = await this.ai.models.generateContent({
+              model: 'gemini-2.5-flash',
+              contents: prompt,
+          });
+          return response.text || "Draft generation failed.";
+      } catch (e) {
+          return "Error generating agreement.";
+      }
+  }
+
+  // --- Feature: Explain Hospital Letter ---
+  async explainHospitalLetter(text: string): Promise<string> {
+      if (!this.ai) return "Summary: Patient discharged. Medication changes noted.";
+
+      try {
+          const prompt = `
+            Translate this medical discharge summary into plain English for the patient's family.
+            Identify:
+            1. What happened?
+            2. What treatment was given?
+            3. What do they need to do now? (Medication changes, follow-up).
+            
+            Input Text:
+            "${text}"
+          `;
+
+          const response = await this.ai.models.generateContent({
+              model: 'gemini-2.5-flash',
+              contents: prompt,
+          });
+          return response.text || "Explanation generation failed.";
+      } catch (e) {
+          return "Error explaining letter.";
       }
   }
 }

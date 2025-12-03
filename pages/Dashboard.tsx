@@ -3,7 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { 
   Users, UserCheck, Calendar, AlertTriangle, MapPin, 
   TrendingUp, Activity, BarChart3, PieChart, ArrowRight,
-  Briefcase, HeartPulse
+  Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -12,9 +12,11 @@ import {
 import StatCard from '../components/StatCard';
 import { mockClients, mockStaff, mockShifts } from '../services/mockData';
 import { Region } from '../types';
+import Modal from '../components/Modal';
 
 const Dashboard: React.FC = () => {
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
+  const [isQuickRosterOpen, setIsQuickRosterOpen] = useState(false);
 
   // --- DATA PROCESSING ---
 
@@ -54,7 +56,43 @@ const Dashboard: React.FC = () => {
     return { activeClients, activeStaff, upcomingShifts, incidents, staffClientRatio };
   }, [filteredClients, filteredStaff, filteredShifts]);
 
-  // 3. Chart Data: Visit Volume (Mock Trend)
+  // 3. Document Compliance Logic (New Feature)
+  const complianceStats = useMemo(() => {
+      const today = new Date();
+      const warningDate = new Date();
+      warningDate.setDate(today.getDate() + 30); // 30 days lookahead
+
+      let staffExpiring = 0;
+      let clientExpiring = 0;
+
+      filteredStaff.forEach(s => {
+          s.documents.forEach(d => {
+              if (d.expiryDate) {
+                  const exp = new Date(d.expiryDate);
+                  if (exp < warningDate && exp >= today) staffExpiring++;
+              }
+          });
+          s.qualifications.forEach(q => {
+              if (q.expiryDate) {
+                  const exp = new Date(q.expiryDate);
+                  if (exp < warningDate && exp >= today) staffExpiring++;
+              }
+          });
+      });
+
+      filteredClients.forEach(c => {
+          c.documents.forEach(d => {
+              if (d.expiryDate) {
+                  const exp = new Date(d.expiryDate);
+                  if (exp < warningDate && exp >= today) clientExpiring++;
+              }
+          });
+      });
+
+      return { staffExpiring, clientExpiring, total: staffExpiring + clientExpiring };
+  }, [filteredStaff, filteredClients]);
+
+  // 4. Chart Data: Visit Volume (Mock Trend)
   const volumeData = useMemo(() => {
     const base = selectedRegion === 'All' ? 50 : 15;
     return [
@@ -66,17 +104,6 @@ const Dashboard: React.FC = () => {
       { name: 'Sat', visits: base - Math.floor(Math.random() * 5) },
       { name: 'Sun', visits: base - Math.floor(Math.random() * 8) },
     ];
-  }, [selectedRegion]);
-
-  // 4. Regional Comparison Data (Only for All view)
-  const regionalComparisonData = useMemo(() => {
-    if (selectedRegion !== 'All') return [];
-    const regions: Region[] = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria'];
-    return regions.map(r => ({
-      name: r.replace('Costa ', ''),
-      clients: mockClients.filter(c => c.region === r && c.status === 'Active').length,
-      staff: mockStaff.filter(s => s.region === r && s.status === 'Active').length,
-    }));
   }, [selectedRegion]);
 
   // 5. Care Level Distribution
@@ -104,6 +131,14 @@ const Dashboard: React.FC = () => {
         </div>
         
         <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setIsQuickRosterOpen(true)}
+            className="flex items-center bg-white border border-slate-300 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-slate-50 hover:border-slate-400 transition-all"
+          >
+            <CalendarClock size={18} className="mr-2 text-purple-600" />
+            Quick Roster
+          </button>
+
           <div className="relative">
             <select 
               value={selectedRegion}
@@ -264,7 +299,7 @@ const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Operational Feed */}
+      {/* Operational Feed & Compliance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
               <h3 className="font-bold text-slate-800 mb-4 flex items-center">
@@ -299,6 +334,23 @@ const Dashboard: React.FC = () => {
                   <AlertTriangle size={18} className="mr-2 text-orange-500" /> Pending Actions
               </h3>
               <div className="space-y-3">
+                  {/* Global Document Compliance Alert */}
+                  {complianceStats.total > 0 && (
+                      <div className="flex items-center justify-between p-3 bg-red-50 border border-red-100 rounded-lg animate-pulse">
+                          <div className="flex items-center">
+                              <FileText size={16} className="text-red-600 mr-2" />
+                              <span className="text-sm font-medium text-red-900">
+                                  {complianceStats.total} Documents Expiring Soon
+                              </span>
+                          </div>
+                          <div className="text-xs text-red-700 font-medium">
+                              {complianceStats.staffExpiring > 0 && <span>{complianceStats.staffExpiring} Staff</span>}
+                              {complianceStats.staffExpiring > 0 && complianceStats.clientExpiring > 0 && <span> • </span>}
+                              {complianceStats.clientExpiring > 0 && <span>{complianceStats.clientExpiring} Clients</span>}
+                          </div>
+                      </div>
+                  )}
+
                   {filteredClients.filter(c => c.status === 'Assessment').map(client => (
                       <div key={client.id} className="flex items-center justify-between p-3 bg-orange-50 border border-orange-100 rounded-lg">
                           <div className="flex items-center">
@@ -310,18 +362,22 @@ const Dashboard: React.FC = () => {
                           </button>
                       </div>
                   ))}
-                  {filteredStaff.filter(s => s.complianceStatus !== 'Compliant').slice(0, 3).map(staff => (
-                      <div key={staff.id} className="flex items-center justify-between p-3 bg-red-50 border border-red-100 rounded-lg">
+                  
+                  {filteredStaff.filter(s => s.complianceStatus !== 'Compliant').slice(0, 2).map(staff => (
+                      <div key={staff.id} className="flex items-center justify-between p-3 bg-amber-50 border border-amber-100 rounded-lg">
                           <div className="flex items-center">
-                              <AlertTriangle size={16} className="text-red-600 mr-2" />
-                              <span className="text-sm font-medium text-red-900">Compliance: {staff.firstName} {staff.lastName}</span>
+                              <AlertTriangle size={16} className="text-amber-600 mr-2" />
+                              <span className="text-sm font-medium text-amber-900">HR Review: {staff.firstName} {staff.lastName}</span>
                           </div>
-                          <button className="text-xs bg-white border border-red-200 text-red-700 px-2 py-1 rounded font-medium hover:bg-red-100">
+                          <button className="text-xs bg-white border border-amber-200 text-amber-700 px-2 py-1 rounded font-medium hover:bg-amber-100">
                               Review
                           </button>
                       </div>
                   ))}
-                  {filteredClients.filter(c => c.status === 'Assessment').length === 0 && filteredStaff.filter(s => s.complianceStatus !== 'Compliant').length === 0 && (
+
+                  {filteredClients.filter(c => c.status === 'Assessment').length === 0 && 
+                   filteredStaff.filter(s => s.complianceStatus !== 'Compliant').length === 0 && 
+                   complianceStats.total === 0 && (
                       <div className="flex flex-col items-center justify-center py-8 text-slate-400">
                           <UserCheck size={32} className="mb-2 opacity-50" />
                           <p className="text-sm">All clear! No pending actions.</p>
@@ -330,6 +386,98 @@ const Dashboard: React.FC = () => {
               </div>
           </div>
       </div>
+
+      {/* QUICK 3-DAY ROSTER MODAL */}
+      <Modal isOpen={isQuickRosterOpen} onClose={() => setIsQuickRosterOpen(false)} title="3-Day Operations Glance" size="xl">
+          {(() => {
+              const today = new Date('2025-11-30'); // Using the demo date, or new Date() in production
+              const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+              const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+
+              const days = [
+                  { label: 'Yesterday', dateObj: yesterday, dateStr: yesterday.toISOString().split('T')[0], isPast: true },
+                  { label: 'Today', dateObj: today, dateStr: today.toISOString().split('T')[0], isToday: true },
+                  { label: 'Tomorrow', dateObj: tomorrow, dateStr: tomorrow.toISOString().split('T')[0], isFuture: true },
+              ];
+
+              return (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 h-[600px]">
+                      {days.map((day, idx) => {
+                          const dayShifts = filteredShifts
+                              .filter(s => s.date === day.dateStr)
+                              .sort((a, b) => a.startTime.localeCompare(b.startTime));
+                          
+                          const unassignedCount = dayShifts.filter(s => !s.staffId).length;
+
+                          return (
+                              <div key={idx} className={`flex flex-col h-full rounded-xl border overflow-hidden ${
+                                  day.isToday ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-slate-50/30'
+                              }`}>
+                                  {/* Column Header */}
+                                  <div className={`p-3 border-b ${day.isToday ? 'border-blue-200 bg-blue-100/50' : 'border-slate-200 bg-slate-100'} flex justify-between items-center`}>
+                                      <div>
+                                          <h4 className={`font-bold text-sm ${day.isToday ? 'text-blue-800' : 'text-slate-700'}`}>{day.label}</h4>
+                                          <p className="text-xs text-slate-500">{day.dateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+                                      </div>
+                                      <div className="text-[10px] font-bold bg-white/80 px-2 py-1 rounded text-slate-600 border border-slate-200">
+                                          {dayShifts.length} Shifts {unassignedCount > 0 && <span className="text-amber-600">• {unassignedCount} Open</span>}
+                                      </div>
+                                  </div>
+
+                                  {/* Shift List */}
+                                  <div className="p-2 flex-1 overflow-y-auto space-y-2 custom-scrollbar">
+                                      {dayShifts.map(shift => {
+                                          const client = mockClients.find(c => c.id === shift.clientId);
+                                          const staff = mockStaff.find(s => s.id === shift.staffId);
+                                          const isUnassigned = !shift.staffId;
+
+                                          return (
+                                              <div key={shift.id} className={`p-2.5 rounded-lg border text-xs transition-shadow hover:shadow-md ${
+                                                  isUnassigned ? 'bg-amber-50 border-amber-300 border-dashed' : 'bg-white border-slate-200 shadow-sm'
+                                              }`}>
+                                                  <div className="flex justify-between items-center mb-1.5">
+                                                      <div className="flex items-center text-slate-700 font-bold">
+                                                          <Clock size={10} className="mr-1" />
+                                                          {shift.startTime} - {shift.endTime}
+                                                      </div>
+                                                      {isUnassigned ? (
+                                                          <AlertCircle size={12} className="text-amber-600" />
+                                                      ) : (
+                                                          <span className="text-[9px] uppercase text-slate-400 font-bold">{shift.type === 'Visit' ? 'VIS' : 'LIVE'}</span>
+                                                      )}
+                                                  </div>
+                                                  
+                                                  <div className="font-medium text-slate-900 mb-1 truncate" title={`${client?.firstName} ${client?.lastName}`}>
+                                                      {client?.firstName} {client?.lastName}
+                                                  </div>
+                                                  
+                                                  <div className={`flex items-center truncate pt-1.5 border-t border-slate-100 ${isUnassigned ? 'text-amber-700 font-bold' : 'text-slate-500'}`}>
+                                                      {isUnassigned ? (
+                                                          <>UNASSIGNED</>
+                                                      ) : (
+                                                          <>
+                                                              <User size={10} className="mr-1" />
+                                                              {staff?.firstName} {staff?.lastName}
+                                                          </>
+                                                      )}
+                                                  </div>
+                                              </div>
+                                          );
+                                      })}
+                                      {dayShifts.length === 0 && (
+                                          <div className="h-full flex flex-col items-center justify-center text-slate-400 italic opacity-60">
+                                              <Calendar size={24} className="mb-2" />
+                                              No shifts
+                                          </div>
+                                      )}
+                                  </div>
+                              </div>
+                          );
+                      })}
+                  </div>
+              );
+          })()}
+      </Modal>
     </div>
   );
 };

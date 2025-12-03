@@ -1,5 +1,4 @@
-
-import { Client, Staff, Shift, KPIData, AuditLog, Expense } from '../types';
+import { Client, Staff, Shift, KPIData, AuditLog, Expense, CentralDocument } from '../types';
 
 export const mockExpenses: Expense[] = [
     // Payroll: High amount, No VAT, High Social Security, IRPF retention (Modelo 111)
@@ -145,8 +144,8 @@ export const mockStaff: Staff[] = [
     ],
     leaveRequests: [],
     documents: [
-        { id: 'sd1', name: 'Employment_Contract_2020.pdf', type: 'PDF', date: '2020-05-15', category: 'Contract' },
-        { id: 'sd2', name: 'DNI_Scan.jpg', type: 'Image', date: '2020-05-10', category: 'ID' }
+        { id: 'sd1', name: 'Employment_Contract_2020.pdf', type: 'PDF', date: '2020-05-15', category: 'Contract', status: 'Active' },
+        { id: 'sd2', name: 'DNI_Scan.jpg', type: 'Image', date: '2020-05-10', category: 'ID', status: 'Active' }
     ],
     availability: [
         { day: 'Monday', shifts: ['Morning', 'Afternoon'] },
@@ -211,9 +210,9 @@ export const mockStaff: Staff[] = [
       { id: 'l1', type: 'Annual', startDate: '2023-12-20', endDate: '2023-12-27', status: 'Approved' }
     ],
     documents: [
-        { id: 'sd3', name: 'Passport_Scan.jpg', type: 'Image', date: '2022-01-15', category: 'ID' },
-        { id: 'sd4', name: 'CV_2022.pdf', type: 'PDF', date: '2022-01-20', category: 'CV' },
-        { id: 'sd5', name: 'Contract_PartTime.pdf', type: 'PDF', date: '2022-02-01', category: 'Contract' }
+        { id: 'sd3', name: 'Passport_Scan.jpg', type: 'Image', date: '2022-01-15', category: 'ID', status: 'Active' },
+        { id: 'sd4', name: 'CV_2022.pdf', type: 'PDF', date: '2022-01-20', category: 'CV', status: 'Active' },
+        { id: 'sd5', name: 'Contract_PartTime.pdf', type: 'PDF', date: '2022-02-01', category: 'Contract', status: 'Active' }
     ],
     availability: [
         { day: 'Monday', shifts: ['Morning', 'Evening'] },
@@ -265,8 +264,8 @@ export const mockStaff: Staff[] = [
       { id: 'l2', type: 'Sick', startDate: '2023-10-20', endDate: '2023-10-25', status: 'Approved', reason: 'Flu' }
     ],
     documents: [
-        { id: 'sd5', name: 'Employment_Contract.pdf', type: 'PDF', date: '2021-11-10', category: 'Contract' },
-        { id: 'sd6', name: 'NIE_Doc.jpg', type: 'Image', date: '2021-11-05', category: 'ID' }
+        { id: 'sd5', name: 'Employment_Contract.pdf', type: 'PDF', date: '2021-11-10', category: 'Contract', status: 'Active' },
+        { id: 'sd6', name: 'NIE_Doc.jpg', type: 'Image', date: '2021-11-05', category: 'ID', status: 'Active' }
     ],
     availability: [
         { day: 'Monday', shifts: ['Morning', 'Afternoon'] },
@@ -647,4 +646,161 @@ export const mockKPIs: KPIData = {
   activeStaff: 38,
   upcomingShifts: 24,
   pendingIncidents: 2,
+};
+
+// 🇪🇸 SPAIN COMPLIANT COMPANY DOCUMENTS
+export const mockCompanyDocs: CentralDocument[] = [
+    // 1. Legal & Registration
+    {
+        id: 'co_leg_1', title: 'Certificado de Registro NIF/CIF', type: 'PDF', category: 'Legal',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2020-01-15', version: 1, language: 'Spanish', description: 'Tax Identification Number Registration'
+    },
+    {
+        id: 'co_leg_2', title: 'Escritura de Constitución', type: 'PDF', category: 'Legal',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2020-01-10', version: 1, language: 'Spanish', description: 'Deed of Incorporation'
+    },
+    {
+        id: 'co_leg_3', title: 'Certificado Digital (FNMT)', type: 'PDF', category: 'Legal',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Expiring Soon', uploadDate: '2022-05-20', expiryDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], version: 1, language: 'Spanish'
+    },
+
+    // 2. Insurance
+    {
+        id: 'co_ins_1', title: 'Seguro de Responsabilidad Civil Profesional', type: 'PDF', category: 'Insurance',
+        department: 'Finance', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2024-01-01', expiryDate: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], version: 4, language: 'Spanish', description: 'Professional Liability Insurance (Healthcare)'
+    },
+    {
+        id: 'co_ins_2', title: 'Seguro de Accidentes de Trabajo (Convenio)', type: 'PDF', category: 'Insurance',
+        department: 'HR', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2024-01-01', version: 2, language: 'Spanish'
+    },
+
+    // 3. Data Protection (GDPR / LOPDGDD)
+    {
+        id: 'co_gdpr_1', title: 'Registro de Actividades de Tratamiento (RAT)', type: 'PDF', category: 'Data Protection',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2023-06-01', version: 3, language: 'Spanish', description: 'GDPR Article 30 Record of Processing Activities'
+    },
+    {
+        id: 'co_gdpr_2', title: 'Política de Privacidad (Empleados)', type: 'PDF', category: 'Data Protection',
+        department: 'HR', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Staff', status: 'Active', uploadDate: '2023-05-15', version: 2, language: 'Spanish'
+    },
+    {
+        id: 'co_gdpr_3', title: 'Designación Delegado Protección Datos (DPO)', type: 'PDF', category: 'Data Protection',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2023-01-10', version: 1, language: 'Spanish'
+    },
+
+    // 4. Health & Safety (PRL)
+    {
+        id: 'co_prl_1', title: 'Plan de Prevención de Riesgos Laborales', type: 'PDF', category: 'Health & Safety',
+        department: 'HR', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Staff', status: 'Active', uploadDate: '2023-09-01', version: 2, language: 'Spanish', description: 'Occupational Risk Prevention Plan'
+    },
+    {
+        id: 'co_prl_2', title: 'Evaluación de Riesgos (Domicilios)', type: 'PDF', category: 'Health & Safety',
+        department: 'Operations', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Staff', status: 'Active', uploadDate: '2023-09-10', version: 1, language: 'Spanish', description: 'Risk Assessment for Home Visits'
+    },
+    {
+        id: 'co_prl_3', title: 'Protocolo de Actuación ante Agresiones', type: 'PDF', category: 'Health & Safety',
+        department: 'Operations', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Staff', status: 'Active', uploadDate: '2022-11-05', version: 1, language: 'Spanish'
+    },
+
+    // 5. Governance & Quality
+    {
+        id: 'co_gov_1', title: 'Manual de Buenas Prácticas Asistenciales', type: 'PDF', category: 'Governance',
+        department: 'Clinical', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Staff', status: 'Active', uploadDate: '2023-02-01', version: 3, language: 'Spanish', description: 'Good Practice Guide for Care Staff'
+    },
+    {
+        id: 'co_gov_2', title: 'Hoja de Reclamaciones (Junta de Andalucía)', type: 'PDF', category: 'Governance',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'Costa del Sol', visibility: 'Public', status: 'Active', uploadDate: '2022-01-01', version: 1, language: 'Spanish'
+    },
+
+    // 6. Contracts
+    {
+        id: 'co_con_1', title: 'Contrato de Arrendamiento (Oficina Marbella)', type: 'PDF', category: 'Contract',
+        department: 'Admin', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'Costa del Sol', visibility: 'Internal', status: 'Active', uploadDate: '2021-06-01', version: 1, language: 'Spanish'
+    },
+    {
+        id: 'co_con_2', title: 'Contrato Servicios Gestoría Fiscal', type: 'PDF', category: 'Contract',
+        department: 'Finance', linkedEntityType: 'Company', linkedEntityName: 'Angels Nursing Care S.L.',
+        region: 'All', visibility: 'Internal', status: 'Active', uploadDate: '2020-02-15', version: 1, language: 'Spanish'
+    }
+];
+
+export const getMockCentralDocuments = (): CentralDocument[] => {
+    const docs: CentralDocument[] = [...mockCompanyDocs];
+
+    // Add Staff Docs
+    mockStaff.forEach(s => {
+        s.documents.forEach(d => {
+            docs.push({
+                id: d.id,
+                title: d.name,
+                type: d.type,
+                category: d.category,
+                department: 'HR',
+                linkedEntityId: s.id,
+                linkedEntityType: 'Staff',
+                linkedEntityName: `${s.firstName} ${s.lastName}`,
+                region: s.region,
+                visibility: 'Internal',
+                status: 'Active', // Default
+                uploadDate: d.date,
+                version: 1
+            });
+        });
+        // Convert qualifications to documents if url exists (optional, keeping separate for now or merge)
+    });
+
+    // Add Client Docs
+    mockClients.forEach(c => {
+        c.documents.forEach(d => {
+             docs.push({
+                id: d.id,
+                title: d.name,
+                type: d.type,
+                category: d.category,
+                department: d.category === 'Medical' ? 'Clinical' : 'Admin',
+                linkedEntityId: c.id,
+                linkedEntityType: 'Client',
+                linkedEntityName: `${c.firstName} ${c.lastName}`,
+                region: c.region,
+                visibility: 'Staff',
+                status: 'Active', // Default
+                uploadDate: d.date,
+                version: 1
+            });
+        });
+        // Add Invoices as docs
+        c.invoices.forEach(inv => {
+             docs.push({
+                id: `doc_${inv.id}`,
+                title: `Invoice #${inv.number}`,
+                type: 'PDF',
+                category: 'Invoice',
+                department: 'Finance',
+                linkedEntityId: c.id,
+                linkedEntityType: 'Client',
+                linkedEntityName: `${c.firstName} ${c.lastName}`,
+                region: c.region,
+                visibility: 'Family',
+                status: inv.status === 'Paid' ? 'Active' : 'Pending Review',
+                uploadDate: inv.date,
+                version: 1
+            });
+        });
+    });
+
+    return docs;
 };

@@ -1,0 +1,514 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+    Bot, BrainCircuit, Database, Shield, Save, 
+    MessageSquare, Activity, Terminal, Plus, Trash2, 
+    RefreshCw, Zap, Search, CheckCircle, AlertCircle,
+    FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload
+} from 'lucide-react';
+import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
+
+// --- MOCK DATA FOR AI PAGE ---
+const MOCK_AUDIT_LOGS: AIAuditLog[] = [
+    { id: 'log_1', timestamp: '2023-10-27 10:30:00', user: 'Dr. Sarah Connor', prompt: 'Summarize care plan for Arthur T.', response: 'Generated summary...', tokensUsed: 450, model: 'gemini-2.5-flash' },
+    { id: 'log_2', timestamp: '2023-10-27 10:45:22', user: 'James Rodriguez', prompt: 'Draft contract for new carer', response: 'Draft created...', tokensUsed: 1200, model: 'gemini-2.5-flash' },
+    { id: 'log_3', timestamp: '2023-10-27 11:10:05', user: 'System', prompt: 'Check compliance for Elena R.', response: 'Compliance check...', tokensUsed: 300, model: 'gemini-2.5-flash' },
+];
+
+const MOCK_TRAINING: AITrainingExample[] = [
+    { id: 't1', category: 'Tone', input: 'Staff is late for shift', output: 'Draft a polite but firm message reminding them of the attendance policy.' },
+    { id: 't2', category: 'Medical', input: 'Client has high BP (180/100)', output: 'Flag as RED alert. Advise immediate GP contact. Do not administer medication without confirmation.' },
+];
+
+const AIAssistant: React.FC = () => {
+    const [activeTab, setActiveTab] = useState<'overview' | 'instructions' | 'knowledge' | 'training' | 'logs'>('overview');
+    const [isSaved, setIsSaved] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // --- STATE ---
+    const [aiName, setAiName] = useState(() => localStorage.getItem('aiName') || 'Daisy');
+    const [aiAvatar, setAiAvatar] = useState(() => localStorage.getItem('aiAvatar') || `https://api.dicebear.com/7.x/bottts/svg?seed=Daisy&backgroundColor=ffdfbf`);
+    
+    const [systemPrompt, setSystemPrompt] = useState(
+`You are "${aiName}", a highly capable AI for a nursing agency in Spain.
+Your core responsibilities are:
+1. Clinical Safety: Never give medical advice that contradicts a doctor's orders.
+2. Compliance: Ensure all actions respect GDPR and Spanish Data Protection laws.
+3. Tone: Professional, empathetic, and clear.
+4. Context: You have access to client records, staff rosters, and financial data. Use this to answer context-aware questions.`
+    );
+
+    const [accessControl, setAccessControl] = useState<AIAccessControl>({
+        clients: true,
+        staff: true,
+        finance: false,
+        policies: true,
+        internet: true
+    });
+
+    const [trainingExamples, setTrainingExamples] = useState<AITrainingExample[]>(MOCK_TRAINING);
+    const [newExample, setNewExample] = useState<Partial<AITrainingExample>>({ category: 'Tone', input: '', output: '' });
+
+    // --- ACTIONS ---
+    const handleSave = () => {
+        localStorage.setItem('aiName', aiName);
+        localStorage.setItem('aiAvatar', aiAvatar);
+        
+        // Dispatch event so ChatBot updates immediately
+        window.dispatchEvent(new Event('ai-settings-changed'));
+
+        setIsSaved(true);
+        setTimeout(() => setIsSaved(false), 2000);
+    };
+
+    const handleResetAvatar = () => {
+        setAiAvatar(`https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`);
+        setUploadError(null);
+    };
+
+    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setUploadError(null);
+        const file = e.target.files?.[0];
+        
+        if (file) {
+            // Limit size to 4MB to prevent localStorage quota issues (browser limit is usually 5MB total)
+            if (file.size > 4 * 1024 * 1024) {
+                setUploadError("File is too large (Max 4MB). Please choose a smaller image.");
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                setUploadError("Invalid file type. Please upload an image (JPG, PNG, GIF).");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                if (typeof reader.result === 'string') {
+                    setAiAvatar(reader.result);
+                }
+            };
+            reader.onerror = () => {
+                setUploadError("Failed to read file. Please try again.");
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleAddExample = () => {
+        if (!newExample.input || !newExample.output) return;
+        setTrainingExamples([...trainingExamples, { 
+            id: `t${Date.now()}`, 
+            category: newExample.category as any, 
+            input: newExample.input!, 
+            output: newExample.output! 
+        }]);
+        setNewExample({ category: 'Tone', input: '', output: '' });
+    };
+
+    const handleDeleteExample = (id: string) => {
+        setTrainingExamples(trainingExamples.filter(t => t.id !== id));
+    };
+
+    return (
+        <div className="flex flex-col h-full space-y-6">
+            
+            {/* HEADER */}
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800 flex items-center">
+                        <Bot className="mr-3 text-purple-600" size={28} /> AI Control Center
+                    </h1>
+                    <p className="text-slate-500 text-sm mt-1">
+                        Manage the brain of your platform. Configure behavior, data access, and training.
+                    </p>
+                </div>
+                <div className="flex gap-3">
+                    <div className="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center border border-green-200">
+                        <Activity size={12} className="mr-1.5" /> System Online
+                    </div>
+                    <div className="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center border border-blue-200">
+                        <Zap size={12} className="mr-1.5" /> gemini-2.5-flash
+                    </div>
+                </div>
+            </div>
+
+            {/* MAIN CONTENT */}
+            <div className="flex flex-col lg:flex-row gap-6 h-full overflow-hidden">
+                
+                {/* Sidebar Navigation for AI Settings */}
+                <div className="w-full lg:w-64 shrink-0 space-y-2">
+                    {[
+                        { id: 'overview', label: 'Overview & Stats', icon: Activity },
+                        { id: 'instructions', label: 'Instructions & Identity', icon: Terminal },
+                        { id: 'knowledge', label: 'Knowledge Access', icon: Database },
+                        { id: 'training', label: 'Fine-tuning', icon: BrainCircuit },
+                        { id: 'logs', label: 'Audit Logs', icon: MessageSquare },
+                    ].map(tab => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id as any)}
+                            className={`w-full flex items-center p-3 rounded-lg text-left transition-all ${
+                                activeTab === tab.id 
+                                ? 'bg-purple-600 text-white shadow-md' 
+                                : 'bg-white text-slate-600 hover:bg-slate-50 border border-slate-200'
+                            }`}
+                        >
+                            <tab.icon size={18} className="mr-3" />
+                            <span className="font-medium text-sm">{tab.label}</span>
+                        </button>
+                    ))}
+
+                    <div className="mt-6 p-4 bg-slate-900 rounded-xl text-white">
+                        <h4 className="font-bold text-sm mb-2">Token Usage</h4>
+                        <div className="flex justify-between text-xs mb-1 text-slate-400">
+                            <span>Used this month</span>
+                            <span>1.2M / 5M</span>
+                        </div>
+                        <div className="w-full bg-slate-700 rounded-full h-1.5 mb-4">
+                            <div className="bg-purple-500 h-1.5 rounded-full" style={{ width: '24%' }}></div>
+                        </div>
+                        <div className="text-xs text-slate-400">Est. Cost: €4.50</div>
+                    </div>
+                </div>
+
+                {/* Content Panel */}
+                <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-y-auto">
+                    
+                    {/* TAB: OVERVIEW */}
+                    {activeTab === 'overview' && (
+                        <div className="p-8 animate-in fade-in">
+                            <h2 className="text-lg font-bold text-slate-800 mb-6">AI Health & Status</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div className="p-6 bg-purple-50 rounded-xl border border-purple-100">
+                                    <div className="text-purple-600 mb-2"><MessageSquare size={24} /></div>
+                                    <div className="text-2xl font-bold text-slate-800">1,420</div>
+                                    <div className="text-xs text-slate-500">Queries processed (30d)</div>
+                                </div>
+                                <div className="p-6 bg-blue-50 rounded-xl border border-blue-100">
+                                    <div className="text-blue-600 mb-2"><Zap size={24} /></div>
+                                    <div className="text-2xl font-bold text-slate-800">0.8s</div>
+                                    <div className="text-xs text-slate-500">Avg. Response Time</div>
+                                </div>
+                                <div className="p-6 bg-emerald-50 rounded-xl border border-emerald-100">
+                                    <div className="text-emerald-600 mb-2"><CheckCircle size={24} /></div>
+                                    <div className="text-2xl font-bold text-slate-800">98.5%</div>
+                                    <div className="text-xs text-slate-500">Success Rate</div>
+                                </div>
+                            </div>
+
+                            <h3 className="font-bold text-slate-800 mb-4">Recent System Alerts</h3>
+                            <div className="space-y-3">
+                                <div className="flex items-start p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                    <CheckCircle size={16} className="text-emerald-500 mr-3 mt-0.5" />
+                                    <div>
+                                        <div className="text-sm font-medium text-slate-800">Model Updated</div>
+                                        <div className="text-xs text-slate-500">Successfully migrated to gemini-2.5-flash for improved reasoning.</div>
+                                    </div>
+                                    <div className="ml-auto text-xs text-slate-400">2h ago</div>
+                                </div>
+                                <div className="flex items-start p-3 bg-amber-50 rounded-lg border border-amber-100">
+                                    <AlertCircle size={16} className="text-amber-500 mr-3 mt-0.5" />
+                                    <div>
+                                        <div className="text-sm font-medium text-slate-800">Token Limit Warning</div>
+                                        <div className="text-xs text-slate-500">Approaching 80% of monthly budget. Consider optimizing prompts.</div>
+                                    </div>
+                                    <div className="ml-auto text-xs text-slate-400">1d ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: INSTRUCTIONS */}
+                    {activeTab === 'instructions' && (
+                        <div className="p-8 h-full flex flex-col animate-in fade-in">
+                            <div className="flex justify-between items-center mb-6">
+                                <div>
+                                    <h2 className="text-lg font-bold text-slate-800">Instructions & Identity</h2>
+                                    <p className="text-xs text-slate-500">Define the core persona, name, and rules for the AI.</p>
+                                </div>
+                                <button 
+                                    onClick={handleSave}
+                                    className={`px-4 py-2 rounded-lg text-sm font-bold text-white flex items-center transition-all ${isSaved ? 'bg-emerald-500' : 'bg-purple-600 hover:bg-purple-700'}`}
+                                >
+                                    {isSaved ? <CheckCircle size={16} className="mr-2" /> : <Save size={16} className="mr-2" />}
+                                    {isSaved ? 'Saved!' : 'Save Changes'}
+                                </button>
+                            </div>
+
+                            {/* Identity Section */}
+                            <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-6">
+                                <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center">
+                                    <UserCircle size={18} className="mr-2 text-purple-600" /> Identity & Persona
+                                </h3>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    {/* Avatar Upload Area */}
+                                    <div className="flex flex-col items-center md:items-start">
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Avatar Image</label>
+                                        <div className="flex items-center gap-6">
+                                            <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-amber-100 shrink-0">
+                                                <img 
+                                                    src={aiAvatar} 
+                                                    alt="Avatar Preview" 
+                                                    className="w-full h-full object-cover" 
+                                                    onError={(e) => { e.currentTarget.src = `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf` }} 
+                                                />
+                                            </div>
+                                            <div className="flex flex-col gap-2 w-full">
+                                                <input 
+                                                    type="file" 
+                                                    ref={fileInputRef} 
+                                                    className="hidden" 
+                                                    accept="image/png, image/jpeg, image/jpg, image/gif"
+                                                    onChange={handleFileUpload}
+                                                />
+                                                <button 
+                                                    onClick={() => fileInputRef.current?.click()} 
+                                                    className="px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 transition-colors flex items-center justify-center shadow-sm w-full"
+                                                >
+                                                    <Upload size={14} className="mr-2" /> Upload Image
+                                                </button>
+                                                <button 
+                                                    onClick={handleResetAvatar} 
+                                                    className="px-4 py-2 bg-white border border-slate-300 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 transition-colors w-full"
+                                                >
+                                                    Reset Default
+                                                </button>
+                                                {uploadError && (
+                                                    <p className="text-[10px] text-red-600 mt-1">{uploadError}</p>
+                                                )}
+                                                {!uploadError && (
+                                                    <p className="text-[10px] text-slate-400">Max 4MB. JPG, PNG, GIF.</p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Name & URL Input */}
+                                    <div className="space-y-4">
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Assistant Name</label>
+                                            <input 
+                                                type="text" 
+                                                value={aiName}
+                                                onChange={(e) => setAiName(e.target.value)}
+                                                className="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none"
+                                                placeholder="e.g., Daisy"
+                                            />
+                                            <p className="text-xs text-slate-400 mt-1">Displayed in chat header.</p>
+                                        </div>
+                                        
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Image URL (Alternative)</label>
+                                            <div className="relative">
+                                                <ImageIcon size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
+                                                <input 
+                                                    type="text" 
+                                                    value={aiAvatar.startsWith('data:') ? '(Local Image Uploaded)' : aiAvatar}
+                                                    onChange={(e) => !aiAvatar.startsWith('data:') && setAiAvatar(e.target.value)}
+                                                    disabled={aiAvatar.startsWith('data:')}
+                                                    className="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none disabled:bg-slate-100 disabled:text-slate-500"
+                                                    placeholder="https://..."
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h3 className="text-sm font-bold text-slate-700 mb-2">System Prompt / Persona Definition</h3>
+                            <div className="flex-1 relative">
+                                <textarea 
+                                    className="w-full h-[300px] p-4 bg-slate-900 text-slate-200 font-mono text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none shadow-inner"
+                                    value={systemPrompt}
+                                    onChange={(e) => setSystemPrompt(e.target.value)}
+                                    spellCheck={false}
+                                ></textarea>
+                                <div className="absolute bottom-4 right-4 text-xs text-slate-500 bg-slate-800 px-2 py-1 rounded border border-slate-700">
+                                    {systemPrompt.length} chars
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: KNOWLEDGE ACCESS */}
+                    {activeTab === 'knowledge' && (
+                        <div className="p-8 animate-in fade-in">
+                            <h2 className="text-lg font-bold text-slate-800 mb-6">Data Access Control</h2>
+                            <p className="text-sm text-slate-500 mb-8">
+                                Determine which parts of the database the AI is allowed to read to answer queries. 
+                                Deselected items will be invisible to the AI.
+                            </p>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {[
+                                    { key: 'clients', label: 'Client Records', icon: Users, desc: 'Medical history, care plans, notes.' },
+                                    { key: 'staff', label: 'Staff Profiles', icon: Shield, desc: 'Qualifications, contact info, rosters.' },
+                                    { key: 'finance', label: 'Finance & Billing', icon: CreditCard, desc: 'Invoices, expenses, rates.' },
+                                    { key: 'policies', label: 'Company Policies', icon: FileText, desc: 'Handbooks, SOPs, Templates.' },
+                                    { key: 'internet', label: 'Google Search', icon: Search, desc: 'Allow real-time web grounding.' },
+                                    { key: 'legal', label: 'Legal Documents', icon: Scale, desc: 'Contracts and compliance files.' },
+                                ].map((item) => (
+                                    <div key={item.key} className="flex items-center justify-between p-5 bg-slate-50 rounded-xl border border-slate-200">
+                                        <div className="flex items-center">
+                                            <div className={`p-3 rounded-lg mr-4 ${
+                                                // @ts-ignore
+                                                accessControl[item.key] ? 'bg-purple-100 text-purple-600' : 'bg-slate-200 text-slate-400'
+                                            }`}>
+                                                <item.icon size={24} />
+                                            </div>
+                                            <div>
+                                                <div className="font-bold text-slate-800">{item.label}</div>
+                                                <div className="text-xs text-slate-500">{item.desc}</div>
+                                            </div>
+                                        </div>
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input 
+                                                type="checkbox" 
+                                                className="sr-only peer" 
+                                                // @ts-ignore
+                                                checked={accessControl[item.key] || false}
+                                                // @ts-ignore
+                                                onChange={(e) => setAccessControl({...accessControl, [item.key]: e.target.checked})}
+                                            />
+                                            <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="mt-8 flex justify-end">
+                                <button onClick={handleSave} className="bg-slate-800 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-slate-700 transition-colors">
+                                    Update Access Permissions
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: TRAINING */}
+                    {activeTab === 'training' && (
+                        <div className="p-8 h-full flex flex-col animate-in fade-in">
+                            <h2 className="text-lg font-bold text-slate-800 mb-2">Fine-Tuning & Examples</h2>
+                            <p className="text-sm text-slate-500 mb-6">
+                                Provide specific "Few-Shot" examples to teach the AI how to handle certain situations.
+                            </p>
+
+                            {/* Add New */}
+                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+                                <h4 className="text-sm font-bold text-slate-700 mb-3">Add New Example</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Category</label>
+                                        <select 
+                                            className="w-full p-2 rounded border border-slate-300 text-sm"
+                                            value={newExample.category}
+                                            onChange={(e) => setNewExample({...newExample, category: e.target.value as any})}
+                                        >
+                                            <option value="Tone">Tone & Style</option>
+                                            <option value="Medical">Medical Safety</option>
+                                            <option value="Policy">Policy Enforcement</option>
+                                            <option value="Billing">Billing Queries</option>
+                                        </select>
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">User Input</label>
+                                        <input 
+                                            type="text" 
+                                            className="w-full p-2 rounded border border-slate-300 text-sm"
+                                            placeholder="e.g., I need to fire a staff member..."
+                                            value={newExample.input}
+                                            onChange={(e) => setNewExample({...newExample, input: e.target.value})}
+                                        />
+                                    </div>
+                                </div>
+                                <div className="mb-3">
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Ideal AI Response</label>
+                                    <textarea 
+                                        className="w-full p-2 rounded border border-slate-300 text-sm"
+                                        rows={2}
+                                        placeholder="e.g., I cannot fire staff directly. Please refer to the Disciplinary Policy..."
+                                        value={newExample.output}
+                                        onChange={(e) => setNewExample({...newExample, output: e.target.value})}
+                                    />
+                                </div>
+                                <button 
+                                    onClick={handleAddExample}
+                                    disabled={!newExample.input || !newExample.output}
+                                    className="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-purple-700 disabled:opacity-50"
+                                >
+                                    <Plus size={14} className="inline mr-1" /> Add Example
+                                </button>
+                            </div>
+
+                            {/* List */}
+                            <div className="flex-1 overflow-y-auto space-y-3">
+                                {trainingExamples.map(ex => (
+                                    <div key={ex.id} className="p-4 border border-slate-200 rounded-lg hover:shadow-sm bg-white group relative">
+                                        <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button onClick={() => handleDeleteExample(ex.id)} className="text-slate-400 hover:text-red-500">
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                        <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded mb-2 inline-block">{ex.category}</span>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div className="bg-slate-50 p-3 rounded border border-slate-100 text-sm text-slate-700">
+                                                <strong>User:</strong> "{ex.input}"
+                                            </div>
+                                            <div className="bg-purple-50 p-3 rounded border border-purple-100 text-sm text-purple-800">
+                                                <strong>AI:</strong> "{ex.output}"
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: logs */}
+                    {activeTab === 'logs' && (
+                        <div className="p-8 animate-in fade-in">
+                            <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-lg font-bold text-slate-800">Interaction Logs</h2>
+                                <button className="text-sm text-slate-500 hover:text-purple-600 flex items-center">
+                                    <RefreshCw size={14} className="mr-1" /> Refresh
+                                </button>
+                            </div>
+                            
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                        <tr>
+                                            <th className="p-3 font-medium">Timestamp</th>
+                                            <th className="p-3 font-medium">User</th>
+                                            <th className="p-3 font-medium">Prompt Preview</th>
+                                            <th className="p-3 font-medium">Model</th>
+                                            <th className="p-3 font-medium text-right">Tokens</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {MOCK_AUDIT_LOGS.map(log => (
+                                            <tr key={log.id} className="hover:bg-slate-50">
+                                                <td className="p-3 text-slate-500 font-mono text-xs">{log.timestamp}</td>
+                                                <td className="p-3 text-slate-800 font-medium">{log.user}</td>
+                                                <td className="p-3 text-slate-600 truncate max-w-xs">{log.prompt}</td>
+                                                <td className="p-3 text-slate-500">
+                                                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-xs border border-blue-100">{log.model}</span>
+                                                </td>
+                                                <td className="p-3 text-right font-mono text-slate-500">{log.tokensUsed}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    )}
+
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default AIAssistant;

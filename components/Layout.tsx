@@ -1,22 +1,13 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
-  LayoutDashboard, 
-  Users, 
-  Stethoscope, 
-  CalendarDays, 
-  FileText, 
-  Settings, 
-  Menu, 
-  X,
-  LogOut,
-  Bell,
-  CheckCircle,
-  Files,
-  Bot
+  LayoutDashboard, Users, Stethoscope, CalendarDays, FileText, 
+  Settings, Menu, X, LogOut, Bell, CheckCircle, Files, Bot, Smartphone,
+  Search, ChevronRight
 } from 'lucide-react';
 import { User } from '../types';
 import ChatBot from './ChatBot';
+import { mockClients, mockStaff } from '../services/mockData';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,6 +18,10 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
   const location = useLocation();
 
   const [notifications, setNotifications] = useState([
@@ -46,15 +41,41 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { name: 'Settings', href: '/settings', icon: Settings }, 
   ];
 
-  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  // --- GLOBAL SEARCH LOGIC ---
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsSearchOpen(prev => !prev);
+      }
+      if (e.key === 'Escape') setIsSearchOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
-  // Improved title matching logic
+  useEffect(() => {
+    if (isSearchOpen && searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  }, [isSearchOpen]);
+
+  const filteredResults = searchQuery ? [
+     ...mockClients.filter(c => c.firstName.toLowerCase().includes(searchQuery.toLowerCase()) || c.lastName.toLowerCase().includes(searchQuery.toLowerCase())).map(c => ({ type: 'Client', name: `${c.firstName} ${c.lastName}`, sub: c.city, link: `/clients?id=${c.id}` })),
+     ...mockStaff.filter(s => s.firstName.toLowerCase().includes(searchQuery.toLowerCase()) || s.lastName.toLowerCase().includes(searchQuery.toLowerCase())).map(s => ({ type: 'Staff', name: `${s.firstName} ${s.lastName}`, sub: s.role, link: `/staff?id=${s.id}` })),
+     ...navigation.filter(n => n.name.toLowerCase().includes(searchQuery.toLowerCase())).map(n => ({ type: 'Page', name: n.name, sub: 'Navigate', link: n.href }))
+  ] : [];
+
+  const handleSearchResultClick = (link: string) => {
+      setIsSearchOpen(false);
+      setSearchQuery('');
+      navigate(link);
+  };
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const currentNav = navigation.find(n => n.href === location.pathname);
   const pageTitle = currentNav ? currentNav.name : (location.pathname === '/' ? 'Dashboard' : 'Angels Nursing');
-
-  const handleDismissNotification = (id: number) => {
-      setNotifications(notifications.filter(n => n.id !== id));
-  };
+  const handleDismissNotification = (id: number) => { setNotifications(notifications.filter(n => n.id !== id)); };
 
   return (
     <div className="h-screen flex flex-col md:flex-row bg-gray-50 overflow-hidden">
@@ -101,8 +122,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-700 bg-slate-950">
-          <div className="flex items-center mb-4">
+        <div className="p-4 border-t border-slate-700 bg-slate-950 space-y-3">
+          <Link to="/staff-portal" target="_blank" className="flex items-center px-4 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+             <Smartphone size={16} className="mr-2" />
+             Open Staff App (Demo)
+          </Link>
+
+          <div className="flex items-center mb-4 pt-2 border-t border-slate-800">
             <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">
               {user?.name.charAt(0)}
             </div>
@@ -131,8 +157,12 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto h-full bg-gray-50 p-4 md:p-8 scroll-smooth relative">
-        <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-          <div>
+        
+        {/* STATIC HEADER */}
+        <header className="flex flex-col xl:flex-row justify-between items-center mb-8 gap-6 relative z-20">
+          
+          {/* Left: Title & Date */}
+          <div className="shrink-0 w-full xl:w-auto text-center xl:text-left">
             <h2 className="text-2xl font-bold text-gray-800">
               {pageTitle}
             </h2>
@@ -140,7 +170,29 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
               {new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </p>
           </div>
-          <div className="flex items-center space-x-4 self-end md:self-auto">
+
+          {/* Center: Daisy AI Assistant (Static Card) - MOVED HERE */}
+          <div className="flex-1 w-full max-w-md flex justify-center px-4">
+               <ChatBot />
+          </div>
+
+          {/* Right: Actions */}
+          <div className="flex items-center justify-center xl:justify-end space-x-4 shrink-0 w-full xl:w-auto">
+            
+            {/* Search Trigger */}
+            <div className="relative hidden xl:block">
+                <button 
+                    onClick={() => setIsSearchOpen(true)}
+                    className="flex items-center gap-3 bg-white border border-slate-200 text-slate-400 px-4 py-2 rounded-full hover:border-red-300 hover:text-slate-600 transition-all text-sm w-48 shadow-sm"
+                >
+                    <Search size={16} />
+                    <span className="flex-1 text-left">Global Search...</span>
+                    <div className="flex gap-1 text-xs font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                        <span>⌘</span><span>K</span>
+                    </div>
+                </button>
+            </div>
+
             <div className="relative">
                 <button 
                     onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
@@ -154,7 +206,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                 {isNotificationsOpen && (
                     <>
                     <div className="fixed inset-0 z-10" onClick={() => setIsNotificationsOpen(false)}></div>
-                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-gray-100 z-20 overflow-hidden animate-in fade-in slide-in-from-top-2">
+                    <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-lg border border-gray-100 z-20 overflow-hidden animate-in fade-in slide-in-from-top-2 text-left">
                         <div className="p-3 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
                             <span className="font-bold text-sm text-gray-700">Notifications</span>
                             <span className="text-xs text-gray-400">{notifications.length} Unread</span>
@@ -195,10 +247,64 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             </div>
           </div>
         </header>
+
         {children}
-        {/* ChatBot Overlay */}
-        <ChatBot />
+        
       </main>
+
+      {/* GLOBAL SEARCH MODAL */}
+      {isSearchOpen && (
+          <div className="fixed inset-0 z-50 flex items-start justify-center pt-32 bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+              <div className="bg-white w-full max-w-xl rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95">
+                  <div className="p-4 border-b border-slate-100 flex items-center gap-3">
+                      <Search className="text-slate-400" size={20} />
+                      <input 
+                        ref={searchInputRef}
+                        type="text" 
+                        placeholder="Search clients, staff, or pages..." 
+                        className="flex-1 outline-none text-lg text-slate-800 placeholder-slate-300"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                      />
+                      <button onClick={() => setIsSearchOpen(false)} className="p-1 text-slate-300 hover:text-slate-500"><X size={20} /></button>
+                  </div>
+                  <div className="max-h-[60vh] overflow-y-auto p-2">
+                      {filteredResults.length > 0 ? (
+                          <div className="space-y-1">
+                              {filteredResults.map((res, i) => (
+                                  <div 
+                                    key={i} 
+                                    onClick={() => handleSearchResultClick(res.link)}
+                                    className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer group"
+                                  >
+                                      <div className="flex items-center gap-3">
+                                          <div className={`p-2 rounded-lg ${
+                                              res.type === 'Client' ? 'bg-blue-50 text-blue-600' : 
+                                              res.type === 'Staff' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-500'
+                                          }`}>
+                                              {res.type === 'Client' ? <Users size={18} /> : res.type === 'Staff' ? <Stethoscope size={18} /> : <LayoutDashboard size={18} />}
+                                          </div>
+                                          <div>
+                                              <div className="font-bold text-slate-800">{res.name}</div>
+                                              <div className="text-xs text-slate-500">{res.sub}</div>
+                                          </div>
+                                      </div>
+                                      <ChevronRight size={16} className="text-slate-300 group-hover:text-slate-500" />
+                                  </div>
+                              ))}
+                          </div>
+                      ) : searchQuery ? (
+                          <div className="p-8 text-center text-slate-400">No results found.</div>
+                      ) : (
+                          <div className="p-8 text-center text-slate-400">Type to search...</div>
+                      )}
+                  </div>
+                  <div className="p-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex justify-end px-4">
+                      <span>Use arrow keys to navigate, Enter to select</span>
+                  </div>
+              </div>
+          </div>
+      )}
     </div>
   );
 };

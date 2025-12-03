@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { 
   Users, UserCheck, Calendar, AlertTriangle, MapPin, 
@@ -114,6 +113,12 @@ const Dashboard: React.FC = () => {
     });
     return Object.entries(levels).map(([name, value]) => ({ name, value }));
   }, [filteredClients]);
+
+  // Helper to get highest demand safely without mutating the memoized array
+  const highestDemandCare = useMemo(() => {
+      if (careLevelData.length === 0) return 'None';
+      return [...careLevelData].sort((a,b) => b.value - a.value)[0]?.name;
+  }, [careLevelData]);
 
   const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 
@@ -294,7 +299,7 @@ const Dashboard: React.FC = () => {
              </div>
           </div>
           <div className="mt-4 p-3 bg-slate-50 rounded-lg text-xs text-slate-500 text-center">
-              Highest demand in <strong>{careLevelData.sort((a,b) => b.value - a.value)[0]?.name}</strong> care.
+              Highest demand in <strong>{highestDemandCare}</strong> care.
           </div>
         </div>
       </div>

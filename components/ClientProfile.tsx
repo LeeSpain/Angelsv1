@@ -158,7 +158,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   // Simulate client filling out the form
   const handleSimulateClientResponse = () => {
       if (!onUpdate) return;
-      const updatedClient = {
+      const updatedClient: Client = {
           ...client,
           dob: '1948-05-12',
           gender: 'Female',
@@ -244,7 +244,13 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   const handleSaveProfile = (e: React.FormEvent) => {
       e.preventDefault();
       if (!onUpdate) return;
-      const updatedClient = { ...client, ...editFormData, region: editFormData.region as any, status: editFormData.status as any };
+      const updatedClient = { 
+          ...client, 
+          ...editFormData,
+          gender: editFormData.gender as 'Male' | 'Female' | 'Other', 
+          region: editFormData.region as any, 
+          status: editFormData.status as any 
+      };
       onUpdate(updatedClient);
       setIsEditModalOpen(false);
   };

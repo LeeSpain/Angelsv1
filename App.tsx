@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
@@ -10,6 +11,8 @@ import Billing from './pages/Billing';
 import Settings from './pages/Settings';
 import Documents from './pages/Documents';
 import AIAssistant from './pages/AIAssistant';
+import StaffPortal from './pages/StaffPortal';
+import ClientOnboarding from './pages/ClientOnboarding';
 import { User } from './types';
 
 function App() {
@@ -30,6 +33,10 @@ function App() {
           path="/login" 
           element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/" replace />} 
         />
+        
+        {/* Public/Standalone Routes */}
+        <Route path="/staff-portal" element={<StaffPortal />} />
+        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         
         {/* Protected Routes */}
         <Route 

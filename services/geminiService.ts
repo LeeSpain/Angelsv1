@@ -1,5 +1,6 @@
+
 import { GoogleGenAI } from "@google/genai";
-import { Client, CentralDocument, Staff, Document } from "../types";
+import { Client, CentralDocument, Staff, Document, Expense } from "../types";
 
 export class GeminiService {
   private ai: GoogleGenAI | null = null;
@@ -77,6 +78,65 @@ export class GeminiService {
       console.error("Gemini API Error:", error);
       return "Error generating care plan. Please try again later.";
     }
+  }
+
+  // --- Feature: Receipt Analysis ---
+  // Model: gemini-2.5-flash (Vision)
+  async analyzeReceipt(base64Image: string): Promise<Partial<Expense>> {
+      if (!this.ai) {
+          // Mock response
+          return new Promise(resolve => setTimeout(() => resolve({
+              amount: 45.50,
+              description: 'Mercadona - Office Supplies',
+              category: 'Supplies',
+              date: new Date().toISOString().split('T')[0]
+          }), 2000));
+      }
+
+      try {
+          // Extract base64 data only if prefix exists
+          const base64Data = base64Image.includes('base64,') ? base64Image.split('base64,')[1] : base64Image;
+
+          const prompt = `
+            Analyze this receipt image. Extract the following details in JSON format:
+            {
+                "amount": number (Total amount in EUR),
+                "date": string (YYYY-MM-DD),
+                "description": string (Merchant Name + brief item summary),
+                "category": string (One of: Payroll, Rent, Supplies, Software, Travel, Marketing, Utilities, Legal/Professional)
+            }
+            If the date is missing, use today's date.
+            If the category is unclear, guess the most likely one based on the merchant.
+          `;
+
+          const response = await this.ai.models.generateContent({
+              model: 'gemini-2.5-flash',
+              contents: {
+                  parts: [
+                      { inlineData: { mimeType: 'image/jpeg', data: base64Data } },
+                      { text: prompt }
+                  ]
+              },
+              config: { responseMimeType: "application/json" }
+          });
+
+          const text = response.text || "{}";
+          try {
+              const data = JSON.parse(text);
+              return {
+                  amount: data.amount || 0,
+                  date: data.date || new Date().toISOString().split('T')[0],
+                  description: data.description || 'Receipt Scanned',
+                  category: data.category || 'Supplies'
+              };
+          } catch (e) {
+              console.error("JSON Parse Error:", e);
+              return {};
+          }
+      } catch (e) {
+          console.error("Receipt Analysis Error:", e);
+          return {};
+      }
   }
 
   // --- Feature: Google Maps Grounding ---
@@ -193,6 +253,42 @@ export class GeminiService {
       } catch (e) {
           console.error("Doc Analysis Error:", e);
           return "Analysis failed.";
+      }
+  }
+
+  // --- Feature: Legal Review (Spanish Regulations) ---
+  // Model: gemini-2.5-flash
+  async performLegalReview(doc: CentralDocument): Promise<string> {
+      if (!this.ai) return "AI Legal Review Unavailable (Missing API Key).";
+      try {
+          const prompt = `
+            Act as a Legal Compliance Officer for a Nursing Agency in Spain (Angels Nursing Care). 
+            Review the following document metadata for compliance with Spanish Regulations (e.g., GDPR/LOPDGDD, Ley de Dependencia, Estatuto de los Trabajadores, Prevención de Riesgos Laborales).
+
+            **Document Details:**
+            - Title: ${doc.title}
+            - Category: ${doc.category}
+            - Type: ${doc.type}
+            - Expiry Date: ${doc.expiryDate || 'N/A'}
+            - Linked Entity: ${doc.linkedEntityType} (${doc.linkedEntityName})
+            - Department: ${doc.department}
+            - Current Status: ${doc.status}
+
+            **Instructions:**
+            Provide a strict legal assessment in Markdown:
+            1. **Regulatory Framework:** Cite relevant Spanish laws applicable to this document type.
+            2. **Compliance Check:** Is it legally valid based on the data provided? Does the expiry pose a legal risk?
+            3. **Risk Level:** High/Medium/Low.
+            4. **Required Actions:** Specific steps the admin must take immediately to ensure compliance.
+          `;
+           const response = await this.ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: prompt,
+          });
+          return response.text || "No legal review generated.";
+      } catch (e) {
+          console.error("Legal Review Error:", e);
+          return "Legal review failed.";
       }
   }
 

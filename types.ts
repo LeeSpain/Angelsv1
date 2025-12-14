@@ -88,6 +88,7 @@ export interface Invoice {
   dueDate: string;
   status: 'Paid' | 'Overdue' | 'Sent' | 'Draft';
   pdfUrl?: string;
+  clientId?: string;
   
   // Financials
   lineItems?: InvoiceLineItem[];
@@ -96,11 +97,14 @@ export interface Invoice {
   taxAmount: number;
   total: number; // amount
   
-  // Spanish Compliance
+  // Spanish Compliance & Detail
   recipientNif?: string;
   issuerCif?: string;
   clientRegion?: Region | string;
   clientName?: string;
+  notes?: string;
+  terms?: string;
+  paymentMethod?: string;
 }
 
 export interface Expense {
@@ -117,6 +121,7 @@ export interface Expense {
     date: string;
     status: 'Paid' | 'Pending';
     region?: Region; // For P&L by area
+    receiptImage?: string; // Base64 or URL
 }
 
 export interface FamilyMemberAccess {

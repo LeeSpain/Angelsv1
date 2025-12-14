@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Stethoscope, CalendarDays, FileText, 
   Settings, Menu, X, LogOut, Bell, CheckCircle, Files, Bot, Smartphone,
-  Search, ChevronRight, PieChart
+  Search, ChevronRight, PieChart, User as UserIcon
 } from 'lucide-react';
 import { User } from '../types';
 import ChatBot from './ChatBot';
@@ -132,15 +132,25 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
         <div className="p-4 border-t border-slate-700 bg-slate-950 space-y-3">
           {user?.role !== 'hr_finance' && (
-              <Link to="/staff-portal" target="_blank" className="flex items-center px-4 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
-                 <Smartphone size={16} className="mr-2" />
-                 Open Staff App
+              <Link 
+                to="/staff-portal"
+                className="flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/10 group"
+              >
+                 <span className="flex items-center">
+                    <Smartphone size={16} className="mr-2 group-hover:text-red-300 transition-colors" /> 
+                    Open Staff App
+                 </span>
+                 <ChevronRight size={14} className="text-slate-400 group-hover:text-white transition-colors" />
               </Link>
           )}
 
           <div className="flex items-center mb-4 pt-2 border-t border-slate-800">
-            <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">
-              {user?.name.charAt(0)}
+            <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold overflow-hidden border border-white/10">
+              {user?.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                  user?.name.charAt(0)
+              )}
             </div>
             <div className="ml-3 overflow-hidden">
               <p className="text-sm font-medium text-white truncate">{user?.name}</p>

@@ -1,9 +1,9 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
     User, Bell, Lock, Save, Building, Shield, 
     CreditCard, Users, Sliders, Smartphone,
-    History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle
+    History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle, Camera
 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { User as UserType } from '../types';
@@ -24,6 +24,7 @@ interface SettingsProps {
 const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'team' | 'platform' | 'security'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // --- STATE: Profile ---
   // Initialize from global user prop
@@ -31,7 +32,8 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       firstName: user.name.split(' ')[0] || '',
       lastName: user.name.split(' ').slice(1).join(' ') || '',
       email: user.email,
-      phone: '+34 600 123 456'
+      phone: '+34 600 123 456',
+      avatarUrl: user.avatarUrl || ''
   });
 
   // Sync state if user prop changes
@@ -40,7 +42,8 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
           firstName: user.name.split(' ')[0] || '',
           lastName: user.name.split(' ').slice(1).join(' ') || '',
           email: user.email,
-          phone: '+34 600 123 456'
+          phone: '+34 600 123 456',
+          avatarUrl: user.avatarUrl || ''
       });
   }, [user]);
 
@@ -64,7 +67,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const [newMember, setNewMember] = useState({ name: '', email: '', role: 'Scheduler' });
 
   // --- STATE: Platform Config (Rates) ---
-  // Load from localStorage or default
   const [rates, setRates] = useState(() => {
       const saved = localStorage.getItem('platform_rates');
       return saved ? JSON.parse(saved) : [
@@ -83,8 +85,30 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
 
   const handleSaveProfile = () => {
       const fullName = `${profile.firstName} ${profile.lastName}`.trim();
-      onUpdateUser({ name: fullName, email: profile.email });
+      // Persist changes to Global App State (which persists to localStorage)
+      onUpdateUser({ 
+          name: fullName, 
+          email: profile.email,
+          avatarUrl: profile.avatarUrl 
+      });
       showToast('Personal profile updated successfully.');
+  };
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          if (file.size > 500 * 1024) { // 500KB Limit for LocalStorage safety
+              alert("Image is too large. Please use an image under 500KB.");
+              return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = () => {
+              if (typeof reader.result === 'string') {
+                  setProfile(prev => ({ ...prev, avatarUrl: reader.result as string }));
+              }
+          };
+          reader.readAsDataURL(file);
+      }
   };
 
   const handleSaveOrg = () => showToast('Organization details saved.');
@@ -172,15 +196,29 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                           </h2>
                           <div className="flex flex-col md:flex-row gap-8">
                               <div className="flex flex-col items-center">
-                                  <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-4 border-2 border-dashed border-slate-300 relative group cursor-pointer overflow-hidden">
-                                      <User size={40} />
+                                  <div 
+                                    className="w-28 h-28 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-4 border-4 border-white shadow-lg relative group cursor-pointer overflow-hidden"
+                                    onClick={() => fileInputRef.current?.click()}
+                                  >
+                                      {profile.avatarUrl ? (
+                                          <img src={profile.avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                                      ) : (
+                                          <User size={48} />
+                                      )}
                                       <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                          <span className="text-white text-xs font-bold">Edit</span>
+                                          <Camera className="text-white" size={24} />
                                       </div>
                                   </div>
+                                  <input 
+                                    type="file" 
+                                    ref={fileInputRef} 
+                                    className="hidden" 
+                                    accept="image/*"
+                                    onChange={handleAvatarUpload}
+                                  />
                                   <div className="text-center">
-                                      <p className="text-xs text-slate-500 font-bold uppercase">{user.name}</p>
-                                      <p className="text-[10px] text-slate-400 capitalize">{user.role.replace('_', ' ')}</p>
+                                      <p className="text-sm text-slate-700 font-bold">{user.name}</p>
+                                      <p className="text-xs text-slate-400 capitalize">{user.role.replace('_', ' ')}</p>
                                   </div>
                               </div>
                               <div className="flex-1 space-y-4">

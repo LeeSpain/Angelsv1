@@ -1,21 +1,64 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
     Search, Filter, Upload, FileText, Download, Eye, 
     MoreVertical, Trash2, Calendar, User, Building, 
     AlertCircle, CheckCircle2, Clock, MapPin, Sparkles,
     File, FileCheck, BrainCircuit, X, RefreshCw, Archive, Globe, Shield, EyeOff, Share2, History,
-    LayoutGrid, List, CheckSquare, Square, Save, Edit2, FileImage, FileCode
+    LayoutGrid, List, CheckSquare, Square, Save, Edit2, FileImage, FileCode, Scale, Printer, ShieldAlert
 } from 'lucide-react';
 import { CentralDocument, Region } from '../types';
 import { getMockCentralDocuments, mockStaff, mockClients } from '../services/mockData';
 import { geminiService } from '../services/geminiService';
 import Modal from '../components/Modal';
 
+// --- HELPER COMPONENT: Report Text Renderer ---
+const FormattedReportText: React.FC<{ text: string }> = ({ text }) => {
+    // Split by newlines to handle paragraphs/lists
+    const lines = text.split('\n');
+    
+    return (
+        <div className="space-y-3 text-sm text-slate-700 leading-relaxed font-sans">
+            {lines.map((line, index) => {
+                const trimmed = line.trim();
+                if (!trimmed) return <div key={index} className="h-2"></div>;
+
+                // Handle Headers (previously wrapped in **)
+                if (trimmed.startsWith('**') || trimmed.endsWith('**') || /^\d+\./.test(trimmed)) {
+                    // Remove asterisks
+                    const content = trimmed.replace(/\*\*/g, '');
+                    return (
+                        <h4 key={index} className="text-base font-bold text-slate-900 mt-4 mb-2 border-b border-slate-100 pb-1 flex items-center">
+                            {content}
+                        </h4>
+                    );
+                }
+
+                // Handle Bullet Points
+                if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+                    const content = trimmed.replace(/^[-*]\s*/, '').replace(/\*\*/g, ''); // Also clean internal bolding
+                    return (
+                        <div key={index} className="flex items-start ml-2 mb-1">
+                            <span className="mr-2 mt-1.5 w-1.5 h-1.5 bg-slate-400 rounded-full shrink-0"></span>
+                            <span>{content}</span>
+                        </div>
+                    );
+                }
+
+                // Standard Text (Clean any remaining **)
+                const cleanText = trimmed.replace(/\*\*/g, '');
+                return <p key={index}>{cleanText}</p>;
+            })}
+        </div>
+    );
+};
+
 const Documents: React.FC = () => {
     // --- STATE ---
     const [documents, setDocuments] = useState<CentralDocument[]>([]);
     const [selectedDoc, setSelectedDoc] = useState<CentralDocument | null>(null);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+    const [isReportModalOpen, setIsReportModalOpen] = useState(false);
     
     // View State
     const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
@@ -28,6 +71,7 @@ const Documents: React.FC = () => {
     // AI State
     const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
     const [aiSummary, setAiSummary] = useState<string>('');
+    const [legalReviewResult, setLegalReviewResult] = useState<string>('');
     const [globalComplianceReport, setGlobalComplianceReport] = useState<string>('');
 
     // Filters
@@ -38,8 +82,9 @@ const Documents: React.FC = () => {
     const [statusFilter, setStatusFilter] = useState<string>('All');
     const [linkedTypeFilter, setLinkedTypeFilter] = useState<string>('All');
     
-    // Date Filter
-    const [dateRange, setDateRange] = useState<{start: string, end: string}>({ start: '', end: '' });
+    // Date Filters
+    const [uploadDateRange, setUploadDateRange] = useState<{start: string, end: string}>({ start: '', end: '' });
+    const [expiryDateRange, setExpiryDateRange] = useState<{start: string, end: string}>({ start: '', end: '' });
 
     // New Document Form
     const [newDoc, setNewDoc] = useState<Partial<CentralDocument> & { language: string }>({
@@ -79,18 +124,29 @@ const Documents: React.FC = () => {
             const matchesStatus = statusFilter === 'All' || doc.status === statusFilter;
             const matchesLinkedType = linkedTypeFilter === 'All' || doc.linkedEntityType === linkedTypeFilter;
 
-            // Date Range Matching
-            let matchesDate = true;
-            if (dateRange.start) {
-                matchesDate = matchesDate && new Date(doc.uploadDate) >= new Date(dateRange.start);
+            // Upload Date Range
+            let matchesUploadDate = true;
+            if (uploadDateRange.start) {
+                matchesUploadDate = matchesUploadDate && new Date(doc.uploadDate) >= new Date(uploadDateRange.start);
             }
-            if (dateRange.end) {
-                matchesDate = matchesDate && new Date(doc.uploadDate) <= new Date(dateRange.end);
+            if (uploadDateRange.end) {
+                matchesUploadDate = matchesUploadDate && new Date(doc.uploadDate) <= new Date(uploadDateRange.end);
             }
 
-            return matchesSearch && matchesRegion && matchesDept && matchesCat && matchesStatus && matchesLinkedType && matchesDate;
+            // Expiry Date Range
+            let matchesExpiryDate = true;
+            if (expiryDateRange.start) {
+                if (!doc.expiryDate) matchesExpiryDate = false;
+                else matchesExpiryDate = matchesExpiryDate && new Date(doc.expiryDate) >= new Date(expiryDateRange.start);
+            }
+            if (expiryDateRange.end) {
+                if (!doc.expiryDate) matchesExpiryDate = false;
+                else matchesExpiryDate = matchesExpiryDate && new Date(doc.expiryDate) <= new Date(expiryDateRange.end);
+            }
+
+            return matchesSearch && matchesRegion && matchesDept && matchesCat && matchesStatus && matchesLinkedType && matchesUploadDate && matchesExpiryDate;
         }).sort((a,b) => new Date(b.uploadDate).getTime() - new Date(a.uploadDate).getTime());
-    }, [documents, search, regionFilter, deptFilter, catFilter, statusFilter, linkedTypeFilter, dateRange]);
+    }, [documents, search, regionFilter, deptFilter, catFilter, statusFilter, linkedTypeFilter, uploadDateRange, expiryDateRange]);
 
     // --- HANDLERS ---
     
@@ -193,9 +249,14 @@ const Documents: React.FC = () => {
 
     const handleGlobalAiCheck = async () => {
         setIsAiAnalyzing(true);
+        // Ensure report is clear before generating
+        setGlobalComplianceReport('');
+        
         const report = await geminiService.checkGlobalCompliance(filteredDocs);
+        
         setGlobalComplianceReport(report);
         setIsAiAnalyzing(false);
+        setIsReportModalOpen(true); // Open Modal instead of inline
     };
 
     const handleDocAiAnalyze = async () => {
@@ -203,6 +264,13 @@ const Documents: React.FC = () => {
         setAiSummary('Analyzing...');
         const summary = await geminiService.analyzeDocument(selectedDoc);
         setAiSummary(summary);
+    };
+
+    const handleLegalReview = async () => {
+        if (!selectedDoc) return;
+        setLegalReviewResult('Performing legal assessment against Spanish regulations...');
+        const review = await geminiService.performLegalReview(selectedDoc);
+        setLegalReviewResult(review);
     };
 
     const getStatusColor = (status: string) => {
@@ -277,20 +345,8 @@ const Documents: React.FC = () => {
                 </div>
             </div>
 
-            {/* AI Global Report Banner */}
-            {globalComplianceReport && (
-                <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 flex items-start animate-in fade-in slide-in-from-top-2">
-                    <BrainCircuit className="text-purple-600 mt-1 mr-3 shrink-0" size={24} />
-                    <div className="flex-1">
-                        <h3 className="font-bold text-purple-900 text-sm">AI Compliance Overview</h3>
-                        <p className="text-purple-800 text-xs whitespace-pre-wrap mt-1">{globalComplianceReport}</p>
-                    </div>
-                    <button onClick={() => setGlobalComplianceReport('')} className="text-purple-400 hover:text-purple-600"><X size={16}/></button>
-                </div>
-            )}
-
             {/* 2. FILTER BAR */}
-            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center">
+            <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col xl:flex-row gap-3 items-center">
                  <div className="flex flex-1 gap-3 w-full">
                     <div className="relative flex-1 min-w-[200px]">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
@@ -318,18 +374,21 @@ const Documents: React.FC = () => {
                     </div>
                  </div>
                  
-                 <div className="flex flex-wrap gap-2 w-full md:w-auto">
-                    <select 
-                        value={linkedTypeFilter}
-                        onChange={(e) => setLinkedTypeFilter(e.target.value)}
-                        className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none cursor-pointer"
-                    >
-                        <option value="All">All Entities</option>
-                        <option value="Staff">Staff</option>
-                        <option value="Client">Client</option>
-                        <option value="Company">Company</option>
-                        <option value="Invoice">Invoice</option>
-                    </select>
+                 <div className="flex flex-wrap gap-2 w-full xl:w-auto items-center">
+                    {/* Linked Entity Filter */}
+                    <div className="relative">
+                        <select 
+                            value={linkedTypeFilter}
+                            onChange={(e) => setLinkedTypeFilter(e.target.value)}
+                            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 focus:outline-none cursor-pointer"
+                        >
+                            <option value="All">All Entities</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Client">Client</option>
+                            <option value="Company">Company</option>
+                            <option value="Invoice">Invoice</option>
+                        </select>
+                    </div>
 
                     <select 
                         value={catFilter}
@@ -373,20 +432,21 @@ const Documents: React.FC = () => {
                         <option value="Archived">Archived</option>
                     </select>
 
-                    <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2">
-                        <span className="text-xs text-slate-400">Date:</span>
+                    {/* Expiry Date Filter */}
+                    <div className="flex items-center gap-1 bg-red-50 border border-red-200 rounded-lg px-2 py-1" title="Filter by Expiry Date">
+                        <span className="text-xs text-red-400 font-medium">Exp:</span>
                         <input 
                             type="date" 
-                            className="bg-transparent border-none text-xs text-slate-600 focus:outline-none w-24"
-                            value={dateRange.start}
-                            onChange={e => setDateRange({...dateRange, start: e.target.value})}
+                            className="bg-transparent border-none text-xs text-red-700 focus:outline-none w-24"
+                            value={expiryDateRange.start}
+                            onChange={e => setExpiryDateRange({...expiryDateRange, start: e.target.value})}
                         />
-                        <span className="text-slate-300">-</span>
+                        <span className="text-red-300">-</span>
                         <input 
                             type="date" 
-                            className="bg-transparent border-none text-xs text-slate-600 focus:outline-none w-24"
-                            value={dateRange.end}
-                            onChange={e => setDateRange({...dateRange, end: e.target.value})}
+                            className="bg-transparent border-none text-xs text-red-700 focus:outline-none w-24"
+                            value={expiryDateRange.end}
+                            onChange={e => setExpiryDateRange({...expiryDateRange, end: e.target.value})}
                         />
                     </div>
                  </div>
@@ -438,7 +498,7 @@ const Documents: React.FC = () => {
                                     {filteredDocs.map(doc => (
                                         <tr 
                                             key={doc.id} 
-                                            onClick={() => setSelectedDoc(doc)}
+                                            onClick={() => { setSelectedDoc(doc); setLegalReviewResult(''); setAiSummary(''); }}
                                             className={`hover:bg-slate-50 cursor-pointer transition-colors ${selectedDoc?.id === doc.id ? 'bg-red-50 hover:bg-red-50' : ''} ${selectedIds.has(doc.id) ? 'bg-slate-50' : ''}`}
                                         >
                                             <td className="px-4 py-3" onClick={e => { e.stopPropagation(); toggleSelection(doc.id); }}>
@@ -493,7 +553,7 @@ const Documents: React.FC = () => {
                                 {filteredDocs.map(doc => (
                                     <div 
                                         key={doc.id}
-                                        onClick={() => setSelectedDoc(doc)}
+                                        onClick={() => { setSelectedDoc(doc); setLegalReviewResult(''); setAiSummary(''); }}
                                         className={`bg-white rounded-xl border p-4 cursor-pointer transition-all hover:shadow-md group relative
                                             ${selectedDoc?.id === doc.id ? 'border-red-500 ring-1 ring-red-500' : 'border-slate-200 hover:border-red-200'}
                                             ${selectedIds.has(doc.id) ? 'bg-slate-50' : ''}
@@ -593,20 +653,40 @@ const Documents: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* AI Analysis */}
-                            <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-lg p-4">
-                                <div className="flex justify-between items-center mb-2">
-                                    <h4 className="font-bold text-purple-900 text-sm flex items-center">
-                                        <Sparkles size={14} className="mr-2" /> AI Summary
-                                    </h4>
-                                    {!aiSummary && (
-                                        <button onClick={handleDocAiAnalyze} className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded hover:bg-purple-200 transition-colors">
-                                            Summarise
-                                        </button>
-                                    )}
+                            {/* AI & Legal Tools */}
+                            <div className="space-y-4">
+                                {/* General Summary */}
+                                <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-100 rounded-lg p-4">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <h4 className="font-bold text-purple-900 text-sm flex items-center">
+                                            <Sparkles size={14} className="mr-2" /> AI Summary
+                                        </h4>
+                                        {!aiSummary && (
+                                            <button onClick={handleDocAiAnalyze} className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded hover:bg-purple-200 transition-colors">
+                                                Summarise
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-purple-800 leading-relaxed whitespace-pre-wrap">
+                                        {aiSummary ? <FormattedReportText text={aiSummary} /> : "Click summarise to generate a brief overview and risk analysis."}
+                                    </div>
                                 </div>
-                                <div className="text-xs text-purple-800 leading-relaxed whitespace-pre-wrap">
-                                    {aiSummary || "Click summarise to generate a brief overview and risk analysis of this document."}
+
+                                {/* Legal Review */}
+                                <div className="bg-gradient-to-br from-blue-50 to-white border border-blue-100 rounded-lg p-4">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <h4 className="font-bold text-blue-900 text-sm flex items-center">
+                                            <Scale size={14} className="mr-2" /> Legal Review (ES)
+                                        </h4>
+                                        {!legalReviewResult && (
+                                            <button onClick={handleLegalReview} className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200 transition-colors">
+                                                Run Audit
+                                            </button>
+                                        )}
+                                    </div>
+                                    <div className="text-xs text-blue-800 leading-relaxed whitespace-pre-wrap">
+                                        {legalReviewResult ? <FormattedReportText text={legalReviewResult} /> : "Check compliance against Spanish regulations (GDPR, Labor Law)."}
+                                    </div>
                                 </div>
                             </div>
 
@@ -739,7 +819,7 @@ const Documents: React.FC = () => {
                             onChange={e => setNewDoc({...newDoc, title: e.target.value})}
                         />
                     </div>
-                    
+                    {/* ... other form fields (unchanged) ... */}
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1">Department</label>
@@ -879,6 +959,53 @@ const Documents: React.FC = () => {
                         </button>
                     </div>
                 </form>
+            </Modal>
+
+            {/* Compliance Report Modal */}
+            <Modal isOpen={isReportModalOpen} onClose={() => setIsReportModalOpen(false)} title="Compliance Audit Report" size="lg">
+                <div className="bg-slate-50 min-h-[60vh] flex flex-col">
+                    {/* Professional Header */}
+                    <div className="bg-slate-900 text-white p-6 rounded-t-lg -mt-6 -mx-6 mb-6">
+                        <div className="flex justify-between items-start">
+                            <div>
+                                <h2 className="text-2xl font-bold flex items-center gap-2">
+                                    <ShieldAlert size={24} className="text-red-500" /> Compliance Audit
+                                </h2>
+                                <p className="text-slate-400 text-sm mt-1">Automated Regulatory Assessment • Angels Nursing Care</p>
+                            </div>
+                            <div className="text-right">
+                                <div className="text-2xl font-mono font-bold text-red-400">
+                                    {new Date().toLocaleDateString('en-GB')}
+                                </div>
+                                <div className="text-xs text-slate-500 uppercase font-bold tracking-widest">Report Date</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Report Body */}
+                    <div className="flex-1 bg-white p-8 rounded-lg shadow-sm border border-slate-200">
+                        {globalComplianceReport ? (
+                            <FormattedReportText text={globalComplianceReport} />
+                        ) : (
+                            <div className="flex flex-col items-center justify-center h-40 text-slate-400">
+                                <RefreshCw className="animate-spin mb-2" size={24} />
+                                <p>Generating Report...</p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Professional Footer */}
+                    <div className="mt-6 flex justify-between items-center text-xs text-slate-400 border-t border-slate-200 pt-4">
+                        <div className="flex items-center gap-2">
+                            <BrainCircuit size={14} />
+                            <span>Generated by Angels AI • Confidential</span>
+                        </div>
+                        <div className="flex gap-4">
+                            <button className="flex items-center hover:text-slate-600"><Printer size={14} className="mr-1"/> Print</button>
+                            <button className="flex items-center hover:text-slate-600"><Download size={14} className="mr-1"/> PDF</button>
+                        </div>
+                    </div>
+                </div>
             </Modal>
 
         </div>

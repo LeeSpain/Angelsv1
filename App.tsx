@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -14,22 +14,37 @@ import Documents from './pages/Documents';
 import AIAssistant from './pages/AIAssistant';
 import StaffPortal from './pages/StaffPortal';
 import ClientOnboarding from './pages/ClientOnboarding';
+import StaffOnboarding from './pages/StaffOnboarding';
 import { User } from './types';
 
 function App() {
-  const [user, setUser] = useState<User | null>(null);
+  // Initialize user from localStorage to persist session across refreshes
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const savedUser = localStorage.getItem('angels_platform_user');
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch (e) {
+      console.error("Failed to load user from storage", e);
+      return null;
+    }
+  });
 
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
+    localStorage.setItem('angels_platform_user', JSON.stringify(loggedInUser));
   };
 
   const handleLogout = () => {
     setUser(null);
+    localStorage.removeItem('angels_platform_user');
+    localStorage.removeItem('token');
   };
 
   const handleUpdateUser = (updatedData: Partial<User>) => {
     if (user) {
-      setUser({ ...user, ...updatedData });
+      const newUser = { ...user, ...updatedData };
+      setUser(newUser);
+      localStorage.setItem('angels_platform_user', JSON.stringify(newUser));
     }
   };
 
@@ -44,6 +59,7 @@ function App() {
         {/* Public/Standalone Routes */}
         <Route path="/staff-portal" element={<StaffPortal />} />
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
+        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
         
         {/* Protected Routes */}
         <Route 

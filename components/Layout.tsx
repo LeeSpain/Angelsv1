@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Stethoscope, CalendarDays, FileText, 
   Settings, Menu, X, LogOut, Bell, CheckCircle, Files, Bot, Smartphone,
-  Search, ChevronRight
+  Search, ChevronRight, PieChart
 } from 'lucide-react';
 import { User } from '../types';
 import ChatBot from './ChatBot';
@@ -30,16 +31,23 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       { id: 3, title: 'Invoice Paid', message: 'Invoice #ANC-2023-1001 paid by Arthur T.', type: 'success', time: '2 hrs ago' }
   ]);
 
-  const navigation = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-    { name: 'Clients', href: '/clients', icon: Users },
-    { name: 'Staff & HR', href: '/staff', icon: Stethoscope },
-    { name: 'Schedule', href: '/schedule', icon: CalendarDays },
-    { name: 'Documents', href: '/documents', icon: Files },
-    { name: 'Billing', href: '/billing', icon: FileText }, 
-    { name: 'AI Assistant', href: '/ai-assistant', icon: Bot },
-    { name: 'Settings', href: '/settings', icon: Settings }, 
+  // Define Navigation Items
+  const allNavigation = [
+    { name: 'Dashboard', href: '/', icon: LayoutDashboard, roles: ['super_admin', 'admin', 'regional_manager', 'scheduler'] },
+    { name: 'HR & Finance', href: '/', icon: PieChart, roles: ['hr_finance'] }, // HR Home
+    { name: 'Clients', href: '/clients', icon: Users, roles: ['super_admin', 'admin', 'regional_manager', 'lead_nurse', 'scheduler', 'nurse'] },
+    { name: 'Staff & HR', href: '/staff', icon: Stethoscope, roles: ['super_admin', 'admin', 'regional_manager', 'lead_nurse', 'hr_finance'] },
+    { name: 'Schedule', href: '/schedule', icon: CalendarDays, roles: ['super_admin', 'admin', 'regional_manager', 'scheduler'] },
+    { name: 'Documents', href: '/documents', icon: Files, roles: ['super_admin', 'admin', 'hr_finance', 'regional_manager'] },
+    { name: 'Billing', href: '/billing', icon: FileText, roles: ['super_admin', 'admin', 'hr_finance'] }, 
+    { name: 'AI Assistant', href: '/ai-assistant', icon: Bot, roles: ['super_admin', 'admin'] },
+    { name: 'Settings', href: '/settings', icon: Settings, roles: ['super_admin', 'admin', 'hr_finance'] }, 
   ];
+
+  // Filter navigation based on user role
+  const navigation = allNavigation.filter(item => 
+    user && item.roles.includes(user.role)
+  );
 
   // --- GLOBAL SEARCH LOGIC ---
   useEffect(() => {
@@ -73,7 +81,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   };
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
-  const currentNav = navigation.find(n => n.href === location.pathname);
+  const currentNav = navigation.find(n => n.href === location.pathname) || navigation[0];
   const pageTitle = currentNav ? currentNav.name : (location.pathname === '/' ? 'Dashboard' : 'Angels Nursing');
   const handleDismissNotification = (id: number) => { setNotifications(notifications.filter(n => n.id !== id)); };
 
@@ -123,10 +131,12 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         </nav>
 
         <div className="p-4 border-t border-slate-700 bg-slate-950 space-y-3">
-          <Link to="/staff-portal" target="_blank" className="flex items-center px-4 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
-             <Smartphone size={16} className="mr-2" />
-             Open Staff App (Demo)
-          </Link>
+          {user?.role !== 'hr_finance' && (
+              <Link to="/staff-portal" target="_blank" className="flex items-center px-4 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+                 <Smartphone size={16} className="mr-2" />
+                 Open Staff App
+              </Link>
+          )}
 
           <div className="flex items-center mb-4 pt-2 border-t border-slate-800">
             <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold">
@@ -158,7 +168,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto h-full bg-gray-50 p-4 md:p-8 scroll-smooth relative">
         
-        {/* STATIC HEADER */}
+        {/* GLOBAL HEADER with DAISY */}
         <header className="flex flex-col xl:flex-row justify-between items-center mb-8 gap-6 relative z-20">
           
           {/* Left: Title & Date */}
@@ -171,10 +181,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             </p>
           </div>
 
-          {/* Center: Daisy AI Assistant (Static Card) - MOVED HERE */}
-          <div className="flex-1 w-full max-w-md flex justify-center px-4">
-               <ChatBot />
-          </div>
+          {/* Center: Daisy AI Assistant (Static Card) - Only for Admin/Super Admin */}
+          {(user?.role === 'super_admin' || user?.role === 'admin') && (
+              <div className="flex-1 w-full max-w-md flex justify-center px-4">
+                   <ChatBot />
+              </div>
+          )}
+          {(user?.role === 'hr_finance') && <div className="flex-1"></div>}
 
           {/* Right: Actions */}
           <div className="flex items-center justify-center xl:justify-end space-x-4 shrink-0 w-full xl:w-auto">
@@ -242,26 +255,23 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                     </>
                 )}
             </div>
-            <div className="hidden md:flex items-center px-3 py-1 bg-red-50 text-red-700 text-xs font-semibold rounded-full border border-red-100">
-              Costa del Sol Region
-            </div>
           </div>
         </header>
 
         {children}
         
       </main>
-
-      {/* GLOBAL SEARCH MODAL */}
+      {/* Global Search Modal ... (Unchanged) */}
       {isSearchOpen && (
           <div className="fixed inset-0 z-50 flex items-start justify-center pt-32 bg-slate-900/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+              {/* ... Modal Content ... */}
               <div className="bg-white w-full max-w-xl rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95">
                   <div className="p-4 border-b border-slate-100 flex items-center gap-3">
                       <Search className="text-slate-400" size={20} />
                       <input 
                         ref={searchInputRef}
                         type="text" 
-                        placeholder="Search clients, staff, or pages..." 
+                        placeholder="Search..." 
                         className="flex-1 outline-none text-lg text-slate-800 placeholder-slate-300"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
@@ -272,35 +282,20 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                       {filteredResults.length > 0 ? (
                           <div className="space-y-1">
                               {filteredResults.map((res, i) => (
-                                  <div 
-                                    key={i} 
-                                    onClick={() => handleSearchResultClick(res.link)}
-                                    className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer group"
-                                  >
+                                  <div key={i} onClick={() => handleSearchResultClick(res.link)} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg cursor-pointer group">
                                       <div className="flex items-center gap-3">
-                                          <div className={`p-2 rounded-lg ${
-                                              res.type === 'Client' ? 'bg-blue-50 text-blue-600' : 
-                                              res.type === 'Staff' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-500'
-                                          }`}>
+                                          <div className={`p-2 rounded-lg ${res.type === 'Client' ? 'bg-blue-50 text-blue-600' : res.type === 'Staff' ? 'bg-purple-50 text-purple-600' : 'bg-slate-100 text-slate-500'}`}>
                                               {res.type === 'Client' ? <Users size={18} /> : res.type === 'Staff' ? <Stethoscope size={18} /> : <LayoutDashboard size={18} />}
                                           </div>
-                                          <div>
-                                              <div className="font-bold text-slate-800">{res.name}</div>
-                                              <div className="text-xs text-slate-500">{res.sub}</div>
-                                          </div>
+                                          <div><div className="font-bold text-slate-800">{res.name}</div><div className="text-xs text-slate-500">{res.sub}</div></div>
                                       </div>
                                       <ChevronRight size={16} className="text-slate-300 group-hover:text-slate-500" />
                                   </div>
                               ))}
                           </div>
-                      ) : searchQuery ? (
-                          <div className="p-8 text-center text-slate-400">No results found.</div>
                       ) : (
-                          <div className="p-8 text-center text-slate-400">Type to search...</div>
+                          <div className="p-8 text-center text-slate-400">{searchQuery ? 'No results found.' : 'Type to search...'}</div>
                       )}
-                  </div>
-                  <div className="p-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 flex justify-end px-4">
-                      <span>Use arrow keys to navigate, Enter to select</span>
                   </div>
               </div>
           </div>

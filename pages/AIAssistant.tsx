@@ -52,14 +52,25 @@ Your core responsibilities are:
 
     // --- ACTIONS ---
     const handleSave = () => {
-        localStorage.setItem('aiName', aiName);
-        localStorage.setItem('aiAvatar', aiAvatar);
-        
-        // Dispatch event so ChatBot updates immediately
-        window.dispatchEvent(new Event('ai-settings-changed'));
+        try {
+            localStorage.setItem('aiName', aiName);
+            localStorage.setItem('aiAvatar', aiAvatar);
+            
+            // Dispatch event so ChatBot updates immediately
+            window.dispatchEvent(new Event('ai-settings-changed'));
 
-        setIsSaved(true);
-        setTimeout(() => setIsSaved(false), 2000);
+            setIsSaved(true);
+            setUploadError(null);
+            setTimeout(() => setIsSaved(false), 2000);
+        } catch (e: any) {
+            console.error("Storage failed:", e);
+            if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+                alert("Storage Full: The image is too large to save. Please use a smaller image (under 500KB).");
+                setUploadError("Image too large for browser storage.");
+            } else {
+                alert("Failed to save settings. Please try again.");
+            }
+        }
     };
 
     const handleResetAvatar = () => {
@@ -72,9 +83,10 @@ Your core responsibilities are:
         const file = e.target.files?.[0];
         
         if (file) {
-            // Limit size to 4MB to prevent localStorage quota issues (browser limit is usually 5MB total)
-            if (file.size > 4 * 1024 * 1024) {
-                setUploadError("File is too large (Max 4MB). Please choose a smaller image.");
+            // Strict limit: 1MB (Base64 encoding increases size by ~33%, so 1MB file -> 1.3MB string)
+            // LocalStorage limit is usually 5MB total for the whole domain.
+            if (file.size > 1 * 1024 * 1024) {
+                setUploadError("File is too large. Max size is 1MB for browser storage.");
                 return;
             }
 
@@ -277,10 +289,10 @@ Your core responsibilities are:
                                                     Reset Default
                                                 </button>
                                                 {uploadError && (
-                                                    <p className="text-[10px] text-red-600 mt-1">{uploadError}</p>
+                                                    <p className="text-[10px] text-red-600 mt-1 flex items-center"><AlertCircle size={10} className="mr-1"/> {uploadError}</p>
                                                 )}
                                                 {!uploadError && (
-                                                    <p className="text-[10px] text-slate-400">Max 4MB. JPG, PNG, GIF.</p>
+                                                    <p className="text-[10px] text-slate-400">Max 1MB. JPG, PNG, GIF.</p>
                                                 )}
                                             </div>
                                         </div>

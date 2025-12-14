@@ -1,8 +1,9 @@
+
 import React, { useState, useMemo } from 'react';
 import { 
   Users, UserCheck, Calendar, AlertTriangle, MapPin, 
   TrendingUp, Activity, BarChart3, PieChart, ArrowRight,
-  Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User
+  Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User as UserIcon
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -10,10 +11,14 @@ import {
 } from 'recharts';
 import StatCard from '../components/StatCard';
 import { mockClients, mockStaff, mockShifts } from '../services/mockData';
-import { Region } from '../types';
+import { Region, User } from '../types';
 import Modal from '../components/Modal';
 
-const Dashboard: React.FC = () => {
+interface DashboardProps {
+  user: User;
+}
+
+const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
   const [isQuickRosterOpen, setIsQuickRosterOpen] = useState(false);
 
@@ -122,16 +127,18 @@ const Dashboard: React.FC = () => {
 
   const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'];
 
+  const firstName = user ? user.name.split(' ')[0] : 'Admin';
+
   return (
     <div className="space-y-8">
-      {/* Header & Controls */}
+      {/* Header & Controls (Local to Dashboard) */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">
-            {selectedRegion === 'All' ? 'Global Command Center' : `${selectedRegion} Hub`}
+            Welcome back, {firstName}
           </h1>
           <p className="text-slate-500 text-sm mt-1">
-            Real-time operational oversight and performance metrics.
+            Global Command Center • {selectedRegion === 'All' ? 'HQ' : selectedRegion}
           </p>
         </div>
         
@@ -415,66 +422,36 @@ const Dashboard: React.FC = () => {
                           const unassignedCount = dayShifts.filter(s => !s.staffId).length;
 
                           return (
-                              <div key={idx} className={`flex flex-col h-full rounded-xl border overflow-hidden ${
-                                  day.isToday ? 'border-blue-200 bg-blue-50/30' : 'border-slate-200 bg-slate-50/30'
-                              }`}>
-                                  {/* Column Header */}
-                                  <div className={`p-3 border-b ${day.isToday ? 'border-blue-200 bg-blue-100/50' : 'border-slate-200 bg-slate-100'} flex justify-between items-center`}>
+                              <div key={idx} className={`rounded-xl border ${day.isToday ? 'border-red-200 bg-red-50/30' : 'border-slate-200 bg-slate-50/50'} flex flex-col h-full overflow-hidden`}>
+                                  <div className={`p-3 border-b ${day.isToday ? 'border-red-100 bg-red-50' : 'border-slate-200 bg-slate-100'} flex justify-between items-center`}>
                                       <div>
-                                          <h4 className={`font-bold text-sm ${day.isToday ? 'text-blue-800' : 'text-slate-700'}`}>{day.label}</h4>
-                                          <p className="text-xs text-slate-500">{day.dateObj.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</p>
+                                          <div className={`text-xs font-bold uppercase ${day.isToday ? 'text-red-600' : 'text-slate-500'}`}>{day.label}</div>
+                                          <div className="text-xs text-slate-400">{day.dateObj.toLocaleDateString()}</div>
                                       </div>
-                                      <div className="text-[10px] font-bold bg-white/80 px-2 py-1 rounded text-slate-600 border border-slate-200">
-                                          {dayShifts.length} Shifts {unassignedCount > 0 && <span className="text-amber-600">• {unassignedCount} Open</span>}
-                                      </div>
+                                      {unassignedCount > 0 && (
+                                          <span className="bg-amber-100 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">
+                                              {unassignedCount} Unassigned
+                                          </span>
+                                      )}
                                   </div>
-
-                                  {/* Shift List */}
-                                  <div className="p-2 flex-1 overflow-y-auto space-y-2 custom-scrollbar">
+                                  <div className="flex-1 overflow-y-auto p-2 space-y-2">
                                       {dayShifts.map(shift => {
                                           const client = mockClients.find(c => c.id === shift.clientId);
                                           const staff = mockStaff.find(s => s.id === shift.staffId);
-                                          const isUnassigned = !shift.staffId;
-
                                           return (
-                                              <div key={shift.id} className={`p-2.5 rounded-lg border text-xs transition-shadow hover:shadow-md ${
-                                                  isUnassigned ? 'bg-amber-50 border-amber-300 border-dashed' : 'bg-white border-slate-200 shadow-sm'
-                                              }`}>
-                                                  <div className="flex justify-between items-center mb-1.5">
-                                                      <div className="flex items-center text-slate-700 font-bold">
-                                                          <Clock size={10} className="mr-1" />
-                                                          {shift.startTime} - {shift.endTime}
-                                                      </div>
-                                                      {isUnassigned ? (
-                                                          <AlertCircle size={12} className="text-amber-600" />
-                                                      ) : (
-                                                          <span className="text-[9px] uppercase text-slate-400 font-bold">{shift.type === 'Visit' ? 'VIS' : 'LIVE'}</span>
-                                                      )}
+                                              <div key={shift.id} className="bg-white p-2 rounded border border-slate-200 shadow-sm text-xs">
+                                                  <div className="flex justify-between mb-1">
+                                                      <span className="font-bold text-slate-700">{shift.startTime}</span>
+                                                      <span className="text-slate-400">{shift.type}</span>
                                                   </div>
-                                                  
-                                                  <div className="font-medium text-slate-900 mb-1 truncate" title={`${client?.firstName} ${client?.lastName}`}>
-                                                      {client?.firstName} {client?.lastName}
-                                                  </div>
-                                                  
-                                                  <div className={`flex items-center truncate pt-1.5 border-t border-slate-100 ${isUnassigned ? 'text-amber-700 font-bold' : 'text-slate-500'}`}>
-                                                      {isUnassigned ? (
-                                                          <>UNASSIGNED</>
-                                                      ) : (
-                                                          <>
-                                                              <User size={10} className="mr-1" />
-                                                              {staff?.firstName} {staff?.lastName}
-                                                          </>
-                                                      )}
+                                                  <div className="font-medium text-slate-800 truncate">{client?.firstName} {client?.lastName}</div>
+                                                  <div className={`mt-1 truncate ${staff ? 'text-slate-500' : 'text-amber-600 font-bold'}`}>
+                                                      {staff ? `${staff.firstName} ${staff.lastName}` : 'UNASSIGNED'}
                                                   </div>
                                               </div>
                                           );
                                       })}
-                                      {dayShifts.length === 0 && (
-                                          <div className="h-full flex flex-col items-center justify-center text-slate-400 italic opacity-60">
-                                              <Calendar size={24} className="mb-2" />
-                                              No shifts
-                                          </div>
-                                      )}
+                                      {dayShifts.length === 0 && <div className="text-center text-slate-400 py-4 text-xs">No shifts</div>}
                                   </div>
                               </div>
                           );

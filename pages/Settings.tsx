@@ -6,6 +6,7 @@ import {
     History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle
 } from 'lucide-react';
 import Modal from '../components/Modal';
+import { User as UserType } from '../types';
 
 // Simple Toast Notification Component
 const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => (
@@ -15,17 +16,33 @@ const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, on
     </div>
 );
 
-const Settings: React.FC = () => {
+interface SettingsProps {
+    user: UserType;
+    onUpdateUser: (data: Partial<UserType>) => void;
+}
+
+const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'team' | 'platform' | 'security'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // --- STATE: Profile ---
+  // Initialize from global user prop
   const [profile, setProfile] = useState({
-      firstName: 'Sarah',
-      lastName: 'Connor',
-      email: 'admin@angelsnursing.es',
+      firstName: user.name.split(' ')[0] || '',
+      lastName: user.name.split(' ').slice(1).join(' ') || '',
+      email: user.email,
       phone: '+34 600 123 456'
   });
+
+  // Sync state if user prop changes
+  useEffect(() => {
+      setProfile({
+          firstName: user.name.split(' ')[0] || '',
+          lastName: user.name.split(' ').slice(1).join(' ') || '',
+          email: user.email,
+          phone: '+34 600 123 456'
+      });
+  }, [user]);
 
   // --- STATE: Organization ---
   const [org, setOrg] = useState({
@@ -64,7 +81,12 @@ const Settings: React.FC = () => {
       setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleSaveProfile = () => showToast('Personal profile updated successfully.');
+  const handleSaveProfile = () => {
+      const fullName = `${profile.firstName} ${profile.lastName}`.trim();
+      onUpdateUser({ name: fullName, email: profile.email });
+      showToast('Personal profile updated successfully.');
+  };
+
   const handleSaveOrg = () => showToast('Organization details saved.');
   
   const handleSavePlatformConfig = () => {
@@ -157,8 +179,8 @@ const Settings: React.FC = () => {
                                       </div>
                                   </div>
                                   <div className="text-center">
-                                      <p className="text-xs text-slate-500 font-bold uppercase">{profile.firstName} {profile.lastName}</p>
-                                      <p className="text-[10px] text-slate-400">Super Admin</p>
+                                      <p className="text-xs text-slate-500 font-bold uppercase">{user.name}</p>
+                                      <p className="text-[10px] text-slate-400 capitalize">{user.role.replace('_', ' ')}</p>
                                   </div>
                               </div>
                               <div className="flex-1 space-y-4">

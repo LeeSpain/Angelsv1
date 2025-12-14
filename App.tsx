@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import HRFinanceDashboard from './pages/HRFinanceDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
 import Schedule from './pages/Schedule';
@@ -26,6 +27,12 @@ function App() {
     setUser(null);
   };
 
+  const handleUpdateUser = (updatedData: Partial<User>) => {
+    if (user) {
+      setUser({ ...user, ...updatedData });
+    }
+  };
+
   return (
     <HashRouter>
       <Routes>
@@ -44,7 +51,7 @@ function App() {
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
-                <Dashboard />
+                {user.role === 'hr_finance' ? <HRFinanceDashboard /> : <Dashboard user={user} />}
               </Layout>
             ) : (
               <Navigate to="/login" replace />
@@ -128,7 +135,7 @@ function App() {
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
-                <Settings />
+                <Settings user={user} onUpdateUser={handleUpdateUser} />
               </Layout>
             ) : (
               <Navigate to="/login" replace />

@@ -1,5 +1,5 @@
 
-export type UserRole = 'super_admin' | 'admin' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member';
+export type UserRole = 'super_admin' | 'admin' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member' | 'hr_finance';
 
 export type Region = 'Costa del Sol' | 'Costa Calida' | 'Costa Blanca' | 'Costa Almeria';
 

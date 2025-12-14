@@ -1,3 +1,4 @@
+
 import { mockStaff, mockClients, mockShifts, mockExpenses } from './mockData';
 import { User } from '../types';
 
@@ -35,15 +36,39 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
 export const api = {
   auth: {
     login: async (email: string, password: string) => {
+      
+      // MOCK LOGIN LOGIC FOR DEMO
+      let user: User;
+      
+      if (email === 'hr@angelsnursing.es' && password === 'hr123') {
+           user = {
+              id: 'u2',
+              name: 'Emily HR',
+              email: email,
+              role: 'hr_finance',
+              avatarUrl: ''
+           };
+      } else if (email === 'admin@angelsnursing.es' && password === 'password') {
+           user = {
+              id: 'u1',
+              name: 'Dr. Sarah Connor',
+              email: email,
+              role: 'super_admin',
+              avatarUrl: ''
+            };
+      } else {
+          // Default fallback for development if not matching specific
+           user = {
+              id: 'u1',
+              name: 'Dr. Sarah Connor',
+              email: email,
+              role: 'super_admin',
+              avatarUrl: ''
+            };
+      }
+
       return request<{ user: User; token: string }>('/auth/login', 'POST', { email, password }, {
-        // Fallback Mock Login
-        user: {
-          id: 'u1',
-          name: 'Dr. Sarah Connor',
-          email: email,
-          role: 'super_admin',
-          avatarUrl: ''
-        },
+        user,
         token: 'mock-jwt-token'
       });
     },

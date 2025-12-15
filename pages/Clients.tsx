@@ -1,16 +1,28 @@
 
-import React, { useState } from 'react';
-import { Search, Plus, Filter, MapPin, ChevronRight, User, Save, Mail, Phone, Clock } from 'lucide-react';
-import { mockClients } from '../services/mockData';
+import React, { useState, useMemo } from 'react';
+import { 
+    Search, Plus, Filter, MapPin, ChevronRight, User, Save, 
+    Mail, Phone, Clock, LayoutGrid, List, SortAsc, 
+    MoreHorizontal, Activity, HeartPulse, UserPlus, FileText, CheckCircle2
+} from 'lucide-react';
+import { mockClients, mockStaff } from '../services/mockData';
 import { Client } from '../types';
 import ClientProfile from '../components/ClientProfile';
 import Modal from '../components/Modal';
+import StatCard from '../components/StatCard';
+
+// Helper for status grouping
+type ClientGroup = 'Active' | 'Leads' | 'Archived' | 'All';
 
 const Clients: React.FC = () => {
   const [clients, setClients] = useState<Client[]>(mockClients);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  
+  // Filters & View State
+  const [activeTab, setActiveTab] = useState<ClientGroup>('Active');
+  const [searchTerm, setSearchTerm] = useState('');
   const [regionFilter, setRegionFilter] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<'name' | 'newest'>('name');
   
   // Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -23,6 +35,8 @@ const Clients: React.FC = () => {
     city: ''
   });
 
+  // --- ACTIONS ---
+
   const handleAddClient = (e: React.FormEvent) => {
     e.preventDefault();
     const client: Client = {
@@ -33,10 +47,10 @@ const Clients: React.FC = () => {
       phone: newClient.phone,
       region: newClient.region,
       city: newClient.city,
-      status: 'Assessment', // Starts in Assessment/Onboarding phase
+      status: 'Assessment', // Default to Lead/Assessment
       nie: '', 
       dob: '',
-      gender: 'Female', // Default, updated later
+      gender: 'Female',
       nationality: '',
       address: '',
       postalCode: '',
@@ -57,7 +71,7 @@ const Clients: React.FC = () => {
     
     setClients([client, ...clients]);
     setIsAddModalOpen(false);
-    setSelectedClient(client); // Open profile immediately
+    setSelectedClient(client);
     setNewClient({ firstName: '', lastName: '', email: '', phone: '', region: 'Costa del Sol', city: '' });
   };
 
@@ -73,61 +87,108 @@ const Clients: React.FC = () => {
       }
   };
 
-  const filteredClients = clients.filter(c => {
-    const matchesSearch = 
-      c.firstName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      c.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.nie.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRegion = regionFilter === 'All' || c.region === regionFilter;
-    return matchesSearch && matchesRegion;
-  });
+  // --- FILTER LOGIC ---
 
-  // Helper for Status Badge
+  const filteredClients = useMemo(() => {
+      let result = clients.filter(c => {
+          // 1. Search
+          const searchLower = searchTerm.toLowerCase();
+          const matchesSearch = 
+            c.firstName.toLowerCase().includes(searchLower) || 
+            c.lastName.toLowerCase().includes(searchLower) ||
+            c.nie?.toLowerCase().includes(searchLower) ||
+            c.city.toLowerCase().includes(searchLower);
+          
+          // 2. Region
+          const matchesRegion = regionFilter === 'All' || c.region === regionFilter;
+
+          // 3. Tab (Status)
+          let matchesTab = true;
+          if (activeTab === 'Active') matchesTab = c.status === 'Active' || c.status === 'Hospitalized';
+          if (activeTab === 'Leads') matchesTab = c.status === 'Assessment';
+          if (activeTab === 'Archived') matchesTab = c.status === 'Inactive';
+          
+          return matchesSearch && matchesRegion && matchesTab;
+      });
+
+      // 4. Sort
+      result.sort((a, b) => {
+          if (sortBy === 'name') {
+              return a.lastName.localeCompare(b.lastName);
+          } else {
+              // Mock date sort (using ID for mock)
+              return b.id.localeCompare(a.id);
+          }
+      });
+
+      return result;
+  }, [clients, searchTerm, regionFilter, activeTab, sortBy]);
+
+  // --- STATS FOR DASHBOARD ---
+  const stats = useMemo(() => {
+      const active = clients.filter(c => c.status === 'Active');
+      const leads = clients.filter(c => c.status === 'Assessment');
+      const highCare = active.filter(c => c.careLevel === 'High').length;
+      return { totalActive: active.length, totalLeads: leads.length, highCare };
+  }, [clients]);
+
+  // Helper for Status UI
   const getStatusColor = (status: string) => {
       switch(status) {
-          case 'Active': return 'bg-emerald-100 text-emerald-700';
-          case 'Assessment': return 'bg-purple-100 text-purple-700';
-          case 'Hospitalized': return 'bg-red-100 text-red-700';
-          default: return 'bg-slate-100 text-slate-600';
+          case 'Active': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+          case 'Assessment': return 'bg-purple-100 text-purple-700 border-purple-200';
+          case 'Hospitalized': return 'bg-red-100 text-red-700 border-red-200';
+          default: return 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+  };
+
+  const getCareLevelColor = (level: string) => {
+      switch(level) {
+          case 'High': return 'text-red-600 bg-red-50';
+          case 'Medium': return 'text-orange-600 bg-orange-50';
+          default: return 'text-blue-600 bg-blue-50';
       }
   };
 
   return (
     <div className="h-full flex flex-row overflow-hidden -m-4 md:-m-8">
-      {/* Left Sidebar: Client List */}
+      
+      {/* LEFT SIDEBAR: CLIENT LIST */}
       <div className={`
         flex-col border-r border-slate-200 bg-white h-full transition-all duration-300 shadow-xl z-20
-        w-full md:w-1/3 lg:w-96
+        w-full md:w-[400px] shrink-0
         ${selectedClient ? 'hidden md:flex' : 'flex'}
       `}>
-        {/* Search Header */}
-        <div className="p-4 border-b border-slate-200 bg-white z-10 sticky top-0">
-          <div className="flex justify-between items-center mb-4">
-             <div>
-                <h2 className="text-xl font-bold text-slate-800">Clients</h2>
-                <p className="text-xs text-slate-400">{filteredClients.length} Records</p>
-             </div>
+        {/* Header Section */}
+        <div className="p-4 border-b border-slate-200 bg-white z-10 sticky top-0 space-y-4">
+          <div className="flex justify-between items-center">
+             <h2 className="text-xl font-bold text-slate-800">Clients</h2>
              <button 
                 onClick={() => setIsAddModalOpen(true)}
-                className="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 shadow-sm transition-colors text-xs font-bold flex items-center"
+                className="bg-slate-900 text-white p-2 rounded-lg hover:bg-slate-800 shadow-sm transition-colors"
+                title="Add New Client"
              >
-                <Plus size={16} className="mr-1" /> New Intake
+                <Plus size={20} />
              </button>
           </div>
-          <div className="space-y-3">
-             <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
-                <input 
-                  type="text" 
-                  placeholder="Search name, NIE..." 
-                  className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm transition-all"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-             </div>
-             <div className="relative">
+
+          {/* Search Box */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
+            <input 
+              type="text" 
+              placeholder="Search by name, city..." 
+              className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500/20 text-sm transition-all"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          {/* Filters Row */}
+          <div className="flex gap-2">
+             <div className="relative flex-1">
                 <select 
-                  className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-2 pl-3 pr-8 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500/20 text-sm cursor-pointer"
+                  className="w-full appearance-none bg-white border border-slate-200 text-slate-600 py-1.5 pl-2 pr-6 rounded-lg text-xs font-medium focus:outline-none cursor-pointer"
                   value={regionFilter}
                   onChange={(e) => setRegionFilter(e.target.value)}
                 >
@@ -136,51 +197,90 @@ const Clients: React.FC = () => {
                   <option value="Costa Blanca">Costa Blanca</option>
                   <option value="Costa Almeria">Costa Almeria</option>
                 </select>
-                <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none" size={14} />
+                <MapPin className="absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none" size={12} />
              </div>
+             <div className="relative flex-1">
+                <select 
+                  className="w-full appearance-none bg-white border border-slate-200 text-slate-600 py-1.5 pl-2 pr-6 rounded-lg text-xs font-medium focus:outline-none cursor-pointer"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                >
+                  <option value="name">Name A-Z</option>
+                  <option value="newest">Newest First</option>
+                </select>
+                <SortAsc className="absolute right-2 top-1/2 transform -translate-y-1/2 text-slate-400 pointer-events-none" size={12} />
+             </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="flex p-1 bg-slate-100 rounded-lg">
+              {['Active', 'Leads', 'Archived', 'All'].map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab as ClientGroup)}
+                    className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all ${
+                        activeTab === tab 
+                        ? 'bg-white text-slate-800 shadow-sm' 
+                        : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                  >
+                      {tab}
+                  </button>
+              ))}
           </div>
         </div>
 
-        {/* List */}
-        <div className="flex-1 overflow-y-auto bg-slate-50/30">
+        {/* List Content */}
+        <div className="flex-1 overflow-y-auto bg-slate-50/50 p-2 space-y-2">
            {filteredClients.map((client) => (
               <div 
                 key={client.id}
                 onClick={() => setSelectedClient(client)}
                 className={`
-                   p-4 border-b border-slate-100 cursor-pointer transition-all hover:bg-slate-50 relative group
-                   ${selectedClient?.id === client.id ? 'bg-red-50 border-l-4 border-l-red-600 shadow-inner' : 'border-l-4 border-l-transparent'}
+                   p-4 rounded-xl cursor-pointer transition-all border group relative
+                   ${selectedClient?.id === client.id 
+                     ? 'bg-white border-red-500 shadow-md ring-1 ring-red-100' 
+                     : 'bg-white border-slate-200 hover:border-red-300 hover:shadow-sm'}
                 `}
               >
-                 <div className="flex justify-between items-start mb-1">
-                    <span className={`font-semibold text-sm ${selectedClient?.id === client.id ? 'text-red-900' : 'text-slate-900'}`}>
-                        {client.firstName} {client.lastName}
-                    </span>
-                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase tracking-wider ${getStatusColor(client.status)}`}>
-                       {client.status}
+                 <div className="flex justify-between items-start mb-2">
+                    <div>
+                        <span className="font-bold text-slate-800 block">{client.firstName} {client.lastName}</span>
+                        <span className="text-xs text-slate-500 flex items-center">
+                            <MapPin size={10} className="mr-1" /> {client.city}
+                        </span>
+                    </div>
+                    <span className={`text-[10px] px-2 py-0.5 rounded border font-bold uppercase tracking-wider ${getStatusColor(client.status)}`}>
+                       {client.status === 'Assessment' ? 'Lead' : client.status}
                     </span>
                  </div>
-                 <div className="text-xs text-slate-500 mb-2 truncate font-medium">{client.primaryCondition}</div>
-                 <div className="flex items-center text-xs text-slate-400">
-                    <MapPin size={12} className="mr-1" />
-                    {client.city || 'Unknown City'}
+                 
+                 <div className="flex items-center justify-between mt-3">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${getCareLevelColor(client.careLevel)}`}>
+                        {client.careLevel} Care
+                    </span>
+                    <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {client.phone && <button className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 hover:text-green-600"><Phone size={12} /></button>}
+                        {client.email && <button className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 hover:text-blue-600"><Mail size={12} /></button>}
+                    </div>
                  </div>
-                 <ChevronRight className={`absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity ${selectedClient?.id === client.id ? 'opacity-100 text-red-400' : ''}`} size={16} />
               </div>
            ))}
+           
            {filteredClients.length === 0 && (
-              <div className="p-10 text-center text-slate-400 text-sm flex flex-col items-center">
-                 <User className="mb-2 opacity-50" size={32} />
-                 <p>No clients found.</p>
+              <div className="flex flex-col items-center justify-center py-12 text-slate-400">
+                 <User className="mb-2 opacity-20" size={48} />
+                 <p className="text-sm font-medium">No clients found</p>
+                 <p className="text-xs opacity-70">Try adjusting filters or add a new lead.</p>
               </div>
            )}
         </div>
       </div>
 
-      {/* Right Content: Detail View */}
+      {/* RIGHT CONTENT: DETAIL OR DASHBOARD */}
       <div className={`
-         flex-1 bg-slate-50 relative transition-all duration-300
-         ${selectedClient ? 'block w-full h-full' : 'hidden md:flex items-center justify-center'}
+         flex-1 bg-slate-50 relative transition-all duration-300 flex flex-col
+         ${selectedClient ? 'block w-full h-full' : 'hidden md:flex'}
       `}>
         {selectedClient ? (
             <ClientProfile 
@@ -190,14 +290,71 @@ const Clients: React.FC = () => {
               onDelete={handleDeleteClient}
             />
         ) : (
-            <div className="text-center p-8 max-w-md mx-auto">
-                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm border border-slate-100">
-                    <User size={40} className="text-slate-300" />
+            <div className="flex-1 p-8 flex flex-col h-full overflow-y-auto">
+                <div className="max-w-4xl mx-auto w-full space-y-8">
+                    {/* Empty State / Dashboard Header */}
+                    <div>
+                        <h1 className="text-2xl font-bold text-slate-800">Agency Overview</h1>
+                        <p className="text-slate-500 text-sm">Select a client from the list to view details or manage new leads.</p>
+                    </div>
+
+                    {/* Stats Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <StatCard 
+                            title="Active Clients" 
+                            value={stats.totalActive} 
+                            trend="Currently receiving care" 
+                            trendUp={true} 
+                            icon={User} 
+                            color="green" 
+                        />
+                        <StatCard 
+                            title="Potential Leads" 
+                            value={stats.totalLeads} 
+                            trend="Pending assessment" 
+                            trendUp={stats.totalLeads > 0} 
+                            icon={UserPlus} 
+                            color="purple" 
+                        />
+                        <StatCard 
+                            title="High Dependency" 
+                            value={stats.highCare} 
+                            trend="Complex care needs" 
+                            trendUp={false} 
+                            icon={Activity} 
+                            color="red" 
+                        />
+                    </div>
+
+                    {/* Recent Leads Preview */}
+                    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+                            <h3 className="font-bold text-slate-800 flex items-center">
+                                <UserPlus size={18} className="mr-2 text-purple-600" /> Recent Inquiries
+                            </h3>
+                            <button onClick={() => setActiveTab('Leads')} className="text-xs text-purple-600 font-bold hover:underline">View All Leads</button>
+                        </div>
+                        <div className="divide-y divide-slate-100">
+                            {clients.filter(c => c.status === 'Assessment').slice(0, 3).map(lead => (
+                                <div key={lead.id} className="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer" onClick={() => setSelectedClient(lead)}>
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 font-bold">
+                                            {lead.firstName[0]}{lead.lastName[0]}
+                                        </div>
+                                        <div>
+                                            <div className="text-sm font-bold text-slate-800">{lead.firstName} {lead.lastName}</div>
+                                            <div className="text-xs text-slate-500">{lead.city} • {lead.primaryCondition}</div>
+                                        </div>
+                                    </div>
+                                    <ChevronRight size={16} className="text-slate-300" />
+                                </div>
+                            ))}
+                            {clients.filter(c => c.status === 'Assessment').length === 0 && (
+                                <div className="p-8 text-center text-slate-400 text-sm">No recent inquiries.</div>
+                            )}
+                        </div>
+                    </div>
                 </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">Client Management</h3>
-                <p className="text-slate-400 text-sm">
-                    Select a client to view their profile or start a new intake by clicking "New Intake".
-                </p>
             </div>
         )}
       </div>
@@ -212,7 +369,7 @@ const Clients: React.FC = () => {
             <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-xs text-blue-800 flex items-start">
                  <Clock size={14} className="mr-2 mt-0.5 shrink-0" />
                  <div>
-                     <strong>Quick Intake:</strong> Enter basic contact details to create a record. You can then send the onboarding questionnaire to auto-fill the rest.
+                     <strong>Quick Intake:</strong> This creates a "Potential Lead". You can send the onboarding questionnaire after creation.
                  </div>
             </div>
 
@@ -221,7 +378,7 @@ const Clients: React.FC = () => {
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">First Name *</label>
                     <input 
                         type="text" required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                         value={newClient.firstName}
                         onChange={e => setNewClient({...newClient, firstName: e.target.value})}
                     />
@@ -230,7 +387,7 @@ const Clients: React.FC = () => {
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Last Name *</label>
                     <input 
                         type="text" required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                         value={newClient.lastName}
                         onChange={e => setNewClient({...newClient, lastName: e.target.value})}
                     />
@@ -243,7 +400,7 @@ const Clients: React.FC = () => {
                     <div className="relative">
                         <input 
                             type="email" required
-                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                             value={newClient.email}
                             onChange={e => setNewClient({...newClient, email: e.target.value})}
                         />
@@ -255,7 +412,7 @@ const Clients: React.FC = () => {
                     <div className="relative">
                         <input 
                             type="tel" 
-                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                             value={newClient.phone}
                             onChange={e => setNewClient({...newClient, phone: e.target.value})}
                         />
@@ -268,7 +425,7 @@ const Clients: React.FC = () => {
                  <div>
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Region</label>
                     <select 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                         value={newClient.region}
                         onChange={e => setNewClient({...newClient, region: e.target.value as any})}
                     >
@@ -281,7 +438,7 @@ const Clients: React.FC = () => {
                     <label className="block text-xs font-bold text-slate-500 uppercase mb-1">City</label>
                     <input 
                         type="text" 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none"
+                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                         value={newClient.city}
                         onChange={e => setNewClient({...newClient, city: e.target.value})}
                     />
@@ -298,7 +455,7 @@ const Clients: React.FC = () => {
                 </button>
                 <button 
                     type="submit" 
-                    className="px-6 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center"
+                    className="px-6 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 flex items-center"
                 >
                     <Save size={16} className="mr-2" /> Create Lead
                 </button>

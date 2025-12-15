@@ -172,7 +172,102 @@ export const mockStaff: Staff[] = [
         contracts: [mockContracts[0]],
         nif: '12345678A',
         socialSecurityNumber: '29/12345678',
-        bankDetails: { bankName: 'BBVA', accountHolder: 'Elena Rodriguez', iban: 'ES91 0000 0000 0000', swift: 'BBVAESMM' }
+        bankDetails: { bankName: 'BBVA', accountHolder: 'Elena Rodriguez', iban: 'ES91 0000 0000 0000', swift: 'BBVAESMM' },
+        vaccinations: { covid: true, flu: true, hepB: true },
+        uniformSize: 'M'
+    },
+    {
+        id: 's_debra',
+        firstName: 'Debra',
+        lastName: 'Smith',
+        email: 'debra.s@angels.es',
+        role: 'Lead Nurse',
+        region: 'Costa del Sol',
+        status: 'Active',
+        complianceStatus: 'Compliant',
+        phone: '+34 600 555 666',
+        contractType: 'Indefinido',
+        startDate: '2015-06-15',
+        qualifications: [
+            { id: 'q_debra_1', name: 'Nursing Degree', status: 'Valid', issuer: 'University of Malaga', expiryDate: '' },
+            { id: 'q_debra_2', name: 'Management L5', status: 'Valid', issuer: 'Open University', expiryDate: '' }
+        ],
+        leaveRequests: [],
+        assignedClientIds: ['c1'],
+        documents: [
+            { id: 'sd_deb1', name: 'TIE_Card.pdf', type: 'PDF', date: '2020-01-10', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
+            { id: 'sd_deb2', name: 'Contract_Perm.pdf', type: 'PDF', date: '2015-06-15', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
+        ],
+        availability: [],
+        hourlyRate: 25.00,
+        contracts: [],
+        nif: 'X5556667D',
+        socialSecurityNumber: '29/55544433',
+        bankDetails: { bankName: 'CaixaBank', accountHolder: 'Debra Smith', iban: 'ES91 0000 2222 3333', swift: 'CAIXAESMM' },
+        vaccinations: { covid: true, flu: true, hepB: true },
+        uniformSize: 'L'
+    },
+    {
+        id: 's_nicola',
+        firstName: 'Nicola',
+        lastName: 'Wakeman',
+        email: 'nicola.w@angels.es',
+        role: 'Lead Nurse',
+        region: 'Costa Blanca',
+        status: 'Active',
+        complianceStatus: 'Compliant',
+        phone: '+34 600 111 222',
+        contractType: 'Indefinido',
+        startDate: '2019-03-10',
+        qualifications: [
+            { id: 'q_nicola_1', name: 'Nursing Degree', status: 'Valid', issuer: 'University of Alicante', expiryDate: '' },
+            { id: 'q_nicola_2', name: 'Advanced Life Support', status: 'Valid', issuer: 'Red Cross', expiryDate: '2025-05-20' }
+        ],
+        leaveRequests: [],
+        assignedClientIds: ['c2'],
+        documents: [
+            { id: 'sd_nic1', name: 'Passport_Copy.pdf', type: 'PDF', date: '2019-03-01', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
+            { id: 'sd_nic2', name: 'Employment_Contract.pdf', type: 'PDF', date: '2019-03-10', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
+        ],
+        availability: [],
+        hourlyRate: 22.00,
+        contracts: [],
+        nif: 'Y1234567B',
+        socialSecurityNumber: '03/98765432',
+        bankDetails: { bankName: 'Sabadell', accountHolder: 'Nicola Wakeman', iban: 'ES91 0000 4444 5555', swift: 'BSABESMM' },
+        vaccinations: { covid: true, flu: true, hepB: true },
+        uniformSize: 'M'
+    },
+    {
+        id: 's_kath',
+        firstName: 'Kath',
+        lastName: 'Pope',
+        email: 'kath.p@angels.es',
+        role: 'Lead Nurse',
+        region: 'Costa Almeria',
+        status: 'Active',
+        complianceStatus: 'Compliant',
+        phone: '+34 600 333 444',
+        contractType: 'Indefinido',
+        startDate: '2018-11-01',
+        qualifications: [
+            { id: 'q_kath_1', name: 'Nursing Degree', status: 'Valid', issuer: 'UK Nursing Council', expiryDate: '' },
+            { id: 'q_kath_2', name: 'Palliative Care Cert', status: 'Valid', issuer: 'Hospice UK', expiryDate: '' }
+        ],
+        leaveRequests: [],
+        assignedClientIds: [],
+        documents: [
+            { id: 'sd_kat1', name: 'Residency_Card.pdf', type: 'PDF', date: '2018-10-15', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
+            { id: 'sd_kat2', name: 'Senior_Contract.pdf', type: 'PDF', date: '2018-11-01', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
+        ],
+        availability: [],
+        hourlyRate: 23.50,
+        contracts: [],
+        nif: 'Z9876543C',
+        socialSecurityNumber: '04/12348765',
+        bankDetails: { bankName: 'Unicaja', accountHolder: 'Kath Pope', iban: 'ES91 0000 6666 7777', swift: 'UNICAJA' },
+        vaccinations: { covid: true, flu: true, hepB: true },
+        uniformSize: 'S'
     },
     {
         id: 's2',
@@ -192,14 +287,20 @@ export const mockStaff: Staff[] = [
         documents: [],
         availability: [],
         hourlyRate: 12.00,
-        contracts: [mockContracts[1]]
+        contracts: [mockContracts[1]],
+        nif: 'Y8765432B',
+        socialSecurityNumber: '03/87654321',
+        bankDetails: { bankName: 'Santander', accountHolder: 'David Miller', iban: 'ES91 0000 1111 2222', swift: 'SANESMM' },
+        vaccinations: { covid: true, flu: false, hepB: false },
+        uniformSize: 'XL'
     }
 ];
 
 export const mockShifts: Shift[] = [
     { id: 'sh1', date: new Date().toISOString().split('T')[0], startTime: '09:00', endTime: '13:00', type: 'Visit', status: 'Scheduled', staffId: 's1', clientId: 'c1' },
     { id: 'sh2', date: new Date().toISOString().split('T')[0], startTime: '14:00', endTime: '18:00', type: 'Visit', status: 'Scheduled', staffId: 's2', clientId: 'c2' },
-    { id: 'sh3', date: '2023-11-01', startTime: '20:00', endTime: '08:00', type: 'Night Shift', status: 'Scheduled', staffId: 's1', clientId: 'c1' }
+    { id: 'sh3', date: '2023-11-01', startTime: '20:00', endTime: '08:00', type: 'Night Shift', status: 'Scheduled', staffId: 's1', clientId: 'c1' },
+    { id: 'sh_deb1', date: new Date().toISOString().split('T')[0], startTime: '10:00', endTime: '14:00', type: 'Nursing Procedure', status: 'Scheduled', staffId: 's_debra', clientId: 'c1' }
 ];
 
 export const mockExpenses: Expense[] = [

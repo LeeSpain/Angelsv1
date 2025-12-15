@@ -6,13 +6,15 @@ import {
     BarChart3, Receipt, Wallet, ArrowUpRight, ArrowDownRight,
     Printer, Building2, MapPin, Briefcase, Share2, Trash2,
     Edit3, Send, CheckCircle2, ChevronRight,
-    Users, Coins, Zap, BellRing, Camera, Sparkles, AlertCircle, FileDigit
+    Users, Coins, Zap, BellRing, Camera, Sparkles, AlertCircle, FileDigit, ExternalLink,
+    Banknote, FileSpreadsheet, BadgeEuro, Mail
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { 
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, 
     ResponsiveContainer, BarChart, Bar, Legend, Cell, PieChart as RePieChart, Pie
 } from 'recharts';
-import { mockClients, mockExpenses, mockStaff } from '../services/mockData';
+import { mockClients, mockExpenses, mockStaff, mockPayroll } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { Expense, Region, InvoiceLineItem, Invoice, Client, Shift } from '../types';
 import Modal from '../components/Modal';
@@ -29,6 +31,9 @@ const Billing: React.FC = () => {
     const [rosterShifts, setRosterShifts] = useState<Shift[]>([]);
 
     useEffect(() => {
+        // Initial load
+        setRosterShifts(shiftService.getAllShifts());
+        
         const unsubscribe = shiftService.subscribe((shifts) => {
             setRosterShifts(shifts);
         });
@@ -67,7 +72,11 @@ const Billing: React.FC = () => {
 
     const [expenses, setExpenses] = useState<Expense[]>(mockExpenses);
     const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
-    const [payrollStatus, setPayrollStatus] = useState<Record<string, 'Pending' | 'Paid'>>({});
+    
+    // PAYROLL STATE
+    const [selectedPayrollMonth, setSelectedPayrollMonth] = useState(new Date().getMonth()); // 0-11
+    const [selectedPayrollYear, setSelectedPayrollYear] = useState(new Date().getFullYear());
+    const [isProcessingPayroll, setIsProcessingPayroll] = useState(false);
 
     // --- INVOICE BUILDER STATE ---
     const [currentInvoice, setCurrentInvoice] = useState<Partial<Invoice>>({
@@ -135,6 +144,66 @@ const Billing: React.FC = () => {
 
         return { totalRevenue, outstanding, totalExpenses, netIncome, profitMargin };
     }, [invoices, expenses, selectedRegion]);
+
+    // Payroll Calculation Engine
+    const currentPayrollData = useMemo(() => {
+        const staffInRegion = selectedRegion === 'All' ? mockStaff : mockStaff.filter(s => s.region === selectedRegion);
+        
+        return staffInRegion.map(staff => {
+            // 1. Get Shifts for Period
+            const staffShifts = rosterShifts.filter(s => 
+                s.staffId === staff.id && 
+                s.status === 'Completed' && // Only pay for completed shifts
+                new Date(s.date).getMonth() === selectedPayrollMonth &&
+                new Date(s.date).getFullYear() === selectedPayrollYear
+            );
+
+            // 2. Calculate Hours
+            const hours = staffShifts.reduce((acc, s) => {
+                const start = parseInt(s.startTime.split(':')[0]);
+                const end = parseInt(s.endTime.split(':')[0]);
+                let dur = end - start;
+                if (dur < 0) dur += 24; // Handle overnight
+                return acc + dur;
+            }, 0);
+
+            // 3. Financials
+            const rate = staff.hourlyRate || 12; // Fallback rate
+            const grossPay = hours * rate;
+            
+            // Spanish Social Security (approx 32% employer cost simulation)
+            const socialSecurity = grossPay * 0.32;
+            const totalCost = grossPay + socialSecurity;
+
+            // Status Check
+            let status: 'Ready' | 'Missing Info' | 'Processed' = 'Ready';
+            if (!staff.bankDetails?.iban) status = 'Missing Info';
+
+            return {
+                id: staff.id,
+                name: `${staff.firstName} ${staff.lastName}`,
+                role: staff.role,
+                contract: staff.contractType || 'Hourly',
+                shiftsCount: staffShifts.length,
+                hours,
+                rate,
+                grossPay,
+                socialSecurity,
+                totalCost,
+                status,
+                iban: staff.bankDetails?.iban
+            };
+        }).sort((a,b) => b.totalCost - a.totalCost);
+    }, [mockStaff, rosterShifts, selectedRegion, selectedPayrollMonth, selectedPayrollYear]);
+
+    const payrollTotals = useMemo(() => {
+        return currentPayrollData.reduce((acc, item) => ({
+            gross: acc.gross + item.grossPay,
+            tax: acc.tax + item.socialSecurity,
+            total: acc.total + item.totalCost,
+            staffCount: acc.staffCount + (item.hours > 0 ? 1 : 0)
+        }), { gross: 0, tax: 0, total: 0, staffCount: 0 });
+    }, [currentPayrollData]);
 
     // Chart Data
     const chartData = useMemo(() => {
@@ -274,6 +343,17 @@ const Billing: React.FC = () => {
                 setIsAnalyzingReceipt(false);
             };
             reader.readAsDataURL(file);
+        }
+    };
+
+    // Payroll Logic
+    const handleRunPayroll = () => {
+        if (window.confirm(`Process final payroll for ${new Date(selectedPayrollYear, selectedPayrollMonth).toLocaleString('default', { month: 'long' })}? This will generate payslips.`)) {
+            setIsProcessingPayroll(true);
+            setTimeout(() => {
+                setIsProcessingPayroll(false);
+                alert("Payroll processed successfully! 14 payslips generated and queued for email.");
+            }, 2000);
         }
     };
 
@@ -522,6 +602,115 @@ const Billing: React.FC = () => {
                 </div>
             )}
 
+            {/* PAYROLL TAB - COMPLETELY REBUILT */}
+            {activeTab === 'payroll' && (
+                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 h-full flex flex-col">
+                    {/* Header Controls */}
+                    <div className="flex justify-between items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm shrink-0">
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center bg-slate-100 p-1 rounded-lg">
+                                <button onClick={() => setSelectedPayrollMonth(prev => prev === 0 ? 11 : prev - 1)} className="p-1 hover:bg-white rounded"><ChevronRight className="rotate-180" size={16}/></button>
+                                <span className="w-32 text-center font-bold text-slate-800 text-sm">{new Date(selectedPayrollYear, selectedPayrollMonth).toLocaleString('default', { month: 'long', year: 'numeric' })}</span>
+                                <button onClick={() => setSelectedPayrollMonth(prev => prev === 11 ? 0 : prev + 1)} className="p-1 hover:bg-white rounded"><ChevronRight size={16}/></button>
+                            </div>
+                            <span className="text-xs text-slate-500 font-medium bg-purple-50 text-purple-700 px-2 py-1 rounded border border-purple-100 flex items-center">
+                                <Sparkles size={12} className="mr-1"/> Calculated from Shift Roster
+                            </span>
+                        </div>
+                        <div className="flex gap-2">
+                            <button onClick={() => alert("SEPA File Generation Started")} className="text-slate-600 hover:text-slate-900 px-3 py-2 text-sm font-bold border border-slate-300 rounded-lg flex items-center hover:bg-slate-50">
+                                <FileSpreadsheet size={16} className="mr-2" /> SEPA XML
+                            </button>
+                            <button onClick={handleRunPayroll} disabled={isProcessingPayroll} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 shadow-md flex items-center disabled:opacity-50">
+                                {isProcessingPayroll ? <Zap size={16} className="mr-2 animate-spin" /> : <Banknote size={16} className="mr-2" />}
+                                Process Payroll
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Stats & Breakdown */}
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 shrink-0">
+                        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Total Payroll Cost</p>
+                            <h3 className="text-2xl font-bold text-slate-800">€{payrollTotals.total.toFixed(2)}</h3>
+                            <div className="mt-2 text-xs text-slate-500 flex items-center"><Users size={12} className="mr-1"/> {payrollTotals.staffCount} staff members</div>
+                        </div>
+                        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Gross Pay</p>
+                            <h3 className="text-2xl font-bold text-blue-600">€{payrollTotals.gross.toFixed(2)}</h3>
+                            <div className="mt-2 text-xs text-blue-700 bg-blue-50 px-2 py-0.5 rounded inline-block">Direct to Staff</div>
+                        </div>
+                        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Employer Taxes (Est.)</p>
+                            <h3 className="text-2xl font-bold text-red-600">€{payrollTotals.tax.toFixed(2)}</h3>
+                            <div className="mt-2 text-xs text-red-700 bg-red-50 px-2 py-0.5 rounded inline-block">Social Security (~32%)</div>
+                        </div>
+                        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-center">
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-bold text-slate-700">Payment Status</span>
+                                <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold">Pending</span>
+                            </div>
+                            <div className="w-full bg-slate-100 rounded-full h-2 mb-2"><div className="w-0 h-full bg-emerald-500 rounded-full"></div></div>
+                            <p className="text-xs text-slate-400">0% Paid</p>
+                        </div>
+                    </div>
+
+                    {/* Main Table */}
+                    <div className="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden">
+                        <div className="overflow-y-auto flex-1">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0 z-10">
+                                    <tr>
+                                        <th className="px-6 py-3 font-medium">Employee</th>
+                                        <th className="px-6 py-3 font-medium">Contract</th>
+                                        <th className="px-6 py-3 font-medium text-center">Hours</th>
+                                        <th className="px-6 py-3 font-medium text-right">Rate</th>
+                                        <th className="px-6 py-3 font-medium text-right">Gross Pay</th>
+                                        <th className="px-6 py-3 font-medium text-right">SS Cost</th>
+                                        <th className="px-6 py-3 font-medium">Status</th>
+                                        <th className="px-6 py-3 font-medium text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {currentPayrollData.map(item => (
+                                        <tr key={item.id} className="hover:bg-slate-50 group">
+                                            <td className="px-6 py-4">
+                                                <div className="font-bold text-slate-800">{item.name}</div>
+                                                <div className="text-xs text-slate-500">{item.role}</div>
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-600">{item.contract}</td>
+                                            <td className="px-6 py-4 text-center">
+                                                <span className="bg-slate-100 px-2 py-1 rounded font-mono font-bold text-slate-700">{item.hours}h</span>
+                                                <div className="text-[10px] text-slate-400 mt-1">{item.shiftsCount} shifts</div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right text-slate-500">€{item.rate.toFixed(2)}/hr</td>
+                                            <td className="px-6 py-4 text-right font-bold text-slate-800">€{item.grossPay.toFixed(2)}</td>
+                                            <td className="px-6 py-4 text-right text-red-600 text-xs">€{item.socialSecurity.toFixed(2)}</td>
+                                            <td className="px-6 py-4">
+                                                {item.status === 'Missing Info' ? (
+                                                    <span className="flex items-center text-red-600 font-bold text-xs"><AlertCircle size={14} className="mr-1"/> No IBAN</span>
+                                                ) : (
+                                                    <span className="flex items-center text-emerald-600 font-bold text-xs"><CheckCircle2 size={14} className="mr-1"/> Ready</span>
+                                                )}
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    <button title="View Payslip" className="p-1.5 hover:bg-blue-50 text-blue-600 rounded"><FileText size={16}/></button>
+                                                    <button title="Email Payslip" className="p-1.5 hover:bg-purple-50 text-purple-600 rounded"><Mail size={16}/></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {currentPayrollData.length === 0 && (
+                                        <tr><td colSpan={8} className="text-center py-12 text-slate-400">No payroll data for this period.</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* --- MODALS --- */}
 
             {/* DRILL DOWN MODAL */}
@@ -599,14 +788,21 @@ const Billing: React.FC = () => {
                             {/* Bill To */}
                             <div className="mb-8 p-4 bg-slate-50 rounded border border-slate-100">
                                 <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Bill To</label>
-                                <select 
-                                    className="w-full bg-transparent border-b border-slate-300 py-1 text-sm font-bold text-slate-800 outline-none"
-                                    value={currentInvoice.clientId || ''}
-                                    onChange={e => handleClientSelect(e.target.value)}
-                                >
-                                    <option value="">Select Client...</option>
-                                    {mockClients.map(c => <option key={c.id} value={c.id}>{c.firstName} {c.lastName}</option>)}
-                                </select>
+                                <div className="flex items-center gap-2">
+                                    <select 
+                                        className="w-full bg-transparent border-b border-slate-300 py-1 text-sm font-bold text-slate-800 outline-none"
+                                        value={currentInvoice.clientId || ''}
+                                        onChange={e => handleClientSelect(e.target.value)}
+                                    >
+                                        <option value="">Select Client...</option>
+                                        {mockClients.map(c => <option key={c.id} value={c.id}>{c.firstName} {c.lastName}</option>)}
+                                    </select>
+                                    {currentInvoice.clientId && (
+                                        <Link to="/clients" className="shrink-0 p-1 text-blue-600 hover:bg-blue-50 rounded" title="View Client Profile">
+                                            <ExternalLink size={16} />
+                                        </Link>
+                                    )}
+                                </div>
                                 {currentInvoice.recipientNif && <div className="text-xs text-slate-500 mt-1">NIF: {currentInvoice.recipientNif}</div>}
                             </div>
 

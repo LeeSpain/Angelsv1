@@ -16,6 +16,7 @@ import AIAssistant from './pages/AIAssistant';
 import StaffPortal from './pages/StaffPortal';
 import ClientOnboarding from './pages/ClientOnboarding';
 import StaffOnboarding from './pages/StaffOnboarding';
+import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
 import { User } from './types';
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
         />
         
         {/* Public/Standalone Routes */}
+        <Route path="/appointment-request" element={<PublicAppointmentRequest />} />
         <Route path="/staff-portal" element={<StaffPortal />} />
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />

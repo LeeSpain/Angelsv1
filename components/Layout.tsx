@@ -29,7 +29,11 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { path: '/billing', label: 'Billing & Finance', icon: Receipt },
     { path: '/ai-assistant', label: 'AI Assistant', icon: Bot },
     { path: '/settings', label: 'Settings', icon: Settings },
-  ];
+  ].filter(item => {
+    // Hide Staff list for Accountants as they manage via Dashboard/Payroll
+    if (user.role === 'accountant' && item.path === '/staff') return false;
+    return true;
+  });
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">

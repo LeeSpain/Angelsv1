@@ -65,7 +65,9 @@ const seedData = async () => {
 // --- MIDDLEWARE ---
 interface AuthRequest extends ExpressRequest {
   user?: { id: string; role: string; email: string };
-  file?: any; 
+  file?: any;
+  headers: any;
+  body: any;
 }
 
 const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {

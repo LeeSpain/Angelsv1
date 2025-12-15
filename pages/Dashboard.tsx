@@ -5,7 +5,8 @@ import {
   TrendingUp, Activity, BarChart3, PieChart, ArrowRight,
   Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User as UserIcon,
   Bot, Sparkles, Send, X, MessageSquare, Search, Command, ChevronLeft, ChevronRight, Plus, Check,
-  Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink
+  Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink,
+  Trash2, RotateCcw, Layers, ShieldCheck
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -185,6 +186,33 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       }, 800);
   };
 
+  const handleCopyPreviousWeek = () => {
+      // Simulating copying logic by just duplicating generic shifts
+      const newShifts = [...draftShifts];
+      filteredClients.forEach(c => {
+          // Add a dummy shift for demo
+          if (!newShifts.some(s => s.clientId === c.id)) {
+              newShifts.push({
+                  id: `copy_${Date.now()}_${c.id}`,
+                  date: rosterDays[0].toISOString().split('T')[0],
+                  startTime: '09:00',
+                  endTime: '13:00',
+                  type: 'Visit',
+                  status: 'Scheduled',
+                  clientId: c.id,
+                  staffId: undefined
+              });
+          }
+      });
+      setDraftShifts(newShifts);
+  };
+
+  const handleClearWeek = () => {
+      if(confirm("Clear all draft shifts for this view?")) {
+          setDraftShifts([]);
+      }
+  };
+
   // Helper to Render Chat Content with Sources
   const renderChatContent = (msg: {role: 'user'|'bot', text: string, sources?: any[]}) => {
       if (msg.role === 'user') return <div className="whitespace-pre-wrap">{msg.text}</div>;
@@ -212,7 +240,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const firstName = user ? user.name.split(' ')[0] : 'Admin';
 
   // Metrics
-  const kpis = useMemo(() => {
+  const kpiData = useMemo(() => {
     const activeClients = filteredClients.filter(c => c.status === 'Active').length;
     const activeStaff = filteredStaff.filter(s => s.status === 'Active').length;
     const upcomingShifts = dashboardShifts.filter(s => s.status === 'Scheduled').length;
@@ -220,6 +248,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
     const staffClientRatio = activeClients > 0 ? (activeStaff / activeClients).toFixed(2) : '0';
     return { activeClients, activeStaff, upcomingShifts, incidents, staffClientRatio };
   }, [filteredClients, filteredStaff, dashboardShifts]);
+
+  const unassignedCount = draftShifts.filter(s => !s.staffId).length;
 
   const complianceStats = useMemo(() => {
       const today = new Date();
@@ -307,10 +337,10 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
 
       {/* STAT CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title={t('dash.active_clients')} value={kpis.activeClients} trend="Total Census" trendUp={true} icon={Users} color="blue" />
-        <StatCard title={t('dash.active_staff')} value={kpis.activeStaff} trend={`Ratio: ${kpis.staffClientRatio}`} trendUp={true} icon={UserCheck} color="green" />
-        <StatCard title={t('dash.scheduled_visits')} value={kpis.upcomingShifts} trend="7 Days" trendUp={true} icon={Calendar} color="purple" />
-        <StatCard title={t('dash.critical_actions')} value={kpis.incidents} trend="Alerts" trendUp={kpis.incidents === 0} icon={AlertTriangle} color={kpis.incidents > 0 ? 'red' : 'green'} />
+        <StatCard title={t('dash.active_clients')} value={kpiData.activeClients} trend="Total Census" trendUp={true} icon={Users} color="blue" />
+        <StatCard title={t('dash.active_staff')} value={kpiData.activeStaff} trend={`Ratio: ${kpiData.staffClientRatio}`} trendUp={true} icon={UserCheck} color="green" />
+        <StatCard title={t('dash.scheduled_visits')} value={kpiData.upcomingShifts} trend="7 Days" trendUp={true} icon={Calendar} color="purple" />
+        <StatCard title={t('dash.critical_actions')} value={kpiData.incidents} trend="Alerts" trendUp={kpiData.incidents === 0} icon={AlertTriangle} color={kpiData.incidents > 0 ? 'red' : 'green'} />
       </div>
 
       {/* CHARTS */}
@@ -385,64 +415,135 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           </div>
       </div>
 
-      {/* QUICK ROSTER MODAL - RESTORED FULL FUNCTIONALITY (CLIENT-CENTRIC) */}
-      <Modal isOpen={isQuickRosterOpen} onClose={() => setIsQuickRosterOpen(false)} title={t('dash.quick_roster')} size="full">
-          <div className="flex flex-col h-[75vh]">
-              {/* Toolbar */}
-              <div className="flex justify-between items-center mb-4 p-2 bg-slate-50 rounded-lg border border-slate-100">
-                  <div className="flex items-center gap-2">
-                      <button onClick={() => setRosterStartDate(new Date(rosterStartDate.setDate(rosterStartDate.getDate() - 7)))} className="p-1 hover:bg-slate-200 rounded"><ChevronLeft size={16}/></button>
-                      <span className="text-sm font-bold text-slate-700 w-32 text-center">{rosterDays[0].toLocaleDateString()}</span>
-                      <button onClick={() => setRosterStartDate(new Date(rosterStartDate.setDate(rosterStartDate.getDate() + 7)))} className="p-1 hover:bg-slate-200 rounded"><ChevronRight size={16}/></button>
+      {/* QUICK ROSTER MODAL - PROFESSIONAL ENTERPRISE VIEW */}
+      <Modal isOpen={isQuickRosterOpen} onClose={() => setIsQuickRosterOpen(false)} title="Master Planner (Draft Mode)" size="full" noPadding>
+          <div className="flex flex-col h-[85vh] bg-white">
+              {/* Professional Toolbar */}
+              <div className="flex flex-col md:flex-row justify-between items-center p-4 border-b border-slate-200 bg-slate-50 gap-4">
+                  <div className="flex items-center gap-4">
+                      <div className="flex bg-white rounded-lg border border-slate-300 shadow-sm">
+                          <button onClick={() => setRosterStartDate(new Date(rosterStartDate.setDate(rosterStartDate.getDate() - 7)))} className="px-3 py-2 border-r border-slate-200 hover:bg-slate-50 text-slate-600"><ChevronLeft size={18}/></button>
+                          <div className="px-4 py-2 text-sm font-bold text-slate-700 min-w-[140px] text-center flex items-center justify-center bg-slate-50/50">
+                              <Calendar size={14} className="mr-2 text-slate-400" />
+                              {rosterDays[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} - {rosterDays[6].toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                          </div>
+                          <button onClick={() => setRosterStartDate(new Date(rosterStartDate.setDate(rosterStartDate.getDate() + 7)))} className="px-3 py-2 border-l border-slate-200 hover:bg-slate-50 text-slate-600"><ChevronRight size={18}/></button>
+                      </div>
+                      
+                      <div className="hidden md:flex gap-3 text-xs">
+                          <span className="flex items-center px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md font-medium">
+                              <AlertCircle size={12} className="mr-1.5" /> {unassignedCount} Unassigned
+                          </span>
+                          <span className="flex items-center px-3 py-1.5 bg-white text-slate-600 border border-slate-200 rounded-md font-medium">
+                              <Layers size={12} className="mr-1.5" /> {draftShifts.length} Shifts Total
+                          </span>
+                      </div>
                   </div>
-                  <div className="flex gap-2">
-                      <button className="text-xs bg-white border px-3 py-1.5 rounded text-slate-600 font-medium">Filter Clients</button>
-                      <button onClick={handlePublishRoster} className="text-xs bg-purple-600 text-white px-4 py-1.5 rounded font-bold hover:bg-purple-700 flex items-center">
-                          {isPublishing ? <Sparkles size={14} className="mr-2 animate-spin"/> : <Check size={14} className="mr-2"/>}
-                          {isPublishing ? 'Publishing...' : 'Publish Shifts'}
+
+                  <div className="flex items-center gap-3">
+                      <button onClick={handleCopyPreviousWeek} className="flex items-center px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors shadow-sm">
+                          <Copy size={14} className="mr-2 text-slate-500" /> Copy Previous
+                      </button>
+                      <button onClick={handleClearWeek} className="flex items-center px-3 py-2 text-xs font-bold text-red-600 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors shadow-sm">
+                          <Trash2 size={14} className="mr-2" /> Clear
+                      </button>
+                      <div className="h-6 w-px bg-slate-300 mx-1"></div>
+                      <button onClick={handlePublishRoster} className="flex items-center px-5 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-all shadow-md">
+                          {isPublishing ? <RotateCcw size={16} className="mr-2 animate-spin"/> : <Check size={16} className="mr-2"/>}
+                          {isPublishing ? 'Publishing...' : 'Publish Roster'}
                       </button>
                   </div>
               </div>
 
-              {/* Grid (CLIENT ROWS, DAYS COLUMNS) */}
-              <div className="flex-1 overflow-auto border border-slate-200 rounded-lg relative">
-                  <table className="w-full text-left border-collapse">
-                      <thead className="bg-slate-50 text-slate-500 sticky top-0 z-10 shadow-sm">
+              {/* Advanced Grid */}
+              <div className="flex-1 overflow-auto bg-slate-100 relative">
+                  <table className="w-full text-left border-collapse border-spacing-0">
+                      {/* Sticky Header */}
+                      <thead className="bg-white sticky top-0 z-20 shadow-sm">
                           <tr>
-                              <th className="p-3 border-b border-r min-w-[200px] font-bold text-xs uppercase bg-slate-50">Client</th>
-                              {rosterDays.map((d, i) => (
-                                  <th key={i} className={`p-3 border-b min-w-[120px] text-center text-xs font-bold uppercase ${d.toDateString() === new Date().toDateString() ? 'bg-purple-50 text-purple-700' : ''}`}>
-                                      {d.toLocaleDateString(undefined, {weekday: 'short'})} <br/> <span className="text-lg">{d.getDate()}</span>
-                                  </th>
-                              ))}
+                              <th className="p-3 border-b border-r border-slate-200 min-w-[220px] w-[220px] bg-white sticky left-0 z-30">
+                                  <div className="text-xs font-bold text-slate-400 uppercase tracking-wider pl-2">Client / Location</div>
+                              </th>
+                              {rosterDays.map((d, i) => {
+                                  const isToday = d.toDateString() === new Date().toDateString();
+                                  return (
+                                      <th key={i} className={`p-2 border-b border-r border-slate-200 min-w-[140px] text-center ${isToday ? 'bg-purple-50/50' : 'bg-white'}`}>
+                                          <div className={`text-xs font-bold uppercase mb-1 ${isToday ? 'text-purple-600' : 'text-slate-500'}`}>
+                                              {d.toLocaleDateString(undefined, {weekday: 'short'})}
+                                          </div>
+                                          <div className={`text-lg font-bold ${isToday ? 'text-purple-700' : 'text-slate-800'}`}>
+                                              {d.getDate()}
+                                          </div>
+                                      </th>
+                                  )
+                              })}
                           </tr>
                       </thead>
-                      <tbody>
-                          {filteredClients.map(client => (
-                              <tr key={client.id} className="hover:bg-slate-50 transition-colors">
-                                  <td className="p-3 border-r border-b text-sm font-medium text-slate-800 bg-white sticky left-0 z-10 flex items-center gap-2">
-                                      <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-xs text-slate-500 font-bold">
-                                          {client.firstName[0]}
+                      
+                      {/* Body */}
+                      <tbody className="bg-white">
+                          {filteredClients.map((client, idx) => (
+                              <tr key={client.id} className="hover:bg-slate-50 transition-colors group">
+                                  {/* Sticky Client Column */}
+                                  <td className="p-3 border-r border-b border-slate-200 bg-white group-hover:bg-slate-50 sticky left-0 z-10 transition-colors">
+                                      <div className="flex items-center gap-3">
+                                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${client.careLevel === 'High' ? 'bg-red-100 text-red-600' : 'bg-slate-200 text-slate-600'}`}>
+                                              {client.firstName[0]}{client.lastName[0]}
+                                          </div>
+                                          <div className="min-w-0">
+                                              <div className="text-sm font-bold text-slate-800 truncate">{client.firstName} {client.lastName}</div>
+                                              <div className="text-[10px] text-slate-500 truncate flex items-center">
+                                                  <MapPin size={10} className="mr-1" /> {client.city}
+                                              </div>
+                                          </div>
                                       </div>
-                                      {client.firstName} {client.lastName}
                                   </td>
+
+                                  {/* Shift Cells */}
                                   {rosterDays.map((d, i) => {
                                       const dateStr = d.toISOString().split('T')[0];
-                                      // Find shift for this client on this day
                                       const shift = draftShifts.find(s => s.clientId === client.id && s.date === dateStr);
-                                      // Get staff name if assigned
                                       const staff = shift?.staffId ? mockStaff.find(s => s.id === shift.staffId) : null;
-                                      
+                                      const isUnassigned = shift && !staff;
+                                      const isToday = d.toDateString() === new Date().toDateString();
+
                                       return (
-                                          <td key={i} className="p-1 border-b border-r relative group cursor-pointer h-16" onClick={() => !shift && handleQuickAddShift(client.id, dateStr)}>
+                                          <td 
+                                            key={i} 
+                                            onClick={() => !shift && handleQuickAddShift(client.id, dateStr)}
+                                            className={`p-1.5 border-b border-r border-slate-200 relative h-20 align-top cursor-pointer transition-colors ${isToday ? 'bg-purple-50/10' : ''} hover:bg-blue-50/50`}
+                                          >
                                               {shift ? (
-                                                  <div className={`w-full h-full border rounded p-1 text-[10px] font-bold overflow-hidden shadow-sm transition-colors ${staff ? 'bg-blue-100 border-blue-200 text-blue-800' : 'bg-amber-100 border-amber-200 text-amber-800 border-dashed'}`}>
-                                                      {shift.startTime}-{shift.endTime} <br/>
-                                                      <span className="font-normal truncate block">{staff ? staff.firstName : 'Unassigned'}</span>
+                                                  <div className={`
+                                                      w-full h-full rounded-md border p-1.5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all group/card
+                                                      ${isUnassigned 
+                                                          ? 'bg-amber-50 border-amber-200 border-dashed' 
+                                                          : 'bg-white border-slate-200 border-l-4 border-l-blue-500'}
+                                                  `}>
+                                                      <div className="flex justify-between items-start">
+                                                          <span className={`text-[10px] font-bold ${isUnassigned ? 'text-amber-700' : 'text-slate-700'}`}>
+                                                              {shift.startTime} - {shift.endTime}
+                                                          </span>
+                                                          {isUnassigned && <AlertCircle size={10} className="text-amber-500" />}
+                                                      </div>
+                                                      
+                                                      <div className="text-xs font-medium truncate mt-1">
+                                                          {staff ? (
+                                                              <span className="text-blue-700">{staff.firstName}</span>
+                                                          ) : (
+                                                              <span className="text-amber-600 italic">OPEN</span>
+                                                          )}
+                                                      </div>
+                                                      
+                                                      <div className="text-[9px] text-slate-400 uppercase font-bold tracking-wider mt-auto pt-1 border-t border-slate-100/50">
+                                                          {shift.type === 'Visit' ? 'VIS' : shift.type.substring(0,4)}
+                                                      </div>
                                                   </div>
                                               ) : (
-                                                  <div className="w-full h-full flex items-center justify-center opacity-0 group-hover:opacity-100">
-                                                      <Plus size={14} className="text-slate-300" />
+                                                  <div className="w-full h-full flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                                                      <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                                                          <Plus size={14} />
+                                                      </div>
                                                   </div>
                                               )}
                                           </td>
@@ -456,104 +557,250 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           </div>
       </Modal>
 
-      {/* ANNOUNCEMENT MODAL */}
-      <Modal isOpen={isAnnouncementModalOpen} onClose={() => setIsAnnouncementModalOpen(false)} title={t('dash.broadcast')} size="lg">
-          <form onSubmit={handlePostAnnouncement} className="space-y-4">
-              <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Title</label><input className="w-full border rounded p-2" value={newAnnouncement.title} onChange={e => setNewAnnouncement({...newAnnouncement, title: e.target.value})} /></div>
-              <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Message</label><textarea className="w-full border rounded p-2 h-24" value={newAnnouncement.content} onChange={e => setNewAnnouncement({...newAnnouncement, content: e.target.value})} /></div>
-              <button type="submit" className="bg-slate-900 text-white w-full py-2 rounded font-bold">Send</button>
+      {/* ANNOUNCEMENT MODAL - UPGRADED UI */}
+      <Modal isOpen={isAnnouncementModalOpen} onClose={() => setIsAnnouncementModalOpen(false)} title="Compose Broadcast" size="lg">
+          <form onSubmit={handlePostAnnouncement} className="space-y-6 p-2">
+              
+              {/* Type Selection */}
+              <div className="grid grid-cols-2 gap-4">
+                  <button
+                      type="button"
+                      onClick={() => setNewAnnouncement({...newAnnouncement, type: 'General'})}
+                      className={`p-4 rounded-xl border-2 flex flex-col items-center justify-center transition-all ${newAnnouncement.type === 'General' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-slate-300 text-slate-500'}`}
+                  >
+                      <Megaphone size={24} className="mb-2" />
+                      <span className="font-bold text-sm">General Update</span>
+                  </button>
+                  <button
+                      type="button"
+                      onClick={() => setNewAnnouncement({...newAnnouncement, type: 'Opportunity'})}
+                      className={`p-4 rounded-xl border-2 flex flex-col items-center justify-center transition-all ${newAnnouncement.type === 'Opportunity' ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 hover:border-slate-300 text-slate-500'}`}
+                  >
+                      <Briefcase size={24} className="mb-2" />
+                      <span className="font-bold text-sm">Shift Opportunity</span>
+                  </button>
+              </div>
+
+              {/* Priority & Region */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Priority Level</label>
+                      <div className="flex bg-slate-100 p-1 rounded-lg">
+                          {['Low', 'Medium', 'High'].map((p) => {
+                              const isActive = newAnnouncement.priority === p;
+                              const activeClass = p === 'High' ? 'bg-white text-red-600 shadow-sm ring-1 ring-red-100' : p === 'Medium' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-orange-100' : 'bg-white text-blue-600 shadow-sm ring-1 ring-blue-100';
+                              return (
+                                  <button
+                                      key={p}
+                                      type="button"
+                                      onClick={() => setNewAnnouncement({...newAnnouncement, priority: p as any})}
+                                      className={`flex-1 py-2 text-xs font-bold rounded-md transition-all ${isActive ? activeClass : 'text-slate-500 hover:text-slate-600'}`}
+                                  >
+                                      {p}
+                                  </button>
+                              );
+                          })}
+                      </div>
+                  </div>
+                  <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Target Region</label>
+                      <select 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium outline-none focus:ring-2 focus:ring-slate-200"
+                          value={newAnnouncement.region}
+                          onChange={(e) => setNewAnnouncement({...newAnnouncement, region: e.target.value as any})}
+                      >
+                          <option value="All">Global (All Regions)</option>
+                          <option value="Costa del Sol">Costa del Sol</option>
+                          <option value="Costa Blanca">Costa Blanca</option>
+                          <option value="Costa Almeria">Costa Almeria</option>
+                      </select>
+                  </div>
+              </div>
+
+              {/* Content Inputs */}
+              <div className="space-y-4">
+                  <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Headline</label>
+                      <input 
+                          className="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" 
+                          placeholder="e.g. Urgent Cover Needed / Policy Update"
+                          value={newAnnouncement.title} 
+                          onChange={e => setNewAnnouncement({...newAnnouncement, title: e.target.value})} 
+                      />
+                  </div>
+                  <div>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Message Body</label>
+                      <textarea 
+                          className="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 py-3 text-sm text-slate-600 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all min-h-[120px] resize-none" 
+                          placeholder="Type your message here..."
+                          value={newAnnouncement.content} 
+                          onChange={e => setNewAnnouncement({...newAnnouncement, content: e.target.value})} 
+                      />
+                  </div>
+              </div>
+
+              <button type="submit" className="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold text-sm hover:bg-slate-800 transition-transform active:scale-[0.98] shadow-lg flex items-center justify-center">
+                  <SendIcon size={18} className="mr-2" /> Broadcast Now
+              </button>
           </form>
       </Modal>
 
       {/* DAISY CHAT MODAL - UPGRADED UI */}
       <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title={""} size="lg" noPadding={true}>
-          <div className="flex flex-col h-[650px] bg-slate-50">
+          <div className="flex flex-col h-[650px] bg-slate-50 font-sans">
               {/* Custom Header for Chat */}
-              <div className="bg-white border-b border-slate-200 p-4 flex justify-between items-center shadow-sm z-10">
-                  <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 p-0.5 shadow-md">
-                          <img 
-                              src={aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`} 
-                              alt="AI" 
-                              className="w-full h-full rounded-full bg-white object-cover"
-                          />
+              <div className="bg-white border-b border-slate-200 p-5 flex justify-between items-center shadow-sm z-10">
+                  <div className="flex items-center gap-4">
+                      <div className="relative">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 p-0.5 shadow-md">
+                              <div className="w-full h-full rounded-full bg-white p-0.5">
+                                <img 
+                                    src={aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`} 
+                                    alt="AI" 
+                                    className="w-full h-full rounded-full object-cover bg-slate-100"
+                                />
+                              </div>
+                          </div>
+                          <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full shadow-sm" title="System Operational"></div>
                       </div>
                       <div>
-                          <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
-                              {aiName} <span className="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full uppercase tracking-wider">Beta</span>
+                          <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
+                              {aiName} 
+                              <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase tracking-widest border border-indigo-100">
+                                  Pro
+                              </span>
                           </h3>
-                          <p className="text-xs text-slate-500 flex items-center">
-                              <Sparkles size={10} className="mr-1 text-emerald-500" /> {language === 'es' ? 'En línea' : 'Online'} • gemini-2.5-flash
-                          </p>
+                          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                              <span className="flex items-center text-emerald-600 bg-emerald-50 px-1.5 rounded">
+                                <Activity size={10} className="mr-1" /> {language === 'es' ? 'Activo' : 'Online'}
+                              </span>
+                              <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
+                              <span className="flex items-center">
+                                <Sparkles size={10} className="mr-1 text-violet-500" /> Gemini 2.5
+                              </span>
+                          </div>
                       </div>
                   </div>
-                  <button onClick={() => setIsDaisyOpen(false)} className="p-2 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
-                      <X size={20} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                      <button className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors" title="Clear History">
+                          <Trash2 size={18} />
+                      </button>
+                      <div className="w-px h-6 bg-slate-200 mx-1"></div>
+                      <button onClick={() => setIsDaisyOpen(false)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
+                          <X size={20} />
+                      </button>
+                  </div>
               </div>
 
               {/* Chat Area */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth bg-slate-50/50">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth bg-slate-50/50 relative">
+                  {/* Empty State / Suggestions */}
+                  {chatMessages.length <= 1 && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none p-8 opacity-40">
+                          <Bot size={64} className="text-slate-300 mb-4" />
+                          <p className="text-slate-400 text-sm text-center max-w-xs">
+                              I have access to your roster, compliance docs, and client protocols.
+                          </p>
+                      </div>
+                  )}
+
                   {chatMessages.map((msg, idx) => (
-                      <div key={idx} className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                      <div key={idx} className={`flex w-full ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-in fade-in slide-in-from-bottom-2`}>
                           <div className={`flex max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} items-start gap-3`}>
+                              {/* Avatar for Bot only */}
+                              {msg.role === 'bot' && (
+                                  <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center shrink-0 mt-1">
+                                      <Bot size={16} className="text-indigo-600" />
+                                  </div>
+                              )}
+                              
                               {/* Message Bubble */}
-                              <div className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm relative ${
+                              <div className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm relative group ${
                                   msg.role === 'user' 
-                                      ? 'bg-slate-800 text-white rounded-tr-none' 
+                                      ? 'bg-slate-900 text-white rounded-tr-none' 
                                       : 'bg-white border border-slate-200 text-slate-700 rounded-tl-none'
                               }`}>
                                   {renderChatContent(msg)}
-                                  <div className={`text-[9px] mt-1 text-right ${msg.role === 'user' ? 'text-slate-400' : 'text-slate-300'}`}>
+                                  <div className={`text-[9px] mt-1.5 text-right opacity-0 group-hover:opacity-100 transition-opacity ${msg.role === 'user' ? 'text-slate-400' : 'text-slate-300'}`}>
                                       {msg.timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                                   </div>
                               </div>
                           </div>
                       </div>
                   ))}
+                  
                   {isChatLoading && (
-                      <div className="flex justify-start">
-                          <div className="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-2">
-                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce"></div>
-                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-75"></div>
-                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-150"></div>
-                              <span className="text-xs text-slate-400 ml-2">{t('ai.thinking')}</span>
+                      <div className="flex justify-start animate-in fade-in">
+                          <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center shrink-0 mt-1">
+                                  <Bot size={16} className="text-indigo-600" />
+                              </div>
+                              <div className="bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-2">
+                                  <span className="flex gap-1">
+                                      <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce"></span>
+                                      <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce delay-100"></span>
+                                      <span className="w-1.5 h-1.5 bg-indigo-400 rounded-full animate-bounce delay-200"></span>
+                                  </span>
+                                  <span className="text-xs text-slate-400 ml-2 font-medium">{t('ai.thinking')}</span>
+                              </div>
                           </div>
                       </div>
                   )}
                   <div ref={chatEndRef} />
               </div>
 
+              {/* Suggestions (Visible if history is short) */}
+              {chatMessages.length <= 1 && (
+                  <div className="px-6 pb-2">
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+                          {[
+                              "Draft a late payment email",
+                              "Summarize recent incidents",
+                              "Check compliance for new staff",
+                              "Explain Spanish labor laws"
+                          ].map((suggestion, i) => (
+                              <button 
+                                  key={i}
+                                  onClick={() => { setChatInput(suggestion); }}
+                                  className="whitespace-nowrap px-3 py-1.5 bg-white border border-slate-200 rounded-full text-xs text-slate-600 hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50 transition-colors shadow-sm"
+                              >
+                                  {suggestion}
+                              </button>
+                          ))}
+                      </div>
+                  </div>
+              )}
+
               {/* Input Area */}
-              <div className="p-4 bg-white border-t border-slate-200">
-                  <form onSubmit={handleChatSend} className="relative flex items-center gap-2">
-                      <div className="relative flex-1">
+              <div className="p-5 bg-white border-t border-slate-200">
+                  <form onSubmit={handleChatSend} className="relative flex items-end gap-2">
+                      <div className="relative flex-1 bg-slate-50 border border-slate-200 rounded-2xl focus-within:ring-2 focus-within:ring-indigo-100 focus-within:border-indigo-400 transition-all shadow-inner">
                           <input 
                               type="text" 
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-5 pr-12 py-3.5 text-sm focus:ring-2 focus:ring-purple-500 focus:bg-white transition-all outline-none" 
+                              className="w-full bg-transparent border-none pl-4 pr-12 py-3.5 text-sm focus:ring-0 text-slate-800 placeholder:text-slate-400" 
                               placeholder={t('ai.chat_placeholder')} 
                               value={chatInput} 
                               onChange={e => setChatInput(e.target.value)} 
                               disabled={isChatLoading} 
                           />
                           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                              {/* Attachment placeholder for future expansion */}
-                              <button type="button" className="p-1.5 text-slate-400 hover:text-purple-600 rounded-lg hover:bg-purple-50 transition-colors">
-                                  <Mic size={16} />
+                              <button type="button" className="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors" title="Voice Input">
+                                  <Mic size={18} />
                               </button>
                           </div>
                       </div>
                       <button 
                           type="submit" 
                           disabled={!chatInput.trim() || isChatLoading} 
-                          className="p-3.5 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all"
+                          className="p-3.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all active:scale-95"
                       >
                           <SendIcon size={18} />
                       </button>
                   </form>
-                  <p className="text-center text-[10px] text-slate-400 mt-2">
-                      AI can make mistakes. Verify critical clinical & legal info.
-                  </p>
+                  <div className="flex justify-center mt-3 items-center gap-1.5 text-[10px] text-slate-400">
+                      <ShieldCheck size={10} className="text-emerald-500" />
+                      <span>Private Enterprise Instance. Data strictly confidential (GDPR).</span>
+                  </div>
               </div>
           </div>
       </Modal>

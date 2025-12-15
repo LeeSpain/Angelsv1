@@ -18,8 +18,10 @@ import ClientOnboarding from './pages/ClientOnboarding';
 import StaffOnboarding from './pages/StaffOnboarding';
 import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
 import { User } from './types';
+import { useLanguage } from './contexts/LanguageContext';
 
-function App() {
+function AppContent() {
+  const { setLanguage } = useLanguage();
   // Initialize user from localStorage to persist session across refreshes
   const [user, setUser] = useState<User | null>(() => {
     try {
@@ -34,6 +36,11 @@ function App() {
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
     localStorage.setItem('angels_platform_user', JSON.stringify(loggedInUser));
+    
+    // Auto-switch language for Accountant / HR roles
+    if (loggedInUser.role === 'accountant' || loggedInUser.role === 'hr_finance') {
+        setLanguage('es');
+    }
   };
 
   const handleLogout = () => {
@@ -179,6 +186,10 @@ function App() {
       </Routes>
     </HashRouter>
   );
+}
+
+function App() {
+  return <AppContent />;
 }
 
 export default App;

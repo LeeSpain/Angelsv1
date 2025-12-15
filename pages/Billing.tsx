@@ -489,7 +489,7 @@ const Billing: React.FC = () => {
                                         onClick={() => setFilterStatus(s as any)}
                                         className={`px-3 py-1 text-xs font-bold rounded ${filterStatus === s ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-100'}`}
                                     >
-                                        {s}
+                                        {t(`invoice.${s.toLowerCase()}`) || s}
                                     </button>
                                 ))}
                             </div>
@@ -503,12 +503,12 @@ const Billing: React.FC = () => {
                             <table className="w-full text-left text-sm min-w-[800px]">
                                 <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
                                     <tr>
-                                        <th className="px-6 py-3 font-medium">Invoice #</th>
-                                        <th className="px-6 py-3 font-medium">Client</th>
-                                        <th className="px-6 py-3 font-medium">Date</th>
-                                        <th className="px-6 py-3 font-medium text-right">Amount</th>
-                                        <th className="px-6 py-3 font-medium">Status</th>
-                                        <th className="px-6 py-3 font-medium text-right">Actions</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.number')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.bill_to')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.date')}</th>
+                                        <th className="px-6 py-3 font-medium text-right">{t('invoice.total')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.status')}</th>
+                                        <th className="px-6 py-3 font-medium text-right">{t('billing.payroll.actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
@@ -527,7 +527,7 @@ const Billing: React.FC = () => {
                                                     inv.status === 'Overdue' ? 'bg-red-100 text-red-700' :
                                                     inv.status === 'Sent' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'
                                                 }`}>
-                                                    {inv.status}
+                                                    {t(`invoice.${inv.status.toLowerCase()}`) || inv.status}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-right">
@@ -583,11 +583,11 @@ const Billing: React.FC = () => {
                             <table className="w-full text-left text-sm min-w-[800px]">
                                 <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0">
                                     <tr>
-                                        <th className="px-6 py-3 font-medium">Date</th>
-                                        <th className="px-6 py-3 font-medium">Category</th>
-                                        <th className="px-6 py-3 font-medium">Description</th>
-                                        <th className="px-6 py-3 font-medium text-right">Amount</th>
-                                        <th className="px-6 py-3 font-medium">Region</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.date')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('docs.category')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('invoice.item_desc')}</th>
+                                        <th className="px-6 py-3 font-medium text-right">{t('invoice.price')}</th>
+                                        <th className="px-6 py-3 font-medium">{t('common.region')}</th>
                                         <th className="px-6 py-3 font-medium text-right">Receipt</th>
                                     </tr>
                                 </thead>
@@ -674,14 +674,14 @@ const Billing: React.FC = () => {
                                 <table className="w-full text-left text-sm min-w-[900px]">
                                     <thead className="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0 z-10">
                                         <tr>
-                                            <th className="px-6 py-3 font-medium">Employee</th>
-                                            <th className="px-6 py-3 font-medium">Contract</th>
-                                            <th className="px-6 py-3 font-medium text-center">Hours</th>
-                                            <th className="px-6 py-3 font-medium text-right">Rate</th>
-                                            <th className="px-6 py-3 font-medium text-right">Gross Pay</th>
-                                            <th className="px-6 py-3 font-medium text-right">SS Cost</th>
-                                            <th className="px-6 py-3 font-medium">Status</th>
-                                            <th className="px-6 py-3 font-medium text-right">Actions</th>
+                                            <th className="px-6 py-3 font-medium">{t('billing.payroll.employee')}</th>
+                                            <th className="px-6 py-3 font-medium">{t('billing.payroll.contract')}</th>
+                                            <th className="px-6 py-3 font-medium text-center">{t('billing.payroll.hours')}</th>
+                                            <th className="px-6 py-3 font-medium text-right">{t('billing.payroll.rate')}</th>
+                                            <th className="px-6 py-3 font-medium text-right">{t('billing.payroll.gross')}</th>
+                                            <th className="px-6 py-3 font-medium text-right">{t('billing.payroll.ss_cost')}</th>
+                                            <th className="px-6 py-3 font-medium">{t('billing.payroll.status')}</th>
+                                            <th className="px-6 py-3 font-medium text-right">{t('billing.payroll.actions')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -701,9 +701,9 @@ const Billing: React.FC = () => {
                                                 <td className="px-6 py-4 text-right text-red-600 text-xs">€{item.socialSecurity.toFixed(2)}</td>
                                                 <td className="px-6 py-4">
                                                     {item.status === 'Missing Info' ? (
-                                                        <span className="flex items-center text-red-600 font-bold text-xs"><AlertCircle size={14} className="mr-1"/> No IBAN</span>
+                                                        <span className="flex items-center text-red-600 font-bold text-xs"><AlertCircle size={14} className="mr-1"/> {t('billing.payroll.missing_info')}</span>
                                                     ) : (
-                                                        <span className="flex items-center text-emerald-600 font-bold text-xs"><CheckCircle2 size={14} className="mr-1"/> Ready</span>
+                                                        <span className="flex items-center text-emerald-600 font-bold text-xs"><CheckCircle2 size={14} className="mr-1"/> {t('billing.payroll.ready')}</span>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-right">
@@ -753,15 +753,15 @@ const Billing: React.FC = () => {
                     {/* Toolbar */}
                     <div className="bg-white border-b border-slate-200 p-4 flex justify-between items-center shrink-0">
                         <div className="flex items-center gap-4">
-                            <span className="text-xs font-bold uppercase text-slate-400 tracking-wider">Status:</span>
+                            <span className="text-xs font-bold uppercase text-slate-400 tracking-wider">{t('invoice.status')}:</span>
                             <select 
                                 value={currentInvoice.status} 
                                 onChange={e => setCurrentInvoice({...currentInvoice, status: e.target.value as any})}
                                 className="bg-slate-100 border-none text-sm font-bold text-slate-700 rounded px-2 py-1 outline-none cursor-pointer"
                             >
-                                <option value="Draft">Draft</option>
-                                <option value="Sent">Sent</option>
-                                <option value="Paid">Paid</option>
+                                <option value="Draft">{t('invoice.draft')}</option>
+                                <option value="Sent">{t('invoice.sent')}</option>
+                                <option value="Paid">{t('invoice.paid')}</option>
                             </select>
                         </div>
                         <div className="flex gap-2">
@@ -778,7 +778,7 @@ const Billing: React.FC = () => {
                             {/* Header */}
                             <div className="flex justify-between items-start mb-12">
                                 <div>
-                                    <div className="text-2xl font-bold text-slate-900 mb-1">INVOICE</div>
+                                    <div className="text-2xl font-bold text-slate-900 mb-1">{t('invoice.header')}</div>
                                     <div className="text-sm text-slate-500">Angels Nursing Care S.L.</div>
                                     <div className="text-xs text-slate-400 mt-1">Calle Real 12, Malaga<br/>CIF: B-12345678</div>
                                 </div>
@@ -791,17 +791,17 @@ const Billing: React.FC = () => {
                                         onChange={e => setCurrentInvoice({...currentInvoice, number: e.target.value})}
                                     />
                                     <div className="mt-2 text-xs text-slate-500">
-                                        Date: <input type="date" className="border-none bg-transparent outline-none font-medium text-slate-700" value={currentInvoice.date} onChange={e => setCurrentInvoice({...currentInvoice, date: e.target.value})} />
+                                        {t('invoice.date')}: <input type="date" className="border-none bg-transparent outline-none font-medium text-slate-700" value={currentInvoice.date} onChange={e => setCurrentInvoice({...currentInvoice, date: e.target.value})} />
                                     </div>
                                     <div className="text-xs text-slate-500">
-                                        Due: <input type="date" className="border-none bg-transparent outline-none font-medium text-slate-700" value={currentInvoice.dueDate} onChange={e => setCurrentInvoice({...currentInvoice, dueDate: e.target.value})} />
+                                        {t('invoice.due_date')}: <input type="date" className="border-none bg-transparent outline-none font-medium text-slate-700" value={currentInvoice.dueDate} onChange={e => setCurrentInvoice({...currentInvoice, dueDate: e.target.value})} />
                                     </div>
                                 </div>
                             </div>
 
                             {/* Bill To */}
                             <div className="mb-8 p-4 bg-slate-50 rounded border border-slate-100">
-                                <label className="block text-xs font-bold text-slate-400 uppercase mb-2">Bill To</label>
+                                <label className="block text-xs font-bold text-slate-400 uppercase mb-2">{t('invoice.bill_to')}</label>
                                 <div className="flex items-center gap-2">
                                     <select 
                                         className="w-full bg-transparent border-b border-slate-300 py-1 text-sm font-bold text-slate-800 outline-none"
@@ -817,7 +817,7 @@ const Billing: React.FC = () => {
                                         </Link>
                                     )}
                                 </div>
-                                {currentInvoice.recipientNif && <div className="text-xs text-slate-500 mt-1">NIF: {currentInvoice.recipientNif}</div>}
+                                {currentInvoice.recipientNif && <div className="text-xs text-slate-500 mt-1">{t('invoice.nif')}: {currentInvoice.recipientNif}</div>}
                             </div>
 
                             {/* Line Items */}
@@ -826,10 +826,10 @@ const Billing: React.FC = () => {
                                     <table className="w-full text-sm">
                                         <thead>
                                             <tr className="border-b-2 border-slate-800 text-slate-800">
-                                                <th className="text-left py-2 w-1/2">Description</th>
-                                                <th className="text-center py-2 w-16">Qty</th>
-                                                <th className="text-right py-2 w-24">Price</th>
-                                                <th className="text-right py-2 w-24">Total</th>
+                                                <th className="text-left py-2 w-1/2">{t('invoice.item_desc')}</th>
+                                                <th className="text-center py-2 w-16">{t('invoice.qty')}</th>
+                                                <th className="text-right py-2 w-24">{t('invoice.price')}</th>
+                                                <th className="text-right py-2 w-24">{t('invoice.total')}</th>
                                                 <th className="w-8"></th>
                                             </tr>
                                         </thead>
@@ -871,7 +871,7 @@ const Billing: React.FC = () => {
                                     </table>
                                 </div>
                                 <button onClick={addLineItem} className="mt-2 text-xs font-bold text-blue-600 hover:underline flex items-center">
-                                    <Plus size={12} className="mr-1"/> Add Line Item
+                                    <Plus size={12} className="mr-1"/> {t('invoice.add_line')}
                                 </button>
                             </div>
 
@@ -879,11 +879,11 @@ const Billing: React.FC = () => {
                             <div className="flex justify-end">
                                 <div className="w-48 space-y-2 text-right">
                                     <div className="flex justify-between text-sm text-slate-500">
-                                        <span>Subtotal</span>
+                                        <span>{t('invoice.subtotal')}</span>
                                         <span>€{currentInvoice.lineItems?.reduce((s, i) => s + i.total, 0).toFixed(2)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm text-slate-500 items-center">
-                                        <span>Tax %</span>
+                                        <span>{t('invoice.tax_rate')}</span>
                                         <input 
                                             type="number" 
                                             className="w-12 text-right border-b border-slate-200 outline-none"
@@ -892,7 +892,7 @@ const Billing: React.FC = () => {
                                         />
                                     </div>
                                     <div className="flex justify-between text-lg font-bold text-slate-800 border-t border-slate-800 pt-2">
-                                        <span>Total</span>
+                                        <span>{t('invoice.total')}</span>
                                         <span>€{((currentInvoice.lineItems?.reduce((s, i) => s + i.total, 0) || 0) * (1 + (currentInvoice.taxRate || 0)/100)).toFixed(2)}</span>
                                     </div>
                                 </div>

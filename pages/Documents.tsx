@@ -12,6 +12,7 @@ import { api } from '../services/api';
 import { getMockCentralDocuments } from '../services/mockData';
 import Modal from '../components/Modal';
 import { usePermissions } from '../hooks/usePermissions';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // --- CONFIGURATION: SPANISH COMPLIANT LIBRARY STRUCTURE ---
 
@@ -19,13 +20,13 @@ type Sensitivity = 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'MEDICAL' | 'LEGA
 
 interface SubCategory {
     id: string;
-    label: string;
+    labelKey: string;
     docTypes: string[];
 }
 
 interface DocCategory {
     id: string;
-    label: string;
+    labelKey: string;
     icon: any;
     sensitivity: Sensitivity;
     restrictedTo?: string[]; // Roles who CAN see this. If undefined, all.
@@ -36,108 +37,109 @@ interface DocCategory {
 const LIBRARY_STRUCTURE: DocCategory[] = [
     {
         id: 'legal',
-        label: 'Corporate & Legal',
+        labelKey: 'docs.cat.legal',
         icon: Scale,
         sensitivity: 'LEGAL',
         subcategories: [
-            { id: 'constitution', label: 'Constitution & Bylaws', docTypes: ['Escritura', 'NIF', 'Modifications'] },
-            { id: 'powers', label: 'Powers of Attorney', docTypes: ['Poderes', 'Certificado Digital'] },
-            { id: 'licenses', label: 'Licenses & Registrations', docTypes: ['Registro Sanitario', 'Licencia Apertura'] }
+            { id: 'constitution', labelKey: 'docs.sub.constitution', docTypes: ['Escritura', 'NIF', 'Modifications'] },
+            { id: 'powers', labelKey: 'docs.sub.powers', docTypes: ['Poderes', 'Certificado Digital'] },
+            { id: 'licenses', labelKey: 'docs.sub.licenses', docTypes: ['Registro Sanitario', 'Licencia Apertura'] }
         ]
     },
     {
         id: 'hr',
-        label: 'HR & Staff Management',
+        labelKey: 'docs.cat.hr',
         icon: Users,
         sensitivity: 'HR',
         subcategories: [
-            { id: 'contracts', label: 'Contracts & Amendments', docTypes: ['Indefinido', 'Temporal', 'Prórroga'] },
-            { id: 'employee_data', label: 'Employee Data', docTypes: ['DNI/NIE', 'Affiliation TA.2', 'IBAN'] },
-            { id: 'credentials', label: 'Professional Credentials', docTypes: ['Nursing Degree', 'Colegiado', 'Cert. Delitos Sexuales'] },
-            { id: 'termination', label: 'Termination & Finiquitos', docTypes: ['Resignation', 'Dismissal', 'Settlement'] }
+            { id: 'contracts', labelKey: 'docs.sub.contracts', docTypes: ['Indefinido', 'Temporal', 'Prórroga'] },
+            { id: 'employee_data', labelKey: 'docs.sub.employee_data', docTypes: ['DNI/NIE', 'Affiliation TA.2', 'IBAN'] },
+            { id: 'credentials', labelKey: 'docs.sub.credentials', docTypes: ['Nursing Degree', 'Colegiado', 'Cert. Delitos Sexuales'] },
+            { id: 'termination', labelKey: 'docs.sub.termination', docTypes: ['Resignation', 'Dismissal', 'Settlement'] }
         ]
     },
     {
         id: 'payroll',
-        label: 'Payroll & Social Security',
+        labelKey: 'docs.cat.payroll',
         icon: CreditCard,
         sensitivity: 'FINANCE',
         subcategories: [
-            { id: 'payslips', label: 'Monthly Payroll (Nóminas)', docTypes: ['Payslips', 'Variable Hours'] },
-            { id: 'social_security', label: 'Social Security (TGSS)', docTypes: ['RLC (TC1)', 'RNT (TC2)', 'ITA Report'] },
-            { id: 'tax_withholding', label: 'Tax Withholdings (IRPF)', docTypes: ['Modelo 145', 'Retenciones Anuales'] }
+            { id: 'payslips', labelKey: 'docs.sub.payslips', docTypes: ['Payslips', 'Variable Hours'] },
+            { id: 'social_security', labelKey: 'docs.sub.social_security', docTypes: ['RLC (TC1)', 'RNT (TC2)', 'ITA Report'] },
+            { id: 'tax_withholding', labelKey: 'docs.sub.tax_withholding', docTypes: ['Modelo 145', 'Retenciones Anuales'] }
         ]
     },
     {
         id: 'accounting',
-        label: 'Accounting & Taxes',
+        labelKey: 'docs.cat.accounting',
         icon: Briefcase,
         sensitivity: 'FINANCE',
         subcategories: [
-            { id: 'expenses', label: 'Incoming Invoices', docTypes: ['Supplier Invoices', 'Rent', 'Utilities'] },
-            { id: 'revenue', label: 'Outgoing Invoices', docTypes: ['Client Invoices', 'Credit Notes'] },
-            { id: 'taxes', label: 'Tax Filings (Modelos)', docTypes: ['Mod 303 (IVA)', 'Mod 111 (IRPF)', 'Mod 200 (IS)'] },
-            { id: 'banking', label: 'Banking', docTypes: ['Statements', 'Loans'] }
+            { id: 'expenses', labelKey: 'docs.sub.expenses', docTypes: ['Supplier Invoices', 'Rent', 'Utilities'] },
+            { id: 'revenue', labelKey: 'docs.sub.revenue', docTypes: ['Client Invoices', 'Credit Notes'] },
+            { id: 'taxes', labelKey: 'docs.sub.taxes', docTypes: ['Mod 303 (IVA)', 'Mod 111 (IRPF)', 'Mod 200 (IS)'] },
+            { id: 'banking', labelKey: 'docs.sub.banking', docTypes: ['Statements', 'Loans'] }
         ]
     },
     {
         id: 'clients',
-        label: 'Client Service Agreements',
+        labelKey: 'docs.cat.clients',
         icon: Users,
         sensitivity: 'LEGAL',
         subcategories: [
-            { id: 'service_contracts', label: 'Contracts', docTypes: ['Service Agreement', 'SEPA Mandate', 'Quote'] },
-            { id: 'identity', label: 'Identity & Legal', docTypes: ['DNI/Passport', 'Guardianship'] }
+            { id: 'service_contracts', labelKey: 'docs.sub.service_contracts', docTypes: ['Service Agreement', 'SEPA Mandate', 'Quote'] },
+            { id: 'identity', labelKey: 'docs.sub.identity', docTypes: ['DNI/Passport', 'Guardianship'] }
         ]
     },
     {
         id: 'clinical',
-        label: 'Clinical & Care Records',
+        labelKey: 'docs.cat.clinical',
         icon: HeartPulse,
         sensitivity: 'MEDICAL',
         hiddenFrom: ['accountant'], // STRICT BARRIER
         subcategories: [
-            { id: 'assessments', label: 'Assessments', docTypes: ['Initial Assessment', 'Risk Assessment', 'Barthel'] },
-            { id: 'care_plans', label: 'Care Plans', docTypes: ['ICP', 'MAR Charts'] },
-            { id: 'daily_records', label: 'Daily Records', docTypes: ['Shift Notes', 'Incident Reports'] }
+            { id: 'assessments', labelKey: 'docs.sub.assessments', docTypes: ['Initial Assessment', 'Risk Assessment', 'Barthel'] },
+            { id: 'care_plans', labelKey: 'docs.sub.care_plans', docTypes: ['ICP', 'MAR Charts'] },
+            { id: 'daily_records', labelKey: 'docs.sub.daily_records', docTypes: ['Shift Notes', 'Incident Reports'] }
         ]
     },
     {
         id: 'prl',
-        label: 'Health & Safety (PRL)',
+        labelKey: 'docs.cat.prl',
         icon: HardHat,
         sensitivity: 'INTERNAL',
         subcategories: [
-            { id: 'risk_prevention', label: 'Risk Prevention Plan', docTypes: ['Plan PRL', 'Job Risk Eval'] },
-            { id: 'surveillance', label: 'Health Surveillance', docTypes: ['Aptitude Certificate'] },
-            { id: 'training_prl', label: 'PRL Training', docTypes: ['Course Certificates'] }
+            { id: 'risk_prevention', labelKey: 'docs.sub.risk_prevention', docTypes: ['Plan PRL', 'Job Risk Eval'] },
+            { id: 'surveillance', labelKey: 'docs.sub.surveillance', docTypes: ['Aptitude Certificate'] },
+            { id: 'training_prl', labelKey: 'docs.sub.training_prl', docTypes: ['Course Certificates'] }
         ]
     },
     {
         id: 'gdpr',
-        label: 'Compliance & GDPR',
+        labelKey: 'docs.cat.gdpr',
         icon: Shield,
         sensitivity: 'LEGAL',
         subcategories: [
-            { id: 'rat', label: 'Processing Registry (RAT)', docTypes: ['RAT Internal'] },
-            { id: 'consents', label: 'Consent Forms', docTypes: ['Staff Consent', 'Client Consent'] },
-            { id: 'breaches', label: 'Breach Register', docTypes: ['Security Incidents'] }
+            { id: 'rat', labelKey: 'docs.sub.rat', docTypes: ['RAT Internal'] },
+            { id: 'consents', labelKey: 'docs.sub.consents', docTypes: ['Staff Consent', 'Client Consent'] },
+            { id: 'breaches', labelKey: 'docs.sub.breaches', docTypes: ['Security Incidents'] }
         ]
     },
     {
         id: 'internal',
-        label: 'Internal Administration',
+        labelKey: 'docs.cat.internal',
         icon: BookOpen,
         sensitivity: 'GENERAL',
         subcategories: [
-            { id: 'policies', label: 'Policies & Handbook', docTypes: ['Staff Handbook', 'Uniform Policy'] },
-            { id: 'assets', label: 'Assets & Inventory', docTypes: ['Car Docs', 'Key Register'] },
-            { id: 'minutes', label: 'Meeting Minutes', docTypes: ['Management', 'Staff'] }
+            { id: 'policies', labelKey: 'docs.sub.policies', docTypes: ['Staff Handbook', 'Uniform Policy'] },
+            { id: 'assets', labelKey: 'docs.sub.assets', docTypes: ['Car Docs', 'Key Register'] },
+            { id: 'minutes', labelKey: 'docs.sub.minutes', docTypes: ['Management', 'Staff'] }
         ]
     }
 ];
 
 const Documents: React.FC = () => {
+    const { t } = useLanguage();
     const { role: userRole } = usePermissions();
     const [documents, setDocuments] = useState<CentralDocument[]>([]);
     const [loading, setLoading] = useState(false);
@@ -304,9 +306,9 @@ const Documents: React.FC = () => {
             <div className="w-80 bg-white border-r border-slate-200 flex flex-col h-full shrink-0 z-10">
                 <div className="p-5 border-b border-slate-100">
                     <h2 className="font-bold text-lg text-slate-800 flex items-center">
-                        <Archive className="mr-2 text-red-600" size={20} /> Document Centre
+                        <Archive className="mr-2 text-red-600" size={20} /> {t('docs.title')}
                     </h2>
-                    <p className="text-xs text-slate-500 mt-1">Spain Compliance Library</p>
+                    <p className="text-xs text-slate-500 mt-1">{t('docs.library')}</p>
                 </div>
                 
                 <div className="flex-1 overflow-y-auto p-3 space-y-1">
@@ -320,7 +322,7 @@ const Documents: React.FC = () => {
                             >
                                 <div className="flex items-center">
                                     <cat.icon size={16} className={`mr-2 ${selectedCategory === cat.id ? 'text-slate-900' : 'text-slate-400'}`} />
-                                    {cat.label}
+                                    {t(cat.labelKey)}
                                 </div>
                                 {expandedCategories.has(cat.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                             </button>
@@ -338,7 +340,7 @@ const Documents: React.FC = () => {
                                                 : 'text-slate-500 hover:text-slate-800'
                                             }`}
                                         >
-                                            {sub.label}
+                                            {t(sub.labelKey)}
                                         </button>
                                     ))}
                                 </div>
@@ -356,7 +358,7 @@ const Documents: React.FC = () => {
                         }}
                         className="w-full bg-slate-900 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-slate-800 transition-colors shadow-sm"
                     >
-                        <Upload size={16} className="mr-2" /> Upload Document
+                        <Upload size={16} className="mr-2" /> {t('docs.upload')}
                     </button>
                 </div>
             </div>
@@ -367,13 +369,13 @@ const Documents: React.FC = () => {
                 <div className="bg-white border-b border-slate-200 p-4 flex justify-between items-center shrink-0">
                     <div className="flex items-center text-sm text-slate-500">
                         <span className="font-medium text-slate-800">
-                            {availableCategories.find(c => c.id === selectedCategory)?.label}
+                            {t(availableCategories.find(c => c.id === selectedCategory)?.labelKey || '')}
                         </span>
                         {selectedSubcategory !== 'all' && (
                             <>
                                 <ChevronRight size={14} className="mx-2" />
                                 <span>
-                                    {availableCategories.find(c => c.id === selectedCategory)?.subcategories.find(s => s.id === selectedSubcategory)?.label}
+                                    {t(availableCategories.find(c => c.id === selectedCategory)?.subcategories.find(s => s.id === selectedSubcategory)?.labelKey || '')}
                                 </span>
                             </>
                         )}
@@ -386,7 +388,7 @@ const Documents: React.FC = () => {
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                         <input 
                             type="text" 
-                            placeholder="Filter documents..." 
+                            placeholder={t('common.search')}
                             value={search} 
                             onChange={(e) => setSearch(e.target.value)}
                             className="w-full pl-9 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-slate-200 outline-none"
@@ -417,7 +419,7 @@ const Documents: React.FC = () => {
                                     <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
                                         <span className="text-[10px] text-slate-400">
                                             {/* Map category key back to label */}
-                                            {LIBRARY_STRUCTURE.flatMap(c => c.subcategories).find(s => s.id === doc.categoryKey)?.label || doc.categoryKey}
+                                            {t(LIBRARY_STRUCTURE.flatMap(c => c.subcategories).find(s => s.id === doc.categoryKey)?.labelKey || doc.categoryKey)}
                                         </span>
                                         <div className="flex gap-2">
                                             <button onClick={() => handleDownload(doc)} className="text-slate-400 hover:text-blue-600 p-1"><Download size={14} /></button>
@@ -429,14 +431,14 @@ const Documents: React.FC = () => {
                     ) : (
                         <div className="h-full flex flex-col items-center justify-center text-slate-400">
                             <Folder size={48} className="mb-4 opacity-20" />
-                            <p className="text-sm font-medium">No documents found.</p>
+                            <p className="text-sm font-medium">{t('staff.no_docs')}</p>
                             <p className="text-xs mt-1">Upload a file to this category.</p>
                         </div>
                     )}
                 </div>
             </div>
 
-            <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title="Upload to Library">
+            <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title={t('docs.upload')}>
                 <form onSubmit={handleUpload} className="space-y-4">
                     <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1">File</label>
@@ -448,7 +450,7 @@ const Documents: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Subcategory (Folder)</label>
+                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.category')}</label>
                             <select 
                                 className="w-full border rounded p-2 text-sm bg-white" 
                                 required
@@ -457,16 +459,16 @@ const Documents: React.FC = () => {
                             >
                                 <option value="">-- Select Folder --</option>
                                 {availableCategories.map(cat => (
-                                    <optgroup key={cat.id} label={cat.label}>
+                                    <optgroup key={cat.id} label={t(cat.labelKey)}>
                                         {cat.subcategories.map(sub => (
-                                            <option key={sub.id} value={sub.id}>{sub.label}</option>
+                                            <option key={sub.id} value={sub.id}>{t(sub.labelKey)}</option>
                                         ))}
                                     </optgroup>
                                 ))}
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Sensitivity</label>
+                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.sensitivity')}</label>
                             <div className="p-2 bg-slate-100 rounded text-xs text-slate-600">
                                 {uploadCategoryKey 
                                     ? LIBRARY_STRUCTURE.find(c => c.subcategories.some(s => s.id === uploadCategoryKey))?.sensitivity 
@@ -478,7 +480,7 @@ const Documents: React.FC = () => {
                         <Lock size={14} className="mr-2 shrink-0 mt-0.5" />
                         Access permissions will be automatically applied based on the selected folder's sensitivity level.
                     </div>
-                    <button type="submit" disabled={!uploadFile || !uploadCategoryKey} className="bg-red-600 text-white w-full py-2.5 rounded-lg font-bold text-sm hover:bg-red-700 disabled:opacity-50">Save & Index</button>
+                    <button type="submit" disabled={!uploadFile || !uploadCategoryKey} className="bg-red-600 text-white w-full py-2.5 rounded-lg font-bold text-sm hover:bg-red-700 disabled:opacity-50">{t('common.save')}</button>
                 </form>
             </Modal>
         </div>

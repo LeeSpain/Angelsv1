@@ -4,12 +4,14 @@ import { Link } from 'react-router-dom';
 import { Activity, AlertCircle, ArrowRight } from 'lucide-react';
 import { User } from '../types';
 import { api } from '../services/api';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LoginProps {
   onLogin: (user: User) => void;
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('admin@angelsnursing.es');
   const [password, setPassword] = useState('password');
   const [isLoading, setIsLoading] = useState(false);
@@ -37,8 +39,8 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg mb-4">
             <Activity className="text-white w-10 h-10" />
         </div>
-        <h1 className="text-3xl font-bold text-slate-900">Angels Nursing Care</h1>
-        <p className="text-slate-500 mt-2">Southern Spain Management Platform</p>
+        <h1 className="text-3xl font-bold text-slate-900">{t('login.title')}</h1>
+        <p className="text-slate-500 mt-2">{t('login.subtitle')}</p>
       </div>
 
       <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
@@ -49,7 +51,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         )}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.email')}</label>
             <input
               type="email"
               value={email}
@@ -59,7 +61,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.password')}</label>
             <input
               type="password"
               value={password}
@@ -76,12 +78,12 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             {isLoading ? (
               <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
             ) : (
-              'Sign In'
+              t('login.signin')
             )}
           </button>
         </form>
         <div className="mt-6 text-center">
-            <a href="#" className="text-sm text-slate-400 hover:text-red-600 hover:underline">Forgot your password?</a>
+            <a href="#" className="text-sm text-slate-400 hover:text-red-600 hover:underline">{t('login.forgot')}</a>
         </div>
       </div>
 
@@ -92,7 +94,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                   <div className="w-full border-t border-slate-200"></div>
               </div>
               <div className="relative flex justify-center">
-                  <span className="bg-slate-50 px-2 text-xs text-slate-400 uppercase tracking-widest">New Patient?</span>
+                  <span className="bg-slate-50 px-2 text-xs text-slate-400 uppercase tracking-widest">{t('login.new_patient')}</span>
               </div>
           </div>
           <div className="mt-4">
@@ -101,14 +103,14 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
                 className="group flex items-center justify-center p-4 bg-white border border-emerald-100 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-200 transition-all"
               >
                   <div className="flex items-center text-emerald-700 font-bold">
-                      Book an Initial Assessment <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
+                      {t('login.book_assessment')} <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
                   </div>
               </Link>
           </div>
       </div>
       
       <p className="mt-8 text-xs text-gray-400">
-        © {new Date().getFullYear()} Angels Nursing Care S.L. • Compliance: RGPD/GDPR
+        {t('login.footer')}
       </p>
     </div>
   );

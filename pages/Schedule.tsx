@@ -10,6 +10,7 @@ import Modal from '../components/Modal';
 import { mockClients, mockStaff } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { Shift, Staff, Client, Region } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // --- UTILS ---
 const getStartOfWeek = (date: Date) => {
@@ -26,6 +27,7 @@ const addDays = (date: Date, days: number) => {
 };
 
 const Schedule: React.FC = () => {
+  const { t } = useLanguage();
   // --- STATE ---
   const [currentDate, setCurrentDate] = useState<Date>(new Date()); 
   const [viewMode, setViewMode] = useState<'week' | 'timeline'>('week');
@@ -214,7 +216,7 @@ const Schedule: React.FC = () => {
            <div className="font-bold text-xs text-slate-800 truncate mb-0.5">{client ? `${client.firstName} ${client.lastName}` : 'Unknown Client'}</div>
            <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-black/5">
               <div className="flex items-center text-xs text-slate-600 truncate">
-                 {staff ? (<><div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px] font-bold mr-1.5 shrink-0">{staff.firstName[0]}{staff.lastName[0]}</div><span className="truncate max-w-[80px]">{staff.firstName}</span></>) : (<span className="text-[10px] uppercase font-bold text-amber-600">Unassigned</span>)}
+                 {staff ? (<><div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px] font-bold mr-1.5 shrink-0">{staff.firstName[0]}{staff.lastName[0]}</div><span className="truncate max-w-[80px]">{staff.firstName}</span></>) : (<span className="text-[10px] uppercase font-bold text-amber-600">{t('schedule.stats.unassigned')}</span>)}
               </div>
               <div className="text-[9px] uppercase font-bold text-slate-400">{shift.type === 'Visit' ? 'VIS' : shift.type.substring(0,4)}</div>
            </div>
@@ -228,30 +230,30 @@ const Schedule: React.FC = () => {
       {/* HEADER */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4 md:space-y-0 md:flex md:justify-between md:items-center">
           <div>
-              <div className="flex items-center gap-3 mb-1"><h1 className="text-xl font-bold text-slate-800">Schedule</h1><span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">{selectedRegion}</span></div>
+              <div className="flex items-center gap-3 mb-1"><h1 className="text-xl font-bold text-slate-800">{t('schedule.title')}</h1><span className="px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">{selectedRegion}</span></div>
               <div className="flex gap-4 text-xs text-slate-500">
                  <span className="flex items-center"><Clock size={12} className="mr-1 text-slate-400" /> <strong className="text-slate-700 mr-1">{stats.hours}</strong> hrs</span>
-                 <span className={`flex items-center ${stats.unassigned > 0 ? 'text-amber-600 font-bold' : ''}`}><AlertCircle size={12} className="mr-1" /><strong className="mr-1">{stats.unassigned}</strong> unassigned</span>
-                 {stats.conflicts > 0 && (<span className="flex items-center text-red-600 font-bold"><AlertTriangle size={12} className="mr-1" /><strong className="mr-1">{stats.conflicts}</strong> conflicts</span>)}
+                 <span className={`flex items-center ${stats.unassigned > 0 ? 'text-amber-600 font-bold' : ''}`}><AlertCircle size={12} className="mr-1" /><strong className="mr-1">{stats.unassigned}</strong> {t('schedule.stats.unassigned')}</span>
+                 {stats.conflicts > 0 && (<span className="flex items-center text-red-600 font-bold"><AlertTriangle size={12} className="mr-1" /><strong className="mr-1">{stats.conflicts}</strong> {t('schedule.stats.conflicts')}</span>)}
               </div>
           </div>
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
-             <div className="relative"><select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="pl-8 pr-4 py-1.5 bg-white border border-slate-200 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 cursor-pointer w-36"><option value="All">All Regions</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option><option value="Costa Almeria">Costa Almeria</option></select><MapPin size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div>
+             <div className="relative"><select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="pl-8 pr-4 py-1.5 bg-white border border-slate-200 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 cursor-pointer w-36"><option value="All">{t('common.all_regions')}</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select><MapPin size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div>
              <div className="w-px h-4 bg-slate-300 hidden md:block"></div>
              <div className="relative"><select value={selectedStaffId} onChange={(e) => setSelectedStaffId(e.target.value)} className="pl-8 pr-4 py-1.5 bg-white border border-slate-200 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 cursor-pointer w-36"><option value="All">All Staff</option>{mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(s => <option key={s.id} value={s.id}>{s.firstName} {s.lastName}</option>)}</select><User size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div>
              <div className="w-px h-4 bg-slate-300 hidden md:block"></div>
-             <button onClick={() => setStatusFilter(statusFilter === 'All' ? 'Unassigned' : 'All')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center ${statusFilter === 'Unassigned' ? 'bg-amber-100 text-amber-700' : 'hover:bg-white text-slate-600'}`}><Filter size={14} className="mr-1.5" /> {statusFilter === 'Unassigned' ? 'Unassigned Only' : 'Filter'}</button>
+             <button onClick={() => setStatusFilter(statusFilter === 'All' ? 'Unassigned' : 'All')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center ${statusFilter === 'Unassigned' ? 'bg-amber-100 text-amber-700' : 'hover:bg-white text-slate-600'}`}><Filter size={14} className="mr-1.5" /> {statusFilter === 'Unassigned' ? 'Unassigned Only' : t('common.filter')}</button>
           </div>
           {/* Actions */}
           <div className="flex items-center gap-3">
-             <div className="flex bg-slate-50 rounded-lg p-0.5 border border-slate-200"><button onClick={handlePrevWeek} className="p-1.5 hover:bg-white hover:shadow-sm rounded-md text-slate-500"><ChevronLeft size={16} /></button><button onClick={handleToday} className="px-3 text-xs font-bold text-slate-700 hover:bg-white hover:shadow-sm rounded-md">Today</button><button onClick={handleNextWeek} className="p-1.5 hover:bg-white hover:shadow-sm rounded-md text-slate-500"><ChevronRight size={16} /></button></div>
+             <div className="flex bg-slate-50 rounded-lg p-0.5 border border-slate-200"><button onClick={handlePrevWeek} className="p-1.5 hover:bg-white hover:shadow-sm rounded-md text-slate-500"><ChevronLeft size={16} /></button><button onClick={handleToday} className="px-3 text-xs font-bold text-slate-700 hover:bg-white hover:shadow-sm rounded-md">{t('common.today')}</button><button onClick={handleNextWeek} className="p-1.5 hover:bg-white hover:shadow-sm rounded-md text-slate-500"><ChevronRight size={16} /></button></div>
              <div className="hidden xl:block text-sm font-bold text-slate-800 min-w-[140px] text-center">{weekRangeLabel}</div>
              <div className="flex bg-slate-50 rounded-lg p-0.5 border border-slate-200">
-                <button onClick={() => setViewMode('week')} className={`p-1.5 rounded-md transition-all ${viewMode === 'week' ? 'bg-white shadow-sm text-red-600' : 'text-slate-400 hover:text-slate-600'}`} title="Grid View"><LayoutGrid size={18} /></button>
-                <button onClick={() => setViewMode('timeline')} className={`p-1.5 rounded-md transition-all ${viewMode === 'timeline' ? 'bg-white shadow-sm text-red-600' : 'text-slate-400 hover:text-slate-600'}`} title="Timeline View"><List size={18} /></button>
+                <button onClick={() => setViewMode('week')} className={`p-1.5 rounded-md transition-all ${viewMode === 'week' ? 'bg-white shadow-sm text-red-600' : 'text-slate-400 hover:text-slate-600'}`} title={t('schedule.view.week')}><LayoutGrid size={18} /></button>
+                <button onClick={() => setViewMode('timeline')} className={`p-1.5 rounded-md transition-all ${viewMode === 'timeline' ? 'bg-white shadow-sm text-red-600' : 'text-slate-400 hover:text-slate-600'}`} title={t('schedule.view.timeline')}><List size={18} /></button>
              </div>
-             <button onClick={() => handleOpenAddModal()} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-bold shadow-sm flex items-center transition-colors"><Plus size={16} className="mr-2" /> Add Shift</button>
+             <button onClick={() => handleOpenAddModal()} className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-bold shadow-sm flex items-center transition-colors"><Plus size={16} className="mr-2" /> {t('schedule.add_shift')}</button>
           </div>
       </div>
 
@@ -322,16 +324,15 @@ const Schedule: React.FC = () => {
           {editingShift && (
               <form onSubmit={handleSaveShift} className="space-y-5">
                   {!editingShift.staffId && (<div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg text-sm flex items-start"><AlertCircle size={16} className="mt-0.5 mr-2 shrink-0" /><div><span className="font-bold">Unassigned Shift</span><p className="text-xs mt-1 opacity-80">This shift is visible in the Unassigned Queue.</p></div></div>)}
-                  {editingShift.clientId && !checkCarePlan(editingShift.clientId) && (<div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg text-sm flex items-start"><FileText size={16} className="mt-0.5 mr-2 shrink-0" /><div><span className="font-bold">Missing Care Plan</span><p className="text-xs mt-1 opacity-80">Client lacks active Care Plan document.</p></div></div>)}
-
+                  
                   <div className="grid grid-cols-2 gap-4">
                       <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Date</label><input type="date" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none" value={editingShift.date} onChange={e => setEditingShift({...editingShift, date: e.target.value})} /></div>
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Shift Type</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none" value={editingShift.type} onChange={e => setEditingShift({...editingShift, type: e.target.value as any})}><option value="Visit">Hourly Visit</option><option value="Live-in">Live-in Care</option><option value="Night Shift">Night Shift</option></select></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('schedule.shift_type')}</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none" value={editingShift.type} onChange={e => setEditingShift({...editingShift, type: e.target.value as any})}><option value="Visit">Hourly Visit</option><option value="Live-in">Live-in Care</option><option value="Night Shift">Night Shift</option></select></div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                       <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Start Time</label><div className="relative"><input type="time" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none pl-8" value={editingShift.startTime} onChange={e => setEditingShift({...editingShift, startTime: e.target.value})} /><Clock size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div></div>
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">End Time</label><div className="relative"><input type="time" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none pl-8" value={editingShift.endTime} onChange={e => setEditingShift({...editingShift, endTime: e.target.value})} /><Clock size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div></div>
+                       <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('schedule.start_time')}</label><div className="relative"><input type="time" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none pl-8" value={editingShift.startTime} onChange={e => setEditingShift({...editingShift, startTime: e.target.value})} /><Clock size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('schedule.end_time')}</label><div className="relative"><input type="time" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none pl-8" value={editingShift.endTime} onChange={e => setEditingShift({...editingShift, endTime: e.target.value})} /><Clock size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div></div>
                   </div>
 
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
@@ -342,7 +343,7 @@ const Schedule: React.FC = () => {
                   {/* Recurring Option */}
                   {!editingShift.id && (
                       <div className="flex items-center justify-between p-3 bg-purple-50 border border-purple-100 rounded-lg">
-                          <div className="flex items-center"><Repeat size={16} className="text-purple-600 mr-2" /><span className="text-sm text-purple-900 font-medium">Repeat Weekly</span></div>
+                          <div className="flex items-center"><Repeat size={16} className="text-purple-600 mr-2" /><span className="text-sm text-purple-900 font-medium">{t('schedule.repeat')}</span></div>
                           <div className="flex items-center gap-2">
                               <label className="text-xs text-purple-800">For</label>
                               <select disabled={!repeatConfig.enabled} value={repeatConfig.weeks} onChange={(e) => setRepeatConfig({...repeatConfig, weeks: parseInt(e.target.value)})} className="text-sm border border-purple-200 rounded px-1 py-0.5 bg-white disabled:opacity-50">{[2, 4, 8, 12].map(w => <option key={w} value={w}>{w} weeks</option>)}</select>
@@ -352,8 +353,8 @@ const Schedule: React.FC = () => {
                   )}
 
                   <div className="pt-4 flex justify-between gap-3 border-t border-slate-100 mt-4">
-                      {editingShift.id ? (<button type="button" onClick={() => handleDeleteShift(editingShift.id!)} className="text-red-600 text-sm font-medium hover:bg-red-50 px-3 py-2 rounded-lg flex items-center transition-colors"><Trash2 size={16} className="mr-2" /> Delete</button>) : <div></div>}
-                      <div className="flex gap-3"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">Cancel</button><button type="submit" className="px-6 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center shadow-lg shadow-red-900/20"><Save size={16} className="mr-2" /> {repeatConfig.enabled ? 'Create Series' : 'Save Shift'}</button></div>
+                      {editingShift.id ? (<button type="button" onClick={() => handleDeleteShift(editingShift.id!)} className="text-red-600 text-sm font-medium hover:bg-red-50 px-3 py-2 rounded-lg flex items-center transition-colors"><Trash2 size={16} className="mr-2" /> {t('common.delete')}</button>) : <div></div>}
+                      <div className="flex gap-3"><button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">{t('common.cancel')}</button><button type="submit" className="px-6 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center shadow-lg shadow-red-900/20"><Save size={16} className="mr-2" /> {t('common.save')}</button></div>
                   </div>
               </form>
           )}

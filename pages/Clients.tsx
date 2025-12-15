@@ -10,11 +10,13 @@ import { Client } from '../types';
 import ClientProfile from '../components/ClientProfile';
 import Modal from '../components/Modal';
 import StatCard from '../components/StatCard';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // Helper for status grouping
 type ClientGroup = 'Active' | 'Leads' | 'Archived' | 'All';
 
 const Clients: React.FC = () => {
+  const { t } = useLanguage();
   const [clients, setClients] = useState<Client[]>(mockClients);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   
@@ -150,6 +152,13 @@ const Clients: React.FC = () => {
       }
   };
 
+  const tabKeys: Record<ClientGroup, string> = {
+      'Active': 'clients.tab.active',
+      'Leads': 'clients.tab.leads',
+      'Archived': 'clients.tab.archived',
+      'All': 'clients.tab.all'
+  };
+
   return (
     <div className="h-full flex flex-row overflow-hidden -m-4 md:-m-8">
       
@@ -162,11 +171,11 @@ const Clients: React.FC = () => {
         {/* Header Section */}
         <div className="p-4 border-b border-slate-200 bg-white z-10 sticky top-0 space-y-4">
           <div className="flex justify-between items-center">
-             <h2 className="text-xl font-bold text-slate-800">Clients</h2>
+             <h2 className="text-xl font-bold text-slate-800">{t('clients.title')}</h2>
              <button 
                 onClick={() => setIsAddModalOpen(true)}
                 className="bg-slate-900 text-white p-2 rounded-lg hover:bg-slate-800 shadow-sm transition-colors"
-                title="Add New Client"
+                title={t('clients.add_new')}
              >
                 <Plus size={20} />
              </button>
@@ -177,7 +186,7 @@ const Clients: React.FC = () => {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} />
             <input 
               type="text" 
-              placeholder="Search by name, city..." 
+              placeholder={t('common.search')} 
               className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-500/20 text-sm transition-all"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -192,7 +201,7 @@ const Clients: React.FC = () => {
                   value={regionFilter}
                   onChange={(e) => setRegionFilter(e.target.value)}
                 >
-                  <option value="All">All Regions</option>
+                  <option value="All">{t('common.all_regions')}</option>
                   <option value="Costa del Sol">Costa del Sol</option>
                   <option value="Costa Blanca">Costa Blanca</option>
                   <option value="Costa Almeria">Costa Almeria</option>
@@ -224,7 +233,7 @@ const Clients: React.FC = () => {
                         : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
-                      {tab}
+                      {t(tabKeys[tab as ClientGroup])}
                   </button>
               ))}
           </div>
@@ -251,13 +260,13 @@ const Clients: React.FC = () => {
                         </span>
                     </div>
                     <span className={`text-[10px] px-2 py-0.5 rounded border font-bold uppercase tracking-wider ${getStatusColor(client.status)}`}>
-                       {client.status === 'Assessment' ? 'Lead' : client.status}
+                       {client.status === 'Assessment' ? t('clients.status.lead') : client.status}
                     </span>
                  </div>
                  
                  <div className="flex items-center justify-between mt-3">
                     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${getCareLevelColor(client.careLevel)}`}>
-                        {client.careLevel} Care
+                        {client.careLevel} {t('clients.status.care')}
                     </span>
                     <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         {client.phone && <button className="p-1.5 hover:bg-slate-100 rounded-full text-slate-400 hover:text-green-600"><Phone size={12} /></button>}
@@ -270,8 +279,8 @@ const Clients: React.FC = () => {
            {filteredClients.length === 0 && (
               <div className="flex flex-col items-center justify-center py-12 text-slate-400">
                  <User className="mb-2 opacity-20" size={48} />
-                 <p className="text-sm font-medium">No clients found</p>
-                 <p className="text-xs opacity-70">Try adjusting filters or add a new lead.</p>
+                 <p className="text-sm font-medium">{t('clients.no_clients')}</p>
+                 <p className="text-xs opacity-70">{t('clients.adjust_filters')}</p>
               </div>
            )}
         </div>
@@ -294,32 +303,32 @@ const Clients: React.FC = () => {
                 <div className="max-w-4xl mx-auto w-full space-y-8">
                     {/* Empty State / Dashboard Header */}
                     <div>
-                        <h1 className="text-2xl font-bold text-slate-800">Agency Overview</h1>
-                        <p className="text-slate-500 text-sm">Select a client from the list to view details or manage new leads.</p>
+                        <h1 className="text-2xl font-bold text-slate-800">{t('clients.overview')}</h1>
+                        <p className="text-slate-500 text-sm">{t('clients.select_prompt')}</p>
                     </div>
 
                     {/* Stats Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <StatCard 
-                            title="Active Clients" 
+                            title={t('clients.stats.total_active')} 
                             value={stats.totalActive} 
-                            trend="Currently receiving care" 
+                            trend={t('clients.trend.receiving_care')} 
                             trendUp={true} 
                             icon={User} 
                             color="green" 
                         />
                         <StatCard 
-                            title="Potential Leads" 
+                            title={t('clients.stats.potential_leads')} 
                             value={stats.totalLeads} 
-                            trend="Pending assessment" 
+                            trend={t('clients.trend.pending')} 
                             trendUp={stats.totalLeads > 0} 
                             icon={UserPlus} 
                             color="purple" 
                         />
                         <StatCard 
-                            title="High Dependency" 
+                            title={t('clients.stats.high_dependency')} 
                             value={stats.highCare} 
-                            trend="Complex care needs" 
+                            trend={t('clients.trend.complex')} 
                             trendUp={false} 
                             icon={Activity} 
                             color="red" 
@@ -330,9 +339,9 @@ const Clients: React.FC = () => {
                     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                         <div className="p-6 border-b border-slate-100 flex justify-between items-center">
                             <h3 className="font-bold text-slate-800 flex items-center">
-                                <UserPlus size={18} className="mr-2 text-purple-600" /> Recent Inquiries
+                                <UserPlus size={18} className="mr-2 text-purple-600" /> {t('clients.recent_inquiries')}
                             </h3>
-                            <button onClick={() => setActiveTab('Leads')} className="text-xs text-purple-600 font-bold hover:underline">View All Leads</button>
+                            <button onClick={() => setActiveTab('Leads')} className="text-xs text-purple-600 font-bold hover:underline">{t('clients.view_all_leads')}</button>
                         </div>
                         <div className="divide-y divide-slate-100">
                             {clients.filter(c => c.status === 'Assessment').slice(0, 3).map(lead => (
@@ -350,7 +359,7 @@ const Clients: React.FC = () => {
                                 </div>
                             ))}
                             {clients.filter(c => c.status === 'Assessment').length === 0 && (
-                                <div className="p-8 text-center text-slate-400 text-sm">No recent inquiries.</div>
+                                <div className="p-8 text-center text-slate-400 text-sm">{t('clients.no_recent')}</div>
                             )}
                         </div>
                     </div>
@@ -363,19 +372,19 @@ const Clients: React.FC = () => {
       <Modal 
         isOpen={isAddModalOpen} 
         onClose={() => setIsAddModalOpen(false)} 
-        title="New Client Intake"
+        title={t('clients.add_new')}
       >
         <form onSubmit={handleAddClient} className="space-y-5">
             <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-xs text-blue-800 flex items-start">
                  <Clock size={14} className="mr-2 mt-0.5 shrink-0" />
                  <div>
-                     <strong>Quick Intake:</strong> This creates a "Potential Lead". You can send the onboarding questionnaire after creation.
+                     <strong>{t('clients.quick_intake')}:</strong> This creates a "Potential Lead". You can send the onboarding questionnaire after creation.
                  </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">First Name *</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.first_name')} *</label>
                     <input 
                         type="text" required
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
@@ -384,7 +393,7 @@ const Clients: React.FC = () => {
                     />
                 </div>
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Last Name *</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.last_name')} *</label>
                     <input 
                         type="text" required
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
@@ -396,7 +405,7 @@ const Clients: React.FC = () => {
             
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Email (For Onboarding) *</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.email')} *</label>
                     <div className="relative">
                         <input 
                             type="email" required
@@ -408,7 +417,7 @@ const Clients: React.FC = () => {
                     </div>
                 </div>
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Phone</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.phone')}</label>
                     <div className="relative">
                         <input 
                             type="tel" 
@@ -423,7 +432,7 @@ const Clients: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
                  <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Region</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('common.region')}</label>
                     <select 
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
                         value={newClient.region}
@@ -435,7 +444,7 @@ const Clients: React.FC = () => {
                     </select>
                 </div>
                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">City</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.city')}</label>
                     <input 
                         type="text" 
                         className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
@@ -451,13 +460,13 @@ const Clients: React.FC = () => {
                     onClick={() => setIsAddModalOpen(false)}
                     className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
                 >
-                    Cancel
+                    {t('common.cancel')}
                 </button>
                 <button 
                     type="submit" 
                     className="px-6 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 flex items-center"
                 >
-                    <Save size={16} className="mr-2" /> Create Lead
+                    <Save size={16} className="mr-2" /> {t('common.save')}
                 </button>
             </div>
         </form>

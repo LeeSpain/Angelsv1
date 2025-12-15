@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // --- MOCK DATA FOR AI PAGE ---
 const MOCK_AUDIT_LOGS: AIAuditLog[] = [
@@ -23,6 +24,7 @@ const MOCK_TRAINING: AITrainingExample[] = [
 ];
 
 const AIAssistant: React.FC = () => {
+    const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState<'search' | 'overview' | 'instructions' | 'knowledge' | 'training' | 'logs'>('search');
     const [isSaved, setIsSaved] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -243,7 +245,7 @@ Your core responsibilities are:
             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 flex items-center">
-                        <Bot className="mr-3 text-purple-600" size={28} /> AI Control Center
+                        <Bot className="mr-3 text-purple-600" size={28} /> {t('ai.title')}
                     </h1>
                     <p className="text-slate-500 text-sm mt-1">
                         Manage the brain of your platform. Configure behavior, data access, and training.
@@ -265,12 +267,12 @@ Your core responsibilities are:
                 {/* Sidebar Navigation */}
                 <div className="w-full lg:w-64 shrink-0 space-y-2">
                     {[
-                        { id: 'search', label: 'RAG Research', icon: Search },
-                        { id: 'overview', label: 'Overview & Stats', icon: Activity },
-                        { id: 'instructions', label: 'Instructions & Identity', icon: Terminal },
-                        { id: 'knowledge', label: 'Knowledge Access', icon: Database },
-                        { id: 'training', label: 'Fine-tuning', icon: BrainCircuit },
-                        { id: 'logs', label: 'Audit Logs', icon: MessageSquare },
+                        { id: 'search', label: t('ai.tab.search'), icon: Search },
+                        { id: 'overview', label: t('ai.tab.overview'), icon: Activity },
+                        { id: 'instructions', label: t('ai.tab.instructions'), icon: Terminal },
+                        { id: 'knowledge', label: t('ai.tab.knowledge'), icon: Database },
+                        { id: 'training', label: t('ai.tab.training'), icon: BrainCircuit },
+                        { id: 'logs', label: t('ai.tab.logs'), icon: MessageSquare },
                     ].map(tab => (
                         <button
                             key={tab.id}
@@ -332,7 +334,7 @@ Your core responsibilities are:
                                                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-75"></div>
                                                     <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-150"></div>
                                                 </div>
-                                                <span className="text-xs text-slate-400 font-medium">Searching knowledge base...</span>
+                                                <span className="text-xs text-slate-400 font-medium">{t('ai.thinking')}</span>
                                             </div>
                                         </div>
                                     )}
@@ -345,7 +347,7 @@ Your core responsibilities are:
                                             type="text" 
                                             value={chatQuery}
                                             onChange={e => setChatQuery(e.target.value)}
-                                            placeholder="Search contracts, staff records, or ask a question..."
+                                            placeholder={t('ai.chat_placeholder')}
                                             className="w-full pl-5 pr-14 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white shadow-inner transition-all font-medium text-slate-700 placeholder:text-slate-400"
                                             disabled={isQuerying}
                                         />
@@ -438,31 +440,31 @@ Your core responsibilities are:
                     {/* TAB: OVERVIEW */}
                     {activeTab === 'overview' && (
                         <div className="p-8 animate-in fade-in h-full overflow-y-auto">
-                            <h2 className="text-lg font-bold text-slate-800 mb-6">AI Health & Status</h2>
+                            <h2 className="text-lg font-bold text-slate-800 mb-6">{t('ai.health_status')}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                                 <div className="p-6 bg-purple-50 rounded-xl border border-purple-100">
                                     <div className="text-purple-600 mb-2"><MessageSquare size={24} /></div>
                                     <div className="text-2xl font-bold text-slate-800">1,420</div>
-                                    <div className="text-xs text-slate-500">Queries processed (30d)</div>
+                                    <div className="text-xs text-slate-500">{t('ai.queries_processed')}</div>
                                 </div>
                                 <div className="p-6 bg-blue-50 rounded-xl border border-blue-100">
                                     <div className="text-blue-600 mb-2"><Zap size={24} /></div>
                                     <div className="text-2xl font-bold text-slate-800">0.8s</div>
-                                    <div className="text-xs text-slate-500">Avg. Response Time</div>
+                                    <div className="text-xs text-slate-500">{t('ai.avg_response')}</div>
                                 </div>
                                 <div className="p-6 bg-emerald-50 rounded-xl border border-emerald-100">
                                     <div className="text-emerald-600 mb-2"><CheckCircle size={24} /></div>
                                     <div className="text-2xl font-bold text-slate-800">98.5%</div>
-                                    <div className="text-xs text-slate-500">Success Rate</div>
+                                    <div className="text-xs text-slate-500">{t('ai.success_rate')}</div>
                                 </div>
                             </div>
 
-                            <h3 className="font-bold text-slate-800 mb-4">Recent System Alerts</h3>
+                            <h3 className="font-bold text-slate-800 mb-4">{t('ai.recent_alerts')}</h3>
                             <div className="space-y-3">
                                 <div className="flex items-start p-3 bg-slate-50 rounded-lg border border-slate-100">
                                     <CheckCircle size={16} className="text-emerald-500 mr-3 mt-0.5" />
                                     <div>
-                                        <div className="text-sm font-medium text-slate-800">Model Updated</div>
+                                        <div className="text-sm font-medium text-slate-800">{t('ai.model_updated')}</div>
                                         <div className="text-xs text-slate-500">Successfully migrated to gemini-2.5-flash for improved reasoning.</div>
                                     </div>
                                     <div className="ml-auto text-xs text-slate-400">2h ago</div>
@@ -470,7 +472,7 @@ Your core responsibilities are:
                                 <div className="flex items-start p-3 bg-amber-50 rounded-lg border border-amber-100">
                                     <AlertCircle size={16} className="text-amber-500 mr-3 mt-0.5" />
                                     <div>
-                                        <div className="text-sm font-medium text-slate-800">Token Limit Warning</div>
+                                        <div className="text-sm font-medium text-slate-800">{t('ai.token_warning')}</div>
                                         <div className="text-xs text-slate-500">Approaching 80% of monthly budget. Consider optimizing prompts.</div>
                                     </div>
                                     <div className="ml-auto text-xs text-slate-400">1d ago</div>
@@ -484,7 +486,7 @@ Your core responsibilities are:
                         <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
                             <div className="flex justify-between items-center mb-6">
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-800">Instructions & Identity</h2>
+                                    <h2 className="text-lg font-bold text-slate-800">{t('ai.tab.instructions')} & {t('ai.identity_persona')}</h2>
                                     <p className="text-xs text-slate-500">Define the core persona, name, and rules for the AI.</p>
                                 </div>
                                 <button 
@@ -492,20 +494,20 @@ Your core responsibilities are:
                                     className={`px-4 py-2 rounded-lg text-sm font-bold text-white flex items-center transition-all ${isSaved ? 'bg-emerald-500' : 'bg-purple-600 hover:bg-purple-700'}`}
                                 >
                                     {isSaved ? <CheckCircle size={16} className="mr-2" /> : <Save size={16} className="mr-2" />}
-                                    {isSaved ? 'Saved!' : 'Save Changes'}
+                                    {isSaved ? t('ai.saved') : t('ai.save_changes')}
                                 </button>
                             </div>
 
                             {/* Identity Section */}
                             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-6">
                                 <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center">
-                                    <UserCircle size={18} className="mr-2 text-purple-600" /> Identity & Persona
+                                    <UserCircle size={18} className="mr-2 text-purple-600" /> {t('ai.identity_persona')}
                                 </h3>
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                     {/* Avatar Upload Area */}
                                     <div className="flex flex-col items-center md:items-start">
-                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Avatar Image</label>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('ai.avatar_image')}</label>
                                         <div className="flex items-center gap-6">
                                             <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-lg bg-amber-100 shrink-0">
                                                 <img 
@@ -527,13 +529,13 @@ Your core responsibilities are:
                                                     onClick={() => fileInputRef.current?.click()} 
                                                     className="px-4 py-2 bg-purple-600 text-white rounded-lg text-xs font-bold hover:bg-purple-700 transition-colors flex items-center justify-center shadow-sm w-full"
                                                 >
-                                                    <Upload size={14} className="mr-2" /> Upload Image
+                                                    <Upload size={14} className="mr-2" /> {t('ai.upload_image')}
                                                 </button>
                                                 <button 
                                                     onClick={handleResetAvatar} 
                                                     className="px-4 py-2 bg-white border border-slate-300 text-slate-600 rounded-lg text-xs font-medium hover:bg-slate-50 transition-colors w-full"
                                                 >
-                                                    Reset Default
+                                                    {t('ai.reset_default')}
                                                 </button>
                                                 {uploadError && (
                                                     <p className="text-[10px] text-red-600 mt-1 flex items-center"><AlertCircle size={10} className="mr-1"/> {uploadError}</p>
@@ -548,7 +550,7 @@ Your core responsibilities are:
                                     {/* Name & URL Input */}
                                     <div className="space-y-4">
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Assistant Name</label>
+                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.assistant_name')}</label>
                                             <input 
                                                 type="text" 
                                                 value={aiName}
@@ -560,7 +562,7 @@ Your core responsibilities are:
                                         </div>
                                         
                                         <div>
-                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Image URL (Alternative)</label>
+                                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.image_url')} (Alternative)</label>
                                             <div className="relative">
                                                 <ImageIcon size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" />
                                                 <input 
@@ -577,7 +579,7 @@ Your core responsibilities are:
                                 </div>
                             </div>
 
-                            <h3 className="text-sm font-bold text-slate-700 mb-2">System Prompt / Persona Definition</h3>
+                            <h3 className="text-sm font-bold text-slate-700 mb-2">{t('ai.system_prompt')}</h3>
                             <div className="flex-1 relative min-h-[300px]">
                                 <textarea 
                                     className="w-full h-full p-4 bg-slate-900 text-slate-200 font-mono text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none shadow-inner"
@@ -595,7 +597,7 @@ Your core responsibilities are:
                     {/* TAB: KNOWLEDGE ACCESS */}
                     {activeTab === 'knowledge' && (
                         <div className="p-8 animate-in fade-in overflow-y-auto h-full">
-                            <h2 className="text-lg font-bold text-slate-800 mb-6">Data Access Control</h2>
+                            <h2 className="text-lg font-bold text-slate-800 mb-6">{t('ai.data_access')}</h2>
                             <p className="text-sm text-slate-500 mb-8">
                                 Determine which parts of the database the AI is allowed to read to answer queries. 
                                 Deselected items will be invisible to the AI.
@@ -640,7 +642,7 @@ Your core responsibilities are:
 
                             <div className="mt-8 flex justify-end">
                                 <button onClick={handleSave} className="bg-slate-800 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-slate-700 transition-colors">
-                                    Update Access Permissions
+                                    {t('ai.update_permissions')}
                                 </button>
                             </div>
                         </div>
@@ -649,17 +651,17 @@ Your core responsibilities are:
                     {/* TAB: TRAINING */}
                     {activeTab === 'training' && (
                         <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
-                            <h2 className="text-lg font-bold text-slate-800 mb-2">Fine-Tuning & Examples</h2>
+                            <h2 className="text-lg font-bold text-slate-800 mb-2">{t('ai.fine_tuning')}</h2>
                             <p className="text-sm text-slate-500 mb-6">
                                 Provide specific "Few-Shot" examples to teach the AI how to handle certain situations.
                             </p>
 
                             {/* Add New */}
                             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
-                                <h4 className="text-sm font-bold text-slate-700 mb-3">Add New Example</h4>
+                                <h4 className="text-sm font-bold text-slate-700 mb-3">{t('ai.add_example')}</h4>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Category</label>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.category')}</label>
                                         <select 
                                             className="w-full p-2 rounded border border-slate-300 text-sm"
                                             value={newExample.category}
@@ -672,7 +674,7 @@ Your core responsibilities are:
                                         </select>
                                     </div>
                                     <div className="md:col-span-2">
-                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">User Input</label>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.user_input')}</label>
                                         <input 
                                             type="text" 
                                             className="w-full p-2 rounded border border-slate-300 text-sm"
@@ -683,7 +685,7 @@ Your core responsibilities are:
                                     </div>
                                 </div>
                                 <div className="mb-3">
-                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Ideal AI Response</label>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.ideal_response')}</label>
                                     <textarea 
                                         className="w-full p-2 rounded border border-slate-300 text-sm"
                                         rows={2}
@@ -697,7 +699,7 @@ Your core responsibilities are:
                                     disabled={!newExample.input || !newExample.output}
                                     className="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-purple-700 disabled:opacity-50"
                                 >
-                                    <Plus size={14} className="inline mr-1" /> Add Example
+                                    <Plus size={14} className="inline mr-1" /> {t('ai.add_example')}
                                 </button>
                             </div>
 
@@ -729,9 +731,9 @@ Your core responsibilities are:
                     {activeTab === 'logs' && (
                         <div className="p-8 animate-in fade-in overflow-y-auto h-full">
                             <div className="flex justify-between items-center mb-6">
-                                <h2 className="text-lg font-bold text-slate-800">Interaction Logs</h2>
+                                <h2 className="text-lg font-bold text-slate-800">{t('ai.interaction_logs')}</h2>
                                 <button className="text-sm text-slate-500 hover:text-purple-600 flex items-center">
-                                    <RefreshCw size={14} className="mr-1" /> Refresh
+                                    <RefreshCw size={14} className="mr-1" /> {t('ai.refresh')}
                                 </button>
                             </div>
                             

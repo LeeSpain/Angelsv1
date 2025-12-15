@@ -17,6 +17,7 @@ import { Staff as StaffType, Client, StaffQualification, StaffLeave, StaffDocume
 import Modal from '../components/Modal';
 import { usePermissions } from '../hooks/usePermissions';
 import ContractManager from '../components/ContractManager';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // --- HELPER: Formatted Report Text ---
 const FormattedReportText: React.FC<{ text: string }> = ({ text }) => {
@@ -95,6 +96,7 @@ const getComplianceStatus = (staff: StaffType): 'Compliant' | 'Docs Expiring' | 
 };
 
 const Staff: React.FC = () => {
+  const { t } = useLanguage();
   const { can, role: userRole } = usePermissions();
   const [staffList, setStaffList] = useState<StaffType[]>([]);
   const [loading, setLoading] = useState(true);
@@ -329,6 +331,16 @@ const Staff: React.FC = () => {
     return matchesSearch && matchesRegion && matchesStatus;
   });
 
+  const tabKeys = {
+      'overview': 'staff.tab.overview',
+      'employment': 'staff.tab.employment',
+      'schedule': 'staff.tab.schedule',
+      'clients': 'staff.tab.clients',
+      'documents': 'staff.tab.documents',
+      'leave': 'staff.tab.leave',
+      'performance': 'staff.tab.performance',
+  };
+
   return (
     <div className="h-full flex flex-row overflow-hidden -m-4 md:-m-8">
       {/* Left Sidebar */}
@@ -339,14 +351,14 @@ const Staff: React.FC = () => {
       `}>
          <div className="p-4 border-b border-slate-200 bg-white z-10 sticky top-0">
             <div className="flex justify-between items-center mb-4">
-               <div><h2 className="text-xl font-bold text-slate-800">Staff Directory</h2><p className="text-xs text-slate-400">{filteredStaff.length} Team Members</p></div>
+               <div><h2 className="text-xl font-bold text-slate-800">{t('staff.title')}</h2><p className="text-xs text-slate-400">{filteredStaff.length} {t('staff.members_count')}</p></div>
                {can('staff:create') && <button onClick={() => { setIsAddStaffModalOpen(true); setInviteLink(null); }} className="bg-red-600 text-white p-2 rounded-lg hover:bg-red-700 shadow-sm transition-colors"><Plus size={20} /></button>}
             </div>
             {/* Search & Filters */}
             <div className="space-y-3">
-                <div className="relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} /><input type="text" placeholder="Search..." className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
+                <div className="relative"><Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400" size={16} /><input type="text" placeholder={t('common.search')} className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500/20" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
                 <div className="flex gap-2">
-                    <select className="flex-1 bg-slate-50 border border-slate-200 text-slate-700 py-1.5 px-2 rounded-lg text-xs" value={regionFilter} onChange={e => setRegionFilter(e.target.value)}><option value="All">All Regions</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select>
+                    <select className="flex-1 bg-slate-50 border border-slate-200 text-slate-700 py-1.5 px-2 rounded-lg text-xs" value={regionFilter} onChange={e => setRegionFilter(e.target.value)}><option value="All">{t('common.all_regions')}</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select>
                     <select className="flex-1 bg-slate-50 border border-slate-200 text-slate-700 py-1.5 px-2 rounded-lg text-xs" value={statusFilter} onChange={e => setStatusFilter(e.target.value as any)}><option value="All">All Status</option><option value="Active">Active</option><option value="Suspended">Pending</option></select>
                 </div>
             </div>
@@ -388,7 +400,7 @@ const Staff: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2">
                             {can('staff:edit_clinical') && (
-                                <button onClick={openEditProfile} className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center shadow-sm"><Edit size={14} className="mr-1" /> Edit Profile</button>
+                                <button onClick={openEditProfile} className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold flex items-center shadow-sm"><Edit size={14} className="mr-1" /> {t('common.edit')}</button>
                             )}
                             <button onClick={() => setSelectedStaff(null)} className="md:hidden p-2"><X /></button>
                         </div>
@@ -396,13 +408,13 @@ const Staff: React.FC = () => {
                     {/* Navigation Tabs */}
                     <div className="flex space-x-1 mt-6 border-b border-slate-100 pb-1 overflow-x-auto no-scrollbar">
                         {[
-                            { id: 'overview', label: 'Overview', icon: User },
-                            { id: 'employment', label: 'Employment', icon: Building },
-                            { id: 'schedule', label: 'Schedule', icon: Calendar },
-                            { id: 'clients', label: 'Clients', icon: Users },
-                            { id: 'documents', label: 'Documents', icon: FileText },
-                            { id: 'leave', label: 'Leave', icon: Plane },
-                            { id: 'performance', label: 'Performance', icon: Star }
+                            { id: 'overview', label: t('staff.tab.overview'), icon: User },
+                            { id: 'employment', label: t('staff.tab.employment'), icon: Building },
+                            { id: 'schedule', label: t('staff.tab.schedule'), icon: Calendar },
+                            { id: 'clients', label: t('staff.tab.clients'), icon: Users },
+                            { id: 'documents', label: t('staff.tab.documents'), icon: FileText },
+                            { id: 'leave', label: t('staff.tab.leave'), icon: Plane },
+                            { id: 'performance', label: t('staff.tab.performance'), icon: Star }
                         ].map(tab => (
                             <button 
                                 key={tab.id}
@@ -423,7 +435,7 @@ const Staff: React.FC = () => {
                     {activeTab === 'overview' && (
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-2">
                             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                                <h3 className="font-bold text-slate-800 mb-4 flex items-center"><User size={18} className="mr-2 text-red-500" /> Personal Details</h3>
+                                <h3 className="font-bold text-slate-800 mb-4 flex items-center"><User size={18} className="mr-2 text-red-500" /> {t('staff.personal_details')}</h3>
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div><label className="text-xs text-slate-400 font-bold uppercase">Phone</label><div className="text-sm font-medium">{selectedStaff.phone || 'N/A'}</div></div>
@@ -431,7 +443,7 @@ const Staff: React.FC = () => {
                                     </div>
                                     <div><label className="text-xs text-slate-400 font-bold uppercase">Address</label><div className="text-sm font-medium">{selectedStaff.address || 'N/A'}</div><div className="text-xs text-slate-500">{selectedStaff.city}</div></div>
                                     <div className="pt-4 border-t border-slate-100">
-                                        <label className="text-xs text-slate-400 font-bold uppercase mb-2 block">Emergency Contact</label>
+                                        <label className="text-xs text-slate-400 font-bold uppercase mb-2 block">{t('staff.emergency_contact')}</label>
                                         <div className="flex items-center justify-between bg-red-50 p-3 rounded-lg border border-red-100">
                                             <div>
                                                 <div className="font-bold text-red-900">{selectedStaff.emergencyContact?.name || 'Not set'}</div>
@@ -445,14 +457,14 @@ const Staff: React.FC = () => {
 
                             <div className="space-y-6">
                                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                                    <h3 className="font-bold text-slate-800 mb-4 flex items-center"><Shirt size={18} className="mr-2 text-purple-500" /> Health & Equipment</h3>
+                                    <h3 className="font-bold text-slate-800 mb-4 flex items-center"><Shirt size={18} className="mr-2 text-purple-500" /> {t('staff.health_equipment')}</h3>
                                     <div className="grid grid-cols-2 gap-4 mb-4">
                                         <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 text-center">
-                                            <div className="text-xs text-slate-500 uppercase font-bold">Uniform Size</div>
+                                            <div className="text-xs text-slate-500 uppercase font-bold">{t('staff.uniform')}</div>
                                             <div className="text-lg font-bold text-slate-800">{selectedStaff.uniformSize || '-'}</div>
                                         </div>
                                         <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 text-center">
-                                            <div className="text-xs text-slate-500 uppercase font-bold">Vaccinated</div>
+                                            <div className="text-xs text-slate-500 uppercase font-bold">{t('staff.vaccinations')}</div>
                                             <div className="text-lg font-bold text-slate-800">{selectedStaff.vaccinations?.covid ? 'Yes' : 'No'}</div>
                                         </div>
                                     </div>
@@ -470,10 +482,10 @@ const Staff: React.FC = () => {
                     {activeTab === 'employment' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                                <h3 className="font-bold text-slate-800 mb-6 flex items-center"><Building size={18} className="mr-2 text-blue-600" /> Employment Details</h3>
+                                <h3 className="font-bold text-slate-800 mb-6 flex items-center"><Building size={18} className="mr-2 text-blue-600" /> {t('staff.employment_details')}</h3>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">Contract Type</div>
+                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">{t('staff.contract_type')}</div>
                                         <div className="font-bold text-slate-800">{selectedStaff.contractType || 'Unknown'}</div>
                                     </div>
                                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
@@ -489,7 +501,7 @@ const Staff: React.FC = () => {
                                         <div className="font-bold text-slate-800 font-mono">{selectedStaff.socialSecurityNumber || 'Missing'}</div>
                                     </div>
                                     <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">Hourly Rate</div>
+                                        <div className="text-xs text-slate-500 uppercase font-bold mb-1">{t('staff.hourly_rate')}</div>
                                         <div className="font-bold text-emerald-700 font-mono">
                                             {can('staff:view_salary') ? `€${selectedStaff.hourlyRate?.toFixed(2) || '0.00'}/hr` : '******'}
                                         </div>
@@ -499,7 +511,7 @@ const Staff: React.FC = () => {
 
                             {/* Contract Manager Integration for HR */}
                             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                                <h3 className="font-bold text-slate-800 mb-4 flex items-center"><FileText size={18} className="mr-2 text-slate-500" /> Contracts</h3>
+                                <h3 className="font-bold text-slate-800 mb-4 flex items-center"><FileText size={18} className="mr-2 text-slate-500" /> {t('staff.contracts')}</h3>
                                 <ContractManager 
                                     staff={selectedStaff} 
                                     contracts={selectedStaff.contracts || []} 
@@ -511,7 +523,7 @@ const Staff: React.FC = () => {
                             {can('staff:view_salary') && (
                                 <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                                     <div className="flex justify-between items-center mb-4">
-                                        <h3 className="font-bold text-slate-800 flex items-center"><CreditCard size={18} className="mr-2 text-slate-600" /> Banking Details</h3>
+                                        <h3 className="font-bold text-slate-800 flex items-center"><CreditCard size={18} className="mr-2 text-slate-600" /> {t('staff.bank_details_card')}</h3>
                                         <span className="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded">Private</span>
                                     </div>
                                     <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-sm space-y-2">
@@ -532,7 +544,7 @@ const Staff: React.FC = () => {
                                 {/* Compliance Checklist */}
                                 <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-fit">
                                     <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700 flex justify-between items-center">
-                                        <span className="flex items-center"><ShieldCheck size={18} className="mr-2 text-slate-500" /> Compliance Status</span>
+                                        <span className="flex items-center"><ShieldCheck size={18} className="mr-2 text-slate-500" /> {t('staff.compliance_status')}</span>
                                         <span className={`text-[10px] px-2 py-1 rounded-full uppercase ${getComplianceStatus(selectedStaff) === 'Compliant' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{getComplianceStatus(selectedStaff)}</span>
                                     </div>
                                     <div className="divide-y divide-slate-100">
@@ -563,8 +575,8 @@ const Staff: React.FC = () => {
 
                                     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                                         <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                                            <span className="font-bold text-slate-700 flex items-center"><FileText size={18} className="mr-2 text-slate-500" /> Documents & Files</span>
-                                            {can('contract:upload') && <button className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded hover:bg-slate-700 flex items-center"><Upload size={12} className="mr-1"/> Upload</button>}
+                                            <span className="font-bold text-slate-700 flex items-center"><FileText size={18} className="mr-2 text-slate-500" /> {t('staff.documents_files')}</span>
+                                            {can('contract:upload') && <button className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded hover:bg-slate-700 flex items-center"><Upload size={12} className="mr-1"/> {t('common.upload')}</button>}
                                         </div>
                                         <div className="divide-y divide-slate-100">
                                             {selectedStaff.documents.map((doc, idx) => (
@@ -589,13 +601,13 @@ const Staff: React.FC = () => {
                                                     </div>
                                                 </div>
                                             ))}
-                                            {selectedStaff.documents.length === 0 && <div className="p-6 text-center text-slate-400 text-sm">No documents uploaded.</div>}
+                                            {selectedStaff.documents.length === 0 && <div className="p-6 text-center text-slate-400 text-sm">{t('staff.no_docs')}</div>}
                                         </div>
                                     </div>
 
                                     {/* Qualifications */}
                                     <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                                        <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">Qualifications</div>
+                                        <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">{t('staff.qualifications')}</div>
                                         <div className="divide-y divide-slate-100">
                                             {selectedStaff.qualifications.map(q => (
                                                 <div key={q.id} className="p-4 hover:bg-slate-50">
@@ -623,7 +635,7 @@ const Staff: React.FC = () => {
                             {/* Availability Summary Card */}
                             <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
                                 <h3 className="font-bold text-slate-800 mb-3 flex items-center">
-                                    <Clock size={18} className="mr-2 text-slate-500"/> Recurring Availability
+                                    <Clock size={18} className="mr-2 text-slate-500"/> {t('staff.recurring_availability')}
                                 </h3>
                                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
                                     {(selectedStaff.availability || []).map((slot, i) => (
@@ -643,7 +655,7 @@ const Staff: React.FC = () => {
                             </div>
 
                             <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                                <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">Upcoming Shifts</div>
+                                <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">{t('staff.upcoming_shifts')}</div>
                                 <div className="divide-y divide-slate-100">
                                     {staffShifts.filter(s => s.status !== 'Completed').map(shift => {
                                         const client = mockClients.find(c => c.id === shift.clientId);
@@ -661,7 +673,7 @@ const Staff: React.FC = () => {
                                             </div>
                                         );
                                     })}
-                                    {staffShifts.filter(s => s.status !== 'Completed').length === 0 && <div className="p-8 text-center text-slate-400">No upcoming shifts.</div>}
+                                    {staffShifts.filter(s => s.status !== 'Completed').length === 0 && <div className="p-8 text-center text-slate-400">{t('staff.no_shifts')}</div>}
                                 </div>
                             </div>
                         </div>
@@ -686,7 +698,7 @@ const Staff: React.FC = () => {
                             ))}
                             {mockClients.filter(c => selectedStaff.assignedClientIds.includes(c.id)).length === 0 && (
                                 <div className="col-span-full p-8 text-center text-slate-400 bg-white rounded-xl border border-slate-200 border-dashed">
-                                    No regular clients assigned.
+                                    {t('staff.no_clients')}
                                 </div>
                             )}
                         </div>
@@ -696,8 +708,8 @@ const Staff: React.FC = () => {
                     {activeTab === 'leave' && (
                         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2">
                             <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
-                                <h3 className="font-bold text-slate-800">Leave History</h3>
-                                <button onClick={() => setIsLeaveModalOpen(true)} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded font-bold hover:bg-slate-700 flex items-center gap-1"><Plus size={14}/> Request Leave</button>
+                                <h3 className="font-bold text-slate-800">{t('staff.leave_history')}</h3>
+                                <button onClick={() => setIsLeaveModalOpen(true)} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded font-bold hover:bg-slate-700 flex items-center gap-1"><Plus size={14}/> {t('staff.request_leave')}</button>
                             </div>
                             <div className="divide-y divide-slate-100">
                                 {selectedStaff.leaveRequests.map(leave => (
@@ -717,7 +729,7 @@ const Staff: React.FC = () => {
                                         <span className={`text-xs px-2 py-1 rounded font-bold uppercase ${leave.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : leave.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>{leave.status}</span>
                                     </div>
                                 ))}
-                                {selectedStaff.leaveRequests.length === 0 && <div className="p-8 text-center text-slate-400">No leave records found.</div>}
+                                {selectedStaff.leaveRequests.length === 0 && <div className="p-8 text-center text-slate-400">{t('staff.no_leaves')}</div>}
                             </div>
                         </div>
                     )}
@@ -726,8 +738,8 @@ const Staff: React.FC = () => {
                     {activeTab === 'performance' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                             <div className="flex justify-between items-center">
-                                <h3 className="font-bold text-slate-800">Performance Reviews & Notes</h3>
-                                {can('staff:edit_clinical') && <button onClick={() => setIsReviewModalOpen(true)} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded font-bold hover:bg-slate-700 flex items-center gap-1"><Plus size={14}/> Add Review</button>}
+                                <h3 className="font-bold text-slate-800">{t('staff.performance_reviews')}</h3>
+                                {can('staff:edit_clinical') && <button onClick={() => setIsReviewModalOpen(true)} className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded font-bold hover:bg-slate-700 flex items-center gap-1"><Plus size={14}/> {t('staff.add_review')}</button>}
                             </div>
                             
                             {selectedStaff.performanceReviews?.map(review => (
@@ -780,13 +792,13 @@ const Staff: React.FC = () => {
       </div>
 
       {/* Add Staff Modal - Updated */}
-      <Modal isOpen={isAddStaffModalOpen} onClose={() => setIsAddStaffModalOpen(false)} title="Add New Staff Member">
+      <Modal isOpen={isAddStaffModalOpen} onClose={() => setIsAddStaffModalOpen(false)} title={t('staff.add_new')}>
           {inviteLink ? (
               <div className="text-center py-6 space-y-4">
                   <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600 mb-4">
                       <CheckCircle size={32} />
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800">Invite Generated!</h3>
+                  <h3 className="text-xl font-bold text-slate-800">{t('staff.invite_generated')}</h3>
                   <p className="text-sm text-slate-500 px-4">Send this link to the new staff member. They will complete their profile, upload documents, and sign contracts.</p>
                   
                   <div className="bg-slate-100 p-3 rounded-lg flex items-center justify-between mx-4 border border-slate-200">
@@ -795,41 +807,41 @@ const Staff: React.FC = () => {
                   </div>
                   
                   <button onClick={copyInviteLink} className="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 mt-4">
-                      Done
+                      {t('common.done')}
                   </button>
               </div>
           ) : (
               <form onSubmit={handleAddStaff} className="space-y-4">
                   {/* Mode Toggle */}
                   <div className="flex bg-slate-100 p-1 rounded-lg mb-6">
-                      <button type="button" onClick={() => setAddMode('invite')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${addMode === 'invite' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>Send Invite (Recommended)</button>
-                      <button type="button" onClick={() => setAddMode('manual')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${addMode === 'manual' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>Manual Entry</button>
+                      <button type="button" onClick={() => setAddMode('invite')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${addMode === 'invite' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>{t('staff.send_invite')} (Recommended)</button>
+                      <button type="button" onClick={() => setAddMode('manual')} className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${addMode === 'manual' ? 'bg-white shadow text-slate-800' : 'text-slate-500'}`}>{t('staff.manual_entry')}</button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">First Name</label><input type="text" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.firstName} onChange={e => setNewStaff({...newStaff, firstName: e.target.value})} /></div>
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Last Name</label><input type="text" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.lastName} onChange={e => setNewStaff({...newStaff, lastName: e.target.value})} /></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.first_name')}</label><input type="text" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.firstName} onChange={e => setNewStaff({...newStaff, firstName: e.target.value})} /></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.last_name')}</label><input type="text" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.lastName} onChange={e => setNewStaff({...newStaff, lastName: e.target.value})} /></div>
                   </div>
                   
-                  <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Email (Required for Invite)</label><input type="email" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.email} onChange={e => setNewStaff({...newStaff, email: e.target.value})} /></div>
+                  <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.email')} (Required for Invite)</label><input type="email" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.email} onChange={e => setNewStaff({...newStaff, email: e.target.value})} /></div>
 
                   <div className="grid grid-cols-2 gap-4">
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Role</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.role} onChange={e => setNewStaff({...newStaff, role: e.target.value as any})}><option value="Registered Nurse">Registered Nurse</option><option value="Care Assistant">Care Assistant</option><option value="Senior Carer">Senior Carer</option></select></div>
-                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Region</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.region} onChange={e => setNewStaff({...newStaff, region: e.target.value as any})}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('staff.role')}</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.role} onChange={e => setNewStaff({...newStaff, role: e.target.value as any})}><option value="Registered Nurse">Registered Nurse</option><option value="Care Assistant">Care Assistant</option><option value="Senior Carer">Senior Carer</option></select></div>
+                      <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('common.region')}</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.region} onChange={e => setNewStaff({...newStaff, region: e.target.value as any})}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select></div>
                   </div>
 
                   {/* Manual Mode Extra Fields */}
                   {addMode === 'manual' && (
                       <div className="space-y-4 animate-in fade-in">
-                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Phone</label><input type="tel" className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.phone} onChange={e => setNewStaff({...newStaff, phone: e.target.value})} /></div>
+                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.phone')}</label><input type="tel" className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.phone} onChange={e => setNewStaff({...newStaff, phone: e.target.value})} /></div>
                           <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">NIE / DNI</label><input type="text" className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newStaff.nif} onChange={e => setNewStaff({...newStaff, nif: e.target.value})} /></div>
                       </div>
                   )}
 
                   <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-2">
-                      <button type="button" onClick={() => setIsAddStaffModalOpen(false)} className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">Cancel</button>
+                      <button type="button" onClick={() => setIsAddStaffModalOpen(false)} className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">{t('common.cancel')}</button>
                       <button type="submit" className="px-6 py-2 text-sm font-bold text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center">
-                          {addMode === 'invite' ? <><Send size={16} className="mr-2" /> Generate Link</> : <><Save size={16} className="mr-2" /> Create Staff</>}
+                          {addMode === 'invite' ? <><Send size={16} className="mr-2" /> {t('staff.send_invite')}</> : <><Save size={16} className="mr-2" /> {t('staff.create_staff')}</>}
                       </button>
                   </div>
               </form>
@@ -837,22 +849,22 @@ const Staff: React.FC = () => {
       </Modal>
 
       {/* Edit Profile Modal */}
-      <Modal isOpen={isEditProfileModalOpen} onClose={() => setIsEditProfileModalOpen(false)} title="Edit Staff Profile">
+      <Modal isOpen={isEditProfileModalOpen} onClose={() => setIsEditProfileModalOpen(false)} title={t('staff.edit_profile')}>
           {editFormData && (
               <form onSubmit={handleSaveProfile} className="space-y-6">
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                       <div className="grid grid-cols-2 gap-4 mb-4">
-                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Role</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={editFormData.role} onChange={e => setEditFormData({...editFormData, role: e.target.value as any})}><option value="Registered Nurse">Registered Nurse</option><option value="Care Assistant">Care Assistant</option></select></div>
-                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Status</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={editFormData.status} onChange={e => setEditFormData({...editFormData, status: e.target.value as any})}><option value="Active">Active</option><option value="Suspended">Suspended</option></select></div>
+                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('staff.role')}</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={editFormData.role} onChange={e => setEditFormData({...editFormData, role: e.target.value as any})}><option value="Registered Nurse">Registered Nurse</option><option value="Care Assistant">Care Assistant</option></select></div>
+                          <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('staff.status')}</label><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={editFormData.status} onChange={e => setEditFormData({...editFormData, status: e.target.value as any})}><option value="Active">Active</option><option value="Suspended">Suspended</option></select></div>
                       </div>
                   </div>
-                  <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsEditProfileModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">Cancel</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">Save</button></div>
+                  <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsEditProfileModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">{t('common.cancel')}</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">{t('common.save')}</button></div>
               </form>
           )}
       </Modal>
 
       {/* Add Leave Modal */}
-      <Modal isOpen={isLeaveModalOpen} onClose={() => setIsLeaveModalOpen(false)} title="Request Staff Leave">
+      <Modal isOpen={isLeaveModalOpen} onClose={() => setIsLeaveModalOpen(false)} title={t('staff.request_leave')}>
           <form onSubmit={handleAddLeave} className="space-y-4">
               <div><label className="block text-sm font-medium text-slate-700 mb-1">Leave Type</label><select required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newLeave.type} onChange={e => setNewLeave({...newLeave, type: e.target.value as any})}><option value="Annual">Annual Leave</option><option value="Sick">Sick Leave</option><option value="Unpaid">Unpaid Leave</option><option value="Maternity/Paternity">Maternity/Paternity</option></select></div>
               <div className="grid grid-cols-2 gap-4">
@@ -860,12 +872,12 @@ const Staff: React.FC = () => {
                   <div><label className="block text-sm font-medium text-slate-700 mb-1">End Date</label><input type="date" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newLeave.endDate} onChange={e => setNewLeave({...newLeave, endDate: e.target.value})} /></div>
               </div>
               <div><label className="block text-sm font-medium text-slate-700 mb-1">Reason (Optional)</label><textarea className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" rows={2} value={newLeave.reason} onChange={e => setNewLeave({...newLeave, reason: e.target.value})} /></div>
-              <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsLeaveModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">Cancel</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">Submit Request</button></div>
+              <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsLeaveModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">{t('common.cancel')}</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">{t('common.submit')}</button></div>
           </form>
       </Modal>
 
       {/* Add Performance Review Modal */}
-      <Modal isOpen={isReviewModalOpen} onClose={() => setIsReviewModalOpen(false)} title="Add Performance Review">
+      <Modal isOpen={isReviewModalOpen} onClose={() => setIsReviewModalOpen(false)} title={t('staff.add_review')}>
           <form onSubmit={handleAddReview} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                   <div><label className="block text-sm font-medium text-slate-700 mb-1">Review Date</label><input type="date" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newReview.date} onChange={e => setNewReview({...newReview, date: e.target.value})} /></div>
@@ -874,7 +886,7 @@ const Staff: React.FC = () => {
               <div><label className="block text-sm font-medium text-slate-700 mb-1">Rating (1-5)</label><input type="number" min="1" max="5" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newReview.rating} onChange={e => setNewReview({...newReview, rating: parseInt(e.target.value) as any})} /></div>
               <div><label className="block text-sm font-medium text-slate-700 mb-1">Comments</label><textarea required rows={4} className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newReview.comments} onChange={e => setNewReview({...newReview, comments: e.target.value})} /></div>
               <div><label className="block text-sm font-medium text-slate-700 mb-1">Next Review Date</label><input type="date" required className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm" value={newReview.nextReviewDate} onChange={e => setNewReview({...newReview, nextReviewDate: e.target.value})} /></div>
-              <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsReviewModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">Cancel</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">Save Review</button></div>
+              <div className="pt-4 flex justify-end gap-3"><button type="button" onClick={() => setIsReviewModalOpen(false)} className="px-4 py-2 text-sm bg-slate-100 rounded-lg">{t('common.cancel')}</button><button type="submit" className="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">{t('common.save')}</button></div>
           </form>
       </Modal>
     </div>

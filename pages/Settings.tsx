@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { User as UserType } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 // Simple Toast Notification Component
 const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => (
@@ -22,6 +23,7 @@ interface SettingsProps {
 }
 
 const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'team' | 'platform' | 'security'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -151,15 +153,15 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       {/* Settings Navigation Sidebar */}
       <div className="w-full md:w-64 bg-white border-r border-slate-200 flex-shrink-0 overflow-y-auto z-10">
           <div className="p-6 border-b border-slate-100">
-              <h1 className="text-xl font-bold text-slate-800">Admin Panel</h1>
-              <p className="text-xs text-slate-500 mt-1">Platform Control Center</p>
+              <h1 className="text-xl font-bold text-slate-800">{t('settings.title')}</h1>
+              <p className="text-xs text-slate-500 mt-1">{t('settings.subtitle')}</p>
           </div>
           <nav className="p-4 space-y-1">
               {[
-                  { id: 'profile', label: 'My Profile', icon: User, desc: 'Personal details' },
-                  { id: 'organization', label: 'Organization', icon: Building, desc: 'Legal entity & branding' },
-                  { id: 'team', label: 'Team Access', icon: Users, desc: 'Roles & permissions' },
-                  { id: 'platform', label: 'Platform Config', icon: Sliders, desc: 'Rates & rules' },
+                  { id: 'profile', label: t('settings.tab.profile'), icon: User, desc: 'Personal details' },
+                  { id: 'organization', label: t('settings.tab.org'), icon: Building, desc: 'Legal entity & branding' },
+                  { id: 'team', label: t('settings.tab.team'), icon: Users, desc: 'Roles & permissions' },
+                  { id: 'platform', label: t('settings.tab.platform'), icon: Sliders, desc: 'Rates & rules' },
                   { id: 'security', label: 'Security', icon: Shield, desc: '2FA & Audit' },
               ].map(tab => (
                   <button
@@ -264,7 +266,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                           </div>
                           <div className="mt-8 pt-6 border-t border-slate-100 flex justify-end">
                               <button onClick={handleSaveProfile} className="bg-red-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-red-700 flex items-center shadow-sm transition-colors">
-                                  <Save size={16} className="mr-2" /> Save Profile
+                                  <Save size={16} className="mr-2" /> {t('settings.save')}
                               </button>
                           </div>
                       </div>
@@ -383,7 +385,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                           
                           <div className="mt-8 pt-6 border-t border-slate-100 flex justify-end">
                               <button onClick={handleSaveOrg} className="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-blue-700 flex items-center shadow-sm transition-colors">
-                                  <Save size={16} className="mr-2" /> Update Organization
+                                  <Save size={16} className="mr-2" /> {t('settings.save')}
                               </button>
                           </div>
                       </div>
@@ -570,7 +572,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                       
                       <div className="flex justify-end">
                           <button onClick={handleSavePlatformConfig} className="bg-slate-800 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-slate-700 shadow-sm transition-colors">
-                              Save Platform Config
+                              {t('settings.save')}
                           </button>
                       </div>
                   </div>
@@ -599,7 +601,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                       onClick={() => setIsInviteModalOpen(false)}
                       className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
                   >
-                      Cancel
+                      {t('common.cancel')}
                   </button>
                   <button 
                       type="submit" 

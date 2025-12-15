@@ -4,11 +4,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, Sparkles, UserCheck
+  Menu, X, Sparkles, UserCheck, Globe
 } from 'lucide-react';
 import { User } from '../types';
-// ChatBot import removed as per instruction to remove from sidebar
-// import ChatBot from './ChatBot'; 
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -19,18 +18,18 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { t, language, setLanguage } = useLanguage();
 
   const navItems = [
-    { path: '/', label: 'Dashboard', icon: LayoutDashboard },
-    { path: '/clients', label: 'Clients', icon: Users },
-    { path: '/staff', label: 'Staff', icon: UserCog },
-    { path: '/schedule', label: 'Schedule', icon: Calendar },
-    { path: '/documents', label: 'Documents', icon: FileText },
-    { path: '/billing', label: 'Billing & Finance', icon: Receipt },
-    { path: '/ai-assistant', label: 'AI Assistant', icon: Bot },
-    { path: '/settings', label: 'Settings', icon: Settings },
+    { path: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { path: '/clients', label: t('nav.clients'), icon: Users },
+    { path: '/staff', label: t('nav.staff'), icon: UserCog },
+    { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
+    { path: '/documents', label: t('nav.documents'), icon: FileText },
+    { path: '/billing', label: t('nav.billing'), icon: Receipt },
+    { path: '/ai-assistant', label: t('nav.ai'), icon: Bot },
+    { path: '/settings', label: t('nav.settings'), icon: Settings },
   ].filter(item => {
-    // Hide Staff list for Accountants as they manage via Dashboard/Payroll
     if (user.role === 'accountant' && item.path === '/staff') return false;
     return true;
   });
@@ -55,8 +54,26 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           </button>
         </div>
 
+        {/* Language Switcher */}
+        <div className="px-4 py-4 border-b border-slate-800">
+            <div className="flex bg-slate-800 p-1 rounded-lg">
+                <button 
+                    onClick={() => setLanguage('en')}
+                    className={`flex-1 flex items-center justify-center py-1.5 rounded text-xs font-bold transition-colors ${language === 'en' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+                >
+                    🇬🇧 EN
+                </button>
+                <button 
+                    onClick={() => setLanguage('es')}
+                    className={`flex-1 flex items-center justify-center py-1.5 rounded text-xs font-bold transition-colors ${language === 'es' ? 'bg-slate-700 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+                >
+                    🇪🇸 ES
+                </button>
+            </div>
+        </div>
+
         {/* Nav */}
-        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto custom-scrollbar">
+        <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
             return (
@@ -78,32 +95,30 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           })}
 
           <div className="pt-6 mt-6 border-t border-slate-800 space-y-3">
-             <div className="px-4 mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">Role Access</div>
+             <div className="px-4 mb-2 text-xs font-bold text-slate-500 uppercase tracking-wider">Access</div>
              
-             {/* Accountant Dashboard Entry */}
             {(user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'accountant' || user?.role === 'hr_finance') && (
                 <Link 
                   to="/accountant"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group ${location.pathname === '/accountant' ? 'ring-2 ring-emerald-500' : ''}`}
+                  className={`flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
                 >
                    <span className="flex items-center">
                       <Calculator size={16} className="mr-2 text-emerald-400" /> 
-                      Accountant View
+                      {t('nav.accountant')}
                    </span>
                    <ChevronRight size={14} className="text-slate-400 group-hover:text-white transition-colors" />
                 </Link>
             )}
 
-            {/* Staff Portal Entry - Restored Link */}
             <Link 
               to="/staff-portal"
               onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group ${location.pathname === '/staff-portal' ? 'ring-2 ring-blue-500' : ''}`}
+              className={`flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
             >
                <span className="flex items-center">
                   <UserCheck size={16} className="mr-2 text-blue-400" /> 
-                  Staff Dashboard
+                  {t('nav.staff_portal')}
                </span>
                <ChevronRight size={14} className="text-slate-400 group-hover:text-white transition-colors" />
             </Link>
@@ -118,14 +133,14 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-white truncate">{user.name}</p>
-              <p className="text-xs text-slate-500 truncate capitalize">{user.role.replace('_', ' ')}</p>
+              <p className="text-xs text-slate-500 truncate capitalize">{t(`role.${user.role}`) || user.role}</p>
             </div>
           </div>
           <button 
             onClick={onLogout}
             className="w-full flex items-center justify-center px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg transition-colors border border-slate-700"
           >
-            <LogOut size={16} className="mr-2" /> Sign Out
+            <LogOut size={16} className="mr-2" /> {t('nav.logout')}
           </button>
         </div>
       </aside>

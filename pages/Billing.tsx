@@ -20,8 +20,10 @@ import { Expense, Region, InvoiceLineItem, Invoice, Client, Shift } from '../typ
 import Modal from '../components/Modal';
 import StatCard from '../components/StatCard';
 import { geminiService } from '../services/geminiService';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const Billing: React.FC = () => {
+    const { t } = useLanguage();
     // --- STATE MANAGEMENT ---
     const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'expenses' | 'payroll'>('overview');
     const [filterStatus, setFilterStatus] = useState<'All' | 'Paid' | 'Overdue' | 'Sent' | 'Draft'>('All');
@@ -357,13 +359,20 @@ const Billing: React.FC = () => {
         }
     };
 
+    const tabKeys = {
+        'overview': 'billing.tab.overview',
+        'invoices': 'billing.tab.invoices',
+        'expenses': 'billing.tab.expenses',
+        'payroll': 'billing.tab.payroll'
+    };
+
     return (
         <div className="flex flex-col h-full space-y-6">
             {/* TOP BAR */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-4 bg-white/50 backdrop-blur-sm sticky top-0 z-10 px-1">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Finance & Billing</h1>
-                    <p className="text-slate-500 text-sm">Managing finances for {selectedRegion}</p>
+                    <h1 className="text-2xl font-bold text-slate-800">{t('billing.title')}</h1>
+                    <p className="text-slate-500 text-sm">{selectedRegion}</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="relative">
@@ -372,10 +381,9 @@ const Billing: React.FC = () => {
                             onChange={(e) => setSelectedRegion(e.target.value as any)}
                             className="pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 shadow-sm cursor-pointer"
                         >
-                            <option value="All">All Regions</option>
+                            <option value="All">{t('common.all_regions')}</option>
                             <option value="Costa del Sol">Costa del Sol</option>
                             <option value="Costa Blanca">Costa Blanca</option>
-                            <option value="Costa Almeria">Costa Almeria</option>
                         </select>
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                     </div>
@@ -386,7 +394,7 @@ const Billing: React.FC = () => {
                                 onClick={() => setActiveTab(tab as any)}
                                 className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all ${activeTab === tab ? 'bg-white text-slate-800 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
-                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                {t(tabKeys[tab as keyof typeof tabKeys])}
                             </button>
                         ))}
                     </div>
@@ -399,15 +407,15 @@ const Billing: React.FC = () => {
                     {/* KPI CARDS */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         <div onClick={() => handleOpenDrillDown('revenue')} className="cursor-pointer">
-                            <StatCard title="Total Revenue" value={`€${kpiData.totalRevenue.toLocaleString()}`} trend={`${kpiData.profitMargin.toFixed(1)}% Margin`} trendUp={kpiData.profitMargin > 20} icon={Wallet} color="green" />
+                            <StatCard title={t('billing.kpi.revenue')} value={`€${kpiData.totalRevenue.toLocaleString()}`} trend={`${kpiData.profitMargin.toFixed(1)}% Margin`} trendUp={kpiData.profitMargin > 20} icon={Wallet} color="green" />
                         </div>
                         <div onClick={() => handleOpenDrillDown('outstanding')} className="cursor-pointer">
-                            <StatCard title="Outstanding Debt" value={`€${kpiData.outstanding.toLocaleString()}`} trend="Receivables" trendUp={false} icon={Clock} color="orange" />
+                            <StatCard title={t('billing.kpi.outstanding')} value={`€${kpiData.outstanding.toLocaleString()}`} trend="Receivables" trendUp={false} icon={Clock} color="orange" />
                         </div>
                         <div onClick={() => handleOpenDrillDown('expenses')} className="cursor-pointer">
-                            <StatCard title="Total Expenses" value={`€${kpiData.totalExpenses.toLocaleString()}`} trend="Costs" trendUp={false} icon={ArrowDownRight} color="red" />
+                            <StatCard title={t('billing.kpi.expenses')} value={`€${kpiData.totalExpenses.toLocaleString()}`} trend="Costs" trendUp={false} icon={ArrowDownRight} color="red" />
                         </div>
-                        <StatCard title="Net Income" value={`€${kpiData.netIncome.toLocaleString()}`} trend="Profit" trendUp={kpiData.netIncome > 0} icon={TrendingUp} color="blue" />
+                        <StatCard title={t('billing.kpi.net')} value={`€${kpiData.netIncome.toLocaleString()}`} trend="Profit" trendUp={kpiData.netIncome > 0} icon={TrendingUp} color="blue" />
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -468,7 +476,7 @@ const Billing: React.FC = () => {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                                 <input 
                                     type="text" 
-                                    placeholder="Search invoices..." 
+                                    placeholder={t('common.search')} 
                                     className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -487,7 +495,7 @@ const Billing: React.FC = () => {
                             </div>
                         </div>
                         <button onClick={() => handleOpenInvoiceBuilder()} className="bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-red-700 shadow-sm">
-                            <Plus size={16} className="mr-2" /> New Invoice
+                            <Plus size={16} className="mr-2" /> {t('billing.invoice.new')}
                         </button>
                     </div>
                     <div className="flex-1 overflow-y-auto">
@@ -548,7 +556,7 @@ const Billing: React.FC = () => {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
                                 <input 
                                     type="text" 
-                                    placeholder="Search expenses..." 
+                                    placeholder={t('common.search')} 
                                     className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500"
                                     value={expenseSearch}
                                     onChange={(e) => setExpenseSearch(e.target.value)}
@@ -567,7 +575,7 @@ const Billing: React.FC = () => {
                             </select>
                         </div>
                         <button onClick={() => { setEditingExpenseId(null); setIsExpenseModalOpen(true); }} className="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-700 shadow-sm">
-                            <Plus size={16} className="mr-2" /> Log Expense
+                            <Plus size={16} className="mr-2" /> {t('billing.expense.log')}
                         </button>
                     </div>
                     <div className="flex-1 overflow-y-auto">
@@ -627,7 +635,7 @@ const Billing: React.FC = () => {
                             </button>
                             <button onClick={handleRunPayroll} disabled={isProcessingPayroll} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 shadow-md flex items-center disabled:opacity-50">
                                 {isProcessingPayroll ? <Zap size={16} className="mr-2 animate-spin" /> : <Banknote size={16} className="mr-2" />}
-                                Process Payroll
+                                {t('billing.payroll.process')}
                             </button>
                         </div>
                     </div>
@@ -635,17 +643,17 @@ const Billing: React.FC = () => {
                     {/* Stats & Breakdown */}
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 shrink-0">
                         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Total Payroll Cost</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">{t('billing.payroll.total_cost')}</p>
                             <h3 className="text-2xl font-bold text-slate-800">€{payrollTotals.total.toFixed(2)}</h3>
                             <div className="mt-2 text-xs text-slate-500 flex items-center"><Users size={12} className="mr-1"/> {payrollTotals.staffCount} staff members</div>
                         </div>
                         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Gross Pay</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">{t('billing.payroll.gross')}</p>
                             <h3 className="text-2xl font-bold text-blue-600">€{payrollTotals.gross.toFixed(2)}</h3>
                             <div className="mt-2 text-xs text-blue-700 bg-blue-50 px-2 py-0.5 rounded inline-block">Direct to Staff</div>
                         </div>
                         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">Employer Taxes (Est.)</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase mb-1">{t('billing.payroll.tax')}</p>
                             <h3 className="text-2xl font-bold text-red-600">€{payrollTotals.tax.toFixed(2)}</h3>
                             <div className="mt-2 text-xs text-red-700 bg-red-50 px-2 py-0.5 rounded inline-block">Social Security (~32%)</div>
                         </div>
@@ -757,9 +765,9 @@ const Billing: React.FC = () => {
                             </select>
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={() => setIsInvoiceBuilderOpen(false)} className="px-4 py-2 text-slate-500 hover:bg-slate-100 rounded-lg text-sm font-medium">Cancel</button>
+                            <button onClick={() => setIsInvoiceBuilderOpen(false)} className="px-4 py-2 text-slate-500 hover:bg-slate-100 rounded-lg text-sm font-medium">{t('common.cancel')}</button>
                             <button onClick={() => handleSaveInvoice(currentInvoice.status || 'Draft')} className="px-4 py-2 bg-slate-900 text-white rounded-lg text-sm font-bold shadow-md hover:bg-slate-800 flex items-center">
-                                <Save size={16} className="mr-2" /> Save Invoice
+                                <Save size={16} className="mr-2" /> {t('common.save')}
                             </button>
                         </div>
                     </div>
@@ -955,8 +963,8 @@ const Billing: React.FC = () => {
                         </div>
                     </div>
                     <div className="flex justify-end pt-4 border-t border-slate-100 gap-3">
-                        <button type="button" onClick={() => setIsExpenseModalOpen(false)} className="px-4 py-2 text-slate-500 hover:text-slate-700">Cancel</button>
-                        <button type="submit" className="px-6 py-2 bg-slate-900 text-white rounded-lg font-bold hover:bg-slate-800">Save Expense</button>
+                        <button type="button" onClick={() => setIsExpenseModalOpen(false)} className="px-4 py-2 text-slate-500 hover:text-slate-700">{t('common.cancel')}</button>
+                        <button type="submit" className="px-6 py-2 bg-slate-900 text-white rounded-lg font-bold hover:bg-slate-800">{t('common.save')}</button>
                     </div>
                 </form>
             </Modal>

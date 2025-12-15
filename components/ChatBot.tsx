@@ -1,8 +1,11 @@
+
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Send, Bot, Sparkles, Maximize2, Minimize2, ChevronDown, Search, Paperclip, Mic } from 'lucide-react';
 import { geminiService } from '../services/geminiService';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const ChatBot: React.FC = () => {
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [aiName, setAiName] = useState('Daisy');
   const [aiAvatar, setAiAvatar] = useState('');
@@ -27,7 +30,12 @@ const ChatBot: React.FC = () => {
 
   useEffect(() => {
       loadSettings();
-      setMessages([{ role: 'bot', text: `Hola! I am ${localStorage.getItem('aiName') || 'Daisy'} 🌼. How can I help you with your care operations today?` }]);
+      // Initialize with localized greeting
+      const greeting = language === 'es' 
+        ? `¡Hola! Soy ${localStorage.getItem('aiName') || 'Daisy'} 🌼. ¿Cómo puedo ayudarte hoy con las operaciones?`
+        : `Hello! I am ${localStorage.getItem('aiName') || 'Daisy'} 🌼. How can I help you with your care operations today?`;
+      
+      setMessages([{ role: 'bot', text: greeting }]);
 
       const handleSettingsChange = () => loadSettings();
       window.addEventListener('ai-settings-changed', handleSettingsChange);
@@ -44,7 +52,7 @@ const ChatBot: React.FC = () => {
           window.removeEventListener('ai-settings-changed', handleSettingsChange);
           document.removeEventListener('mousedown', handleClickOutside);
       };
-  }, []);
+  }, [language]); // Reload greeting on language change
 
   useEffect(() => {
       if (isOpen && bottomRef.current) {
@@ -68,7 +76,7 @@ const ChatBot: React.FC = () => {
       setInput('');
       setIsLoading(true);
 
-      const response = await geminiService.chat(userMsg);
+      const response = await geminiService.chat(userMsg, language);
       setMessages(prev => [...prev, { role: 'bot', text: response }]);
       setIsLoading(false);
   };
@@ -98,12 +106,12 @@ const ChatBot: React.FC = () => {
                 <span className="text-sm font-bold text-slate-700 group-hover:text-purple-700 transition-colors">
                     {aiName}
                 </span>
-                <span className="text-[10px] bg-purple-50 text-purple-600 px-1.5 py-0.5 rounded font-bold uppercase">AI Assistant</span>
+                <span className="text-[10px] bg-purple-50 text-purple-600 px-1.5 py-0.5 rounded font-bold uppercase">AI</span>
             </div>
         </div>
         
         <div className="flex items-center gap-2 text-slate-300 pl-2 border-l border-slate-100">
-            <span className="text-xs font-medium text-slate-400 hidden sm:block">Ask me anything...</span>
+            <span className="text-xs font-medium text-slate-400 hidden sm:block truncate max-w-[100px]">{t('ai.chat_placeholder')}</span>
             <ChevronDown size={14} className={`text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180 text-purple-500' : 'group-hover:text-slate-500'}`} />
         </div>
       </div>
@@ -120,7 +128,7 @@ const ChatBot: React.FC = () => {
           <div className="p-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex justify-between items-center shrink-0">
             <div className="flex items-center gap-2">
                <Bot size={16} className="text-purple-600" />
-               <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Conversation</span>
+               <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('ai.title')}</span>
             </div>
             <div className="flex gap-1">
                 <button 
@@ -176,7 +184,7 @@ const ChatBot: React.FC = () => {
                   type="text" 
                   value={input}
                   onChange={e => setInput(e.target.value)}
-                  placeholder={`Message ${aiName}...`}
+                  placeholder={t('ai.chat_placeholder')}
                   className="w-full bg-transparent px-4 py-3 text-sm focus:outline-none"
                 />
             </div>

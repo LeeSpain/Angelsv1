@@ -1,5 +1,5 @@
 
-export type UserRole = 'super_admin' | 'admin' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member' | 'hr_finance';
+export type UserRole = 'super_admin' | 'admin' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member' | 'hr_finance' | 'accountant';
 
 export type Region = 'Costa del Sol' | 'Costa Calida' | 'Costa Blanca' | 'Costa Almeria';
 
@@ -75,6 +75,7 @@ export interface CareTask {
 export interface InvoiceLineItem {
   id: string;
   description: string;
+  description_es?: string; // Bilingual support
   quantity: number;
   unitPrice: number;
   total: number;
@@ -246,6 +247,46 @@ export interface StaffPerformanceReview {
   nextReviewDate: string;
 }
 
+// --- NEW: CONTRACT LIFECYCLE TYPES ---
+export type ContractStatus = 'REQUESTED' | 'IN_PREPARATION' | 'UPLOADED_PARSED' | 'AWAITING_HR' | 'READY_TO_SIGN' | 'SIGNED_PENDING' | 'ACTIVE' | 'ARCHIVED';
+
+export interface SignatureEvidence {
+    signedAt: string;
+    signerIp: string;
+    otpVerified: boolean;
+    otpMethod: 'SMS' | 'Email';
+    consentText: string;
+    originalHash: string;
+    signedHash: string;
+    auditLogId: string;
+}
+
+export interface Contract {
+    id: string;
+    staffId: string;
+    status: ContractStatus;
+    version: number;
+    createdAt: string;
+    
+    // Files
+    originalPdfUrl: string;
+    signedPdfUrl?: string;
+    evidencePackUrl?: string; // ZIP containing audit logs + signed PDF
+
+    // Extracted Meta (Spanish Labor)
+    meta: {
+        contractType: 'Indefinido' | 'Temporal' | 'Prácticas';
+        startDate: string;
+        endDate?: string;
+        grossSalaryYearly: number;
+        category: string; // Job Title in Spanish
+        hoursPerWeek: number;
+    };
+
+    // Digital Signature Data
+    signature?: SignatureEvidence;
+}
+
 export interface Staff {
   id: string;
   firstName: string;
@@ -288,6 +329,9 @@ export interface Staff {
   qualifications: StaffQualification[];
   leaveRequests: StaffLeave[];
   documents: StaffDocument[];
+  contracts?: Contract[]; // History of contracts
+  activeContractId?: string;
+  
   availability: StaffAvailability[];
   assignedClientIds: string[]; // Clients where they are key carer
   notes?: StaffNote[];
@@ -320,6 +364,48 @@ export interface AuditLog {
   category: string;
   details: string;
   severity: 'Low' | 'Medium' | 'High';
+}
+
+// --- NEW: PAYROLL TYPES ---
+export type PayrollStatus = 'DRAFT' | 'SUBMITTED' | 'PROCESSED' | 'FILED';
+
+export interface PayrollEntry {
+    id: string;
+    staffId: string;
+    staffName: string;
+    staffNie: string;
+    
+    // Inputs (From Scheduler)
+    regularHours: number;
+    overtimeHours: number;
+    holidayHours: number;
+    sickDays: number;
+    
+    // Financials (From Accountant)
+    baseSalary?: number;
+    grossTotal?: number;
+    irpf?: number;
+    ssEmployee?: number;
+    netPay?: number;
+    companyCost?: number;
+}
+
+export interface PayrollMonth {
+    id: string;
+    month: number;
+    year: number;
+    status: PayrollStatus;
+    entries: PayrollEntry[];
+    totals: {
+        gross: number;
+        ssCompany: number;
+        net: number;
+    };
+    files?: {
+        inputCsvUrl?: string;
+        accountantPackUrl?: string; // ZIP
+        finalSlipsUrl?: string; // Merged PDF
+    }
 }
 
 // --- GLOBAL DOCUMENT CENTRE TYPES ---

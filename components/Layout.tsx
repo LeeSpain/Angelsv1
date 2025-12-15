@@ -4,11 +4,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, Stethoscope, CalendarDays, FileText, 
   Settings, Menu, X, LogOut, Bell, CheckCircle, Files, Bot, Smartphone,
-  Search, ChevronRight, PieChart, User as UserIcon
+  Search, ChevronRight, PieChart, User as UserIcon, Calculator, Briefcase
 } from 'lucide-react';
 import { User } from '../types';
 import ChatBot from './ChatBot';
 import { mockClients, mockStaff } from '../services/mockData';
+import { usePermissions } from '../hooks/usePermissions';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const { can } = usePermissions();
 
   const [notifications, setNotifications] = useState([
       { id: 1, title: 'New Shift Request', message: 'David M. requested swap for Tue 13th', type: 'info', time: '10 min ago' },
@@ -31,23 +33,19 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       { id: 3, title: 'Invoice Paid', message: 'Invoice #ANC-2023-1001 paid by Arthur T.', type: 'success', time: '2 hrs ago' }
   ]);
 
-  // Define Navigation Items
-  const allNavigation = [
-    { name: 'Dashboard', href: '/', icon: LayoutDashboard, roles: ['super_admin', 'admin', 'regional_manager', 'scheduler'] },
-    { name: 'HR & Finance', href: '/', icon: PieChart, roles: ['hr_finance'] }, // HR Home
-    { name: 'Clients', href: '/clients', icon: Users, roles: ['super_admin', 'admin', 'regional_manager', 'lead_nurse', 'scheduler', 'nurse'] },
-    { name: 'Staff & HR', href: '/staff', icon: Stethoscope, roles: ['super_admin', 'admin', 'regional_manager', 'lead_nurse', 'hr_finance'] },
-    { name: 'Schedule', href: '/schedule', icon: CalendarDays, roles: ['super_admin', 'admin', 'regional_manager', 'scheduler'] },
-    { name: 'Documents', href: '/documents', icon: Files, roles: ['super_admin', 'admin', 'hr_finance', 'regional_manager'] },
-    { name: 'Billing', href: '/billing', icon: FileText, roles: ['super_admin', 'admin', 'hr_finance'] }, 
-    { name: 'AI Assistant', href: '/ai-assistant', icon: Bot, roles: ['super_admin', 'admin'] },
-    { name: 'Settings', href: '/settings', icon: Settings, roles: ['super_admin', 'admin', 'hr_finance'] }, 
+  // Define Navigation Items with Permission Checks
+  const mainNavigation = [
+    { name: 'Dashboard', href: '/', icon: LayoutDashboard, visible: true },
+    { name: 'Clients', href: '/clients', icon: Users, visible: user?.role !== 'accountant' }, // Accountants don't need deep client clinical access
+    { name: 'Staff & HR', href: '/staff', icon: Stethoscope, visible: can('staff:view_all') },
+    { name: 'Schedule', href: '/schedule', icon: CalendarDays, visible: user?.role !== 'accountant' },
+    { name: 'Documents', href: '/documents', icon: Files, visible: true },
+    { name: 'Billing', href: '/billing', icon: FileText, visible: can('invoice:view_all') }, 
+    { name: 'AI Assistant', href: '/ai-assistant', icon: Bot, visible: user?.role === 'super_admin' || user?.role === 'admin' },
+    { name: 'Settings', href: '/settings', icon: Settings, visible: user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'hr_finance' }, 
   ];
 
-  // Filter navigation based on user role
-  const navigation = allNavigation.filter(item => 
-    user && item.roles.includes(user.role)
-  );
+  const navigation = mainNavigation.filter(item => item.visible);
 
   // --- GLOBAL SEARCH LOGIC ---
   useEffect(() => {
@@ -82,7 +80,11 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const currentNav = navigation.find(n => n.href === location.pathname) || navigation[0];
-  const pageTitle = currentNav ? currentNav.name : (location.pathname === '/' ? 'Dashboard' : 'Angels Nursing');
+  
+  // Dynamic Title Logic
+  let pageTitle = currentNav ? currentNav.name : (location.pathname === '/' ? 'Dashboard' : 'Angels Nursing');
+  if (location.pathname === '/accountant') pageTitle = 'Accountant Dashboard';
+
   const handleDismissNotification = (id: number) => { setNotifications(notifications.filter(n => n.id !== id)); };
 
   return (
@@ -130,8 +132,26 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           })}
         </nav>
 
+        {/* Tools & Systems Footer Section */}
         <div className="p-4 border-t border-slate-700 bg-slate-950 space-y-3">
-          {user?.role !== 'hr_finance' && (
+          <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 px-1">Tools & Systems</div>
+          
+          {/* Accountant Dashboard Entry - Visible to Admins & Accountants */}
+          {(user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'accountant' || user?.role === 'hr_finance') && (
+              <Link 
+                to="/accountant"
+                className={`flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group ${location.pathname === '/accountant' ? 'ring-2 ring-emerald-500' : ''}`}
+              >
+                 <span className="flex items-center">
+                    <Calculator size={16} className="mr-2 text-emerald-400" /> 
+                    Accountant Panel
+                 </span>
+                 <ChevronRight size={14} className="text-slate-400 group-hover:text-white transition-colors" />
+              </Link>
+          )}
+
+          {/* Staff App Entry - Hidden for Accountant, Visible for others */}
+          {user?.role !== 'accountant' && (
               <Link 
                 to="/staff-portal"
                 className="flex items-center justify-between px-4 py-3 text-xs font-bold text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors border border-white/10 group"
@@ -144,7 +164,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
               </Link>
           )}
 
-          <div className="flex items-center mb-4 pt-2 border-t border-slate-800">
+          <div className="flex items-center mb-4 pt-4 border-t border-slate-800 mt-4">
             <div className="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center text-white font-bold overflow-hidden border border-white/10">
               {user?.avatarUrl ? (
                   <img src={user.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
@@ -197,7 +217,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                    <ChatBot />
               </div>
           )}
-          {(user?.role === 'hr_finance') && <div className="flex-1"></div>}
+          {(user?.role === 'hr_finance' || user?.role === 'accountant' || user?.role === 'regional_manager') && <div className="flex-1"></div>}
 
           {/* Right: Actions */}
           <div className="flex items-center justify-center xl:justify-end space-x-4 shrink-0 w-full xl:w-auto">

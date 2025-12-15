@@ -1,4 +1,5 @@
-import { Client, Staff, Shift, KPIData, AuditLog, Expense, CentralDocument } from '../types';
+
+import { Client, Staff, Shift, KPIData, AuditLog, Expense, CentralDocument, PayrollMonth, Contract } from '../types';
 
 export const mockExpenses: Expense[] = [
     // Payroll: High amount, No VAT, High Social Security, IRPF retention (Modelo 111)
@@ -103,6 +104,63 @@ export const mockExpenses: Expense[] = [
     },
 ];
 
+export const mockContracts: Contract[] = [
+    {
+        id: 'con_1',
+        staffId: 's1',
+        status: 'ACTIVE',
+        version: 1,
+        createdAt: '2020-05-15',
+        originalPdfUrl: '#',
+        signedPdfUrl: '#',
+        meta: {
+            contractType: 'Indefinido',
+            startDate: '2020-05-15',
+            grossSalaryYearly: 24000,
+            category: 'Enfermera',
+            hoursPerWeek: 40
+        }
+    },
+    {
+        id: 'con_2',
+        staffId: 's2',
+        status: 'READY_TO_SIGN',
+        version: 1,
+        createdAt: '2023-10-25',
+        originalPdfUrl: '#',
+        meta: {
+            contractType: 'Temporal',
+            startDate: '2023-11-01',
+            grossSalaryYearly: 18000,
+            category: 'Auxiliar de Enfermería',
+            hoursPerWeek: 20
+        }
+    }
+];
+
+export const mockPayroll: PayrollMonth[] = [
+    {
+        id: 'pm_1',
+        month: 9,
+        year: 2023,
+        status: 'FILED',
+        totals: { gross: 12500, net: 9800, ssCompany: 3750 },
+        entries: [
+            { id: 'pe_1', staffId: 's1', staffName: 'Elena Rodriguez', staffNie: '12345678A', regularHours: 160, overtimeHours: 5, holidayHours: 0, sickDays: 0, grossTotal: 2200, netPay: 1800 }
+        ]
+    },
+    {
+        id: 'pm_2',
+        month: 10,
+        year: 2023,
+        status: 'SUBMITTED',
+        totals: { gross: 13000, net: 10100, ssCompany: 3900 },
+        entries: [
+            { id: 'pe_2', staffId: 's1', staffName: 'Elena Rodriguez', staffNie: '12345678A', regularHours: 168, overtimeHours: 0, holidayHours: 0, sickDays: 0 }
+        ]
+    }
+];
+
 export const mockStaff: Staff[] = [
   {
     id: 's1',
@@ -142,6 +200,8 @@ export const mockStaff: Staff[] = [
       { id: 'q1', name: 'Enfermería Degree', issuer: 'Universidad de Málaga', dateObtained: '2015-06-30', status: 'Valid' },
       { id: 'q2', name: 'Advanced Life Support', issuer: 'ERC', dateObtained: '2023-01-10', expiryDate: '2025-01-10', status: 'Valid' }
     ],
+    contracts: [mockContracts[0]],
+    activeContractId: 'con_1',
     leaveRequests: [],
     documents: [
         { id: 'sd1', name: 'Employment_Contract_2020.pdf', type: 'PDF', date: '2020-05-15', category: 'Contract', status: 'Active' },
@@ -206,6 +266,8 @@ export const mockStaff: Staff[] = [
         status: 'Expiring Soon' 
       }
     ],
+    contracts: [mockContracts[1]],
+    activeContractId: '', // Waiting sign
     leaveRequests: [
       { id: 'l1', type: 'Annual', startDate: '2023-12-20', endDate: '2023-12-27', status: 'Approved' }
     ],
@@ -379,7 +441,7 @@ export const mockClients: Client[] = [
          taxAmount: 425.21, 
          total: 2450.00,
          lineItems: [
-            { id: 'li1', description: 'Full Time Care - February', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
+            { id: 'li1', description: 'Full Time Care - February', description_es: 'Cuidado Completo - Febrero', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
          ]
        },
        { 
@@ -394,7 +456,7 @@ export const mockClients: Client[] = [
          taxAmount: 425.21, 
          total: 2450.00,
          lineItems: [
-            { id: 'li2', description: 'Full Time Care - March', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
+            { id: 'li2', description: 'Full Time Care - March', description_es: 'Cuidado Completo - Marzo', quantity: 1, unitPrice: 2024.79, total: 2024.79 }
          ]
        }
     ]
@@ -460,7 +522,7 @@ export const mockClients: Client[] = [
          taxAmount: 210.00, 
          total: 1210.00,
          lineItems: [
-             { id: 'li3', description: 'Nursing Care - 50 Hours', quantity: 50, unitPrice: 20.00, total: 1000.00 }
+             { id: 'li3', description: 'Nursing Care - 50 Hours', description_es: 'Cuidados de Enfermería - 50 Horas', quantity: 50, unitPrice: 20.00, total: 1000.00 }
          ]
        }
     ]

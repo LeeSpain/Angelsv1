@@ -100,7 +100,7 @@ export class GeminiService {
           const prompt = `
             Analyze this receipt image. Extract the following details in JSON format:
             {
-                "amount": number (Total amount in EUR),
+                "amount": number (Total amount in EUR, strictly numbers only, no currency symbols),
                 "date": string (YYYY-MM-DD),
                 "description": string (Merchant Name + brief item summary),
                 "category": string (One of: Payroll, Rent, Supplies, Software, Travel, Marketing, Utilities, Legal/Professional)
@@ -122,15 +122,18 @@ export class GeminiService {
 
           const text = response.text || "{}";
           try {
-              const data = JSON.parse(text);
+              // Robust JSON parsing: Remove markdown code blocks if present
+              const cleanText = text.replace(/```json/g, '').replace(/```/g, '').trim();
+              const data = JSON.parse(cleanText);
+              
               return {
-                  amount: data.amount || 0,
+                  amount: typeof data.amount === 'number' ? data.amount : parseFloat(data.amount) || 0,
                   date: data.date || new Date().toISOString().split('T')[0],
                   description: data.description || 'Receipt Scanned',
                   category: data.category || 'Supplies'
               };
           } catch (e) {
-              console.error("JSON Parse Error:", e);
+              console.error("JSON Parse Error:", e, text);
               return {};
           }
       } catch (e) {

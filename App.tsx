@@ -4,6 +4,7 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import HRFinanceDashboard from './pages/HRFinanceDashboard';
+import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
 import Schedule from './pages/Schedule';
@@ -67,7 +68,19 @@ function App() {
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
-                {user.role === 'hr_finance' ? <HRFinanceDashboard /> : <Dashboard user={user} />}
+                {user.role === 'hr_finance' ? <HRFinanceDashboard /> : user.role === 'accountant' ? <AccountantDashboard /> : <Dashboard user={user} />}
+              </Layout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          } 
+        />
+        <Route 
+          path="/accountant" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <AccountantDashboard />
               </Layout>
             ) : (
               <Navigate to="/login" replace />

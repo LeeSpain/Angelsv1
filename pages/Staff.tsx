@@ -12,7 +12,8 @@ import {
 import { mockClients, mockShifts, mockStaff } from '../services/mockData';
 import { api } from '../services/api';
 import { geminiService } from '../services/geminiService';
-import { Staff as StaffType, Client, StaffQualification, StaffLeave, StaffDocument, StaffNote, StaffPerformanceReview, StaffAvailability, CentralDocument } from '../types';
+import { shiftService } from '../services/shiftService';
+import { Staff as StaffType, Client, StaffQualification, StaffLeave, StaffDocument, StaffNote, StaffPerformanceReview, StaffAvailability, CentralDocument, Shift } from '../types';
 import Modal from '../components/Modal';
 import { usePermissions } from '../hooks/usePermissions';
 import ContractManager from '../components/ContractManager';
@@ -102,6 +103,22 @@ const Staff: React.FC = () => {
   const [regionFilter, setRegionFilter] = useState<string>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'On Leave' | 'Suspended'>('All');
   
+  // Real-time Staff Shifts
+  const [staffShifts, setStaffShifts] = useState<Shift[]>([]);
+
+  useEffect(() => {
+      // Sync shifts when staff changes
+      if (selectedStaff) {
+          const update = () => {
+              const shifts = shiftService.getShiftsForStaff(selectedStaff.id);
+              setStaffShifts(shifts.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+          };
+          update();
+          const unsubscribe = shiftService.subscribe(update);
+          return () => unsubscribe();
+      }
+  }, [selectedStaff]);
+
   // TABS
   const [activeTab, setActiveTab] = useState<'overview' | 'employment' | 'schedule' | 'clients' | 'documents' | 'leave' | 'performance'>('overview');
 
@@ -283,6 +300,8 @@ const Staff: React.FC = () => {
       // Map to CentralDocument for compatibility
       const centralDoc: CentralDocument = {
           id: doc.id,
+          name: doc.name,
+          date: doc.date,
           title: doc.name,
           category: doc.category,
           department: 'HR',
@@ -537,7 +556,6 @@ const Staff: React.FC = () => {
                                     {aiAnalysisResult && (
                                         <div className="bg-slate-800 text-white p-4 rounded-xl shadow-lg border border-slate-700 relative animate-in fade-in">
                                             <h4 className="font-bold flex items-center mb-2"><BrainCircuit size={16} className="mr-2 text-purple-400" /> AI Document Review</h4>
-                                            {/* Updated to use FormattedReportText directly or inline formatting */}
                                             <FormattedReportText text={aiAnalysisResult} />
                                             <button onClick={() => setAiAnalysisResult(null)} className="absolute top-2 right-2 text-slate-400 hover:text-white"><X size={16} /></button>
                                         </div>
@@ -599,12 +617,12 @@ const Staff: React.FC = () => {
                         </div>
                     )}
 
-                    {/* 4. SCHEDULE */}
+                    {/* 4. SCHEDULE - UPDATED */}
                     {activeTab === 'schedule' && (
                         <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2">
                             <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">Upcoming Shifts</div>
                             <div className="divide-y divide-slate-100">
-                                {mockShifts.filter(s => s.staffId === selectedStaff.id && s.status !== 'Completed').map(shift => {
+                                {staffShifts.filter(s => s.status !== 'Completed').map(shift => {
                                     const client = mockClients.find(c => c.id === shift.clientId);
                                     return (
                                         <div key={shift.id} className="p-4 flex items-center hover:bg-slate-50">
@@ -620,7 +638,7 @@ const Staff: React.FC = () => {
                                         </div>
                                     );
                                 })}
-                                {mockShifts.filter(s => s.staffId === selectedStaff.id).length === 0 && <div className="p-8 text-center text-slate-400">No upcoming shifts.</div>}
+                                {staffShifts.filter(s => s.status !== 'Completed').length === 0 && <div className="p-8 text-center text-slate-400">No upcoming shifts.</div>}
                             </div>
                         </div>
                     )}

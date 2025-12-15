@@ -1,12 +1,13 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
     Calendar, MapPin, Clock, CheckCircle, User, ArrowLeft, 
     LogOut, Bell, ChevronRight, Navigation, Phone, Play, Square,
     Home, Users, FileText, AlertTriangle, ShieldCheck, Search,
     MessageSquare, Briefcase, File, Menu, X
 } from 'lucide-react';
-import { mockStaff, mockShifts, mockClients, mockCompanyDocs } from '../services/mockData';
+import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
+import { shiftService } from '../services/shiftService';
 import { Shift, Client } from '../types';
 import Modal from '../components/Modal';
 
@@ -23,16 +24,24 @@ const StaffPortal: React.FC = () => {
     // --- STATE ---
     const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'resources' | 'profile'>('home');
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-    const [myShifts, setMyShifts] = useState<Shift[]>(
-        mockShifts.filter(s => s.staffId === currentUser.id).sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-    );
+    const [myShifts, setMyShifts] = useState<Shift[]>([]);
+
+    // --- SUBSCRIPTION ---
+    useEffect(() => {
+        const updateMyShifts = () => {
+            const shifts = shiftService.getShiftsForStaff(currentUser.id);
+            setMyShifts(shifts.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
+        };
+        updateMyShifts();
+        const unsubscribe = shiftService.subscribe(updateMyShifts);
+        return () => unsubscribe();
+    }, [currentUser.id]);
 
     // --- DERIVED DATA ---
     const today = new Date().toISOString().split('T')[0];
     
     // Shifts Logic
     const upcomingShifts = myShifts.filter(s => new Date(s.date) >= new Date(today) && s.status !== 'Completed');
-    const pastShifts = myShifts.filter(s => new Date(s.date) < new Date(today) || s.status === 'Completed');
     const activeShift = myShifts.find(s => s.status === 'In Progress');
     const nextShift = upcomingShifts.length > 0 ? upcomingShifts[0] : null;
     
@@ -49,11 +58,14 @@ const StaffPortal: React.FC = () => {
 
     // --- ACTIONS ---
     const handleStatusChange = (shiftId: string, newStatus: 'In Progress' | 'Completed') => {
+        // Optimistic update
         setMyShifts(prev => prev.map(s => s.id === shiftId ? { ...s, status: newStatus } : s));
         
-        // Mock API Sync
-        const globalShift = mockShifts.find(s => s.id === shiftId);
-        if (globalShift) globalShift.status = newStatus;
+        // Sync via Service
+        const shift = shiftService.getShiftById(shiftId);
+        if (shift) {
+            shiftService.upsertShift({ ...shift, status: newStatus });
+        }
 
         if (newStatus === 'In Progress') {
             alert("Clocked in successfully at " + new Date().toLocaleTimeString());
@@ -278,7 +290,6 @@ const StaffPortal: React.FC = () => {
                     {activeTab === 'resources' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                             <h2 className="font-bold text-slate-800 text-lg px-1">Document Centre</h2>
-                            
                             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                                 <div className="p-4 border-b border-slate-100 bg-slate-50/50 font-bold text-sm text-slate-700">Staff Handbook & Policies</div>
                                 <div className="divide-y divide-slate-100">
@@ -292,24 +303,6 @@ const StaffPortal: React.FC = () => {
                                                 </div>
                                             </div>
                                             <button className="text-blue-600 font-bold text-xs">View</button>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                                <div className="p-4 border-b border-slate-100 bg-slate-50/50 font-bold text-sm text-slate-700">My Documents</div>
-                                <div className="divide-y divide-slate-100">
-                                    {currentUser.documents.map(doc => (
-                                        <div key={doc.id} className="p-4 flex items-center justify-between">
-                                            <div className="flex items-center gap-3">
-                                                <File size={20} className="text-slate-400" />
-                                                <div>
-                                                    <div className="text-sm font-medium text-slate-800">{doc.name}</div>
-                                                    <div className="text-[10px] text-slate-500">{doc.date}</div>
-                                                </div>
-                                            </div>
-                                            <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${doc.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{doc.status}</span>
                                         </div>
                                     ))}
                                 </div>

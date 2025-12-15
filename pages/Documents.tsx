@@ -154,7 +154,9 @@ const Documents: React.FC = () => {
         e.preventDefault();
         const doc: CentralDocument = {
             id: `doc_${Date.now()}`,
+            name: newDoc.title || 'Untitled',
             title: newDoc.title || 'Untitled',
+            date: new Date().toISOString().split('T')[0],
             type: 'PDF',
             category: newDoc.category || 'Other',
             department: newDoc.department as any,

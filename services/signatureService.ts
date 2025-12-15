@@ -1,18 +1,16 @@
 
-// Mock Implementation of SES Signature Service
-// Real implementation would use crypto subtle API for SHA-256 and generate real PDF pages
+import { api } from './api';
 
 export const signatureService = {
-    // 1. Generate OTP
+    // 1. Trigger OTP Generation via Backend
     requestOtp: async (method: 'SMS' | 'Email', target: string): Promise<string> => {
-        console.log(`Sending OTP to ${target} via ${method}`);
-        // Simulate network delay
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        // Mock fixed OTP for demo
-        return "123456";
+        // NOTE: The UI component calling this usually has the Contract ID context.
+        // We return a success flag here, but the actual backend call is handled 
+        // by the component via api.contracts.sendOtp for better flow control.
+        return "OTP_SENT"; 
     },
 
-    // 2. Verify and Sign
+    // 2. Orchestrate the verification and signing via Backend
     verifyAndSign: async (
         contractId: string, 
         otp: string, 
@@ -20,24 +18,17 @@ export const signatureService = {
         signerName: string
     ): Promise<{ success: boolean; evidence?: any }> => {
         
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        try {
+            // Step 1: Verify OTP
+            await api.contracts.verifyOtp(contractId, otp);
 
-        if (otp !== "123456") {
-            throw new Error("Invalid OTP");
+            // Step 2: Complete Signing
+            const evidence = await api.contracts.completeSign(contractId, signatureImage, signerName);
+
+            return { success: true, evidence };
+        } catch (error) {
+            console.error("Signing failed", error);
+            throw new Error("Invalid OTP or Signing Error");
         }
-
-        // Mock generating hash and evidence
-        const evidence = {
-            signedAt: new Date().toISOString(),
-            signerIp: '192.168.1.10', // Mock IP
-            otpVerified: true,
-            otpMethod: 'SMS',
-            consentText: "I agree to the terms...",
-            originalHash: "a1b2c3d4e5f6...", // Mock Hash
-            signedHash: "f6e5d4c3b2a1...", // Mock Hash
-            auditLogId: `audit_${Date.now()}`
-        };
-
-        return { success: true, evidence };
     }
 };

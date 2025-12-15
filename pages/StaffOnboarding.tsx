@@ -77,7 +77,8 @@ const StaffOnboarding: React.FC = () => {
                     type: 'PDF',
                     date: new Date().toISOString().split('T')[0],
                     category: cat,
-                    status: 'Pending Review'
+                    status: 'Pending Review',
+                    visibility: 'Internal'
                 };
             });
 

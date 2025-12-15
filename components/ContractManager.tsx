@@ -2,11 +2,12 @@
 import React, { useState, useRef } from 'react';
 import { 
     FileText, Upload, CheckCircle2, AlertTriangle, PenTool, 
-    Smartphone, Download, Eye, Send, Lock
+    Smartphone, Download, Eye, Send, Lock, Archive
 } from 'lucide-react';
 import SignatureCanvas from 'react-signature-canvas';
 import { Contract, Staff } from '../types';
 import { signatureService } from '../services/signatureService';
+import { api } from '../services/api';
 import Modal from './Modal';
 import { usePermissions } from '../hooks/usePermissions';
 
@@ -30,32 +31,70 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
     
     const sigCanvas = useRef<any>({});
 
-    const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // Mock Upload & Extract
-        const newContract: Contract = {
-            id: `con_${Date.now()}`,
-            staffId: staff.id,
-            status: 'UPLOADED_PARSED',
-            version: 1,
-            createdAt: new Date().toISOString().split('T')[0],
-            originalPdfUrl: '#',
-            meta: {
-                contractType: 'Indefinido',
-                startDate: new Date().toISOString().split('T')[0],
-                grossSalaryYearly: 24000,
-                category: staff.role,
-                hoursPerWeek: 40
-            }
-        };
-        onUpdate([...contracts, newContract]);
-        setIsUploadOpen(false);
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const newContract = await api.contracts.upload(staff.id, formData);
+            // Transform backend shape if necessary (backend returns 'extractedJson', frontend expects 'meta')
+            const mappedContract = {
+                ...newContract,
+                meta: (newContract as any).extractedJson || newContract.meta
+            };
+            onUpdate([...contracts, mappedContract]);
+            setIsUploadOpen(false);
+        } catch (error) {
+            alert("Upload failed. Ensure backend is running.");
+        }
     };
 
-    const handleHrConfirm = (contractId: string) => {
-        const updated = contracts.map(c => c.id === contractId ? { ...c, status: 'READY_TO_SIGN' as const } : c);
+    // HR Transition: Uploaded -> Ready to Sign
+    const handleHrVerify = async (contractId: string) => {
+        if (!can('contract:verify_hr')) return;
+        
+        // In a real app, we'd open a modal to edit 'meta' first. 
+        // Here we just confirm existing extracted meta.
+        const contract = contracts.find(c => c.id === contractId);
+        if (!contract) return;
+
+        try {
+            await api.contracts.confirm(contractId, contract.meta);
+            const updated = contracts.map(c => c.id === contractId ? { ...c, status: 'READY_TO_SIGN' as const } : c);
+            onUpdate(updated);
+        } catch (error) {
+            alert("Verification failed");
+        }
+    };
+
+    // HR Transition: Signed -> Approved
+    const handleHrApproveSignature = async (contractId: string) => {
+        if (!can('contract:verify_hr')) return;
+        try {
+            await api.contracts.approve(contractId);
+            const updated = contracts.map(c => c.id === contractId ? { ...c, status: 'AWAITING_ACCOUNTANT_CONFIRMATION' as const } : c);
+            onUpdate(updated);
+        } catch (e) { alert("Approval failed"); }
+    };
+
+    // Accountant Transition: Approved -> Filed
+    const handleAccountantFile = async (contractId: string) => {
+        if (!can('contract:file_legal')) return;
+        try {
+            await api.contracts.finalize(contractId);
+            const updated = contracts.map(c => c.id === contractId ? { ...c, status: 'FILED_COMPLETED' as const } : c);
+            onUpdate(updated);
+            alert("Contract filed successfully.");
+        } catch (e) { alert("Filing failed"); }
+    };
+
+    // Archive
+    const handleArchive = (contractId: string) => {
+        if (!can('staff:delete')) return; 
+        const updated = contracts.map(c => c.id === contractId ? { ...c, status: 'ARCHIVED' as const } : c);
         onUpdate(updated);
     };
 
@@ -67,10 +106,18 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
     };
 
     const handleRequestOtp = async () => {
+        const activeContract = contracts.find(c => c.status === 'READY_TO_SIGN');
+        if (!activeContract) return;
+
         setIsProcessing(true);
-        await signatureService.requestOtp('SMS', staff.phone);
-        setIsProcessing(false);
-        setSigningStep(3);
+        try {
+            await api.contracts.sendOtp(activeContract.id);
+            setSigningStep(3);
+        } catch (e) {
+            alert("Failed to send OTP");
+        } finally {
+            setIsProcessing(false);
+        }
     };
 
     const handleVerifySign = async () => {
@@ -79,21 +126,37 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
             const activeContract = contracts.find(c => c.status === 'READY_TO_SIGN');
             if (!activeContract) return;
 
-            const { evidence } = await signatureService.verifyAndSign(activeContract.id, otp, signatureData!, `${staff.firstName} ${staff.lastName}`);
+            const { evidence } = await signatureService.verifyAndSign(
+                activeContract.id, 
+                otp, 
+                signatureData!, 
+                `${staff.firstName} ${staff.lastName}`
+            );
             
             const updated = contracts.map(c => c.id === activeContract.id ? { 
                 ...c, 
-                status: 'SIGNED_PENDING' as const,
+                status: 'SIGNED_PENDING_APPROVAL' as const,
                 signature: evidence 
             } : c);
             
             onUpdate(updated);
             setIsSignOpen(false);
-            alert("Contract Signed Successfully!");
+            alert("Contract Signed Successfully! Pending HR Approval.");
         } catch (e) {
-            alert("Invalid OTP");
+            alert("Invalid OTP or Signing Error");
         } finally {
             setIsProcessing(false);
+        }
+    };
+
+    const getStatusColor = (status: string) => {
+        switch(status) {
+            case 'FILED_COMPLETED': return 'bg-emerald-100 text-emerald-700';
+            case 'READY_TO_SIGN': return 'bg-amber-100 text-amber-700';
+            case 'SIGNED_PENDING_APPROVAL': return 'bg-blue-100 text-blue-700';
+            case 'AWAITING_ACCOUNTANT_CONFIRMATION': return 'bg-purple-100 text-purple-700';
+            case 'ARCHIVED': return 'bg-slate-200 text-slate-500';
+            default: return 'bg-slate-100 text-slate-600';
         }
     };
 
@@ -120,22 +183,17 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                                     <FileText size={16} className="mr-2 text-slate-400" />
                                     {contract.meta.contractType} Contract
                                 </div>
-                                <div className="text-xs text-slate-500 mt-1">Created: {contract.createdAt}</div>
+                                <div className="text-xs text-slate-500 mt-1">Created: {new Date(contract.createdAt).toLocaleDateString()}</div>
                             </div>
-                            <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                                contract.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' :
-                                contract.status === 'READY_TO_SIGN' ? 'bg-amber-100 text-amber-700' :
-                                'bg-slate-100 text-slate-600'
-                            }`}>
+                            <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${getStatusColor(contract.status)}`}>
                                 {contract.status.replace(/_/g, ' ')}
                             </span>
                         </div>
 
-                        {/* Actions based on Status & Role & Permission */}
                         <div className="flex gap-2 mt-3 pt-3 border-t border-slate-50">
                             {/* HR Confirmation */}
                             {contract.status === 'UPLOADED_PARSED' && can('contract:verify_hr') && (
-                                <button onClick={() => handleHrConfirm(contract.id)} className="flex-1 bg-purple-600 text-white py-1.5 rounded text-xs font-bold hover:bg-purple-700">
+                                <button onClick={() => handleHrVerify(contract.id)} className="flex-1 bg-purple-600 text-white py-1.5 rounded text-xs font-bold hover:bg-purple-700">
                                     Verify & Send to Staff
                                 </button>
                             )}
@@ -147,13 +205,31 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                                 </button>
                             )}
 
-                            {/* View / Download */}
+                            {/* HR Approval */}
+                            {contract.status === 'SIGNED_PENDING_APPROVAL' && can('contract:verify_hr') && (
+                                <button onClick={() => handleHrApproveSignature(contract.id)} className="flex-1 bg-blue-600 text-white py-1.5 rounded text-xs font-bold hover:bg-blue-700">
+                                    Approve Signature
+                                </button>
+                            )}
+
+                            {/* Accountant Filing */}
+                            {contract.status === 'AWAITING_ACCOUNTANT_CONFIRMATION' && can('contract:file_legal') && (
+                                <button onClick={() => handleAccountantFile(contract.id)} className="flex-1 bg-emerald-600 text-white py-1.5 rounded text-xs font-bold hover:bg-emerald-700">
+                                    Finalize & File
+                                </button>
+                            )}
+
                             <button className="text-slate-500 hover:text-blue-600 p-1.5 rounded bg-slate-50">
                                 <Eye size={16} />
                             </button>
-                            {contract.status === 'ACTIVE' && (
+                            {contract.status === 'FILED_COMPLETED' && (
                                 <button className="text-slate-500 hover:text-emerald-600 p-1.5 rounded bg-slate-50">
                                     <Download size={16} />
+                                </button>
+                            )}
+                            {contract.status === 'FILED_COMPLETED' && can('staff:delete') && (
+                                <button onClick={() => handleArchive(contract.id)} className="text-slate-400 hover:text-red-600 p-1.5 rounded hover:bg-red-50">
+                                    <Archive size={16} />
                                 </button>
                             )}
                         </div>
@@ -162,10 +238,8 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                 {contracts.length === 0 && <div className="text-center text-slate-400 text-xs py-4">No contracts on file.</div>}
             </div>
 
-            {/* Signing Modal */}
             <Modal isOpen={isSignOpen} onClose={() => setIsSignOpen(false)} title="Digital Signature">
                 <div className="space-y-6">
-                    {/* Step 1: Review */}
                     {signingStep === 1 && (
                         <div className="text-center space-y-4">
                             <div className="h-64 bg-slate-100 border border-slate-200 rounded-lg flex items-center justify-center">
@@ -183,7 +257,6 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                         </div>
                     )}
 
-                    {/* Step 2: Draw */}
                     {signingStep === 2 && (
                         <div className="space-y-4">
                             <p className="text-sm text-slate-600">Please draw your signature below:</p>
@@ -209,7 +282,6 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                         </div>
                     )}
 
-                    {/* Step 3: OTP */}
                     {signingStep === 3 && (
                         <div className="text-center space-y-6">
                             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto text-blue-600">

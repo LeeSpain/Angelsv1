@@ -1,447 +1,505 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
-    Briefcase, Users, FileText, CheckCircle2, AlertTriangle, 
-    Upload, Download, Search, Filter, Calendar, CreditCard,
-    DollarSign, PenTool, Clock, ShieldCheck, File, Building, Archive, FileSpreadsheet
+    PenTool, Calendar, FileText, CheckCircle2, AlertTriangle, 
+    Download, Briefcase, Coins, Building, ArrowRight, Upload, Plus, FileDown, ShieldAlert,
+    Users, User, Search, ExternalLink, ChevronRight, Receipt
 } from 'lucide-react';
-import { mockStaff, mockPayroll, mockContracts, mockClients, mockCompanyDocs, mockExpenses } from '../services/mockData';
-import { PayrollMonth, Invoice, Contract } from '../types';
-import ContractManager from '../components/ContractManager';
+import { Link } from 'react-router-dom';
+import { mockStaff, mockExpenses, mockClients } from '../services/mockData';
+import { api } from '../services/api';
 import Modal from '../components/Modal';
 
-// Mock Invoice Ledger for Accountant
-const ALL_INVOICES = mockClients.flatMap(c => 
-    c.invoices.map(i => ({ ...i, clientName: `${c.firstName} ${c.lastName}`, clientId: c.id }))
-);
-
 const AccountantDashboard: React.FC = () => {
-    // Navigation State
-    const [activeTab, setActiveTab] = useState<'overview' | 'staff' | 'payroll' | 'contracts' | 'invoices' | 'docs' | 'exports'>('overview');
+    // --- STATE ---
+    const [activeTab, setActiveTab] = useState<'overview' | 'payroll' | 'invoices' | 'staff_list' | 'client_list' | 'compliance'>('overview');
+    const [payrollMonths, setPayrollMonths] = useState<any[]>([]);
+    const [invoices, setInvoices] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
     
-    // Modal & Selection State
-    const [selectedPayrollMonth, setSelectedPayrollMonth] = useState<PayrollMonth | null>(null);
-    const [staffSearch, setStaffSearch] = useState('');
-    const [invoiceLang, setInvoiceLang] = useState<'ES' | 'EN'>('ES');
-    const [exportDateRange, setExportDateRange] = useState({ start: '', end: '' });
-    const [isExporting, setIsExporting] = useState(false);
+    // Modal States
+    const [isUploadOpen, setIsUploadOpen] = useState(false);
+    const [isInspectionOpen, setIsInspectionOpen] = useState(false);
+    const [selectedMonthId, setSelectedMonthId] = useState<string | null>(null);
+    
+    // Inspection Form
+    const [inspectionDates, setInspectionDates] = useState({
+        start: new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0], // Start of current year
+        end: new Date().toISOString().split('T')[0]
+    });
 
-    // --- AGGREGATED DATA FOR WIDGETS ---
-    const pendingContracts = mockStaff.filter(s => s.activeContractId && s.contracts?.some(c => c.status === 'READY_TO_SIGN')).length;
+    // --- FETCH DATA ---
+    useEffect(() => {
+        const loadData = async () => {
+            try {
+                const [months, invs] = await Promise.all([
+                    api.payroll.listMonths(),
+                    api.invoices.list()
+                ]);
+                setPayrollMonths(months);
+                setInvoices(invs);
+            } catch (e) {
+                console.error("Failed to load accountant data", e);
+            }
+        };
+        loadData();
+    }, []);
+
+    // --- ACTIONS ---
+    const handleCreatePayrollMonth = async () => {
+        const date = new Date();
+        const month = date.getMonth() + 1; 
+        const year = date.getFullYear();
+        try {
+            await api.payroll.createMonth(month, year);
+            const updated = await api.payroll.listMonths();
+            setPayrollMonths(updated);
+        } catch (e) {
+            alert("Could not create month. It might already exist.");
+        }
+    };
+
+    const handleUploadCsv = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (!selectedMonthId || !e.target.files?.[0]) return;
+        const formData = new FormData();
+        formData.append('file', e.target.files[0]);
+        try {
+            setIsLoading(true);
+            await api.payroll.uploadCsv(selectedMonthId, formData);
+            alert("Payroll CSV uploaded and processed successfully.");
+            setIsUploadOpen(false);
+            const updated = await api.payroll.listMonths();
+            setPayrollMonths(updated);
+        } catch (e) { alert("Upload failed."); } finally { setIsLoading(false); }
+    };
+
+    const handleExportCsv = async (id: string) => {
+        try {
+            const csvContent = await api.payroll.exportCsv(id);
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `payroll_export_${id}.csv`;
+            a.click();
+        } catch (e) { alert("Export failed"); }
+    };
+
+    const handleDownloadInvoicePdf = async (id: string) => {
+        try {
+            const htmlContent = await api.invoices.getPdf(id, 'es');
+            const newWindow = window.open('', '_blank');
+            if (newWindow) {
+                newWindow.document.write(htmlContent);
+                newWindow.document.close();
+            }
+        } catch (e) { alert("PDF generation failed"); }
+    };
+
+    const handleInspectionExport = async () => {
+        try {
+            setIsLoading(true);
+            const blob = await api.exports.inspection(inspectionDates.start, inspectionDates.end);
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Inspection_Package_${inspectionDates.start}_to_${inspectionDates.end}.zip`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setIsInspectionOpen(false);
+        } catch (e) {
+            console.error(e);
+            alert("Failed to generate inspection package. Ensure backend is running.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // --- AGGREGATED DATA ---
+    const pendingContracts = mockStaff.filter(s => s.contracts?.some(c => c.status === 'AWAITING_ACCOUNTANT_CONFIRMATION')).length;
     const missingNie = mockStaff.filter(s => !s.nif).length;
-    const currentPayrollMonth = mockPayroll.find(p => p.status === 'SUBMITTED');
-    const totalRevenueYTD = ALL_INVOICES.filter(i => i.status === 'Paid').reduce((sum, i) => sum + i.total, 0);
-
-    // --- EXPORT LOGIC ---
-    const downloadCSV = (content: string, filename: string) => {
-        const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        link.setAttribute('href', url);
-        link.setAttribute('download', filename);
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
-
-    const handleInspectionExport = (type: 'Full' | 'Ledger') => {
-        setIsExporting(true);
-        setTimeout(() => {
-            // Generate Mock CSV Data
-            const headers = ['Date', 'Type', 'Reference', 'Entity', 'Tax ID', 'Base', 'Tax', 'Total', 'Status'].join(',');
-            const invoiceRows = ALL_INVOICES.map(i => 
-                `${i.date},Sale,${i.number},"${i.clientName}",${i.recipientNif || ''},${i.subtotal},${i.taxAmount},${i.total},${i.status}`
-            );
-            const expenseRows = mockExpenses.map(e => 
-                `${e.date},Expense,${e.id},"${e.description}",-,${e.amount},${(e.amount * (e.taxRate/100)).toFixed(2)},${(e.amount * (1 + e.taxRate/100)).toFixed(2)},${e.status}`
-            );
-            
-            const csvContent = [headers, ...invoiceRows, ...expenseRows].join('\n');
-            downloadCSV(csvContent, `ANC_Inspection_${type}_${new Date().toISOString().split('T')[0]}.csv`);
-            
-            setIsExporting(false);
-            alert(`✅ ${type} Export downloaded successfully for inspection.`);
-        }, 1500);
-    };
-
-    const handlePayrollDownload = (month: PayrollMonth) => {
-        const headers = ['Staff Name', 'NIE', 'Hours', 'Gross Pay', 'Net Pay', 'Company Cost'].join(',');
-        const rows = month.entries.map(e => 
-            `"${e.staffName}",${e.staffNie},${e.regularHours},${e.grossTotal},${e.netPay},${e.companyCost || 0}`
-        ).join('\n');
-        
-        downloadCSV([headers, rows].join('\n'), `Payroll_Pack_${month.year}_${month.month}.csv`);
-    };
+    const pendingExpenses = mockExpenses.filter(e => e.status === 'Pending').reduce((sum, e) => sum + e.amount, 0);
 
     return (
-        <div className="h-full flex flex-col space-y-6">
-            
-            {/* Header / Sub-Nav */}
-            <div className="bg-white p-2 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-                <div className="flex gap-1 overflow-x-auto w-full md:w-auto p-1 no-scrollbar">
-                    {[
-                        { id: 'overview', label: 'Overview', icon: Briefcase },
-                        { id: 'staff', label: 'Staff & Salaries', icon: Users },
-                        { id: 'contracts', label: 'Contracts', icon: PenTool },
-                        { id: 'payroll', label: 'Payroll Packs', icon: Archive },
-                        { id: 'invoices', label: 'Invoices', icon: FileText },
-                        { id: 'docs', label: 'Company Docs', icon: File },
-                        { id: 'exports', label: 'Exports', icon: Download }
-                    ].map(tab => (
-                        <button 
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id as any)}
-                            className={`flex items-center px-4 py-2.5 rounded-lg text-sm font-bold whitespace-nowrap transition-all ${
-                                activeTab === tab.id 
-                                ? 'bg-slate-800 text-white shadow-md' 
-                                : 'bg-transparent text-slate-600 hover:bg-slate-100'
-                            }`}
-                        >
-                            <tab.icon size={16} className="mr-2" /> {tab.label}
-                        </button>
-                    ))}
+        <div className="space-y-8 animate-in fade-in duration-500 pb-10">
+            {/* Header */}
+            <div className="border-b border-slate-200 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-800">Accountant Workspace</h1>
+                    <p className="text-slate-500 text-sm mt-1">Financial Reconciliation & Compliance (Spain)</p>
+                </div>
+                <div className="flex gap-2">
+                    <Link to="/staff" className="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-50 shadow-sm transition-colors">
+                        <Users size={16} className="mr-2 text-slate-500" /> Staff List
+                    </Link>
+                    <button 
+                        onClick={() => setIsInspectionOpen(true)}
+                        className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-800 border border-slate-700 shadow-sm"
+                    >
+                        <ShieldAlert size={16} className="mr-2 text-yellow-400" /> Labor Inspection Export
+                    </button>
                 </div>
             </div>
 
-            {/* --- 1. OVERVIEW TAB --- */}
+            {/* Navigation Tabs */}
+            <div className="flex space-x-1 border-b border-slate-200 overflow-x-auto no-scrollbar">
+                {[
+                    { id: 'overview', label: 'Overview', icon: Briefcase },
+                    { id: 'payroll', label: 'Payroll', icon: Coins },
+                    { id: 'invoices', label: 'Invoices', icon: FileText },
+                    { id: 'staff_list', label: 'Staff Directory', icon: User },
+                    { id: 'client_list', label: 'Client Registry', icon: Users },
+                    { id: 'compliance', label: 'Tax & Compliance', icon: Building },
+                ].map((tab) => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as any)}
+                        className={`flex items-center px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+                            activeTab === tab.id
+                                ? 'border-blue-600 text-blue-700 bg-blue-50/50'
+                                : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                        }`}
+                    >
+                        <tab.icon size={16} className="mr-2" />
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
+
+            {/* TAB CONTENT */}
+            
+            {/* 1. OVERVIEW */}
             {activeTab === 'overview' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in">
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Payroll Status</div>
-                            <div className="text-lg font-bold text-slate-800">{currentPayrollMonth ? `Oct '23: ${currentPayrollMonth.status}` : 'No Pending Payroll'}</div>
-                        </div>
-                        <div className="p-3 bg-blue-50 text-blue-600 rounded-lg"><DollarSign size={24} /></div>
-                    </div>
-                    
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Pending Contracts</div>
-                            <div className="text-2xl font-bold text-amber-600">{pendingContracts}</div>
-                            <div className="text-xs text-slate-500">Awaiting Signature</div>
-                        </div>
-                        <div className="p-3 bg-amber-50 text-amber-600 rounded-lg"><PenTool size={24} /></div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Data Alerts</div>
-                            <div className="text-2xl font-bold text-red-600">{missingNie}</div>
-                            <div className="text-xs text-slate-500">Missing NIE/SSN</div>
-                        </div>
-                        <div className="p-3 bg-red-50 text-red-600 rounded-lg"><AlertTriangle size={24} /></div>
-                    </div>
-
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-                        <div>
-                            <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">YTD Revenue</div>
-                            <div className="text-xl font-bold text-emerald-600">€{(totalRevenueYTD / 1000).toFixed(1)}k</div>
-                            <div className="text-xs text-slate-500">Invoiced</div>
-                        </div>
-                        <div className="p-3 bg-emerald-50 text-emerald-600 rounded-lg"><CreditCard size={24} /></div>
-                    </div>
-                </div>
-            )}
-
-            {/* --- 2. STAFF & SALARIES TAB --- */}
-            {activeTab === 'staff' && (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in">
-                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <h3 className="font-bold text-slate-800">Staff Payroll Data</h3>
-                        <div className="relative">
-                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                            <input 
-                                type="text" placeholder="Search staff..." 
-                                className="pl-9 pr-4 py-1.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                value={staffSearch} onChange={e => setStaffSearch(e.target.value)}
-                            />
-                        </div>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
-                                <tr>
-                                    <th className="p-4">Name</th>
-                                    <th className="p-4">Role</th>
-                                    <th className="p-4">NIE / DNI</th>
-                                    <th className="p-4">Social Security</th>
-                                    <th className="p-4">IBAN</th>
-                                    <th className="p-4 text-right">Base Salary/Rate</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {mockStaff.filter(s => s.firstName.toLowerCase().includes(staffSearch.toLowerCase())).map(staff => (
-                                    <tr key={staff.id} className="hover:bg-slate-50">
-                                        <td className="p-4 font-bold text-slate-800">{staff.firstName} {staff.lastName}</td>
-                                        <td className="p-4 text-slate-600">{staff.role}</td>
-                                        <td className={`p-4 font-mono ${!staff.nif ? 'text-red-500 bg-red-50' : 'text-slate-600'}`}>{staff.nif || 'MISSING'}</td>
-                                        <td className={`p-4 font-mono ${!staff.socialSecurityNumber ? 'text-red-500 bg-red-50' : 'text-slate-600'}`}>{staff.socialSecurityNumber || 'MISSING'}</td>
-                                        <td className="p-4 font-mono text-slate-500 text-xs">{staff.bankDetails?.iban || '---'}</td>
-                                        <td className="p-4 text-right font-mono font-bold text-slate-800">€{staff.hourlyRate?.toFixed(2) || '0.00'}/hr</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-
-            {/* --- 3. CONTRACTS TAB --- */}
-            {activeTab === 'contracts' && (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden h-full flex flex-col animate-in fade-in">
-                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <h3 className="font-bold text-slate-800 flex items-center"><Briefcase size={18} className="mr-2 text-slate-500"/> Contract Lifecycle</h3>
-                        <div className="flex gap-2">
-                            <span className="text-xs bg-amber-100 text-amber-800 px-2 py-1 rounded-full font-bold">{pendingContracts} Pending Signatures</span>
-                        </div>
-                    </div>
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                        {mockStaff.map(staff => (
-                            <div key={staff.id} className="border border-slate-200 rounded-xl p-4 hover:bg-slate-50 transition-colors">
-                                <div className="flex justify-between items-start mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600">
-                                            {staff.firstName[0]}{staff.lastName[0]}
-                                        </div>
-                                        <div>
-                                            <h4 className="font-bold text-slate-800">{staff.firstName} {staff.lastName}</h4>
-                                            <p className="text-xs text-slate-500">{staff.role}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right text-xs">
-                                        <div className={`font-bold ${staff.status === 'Active' ? 'text-emerald-600' : 'text-amber-600'}`}>{staff.status}</div>
-                                    </div>
-                                </div>
-                                <div className="bg-slate-50 rounded-lg p-3">
-                                    <ContractManager 
-                                        staff={staff} 
-                                        contracts={staff.contracts || []} 
-                                        onUpdate={(updated) => console.log('Update contracts', updated)}
-                                        userRole="accountant"
-                                    />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in">
+                    <div className="lg:col-span-3 space-y-6">
+                        {/* Action Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Payroll Batches</div>
+                                <div className="flex justify-between items-center">
+                                    <div className="text-2xl font-bold text-slate-800">{payrollMonths.length}</div>
+                                    <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><Coins size={20} /></div>
                                 </div>
                             </div>
-                        ))}
+                            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Pending Contracts</div>
+                                <div className="flex justify-between items-center">
+                                    <div className="text-2xl font-bold text-amber-600">{pendingContracts}</div>
+                                    <div className="p-2 bg-amber-50 text-amber-600 rounded-lg"><PenTool size={20} /></div>
+                                </div>
+                            </div>
+                            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Expense Claims</div>
+                                <div className="flex justify-between items-center">
+                                    <div className="text-2xl font-bold text-red-600">€{pendingExpenses.toLocaleString()}</div>
+                                    <div className="p-2 bg-red-50 text-red-600 rounded-lg"><Briefcase size={20} /></div>
+                                </div>
+                            </div>
+                             <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Missing NIEs</div>
+                                <div className="flex justify-between items-center">
+                                    <div className="text-2xl font-bold text-slate-800">{missingNie}</div>
+                                    <div className="p-2 bg-purple-50 text-purple-600 rounded-lg"><ShieldAlert size={20} /></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Recent Invoices */}
+                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                                <h3 className="font-bold text-slate-800 text-sm flex items-center">
+                                    <FileText size={16} className="mr-2 text-slate-500" /> Recent Invoices
+                                </h3>
+                                <button onClick={() => setActiveTab('invoices')} className="text-xs text-blue-600 font-bold hover:underline">View All</button>
+                            </div>
+                            <div className="divide-y divide-slate-100">
+                                {invoices.slice(0, 5).map(inv => (
+                                    <div key={inv.id} className="p-4 flex items-center justify-between hover:bg-slate-50">
+                                        <div>
+                                            <div className="text-sm font-bold text-slate-800">{inv.number}</div>
+                                            <div className="text-xs text-slate-500">{inv.client?.firstName || 'Client'} • {new Date(inv.date).toLocaleDateString()}</div>
+                                        </div>
+                                        <div className="text-right">
+                                            <div className="text-sm font-mono font-bold text-slate-700">€{inv.total.toFixed(2)}</div>
+                                            <span className={`text-[10px] font-bold uppercase ${inv.status === 'Paid' ? 'text-emerald-600' : 'text-amber-600'}`}>{inv.status}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                                {invoices.length === 0 && <div className="p-6 text-center text-slate-400 text-sm">No recent invoices.</div>}
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}
 
-            {/* --- 4. PAYROLL PACKS TAB --- */}
+            {/* 2. PAYROLL TAB */}
             {activeTab === 'payroll' && (
                 <div className="space-y-6 animate-in fade-in">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {mockPayroll.map(month => (
-                            <div key={month.id} onClick={() => setSelectedPayrollMonth(month)} className={`p-6 rounded-xl border-2 cursor-pointer transition-all hover:scale-[1.02] ${month.status === 'FILED' ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-blue-100 shadow-md'}`}>
-                                <div className="flex justify-between items-start mb-4">
-                                    <div>
-                                        <h3 className="text-xl font-bold text-slate-800">{new Date(month.year, month.month - 1).toLocaleString('default', { month: 'long', year: 'numeric' })}</h3>
-                                        <span className={`text-xs font-bold px-2 py-1 rounded uppercase ${month.status === 'FILED' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{month.status}</span>
-                                    </div>
-                                    <div className="p-3 bg-blue-50 text-blue-600 rounded-full"><DollarSign size={24} /></div>
-                                </div>
-                                <div className="space-y-2 text-sm text-slate-600">
-                                    <div className="flex justify-between"><span>Gross Total:</span> <span className="font-bold">€{month.totals.gross.toLocaleString()}</span></div>
-                                    <div className="flex justify-between"><span>Seg. Social:</span> <span className="font-bold text-red-600">€{month.totals.ssCompany.toLocaleString()}</span></div>
-                                    <div className="flex justify-between border-t border-slate-100 pt-2"><span>Staff Count:</span> <span>{month.entries.length}</span></div>
-                                </div>
-                            </div>
-                        ))}
-                        <div className="border-2 border-dashed border-slate-300 rounded-xl flex flex-col items-center justify-center p-6 text-slate-400 hover:bg-slate-50 hover:border-slate-400 cursor-pointer transition-colors">
-                            <Upload size={32} className="mb-2" />
-                            <span className="font-bold">Upload New Payroll Data</span>
-                            <span className="text-xs">CSV / Excel Import</span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* --- 5. INVOICES TAB --- */}
-            {activeTab === 'invoices' && (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-full animate-in fade-in">
-                    <div className="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-                        <div className="flex items-center gap-4">
-                            <h3 className="font-bold text-slate-800 flex items-center"><FileText size={20} className="mr-2 text-slate-500" /> Invoice Ledger</h3>
-                            <div className="flex bg-white rounded-lg border border-slate-300 p-0.5">
-                                <button onClick={() => setInvoiceLang('ES')} className={`px-3 py-1 rounded text-xs font-bold ${invoiceLang === 'ES' ? 'bg-slate-800 text-white' : 'text-slate-600'}`}>ES</button>
-                                <button onClick={() => setInvoiceLang('EN')} className={`px-3 py-1 rounded text-xs font-bold ${invoiceLang === 'EN' ? 'bg-slate-800 text-white' : 'text-slate-600'}`}>EN</button>
-                            </div>
-                        </div>
-                        <button onClick={() => handleInspectionExport('Ledger')} className="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-50 shadow-sm">
-                            <FileSpreadsheet size={16} className="mr-2" /> Export Ledger CSV
-                        </button>
-                    </div>
-                    <div className="flex-1 overflow-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-100 text-slate-600 font-bold border-b border-slate-200 sticky top-0">
-                                <tr>
-                                    <th className="p-4">Date</th>
-                                    <th className="p-4">Number</th>
-                                    <th className="p-4">Client / NIF</th>
-                                    <th className="p-4">Concept (Bilingual)</th>
-                                    <th className="p-4 text-right">Base</th>
-                                    <th className="p-4 text-right">IVA</th>
-                                    <th className="p-4 text-right">Total</th>
-                                    <th className="p-4 text-center">PDF</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {ALL_INVOICES.map(inv => (
-                                    <tr key={inv.id} className="hover:bg-slate-50">
-                                        <td className="p-4 text-slate-600">{inv.date}</td>
-                                        <td className="p-4 font-mono font-medium text-slate-800">{inv.number}</td>
-                                        <td className="p-4"><div className="font-bold text-slate-700">{inv.clientName}</div><div className="text-xs text-slate-400">{inv.recipientNif || 'N/A'}</div></td>
-                                        <td className="p-4 text-xs text-slate-600 max-w-xs truncate">{invoiceLang === 'ES' ? (inv.lineItems?.[0]?.description_es || inv.lineItems?.[0]?.description) : inv.lineItems?.[0]?.description}</td>
-                                        <td className="p-4 text-right font-mono">€{inv.subtotal.toFixed(2)}</td>
-                                        <td className="p-4 text-right font-mono text-slate-500">€{inv.taxAmount.toFixed(2)}</td>
-                                        <td className="p-4 text-right font-mono font-bold text-slate-900">€{inv.total.toFixed(2)}</td>
-                                        <td className="p-4 text-center"><button className="text-red-600 hover:bg-red-50 p-1.5 rounded"><FileText size={16} /></button></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-
-            {/* --- 6. COMPANY DOCS TAB --- */}
-            {activeTab === 'docs' && (
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in">
-                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <h3 className="font-bold text-slate-800 flex items-center"><Building size={18} className="mr-2 text-slate-500"/> Legal & Tax Documents</h3>
-                        <div className="flex gap-2">
-                            <button className="text-xs bg-slate-800 text-white px-3 py-1.5 rounded hover:bg-slate-700 flex items-center"><Upload size={12} className="mr-1"/> Upload Tax Form</button>
-                        </div>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
-                                <tr>
-                                    <th className="p-4">Document</th>
-                                    <th className="p-4">Category</th>
-                                    <th className="p-4">Date</th>
-                                    <th className="p-4">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {mockCompanyDocs.filter(d => ['Legal', 'Finance', 'Tax'].includes(d.category) || d.department === 'Finance' || d.department === 'Admin').map(doc => (
-                                    <tr key={doc.id} className="hover:bg-slate-50">
-                                        <td className="p-4"><div className="font-bold text-slate-800">{doc.title}</div><div className="text-xs text-slate-500">{doc.description}</div></td>
-                                        <td className="p-4"><span className="bg-slate-100 text-slate-600 px-2 py-1 rounded text-xs font-bold">{doc.category}</span></td>
-                                        <td className="p-4 text-slate-600">{doc.uploadDate}</td>
-                                        <td className="p-4"><button className="text-blue-600 hover:underline flex items-center"><Download size={14} className="mr-1"/> PDF</button></td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-
-            {/* --- 7. EXPORTS TAB --- */}
-            {activeTab === 'exports' && (
-                <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in">
-                    <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm text-center">
-                        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-500">
-                            <ShieldCheck size={32} />
-                        </div>
-                        <h2 className="text-xl font-bold text-slate-800 mb-2">Inspection Mode Export</h2>
-                        <p className="text-slate-500 mb-6 text-sm">Generate a comprehensive data dump for tax authorities (Agencia Tributaria) or external auditors.</p>
-                        
-                        <div className="flex gap-4 items-center justify-center bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 max-w-lg mx-auto">
-                            <div className="text-left">
-                                <label className="text-xs font-bold text-slate-500 uppercase block mb-1">Start Date</label>
-                                <input type="date" className="bg-white border border-slate-300 rounded px-3 py-2 text-sm" value={exportDateRange.start} onChange={e => setExportDateRange({...exportDateRange, start: e.target.value})} />
-                            </div>
-                            <div className="text-slate-400 font-bold">-</div>
-                            <div className="text-left">
-                                <label className="text-xs font-bold text-slate-500 uppercase block mb-1">End Date</label>
-                                <input type="date" className="bg-white border border-slate-300 rounded px-3 py-2 text-sm" value={exportDateRange.end} onChange={e => setExportDateRange({...exportDateRange, end: e.target.value})} />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto">
-                            <button 
-                                onClick={() => handleInspectionExport('Full')}
-                                disabled={isExporting}
-                                className="bg-red-600 hover:bg-red-700 text-white py-3 rounded-lg font-bold shadow-lg flex items-center justify-center transition-colors"
-                            >
-                                {isExporting ? 'Generating...' : <><Archive size={18} className="mr-2" /> Download Full Archive (ZIP)</>}
-                            </button>
-                            <button 
-                                onClick={() => handleInspectionExport('Ledger')}
-                                disabled={isExporting}
-                                className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 py-3 rounded-lg font-bold flex items-center justify-center transition-colors"
-                            >
-                                <FileSpreadsheet size={18} className="mr-2" /> Export CSV Ledgers Only
+                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="font-bold text-slate-800 text-lg flex items-center">
+                                <Coins size={20} className="mr-2 text-slate-500" /> Monthly Payroll Packs
+                            </h3>
+                            <button onClick={handleCreatePayrollMonth} className="text-xs bg-slate-800 text-white px-3 py-2 rounded-lg font-bold flex items-center hover:bg-slate-700">
+                                <Plus size={14} className="mr-1"/> New Month
                             </button>
                         </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Payroll Modal */}
-            <Modal isOpen={!!selectedPayrollMonth} onClose={() => setSelectedPayrollMonth(null)} title="Payroll Month Details" size="xl">
-                {selectedPayrollMonth && (
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-3 gap-4 mb-6">
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div className="text-xs font-bold text-slate-400 uppercase">Total Gross</div>
-                                <div className="text-2xl font-bold text-slate-800">€{selectedPayrollMonth.totals.gross.toLocaleString()}</div>
-                            </div>
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div className="text-xs font-bold text-slate-400 uppercase">Total Net Pay</div>
-                                <div className="text-2xl font-bold text-emerald-600">€{selectedPayrollMonth.totals.net.toLocaleString()}</div>
-                            </div>
-                            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div className="text-xs font-bold text-slate-400 uppercase">SS Company Cost</div>
-                                <div className="text-2xl font-bold text-red-600">€{selectedPayrollMonth.totals.ssCompany.toLocaleString()}</div>
-                            </div>
-                        </div>
-
-                        <div className="overflow-x-auto border rounded-xl">
+                        <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm">
-                                <thead className="bg-slate-100 font-bold text-slate-600">
+                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
                                     <tr>
-                                        <th className="p-3">Staff / NIE</th>
-                                        <th className="p-3 text-right">Hours</th>
-                                        <th className="p-3 text-right">Gross</th>
-                                        <th className="p-3 text-right">Net</th>
-                                        <th className="p-3 text-center">Payslip</th>
+                                        <th className="p-3">Period</th>
+                                        <th className="p-3">Status</th>
+                                        <th className="p-3">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
-                                    {selectedPayrollMonth.entries.map(entry => (
-                                        <tr key={entry.id}>
-                                            <td className="p-3">
-                                                <div className="font-medium">{entry.staffName}</div>
-                                                <div className="text-xs text-slate-400">{entry.staffNie}</div>
+                                    {payrollMonths.map(pm => (
+                                        <tr key={pm.id} className="hover:bg-slate-50">
+                                            <td className="p-3 font-bold text-slate-700">{pm.month}/{pm.year}</td>
+                                            <td className="p-3"><span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">{pm.status}</span></td>
+                                            <td className="p-3 flex gap-2">
+                                                <button 
+                                                    onClick={() => { setSelectedMonthId(pm.id); setIsUploadOpen(true); }}
+                                                    className="text-slate-500 hover:text-blue-600 text-xs flex items-center border border-slate-200 px-2 py-1 rounded"
+                                                >
+                                                    <Upload size={12} className="mr-1"/> Upload CSV
+                                                </button>
+                                                <button 
+                                                    onClick={() => handleExportCsv(pm.id)}
+                                                    className="text-slate-500 hover:text-emerald-600 text-xs flex items-center border border-slate-200 px-2 py-1 rounded"
+                                                >
+                                                    <Download size={12} className="mr-1"/> Export
+                                                </button>
                                             </td>
-                                            <td className="p-3 text-right">{entry.regularHours}h</td>
-                                            <td className="p-3 text-right">€{entry.grossTotal?.toLocaleString()}</td>
-                                            <td className="p-3 text-right font-bold">€{entry.netPay?.toLocaleString()}</td>
-                                            <td className="p-3 text-center">
-                                                <button className="text-blue-600 hover:underline text-xs">View PDF</button>
+                                        </tr>
+                                    ))}
+                                    {payrollMonths.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-slate-400">No payroll months active.</td></tr>}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 3. INVOICES TAB */}
+            {activeTab === 'invoices' && (
+                <div className="space-y-6 animate-in fade-in">
+                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="font-bold text-slate-800 mb-4 flex items-center">
+                                <FileText size={20} className="mr-2 text-slate-500" /> All Invoices
+                            </h3>
+                            <button className="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-700">+ Create Invoice</button>
+                        </div>
+                        <div className="space-y-3">
+                            {invoices.length > 0 ? invoices.map(inv => (
+                                <div key={inv.id} className="flex items-center justify-between p-4 hover:bg-slate-50 rounded-lg border border-slate-100 transition-colors">
+                                    <div className="flex items-center gap-4">
+                                        <div className="p-2 bg-slate-100 rounded-lg text-slate-500"><FileText size={20} /></div>
+                                        <div>
+                                            <div className="font-bold text-sm text-slate-800">{inv.number}</div>
+                                            <div className="text-xs text-slate-500">{new Date(inv.date).toLocaleDateString()} • {inv.client?.firstName} {inv.client?.lastName}</div>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-6">
+                                        <div className="text-right">
+                                            <div className="font-mono font-bold text-slate-700">€{inv.total.toFixed(2)}</div>
+                                            <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${inv.status === 'Paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>{inv.status}</span>
+                                        </div>
+                                        <button onClick={() => handleDownloadInvoicePdf(inv.id)} className="p-2 text-slate-400 hover:text-red-600 rounded bg-slate-50 border border-slate-200" title="Download PDF (ES)">
+                                            <FileDown size={16} />
+                                        </button>
+                                    </div>
+                                </div>
+                            )) : (
+                                <div className="text-center text-slate-400 py-6">No invoices found.</div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* 4. STAFF DIRECTORY TAB (New Restoration) */}
+            {activeTab === 'staff_list' && (
+                <div className="space-y-6 animate-in fade-in">
+                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="font-bold text-slate-800 flex items-center">
+                                <Users size={20} className="mr-2 text-slate-500" /> Staff Directory (Payroll Context)
+                            </h3>
+                            <div className="flex gap-2">
+                                <input type="text" placeholder="Search staff or NIF..." className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
+                            </div>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                    <tr>
+                                        <th className="p-3">Staff Name</th>
+                                        <th className="p-3">Role</th>
+                                        <th className="p-3">NIF/NIE</th>
+                                        <th className="p-3">SS Number</th>
+                                        <th className="p-3">Contract Status</th>
+                                        <th className="p-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {mockStaff.map(staff => (
+                                        <tr key={staff.id} className="hover:bg-slate-50">
+                                            <td className="p-3 font-bold text-slate-700">{staff.firstName} {staff.lastName}</td>
+                                            <td className="p-3 text-slate-500">{staff.role}</td>
+                                            <td className="p-3 font-mono text-xs">{staff.nif || <span className="text-red-500">Missing</span>}</td>
+                                            <td className="p-3 font-mono text-xs">{staff.socialSecurityNumber || <span className="text-red-500">Missing</span>}</td>
+                                            <td className="p-3">
+                                                {staff.contracts?.[0] ? (
+                                                    <span className="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-xs font-bold">{staff.contracts[0].status.replace(/_/g, ' ')}</span>
+                                                ) : <span className="text-slate-400 italic">No Contract</span>}
+                                            </td>
+                                            <td className="p-3">
+                                                <Link to="/staff" className="text-blue-600 hover:underline flex items-center text-xs font-bold">
+                                                    Manage <ChevronRight size={12} />
+                                                </Link>
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+                </div>
+            )}
 
-                        <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
-                            <button 
-                                onClick={() => handlePayrollDownload(selectedPayrollMonth)}
-                                className="bg-white border border-slate-300 text-slate-700 px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-50"
-                            >
-                                <Download size={16} className="mr-2" /> Download Accountant Pack (CSV)
-                            </button>
-                            <button className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-emerald-700 shadow-sm">
-                                <CheckCircle2 size={16} className="mr-2" /> Mark as Filed
-                            </button>
+            {/* 5. CLIENT LIST TAB (New Restoration) */}
+            {activeTab === 'client_list' && (
+                <div className="space-y-6 animate-in fade-in">
+                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="font-bold text-slate-800 flex items-center">
+                                <Users size={20} className="mr-2 text-slate-500" /> Client Registry (Billing Context)
+                            </h3>
+                            <div className="flex gap-2">
+                                <input type="text" placeholder="Search clients..." className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-blue-500" />
+                            </div>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
+                                    <tr>
+                                        <th className="p-3">Client Name</th>
+                                        <th className="p-3">Region</th>
+                                        <th className="p-3">Billing Type</th>
+                                        <th className="p-3">Status</th>
+                                        <th className="p-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {mockClients.map(client => (
+                                        <tr key={client.id} className="hover:bg-slate-50">
+                                            <td className="p-3 font-bold text-slate-700">{client.firstName} {client.lastName}</td>
+                                            <td className="p-3 text-slate-500">{client.region}</td>
+                                            <td className="p-3">{client.billingType}</td>
+                                            <td className="p-3"><span className={`px-2 py-0.5 rounded text-xs font-bold uppercase ${client.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{client.status}</span></td>
+                                            <td className="p-3">
+                                                <Link to="/clients" className="text-blue-600 hover:underline flex items-center text-xs font-bold">
+                                                    Details <ChevronRight size={12} />
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
+
+            {/* 6. COMPLIANCE TAB */}
+            {activeTab === 'compliance' && (
+                <div className="space-y-6 animate-in fade-in">
+                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <h3 className="font-bold text-slate-800 mb-4 flex items-center">
+                            <Building size={20} className="mr-2 text-slate-500" /> Tax & Compliance
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-4 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-center">
+                                <div>
+                                    <div className="font-bold text-sm text-slate-800">Modelo 111 (IRPF)</div>
+                                    <div className="text-xs text-slate-500">Quarterly Withholding Tax</div>
+                                </div>
+                                <button className="text-xs bg-slate-200 text-slate-700 px-3 py-1.5 rounded font-bold hover:bg-slate-300">Generate</button>
+                            </div>
+                            <div className="p-4 bg-slate-50 rounded-lg border border-slate-100 flex justify-between items-center">
+                                <div>
+                                    <div className="font-bold text-sm text-slate-800">Modelo 303 (IVA)</div>
+                                    <div className="text-xs text-slate-500">Quarterly VAT Return</div>
+                                </div>
+                                <button className="text-xs bg-slate-200 text-slate-700 px-3 py-1.5 rounded font-bold hover:bg-slate-300">Generate</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* UPLOAD MODAL */}
+            <Modal isOpen={isUploadOpen} onClose={() => setIsUploadOpen(false)} title="Upload Payroll CSV">
+                <div className="space-y-4">
+                    <p className="text-sm text-slate-600">Upload a CSV containing staff payroll data. Required columns: <code>dni, name, gross, net, ss, irpf</code>.</p>
+                    <input 
+                        type="file" 
+                        accept=".csv"
+                        onChange={handleUploadCsv}
+                        className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    />
+                    {isLoading && <p className="text-xs text-blue-600 animate-pulse">Processing...</p>}
+                </div>
+            </Modal>
+
+            {/* INSPECTION MODAL */}
+            <Modal isOpen={isInspectionOpen} onClose={() => setIsInspectionOpen(false)} title="Labor Inspection Export">
+                <div className="space-y-6">
+                    <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg text-sm">
+                        <div className="flex items-start">
+                            <ShieldAlert size={20} className="mr-2 shrink-0" />
+                            <div>
+                                <p className="font-bold mb-1">Official Government Request Mode</p>
+                                <p>This will bundle all Payroll records, signed Contracts, and Invoices within the selected period into a single ZIP file for auditing purposes.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">Start Date</label>
+                            <input 
+                                type="date" 
+                                className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                value={inspectionDates.start}
+                                onChange={e => setInspectionDates({...inspectionDates, start: e.target.value})}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">End Date</label>
+                            <input 
+                                type="date" 
+                                className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                value={inspectionDates.end}
+                                onChange={e => setInspectionDates({...inspectionDates, end: e.target.value})}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end pt-4 border-t border-slate-100">
+                        <button 
+                            onClick={handleInspectionExport}
+                            disabled={isLoading}
+                            className="bg-slate-900 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 flex items-center disabled:opacity-50"
+                        >
+                            {isLoading ? "Generating Package..." : "Generate & Download ZIP"}
+                        </button>
+                    </div>
+                </div>
             </Modal>
         </div>
     );

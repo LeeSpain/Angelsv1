@@ -7,7 +7,8 @@ import {
   Briefcase, ArrowRight, Copy, Trash2, AlertTriangle, FileText, Repeat
 } from 'lucide-react';
 import Modal from '../components/Modal';
-import { mockClients, mockStaff, mockShifts } from '../services/mockData';
+import { mockClients, mockStaff } from '../services/mockData';
+import { shiftService } from '../services/shiftService';
 import { Shift, Staff, Client, Region } from '../types';
 
 // --- UTILS ---
@@ -26,9 +27,11 @@ const addDays = (date: Date, days: number) => {
 
 const Schedule: React.FC = () => {
   // --- STATE ---
-  const [currentDate, setCurrentDate] = useState<Date>(new Date('2025-11-30')); 
+  const [currentDate, setCurrentDate] = useState<Date>(new Date()); 
   const [viewMode, setViewMode] = useState<'week' | 'timeline'>('week');
-  const [shifts, setShifts] = useState<Shift[]>(mockShifts);
+  
+  // Real Global Data
+  const [shifts, setShifts] = useState<Shift[]>([]);
   
   // Filters
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('Costa del Sol');
@@ -38,8 +41,15 @@ const Schedule: React.FC = () => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<Partial<Shift> | null>(null);
-  // New: Recurring Shift State
   const [repeatConfig, setRepeatConfig] = useState<{ weeks: number, enabled: boolean }>({ weeks: 1, enabled: false });
+
+  // --- SUBSCRIPTION ---
+  useEffect(() => {
+      const unsubscribe = shiftService.subscribe((updatedShifts) => {
+          setShifts(updatedShifts);
+      });
+      return () => unsubscribe();
+  }, []);
 
   // --- COMPUTED DATA ---
   const startOfWeek = getStartOfWeek(currentDate);
@@ -127,7 +137,7 @@ const Schedule: React.FC = () => {
 
   const handleEditShift = (shift: Shift) => {
     setEditingShift({ ...shift });
-    setRepeatConfig({ weeks: 1, enabled: false }); // Disable repeat on edit for simplicity
+    setRepeatConfig({ weeks: 1, enabled: false });
     setIsModalOpen(true);
   };
 
@@ -135,16 +145,14 @@ const Schedule: React.FC = () => {
     e.preventDefault();
     if (!editingShift) return;
 
-    const newShiftsToAdd: Shift[] = [];
-
     if (editingShift.id) {
-      // Update existing (no repeat logic for editing single instance in this demo)
-      setShifts(prev => prev.map(s => s.id === editingShift.id ? editingShift as Shift : s));
+      shiftService.upsertShift(editingShift as Shift);
     } else {
       // Create new (Check for Repeat)
       const iterations = repeatConfig.enabled ? repeatConfig.weeks : 1;
       const baseDate = new Date(editingShift.date!);
       
+      const newShifts: Shift[] = [];
       for (let i = 0; i < iterations; i++) {
           const shiftDate = addDays(baseDate, i * 7); // Weekly repeat
           const newShift = { 
@@ -152,9 +160,9 @@ const Schedule: React.FC = () => {
               id: `sh${Date.now()}_${i}`,
               date: formatDate(shiftDate)
           } as Shift;
-          newShiftsToAdd.push(newShift);
+          newShifts.push(newShift);
       }
-      setShifts(prev => [...prev, ...newShiftsToAdd]);
+      shiftService.publishRoster(newShifts); // Use publish to batch add
       if (iterations > 1) alert(`Created ${iterations} recurring shifts.`);
     }
     setIsModalOpen(false);
@@ -163,7 +171,7 @@ const Schedule: React.FC = () => {
 
   const handleDeleteShift = (id: string) => {
     if (window.confirm("Are you sure you want to delete this shift?")) {
-      setShifts(prev => prev.filter(s => s.id !== id));
+      shiftService.deleteShift(id);
       setIsModalOpen(false);
     }
   };
@@ -187,7 +195,6 @@ const Schedule: React.FC = () => {
     }
   };
 
-  // --- SUB-COMPONENT ---
   const ShiftCard: React.FC<{ shift: Shift }> = ({ shift }) => {
     const client = mockClients.find(c => c.id === shift.clientId);
     const staff = mockStaff.find(s => s.id === shift.staffId);
@@ -278,7 +285,7 @@ const Schedule: React.FC = () => {
                  </div>
              </div>
           )}
-          {/* Timeline View (Hidden for brevity but logic exists) */}
+          
           {viewMode === 'timeline' && (
              <div className="flex-1 overflow-y-auto custom-scrollbar bg-white">
                  {mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(staff => (
@@ -302,7 +309,7 @@ const Schedule: React.FC = () => {
           )}
       </div>
 
-      {/* MODAL */}
+      {/* EDIT MODAL */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingShift?.id ? "Edit Shift Details" : "New Shift"}>
           {editingShift && (
               <form onSubmit={handleSaveShift} className="space-y-5">
@@ -324,29 +331,14 @@ const Schedule: React.FC = () => {
                       <div><label className="block text-xs font-bold text-slate-500 uppercase mb-1">Assigned Staff</label><div className="relative"><select className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 outline-none pl-9" value={editingShift.staffId || ''} onChange={e => setEditingShift({...editingShift, staffId: e.target.value})}><option value="">-- Unassigned --</option>{mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(s => (<option key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.role})</option>))}</select><User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /></div></div>
                   </div>
 
-                  {/* Recurring Shift Option (New) */}
+                  {/* Recurring Option */}
                   {!editingShift.id && (
                       <div className="flex items-center justify-between p-3 bg-purple-50 border border-purple-100 rounded-lg">
-                          <div className="flex items-center">
-                              <Repeat size={16} className="text-purple-600 mr-2" />
-                              <span className="text-sm text-purple-900 font-medium">Repeat Weekly</span>
-                          </div>
+                          <div className="flex items-center"><Repeat size={16} className="text-purple-600 mr-2" /><span className="text-sm text-purple-900 font-medium">Repeat Weekly</span></div>
                           <div className="flex items-center gap-2">
                               <label className="text-xs text-purple-800">For</label>
-                              <select 
-                                disabled={!repeatConfig.enabled}
-                                value={repeatConfig.weeks}
-                                onChange={(e) => setRepeatConfig({...repeatConfig, weeks: parseInt(e.target.value)})}
-                                className="text-sm border border-purple-200 rounded px-1 py-0.5 bg-white disabled:opacity-50"
-                              >
-                                  {[2, 4, 8, 12].map(w => <option key={w} value={w}>{w} weeks</option>)}
-                              </select>
-                              <input 
-                                type="checkbox" 
-                                checked={repeatConfig.enabled}
-                                onChange={(e) => setRepeatConfig({...repeatConfig, enabled: e.target.checked})}
-                                className="w-4 h-4 text-purple-600 rounded border-purple-300 focus:ring-purple-500"
-                              />
+                              <select disabled={!repeatConfig.enabled} value={repeatConfig.weeks} onChange={(e) => setRepeatConfig({...repeatConfig, weeks: parseInt(e.target.value)})} className="text-sm border border-purple-200 rounded px-1 py-0.5 bg-white disabled:opacity-50">{[2, 4, 8, 12].map(w => <option key={w} value={w}>{w} weeks</option>)}</select>
+                              <input type="checkbox" checked={repeatConfig.enabled} onChange={(e) => setRepeatConfig({...repeatConfig, enabled: e.target.checked})} className="w-4 h-4 text-purple-600 rounded border-purple-300 focus:ring-purple-500" />
                           </div>
                       </div>
                   )}

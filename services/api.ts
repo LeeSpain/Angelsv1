@@ -1,33 +1,45 @@
 
-import { mockStaff, mockClients, mockShifts, mockExpenses } from './mockData';
-import { User } from '../types';
+import { mockStaff, mockClients, mockShifts, mockExpenses, mockPayroll } from './mockData';
+import { User, Contract, Staff } from '../types';
 
 const API_URL = 'http://localhost:3001/api';
 
-// Helper to determine if we are in "Demo Mode" (Backend offline)
-// In a real app, you might check health endpoint first. 
-// For this environment, we default to try/catch fallback.
-
-async function request<T>(endpoint: string, method: string = 'GET', body?: any, fallback?: T): Promise<T> {
+async function request<T>(endpoint: string, method: string = 'GET', body?: any, isMultipart: boolean = false, fallback?: T): Promise<T> {
   const token = localStorage.getItem('token');
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
+  const headers: HeadersInit = {};
+  
+  if (!isMultipart) {
+    headers['Content-Type'] = 'application/json';
+  }
+  
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
   try {
-    const res = await fetch(`${API_URL}${endpoint}`, {
+    const config: RequestInit = {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    };
+
+    if (body) {
+        config.body = isMultipart ? body : JSON.stringify(body);
+    }
+
+    const res = await fetch(`${API_URL}${endpoint}`, config);
 
     if (!res.ok) {
+        console.warn(`API Error ${res.status}: ${res.statusText}`);
+        if (fallback !== undefined) return fallback; 
         throw new Error(`API Error: ${res.statusText}`);
     }
+    
+    const contentType = res.headers.get('content-type');
+    if (contentType && (contentType.includes('text/csv') || contentType.includes('application/pdf') || contentType.includes('text/html') || contentType.includes('application/zip'))) {
+        return await res.blob() as unknown as T; // Return blob for binary downloads
+    }
+
     return await res.json();
   } catch (error) {
-    console.warn(`Backend unreachable for ${endpoint}. Using mock data.`);
+    console.warn(`Backend unreachable for ${endpoint}. Using mock/fallback data if available.`);
     if (fallback !== undefined) return fallback;
     throw error;
   }
@@ -36,59 +48,63 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
 export const api = {
   auth: {
     login: async (email: string, password: string) => {
-      
-      // MOCK LOGIN LOGIC FOR DEMO
-      let user: User;
-      
-      if (email === 'hr@angelsnursing.es' && password === 'hr123') {
-           user = {
-              id: 'u2',
-              name: 'Emily HR',
-              email: email,
-              role: 'hr_finance',
-              avatarUrl: ''
-           };
-      } else if (email === 'admin@angelsnursing.es' && password === 'password') {
-           user = {
-              id: 'u1',
-              name: 'Dr. Sarah Connor',
-              email: email,
-              role: 'super_admin',
-              avatarUrl: ''
-            };
-      } else {
-          // Default fallback for development if not matching specific
-           user = {
-              id: 'u1',
-              name: 'Dr. Sarah Connor',
-              email: email,
-              role: 'super_admin',
-              avatarUrl: ''
-            };
-      }
-
-      return request<{ user: User; token: string }>('/auth/login', 'POST', { email, password }, {
+      let user: User = { id: 'u1', name: 'Dr. Sarah Connor', email, role: 'super_admin' };
+      return request<{ user: User; token: string }>('/auth/login', 'POST', { email, password }, false, {
         user,
         token: 'mock-jwt-token'
       });
     },
-    me: async () => {
-        // TODO: Implement /auth/me in backend
-        return { id: 'u1', name: 'Dr. Sarah Connor', role: 'super_admin' };
-    }
+    me: async () => request('/auth/me')
   },
   staff: {
-    list: () => request('/staff', 'GET', undefined, mockStaff),
-    create: (data: any) => request('/staff', 'POST', data, { ...data, id: `s${Date.now()}` }),
-    update: (id: string, data: any) => request(`/staff/${id}`, 'PUT', data, { ...data, id }),
+    list: () => request('/staff', 'GET', undefined, false, mockStaff),
+    create: (data: any) => request('/staff', 'POST', data, false, { ...data, id: `s${Date.now()}` }),
+    update: (id: string, data: any) => request(`/staff/${id}`, 'PUT', data, false, { ...data, id }),
+  },
+  contracts: {
+    upload: (staffId: string, formData: FormData) => 
+        request<Contract>(`/contracts/${staffId}/upload`, 'POST', formData, true),
+        
+    confirm: (contractId: string, meta: any) => 
+        request<Contract>(`/contracts/${contractId}/confirm`, 'PUT', { meta }),
+        
+    sendOtp: (contractId: string) => 
+        request(`/contracts/${contractId}/send-otp`, 'POST'),
+        
+    verifyOtp: (contractId: string, otp: string) => 
+        request(`/contracts/${contractId}/verify-otp`, 'POST', { otp }),
+        
+    completeSign: (contractId: string, signatureData: string, signerName: string) => 
+        request(`/contracts/${contractId}/complete-sign`, 'POST', { signatureData, signerName }),
+        
+    approve: (contractId: string) => 
+        request(`/contracts/${contractId}/hr-approve-signed`, 'PUT'),
+        
+    finalize: (contractId: string) => 
+        request(`/contracts/${contractId}/accountant-finalise`, 'PUT'),
+  },
+  payroll: {
+      listMonths: () => request('/payroll/months', 'GET', undefined, false, mockPayroll),
+      createMonth: (month: number, year: number) => request('/payroll/months', 'POST', { month, year }),
+      uploadCsv: (id: string, formData: FormData) => request(`/payroll/months/${id}/upload`, 'POST', formData, true),
+      exportCsv: (id: string) => request<string>(`/payroll/months/${id}/export.csv`, 'GET'),
+      updateStatus: (id: string, status: string) => request(`/payroll/months/${id}/status`, 'PUT', { status })
+  },
+  invoices: {
+      list: () => request('/invoices', 'GET', undefined, false, []),
+      create: (data: any) => request('/invoices', 'POST', data),
+      getPdf: (id: string, lang: 'es' | 'en' = 'es') => request<string>(`/invoices/${id}/pdf?lang=${lang}`, 'GET')
+  },
+  exports: {
+      inspection: (startDate: string, endDate: string) => request<Blob>('/exports/inspection', 'POST', { startDate, endDate })
   },
   clients: {
-    list: () => request('/clients', 'GET', undefined, mockClients),
+    list: () => request('/clients', 'GET', undefined, false, mockClients),
   },
   shifts: {
-    list: () => request('/shifts', 'GET', undefined, mockShifts),
+    list: () => request('/shifts', 'GET', undefined, false, mockShifts),
   },
   expenses: {
-    list: () => request('/expenses', 'GET', undefined, mockExpenses),
+    list: () => request('/expenses', 'GET', undefined, false, mockExpenses),
   }
 };

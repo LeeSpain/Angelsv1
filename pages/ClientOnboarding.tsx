@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
     CheckCircle, User, MapPin, Activity, FileSignature, 
-    ArrowRight, ChevronLeft, Save, AlertCircle 
+    ArrowRight, ChevronLeft, Save, AlertCircle, CreditCard, Stethoscope, Phone
 } from 'lucide-react';
 import { mockClients } from '../services/mockData';
 import { Client } from '../types';
@@ -15,7 +15,7 @@ const ClientOnboarding: React.FC = () => {
     const [isSubmitted, setIsSubmitted] = useState(false);
     
     // State for the form
-    const [formData, setFormData] = useState<Partial<Client>>({
+    const [formData, setFormData] = useState<Partial<Client> & { medicationsList?: string, billingPreference?: string }>({
         dob: '',
         gender: 'Female',
         nationality: '',
@@ -24,11 +24,18 @@ const ClientOnboarding: React.FC = () => {
         city: '',
         postalCode: '',
         region: 'Costa del Sol',
+        phone: '',
+        email: '',
         accessInstructions: '',
         keySafeCode: '',
         primaryCondition: '',
         allergies: [],
-        dnrStatus: false
+        medicationsList: '', // Temp field to parse later
+        gpName: '',
+        gpClinic: '',
+        gpPhone: '',
+        dnrStatus: false,
+        billingPreference: 'Private'
     });
 
     // Load initial data (Name/Email) from the invitation source
@@ -39,16 +46,19 @@ const ClientOnboarding: React.FC = () => {
         const existingClient = mockClients.find(c => c.id === id);
         if (existingClient) {
             setClientName(`${existingClient.firstName} ${existingClient.lastName}`);
-            setFormData({
-                ...formData,
+            setFormData(prev => ({
+                ...prev,
+                firstName: existingClient.firstName,
+                lastName: existingClient.lastName,
+                email: existingClient.email || '',
+                phone: existingClient.phone || '',
                 city: existingClient.city || '',
                 region: existingClient.region || 'Costa del Sol',
-                // Pre-fill other known data
-            });
+            }));
         }
     }, [id]);
 
-    const handleInputChange = (field: keyof Client, value: any) => {
+    const handleInputChange = (field: string, value: any) => {
         setFormData(prev => ({ ...prev, [field]: value }));
     };
 
@@ -58,11 +68,17 @@ const ClientOnboarding: React.FC = () => {
         // Simulation: Update the global mock object
         const clientIndex = mockClients.findIndex(c => c.id === id);
         if (clientIndex !== -1) {
+            // Parse medications list into object structure if needed, for now storing as primary condition note or separate array
+            const medsArray = formData.medicationsList?.split('\n').filter(m => m.trim() !== '').map(m => ({
+                name: m, dosage: 'As directed', frequency: 'Daily', active: true
+            })) || [];
+
             mockClients[clientIndex] = {
                 ...mockClients[clientIndex],
-                ...formData,
+                ...formData as Client,
+                billingType: formData.billingPreference as any,
+                medications: medsArray,
                 status: 'Active', // Auto-activate or set to 'Review'
-                // Merge medical data logic here in real app
             };
         }
 
@@ -133,7 +149,7 @@ const ClientOnboarding: React.FC = () => {
                                     </div>
                                     <div>
                                         <label className="block text-sm font-bold text-slate-700 mb-1">Gender</label>
-                                        <select className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none"
+                                        <select className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none bg-white"
                                             value={formData.gender} onChange={e => handleInputChange('gender', e.target.value)}>
                                             <option value="Female">Female</option>
                                             <option value="Male">Male</option>
@@ -149,6 +165,22 @@ const ClientOnboarding: React.FC = () => {
                                         <label className="block text-sm font-bold text-slate-700 mb-1">NIE / DNI / Passport</label>
                                         <input type="text" required className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
                                             value={formData.nie} onChange={e => handleInputChange('nie', e.target.value)} />
+                                    </div>
+                                </div>
+                                
+                                <div className="pt-4 border-t border-slate-100">
+                                    <h3 className="text-sm font-bold text-slate-800 mb-3">Direct Contact Details</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label className="block text-sm font-bold text-slate-700 mb-1">Client Phone</label>
+                                            <input type="tel" className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
+                                                value={formData.phone} onChange={e => handleInputChange('phone', e.target.value)} placeholder="+34..." />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-bold text-slate-700 mb-1">Client Email</label>
+                                            <input type="email" className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
+                                                value={formData.email} onChange={e => handleInputChange('email', e.target.value)} placeholder="name@example.com" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -196,16 +228,42 @@ const ClientOnboarding: React.FC = () => {
                         {step === 3 && (
                             <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Medical Profile</h2>
+                                
+                                {/* GP Details */}
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <h3 className="text-sm font-bold text-slate-700 mb-3 flex items-center"><Stethoscope size={16} className="mr-2 text-red-500"/> GP / Doctor Details</h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div className="md:col-span-2">
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">Doctor Name</label>
+                                            <input type="text" className="w-full p-2 rounded border border-slate-300 text-sm" value={formData.gpName} onChange={e => handleInputChange('gpName', e.target.value)} placeholder="Dr. Name" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">Clinic/Hospital</label>
+                                            <input type="text" className="w-full p-2 rounded border border-slate-300 text-sm" value={formData.gpClinic} onChange={e => handleInputChange('gpClinic', e.target.value)} placeholder="Clinic" />
+                                        </div>
+                                        <div className="md:col-span-3">
+                                            <label className="block text-xs font-bold text-slate-500 mb-1">Doctor Phone</label>
+                                            <input type="tel" className="w-full p-2 rounded border border-slate-300 text-sm" value={formData.gpPhone} onChange={e => handleInputChange('gpPhone', e.target.value)} placeholder="+34..." />
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div>
                                     <label className="block text-sm font-bold text-slate-700 mb-1">Primary Condition / Reason for Care</label>
-                                    <textarea rows={3} className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
+                                    <textarea rows={2} className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
                                         value={formData.primaryCondition} onChange={e => handleInputChange('primaryCondition', e.target.value)} placeholder="Briefly describe the main reason you need assistance..." />
                                 </div>
+                                
+                                <div>
+                                    <label className="block text-sm font-bold text-slate-700 mb-1">Current Medications</label>
+                                    <textarea rows={3} className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
+                                        value={formData.medicationsList} onChange={e => handleInputChange('medicationsList', e.target.value)} placeholder="List current medications and dosages..." />
+                                </div>
+
                                 <div>
                                     <label className="block text-sm font-bold text-slate-700 mb-1">Allergies</label>
                                     <input type="text" className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" 
                                         placeholder="List any drug or food allergies (comma separated)"
-                                        // Simple string handling for demo
                                         onBlur={e => handleInputChange('allergies', e.target.value.split(','))} 
                                     />
                                 </div>
@@ -219,11 +277,25 @@ const ClientOnboarding: React.FC = () => {
                             </div>
                         )}
 
-                         {/* STEP 4: CONSENT */}
+                         {/* STEP 4: CONSENT & BILLING */}
                          {step === 4 && (
                             <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Agreements & Consent</h2>
                                 
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
+                                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center"><CreditCard size={16} className="mr-2 text-emerald-600"/> Billing Preference</h3>
+                                    <div className="flex gap-4">
+                                        <label className="flex items-center cursor-pointer">
+                                            <input type="radio" name="billing" value="Private" checked={formData.billingPreference === 'Private'} onChange={e => handleInputChange('billingPreference', e.target.value)} className="w-4 h-4 text-emerald-600" />
+                                            <span className="ml-2 text-sm text-slate-700">Private Pay</span>
+                                        </label>
+                                        <label className="flex items-center cursor-pointer">
+                                            <input type="radio" name="billing" value="Insurance" checked={formData.billingPreference === 'Insurance'} onChange={e => handleInputChange('billingPreference', e.target.value)} className="w-4 h-4 text-emerald-600" />
+                                            <span className="ml-2 text-sm text-slate-700">Insurance</span>
+                                        </label>
+                                    </div>
+                                </div>
+
                                 <div className="space-y-4">
                                     <div className="flex items-start">
                                         <input type="checkbox" required className="mt-1 w-5 h-5 text-red-600 focus:ring-red-500 border-gray-300 rounded" />

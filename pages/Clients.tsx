@@ -3,10 +3,11 @@ import React, { useState, useMemo } from 'react';
 import { 
     Search, Plus, Filter, MapPin, ChevronRight, User, Save, 
     Mail, Phone, Clock, LayoutGrid, List, SortAsc, 
-    MoreHorizontal, Activity, HeartPulse, UserPlus, FileText, CheckCircle2
+    MoreHorizontal, Activity, HeartPulse, UserPlus, FileText, CheckCircle2,
+    CreditCard, Key, Shield
 } from 'lucide-react';
 import { mockClients, mockStaff } from '../services/mockData';
-import { Client } from '../types';
+import { Client, Region } from '../types';
 import ClientProfile from '../components/ClientProfile';
 import Modal from '../components/Modal';
 import StatCard from '../components/StatCard';
@@ -28,14 +29,30 @@ const Clients: React.FC = () => {
   
   // Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [newClient, setNewClient] = useState({
+  const [addClientTab, setAddClientTab] = useState<'basics' | 'contact' | 'care'>('basics');
+  
+  // Expanded Form State
+  const initialClientState = {
     firstName: '',
     lastName: '',
     email: '',
     phone: '',
-    region: 'Costa del Sol' as const,
-    city: ''
-  });
+    region: 'Costa del Sol' as Region,
+    city: '',
+    address: '',
+    postalCode: '',
+    nie: '',
+    dob: '',
+    gender: 'Female',
+    status: 'Assessment' as Client['status'], // Default to Lead
+    careLevel: 'Low',
+    primaryCondition: '',
+    billingType: 'Private' as Client['billingType'],
+    keySafeCode: '',
+    accessInstructions: ''
+  };
+
+  const [newClient, setNewClient] = useState(initialClientState);
 
   // --- ACTIONS ---
 
@@ -49,15 +66,20 @@ const Clients: React.FC = () => {
       phone: newClient.phone,
       region: newClient.region,
       city: newClient.city,
-      status: 'Assessment', // Default to Lead/Assessment
-      nie: '', 
-      dob: '',
-      gender: 'Female',
-      nationality: '',
-      address: '',
-      postalCode: '',
-      careLevel: 'Low',
-      primaryCondition: 'Pending Assessment',
+      address: newClient.address,
+      postalCode: newClient.postalCode,
+      status: newClient.status,
+      nie: newClient.nie,
+      dob: newClient.dob,
+      gender: newClient.gender,
+      nationality: '', // Can be added later
+      careLevel: newClient.careLevel,
+      primaryCondition: newClient.primaryCondition || 'Pending Assessment',
+      billingType: newClient.billingType,
+      keySafeCode: newClient.keySafeCode,
+      accessInstructions: newClient.accessInstructions,
+      
+      // Defaults
       medicalConditions: [],
       medications: [],
       allergies: [],
@@ -67,14 +89,19 @@ const Clients: React.FC = () => {
       recentNotes: [],
       documents: [],
       careTasks: [],
-      billingType: 'Private',
       invoices: []
     };
     
     setClients([client, ...clients]);
     setIsAddModalOpen(false);
     setSelectedClient(client);
-    setNewClient({ firstName: '', lastName: '', email: '', phone: '', region: 'Costa del Sol', city: '' });
+    
+    // Reset
+    setNewClient(initialClientState);
+    setAddClientTab('basics');
+    
+    // Optional: Show alert about the intake link
+    alert(`Client Created!\n\nSend this Intake Link for remaining details:\n${window.location.origin}/#/onboarding/${client.id}`);
   };
 
   const handleUpdateClient = (updatedClient: Client) => {
@@ -368,108 +395,210 @@ const Clients: React.FC = () => {
         )}
       </div>
 
-      {/* Add Client Modal (Intake) */}
+      {/* Add Client Modal - FULL PROFILE CREATOR */}
       <Modal 
         isOpen={isAddModalOpen} 
         onClose={() => setIsAddModalOpen(false)} 
         title={t('clients.add_new')}
+        size="lg"
       >
-        <form onSubmit={handleAddClient} className="space-y-5">
-            <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg text-xs text-blue-800 flex items-start">
-                 <Clock size={14} className="mr-2 mt-0.5 shrink-0" />
-                 <div>
-                     <strong>{t('clients.quick_intake')}:</strong> This creates a "Potential Lead". You can send the onboarding questionnaire after creation.
-                 </div>
+        <div className="flex flex-col h-[500px]">
+            {/* Modal Tabs */}
+            <div className="flex border-b border-slate-100 mb-6 shrink-0">
+                <button 
+                    type="button"
+                    onClick={() => setAddClientTab('basics')}
+                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${addClientTab === 'basics' ? 'border-red-600 text-red-700' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                >
+                    Basics & Identity
+                </button>
+                <button 
+                    type="button"
+                    onClick={() => setAddClientTab('contact')}
+                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${addClientTab === 'contact' ? 'border-red-600 text-red-700' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                >
+                    Location & Contact
+                </button>
+                <button 
+                    type="button"
+                    onClick={() => setAddClientTab('care')}
+                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${addClientTab === 'care' ? 'border-red-600 text-red-700' : 'border-transparent text-slate-400 hover:text-slate-600'}`}
+                >
+                    Care & Billing
+                </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.first_name')} *</label>
-                    <input 
-                        type="text" required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                        value={newClient.firstName}
-                        onChange={e => setNewClient({...newClient, firstName: e.target.value})}
-                    />
-                </div>
-                <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.last_name')} *</label>
-                    <input 
-                        type="text" required
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                        value={newClient.lastName}
-                        onChange={e => setNewClient({...newClient, lastName: e.target.value})}
-                    />
-                </div>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-                <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.email')} *</label>
-                    <div className="relative">
-                        <input 
-                            type="email" required
-                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                            value={newClient.email}
-                            onChange={e => setNewClient({...newClient, email: e.target.value})}
-                        />
-                        <Mail size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    </div>
-                </div>
-                <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.phone')}</label>
-                    <div className="relative">
-                        <input 
-                            type="tel" 
-                            className="w-full rounded-lg border-slate-300 border px-3 py-2 pl-8 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                            value={newClient.phone}
-                            onChange={e => setNewClient({...newClient, phone: e.target.value})}
-                        />
-                        <Phone size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    </div>
-                </div>
-            </div>
+            <form onSubmit={handleAddClient} className="flex-1 flex flex-col min-h-0">
+                <div className="flex-1 overflow-y-auto px-1 space-y-6">
+                    {/* TAB 1: BASICS */}
+                    {addClientTab === 'basics' && (
+                        <div className="space-y-4 animate-in fade-in slide-in-from-right-2">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.first_name')} *</label>
+                                    <input required className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.firstName} onChange={e => setNewClient({...newClient, firstName: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.last_name')} *</label>
+                                    <input required className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.lastName} onChange={e => setNewClient({...newClient, lastName: e.target.value})} />
+                                </div>
+                            </div>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">NIE / DNI / Passport</label>
+                                    <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.nie} onChange={e => setNewClient({...newClient, nie: e.target.value})} placeholder="X1234567A" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Date of Birth</label>
+                                    <input type="date" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.dob} onChange={e => setNewClient({...newClient, dob: e.target.value})} />
+                                </div>
+                            </div>
 
-            <div className="grid grid-cols-2 gap-4">
-                 <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('common.region')}</label>
-                    <select 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                        value={newClient.region}
-                        onChange={e => setNewClient({...newClient, region: e.target.value as any})}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Gender</label>
+                                    <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white" value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value})}>
+                                        <option value="Female">Female</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Initial Status</label>
+                                    <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white" value={newClient.status} onChange={e => setNewClient({...newClient, status: e.target.value as any})}>
+                                        <option value="Assessment">Assessment (Lead)</option>
+                                        <option value="Active">Active (Ready for Care)</option>
+                                        <option value="Hospitalized">Hospitalized</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB 2: CONTACT & LOCATION */}
+                    {addClientTab === 'contact' && (
+                        <div className="space-y-4 animate-in fade-in slide-in-from-right-2">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.phone')}</label>
+                                    <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.phone} onChange={e => setNewClient({...newClient, phone: e.target.value})} placeholder="+34..." />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.email')}</label>
+                                    <input type="email" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.email} onChange={e => setNewClient({...newClient, email: e.target.value})} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Address (Street, House No.)</label>
+                                <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.address} onChange={e => setNewClient({...newClient, address: e.target.value})} />
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.city')}</label>
+                                    <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.city} onChange={e => setNewClient({...newClient, city: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Postal Code</label>
+                                    <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.postalCode} onChange={e => setNewClient({...newClient, postalCode: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('common.region')}</label>
+                                    <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white" value={newClient.region} onChange={e => setNewClient({...newClient, region: e.target.value as Region})}>
+                                        <option value="Costa del Sol">Costa del Sol</option>
+                                        <option value="Costa Blanca">Costa Blanca</option>
+                                        <option value="Costa Almeria">Costa Almeria</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 mt-4">
+                                <h4 className="text-xs font-bold text-slate-700 mb-3 flex items-center"><Key size={14} className="mr-1"/> Property Access</h4>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Key Safe Code</label>
+                                        <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.keySafeCode} onChange={e => setNewClient({...newClient, keySafeCode: e.target.value})} placeholder="e.g. 1234" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Alarm / Instructions</label>
+                                        <input className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" value={newClient.accessInstructions} onChange={e => setNewClient({...newClient, accessInstructions: e.target.value})} placeholder="Optional" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB 3: CARE & BILLING */}
+                    {addClientTab === 'care' && (
+                        <div className="space-y-4 animate-in fade-in slide-in-from-right-2">
+                            <div>
+                                <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Primary Condition / Diagnosis</label>
+                                <textarea className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none" rows={3} value={newClient.primaryCondition} onChange={e => setNewClient({...newClient, primaryCondition: e.target.value})} placeholder="Main reason for care..." />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Care Level</label>
+                                    <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white" value={newClient.careLevel} onChange={e => setNewClient({...newClient, careLevel: e.target.value})}>
+                                        <option value="Low">Low (Companionship)</option>
+                                        <option value="Medium">Medium (Personal Care)</option>
+                                        <option value="High">High (Medical/Complex)</option>
+                                        <option value="Palliative">Palliative</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Billing Type</label>
+                                    <select className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-slate-900 outline-none bg-white" value={newClient.billingType} onChange={e => setNewClient({...newClient, billingType: e.target.value as any})}>
+                                        <option value="Private">Private Pay</option>
+                                        <option value="Insurance">Insurance</option>
+                                        <option value="Subsidized">Subsidized</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="bg-blue-50 border border-blue-100 p-4 rounded-lg flex items-start mt-4">
+                                <Shield size={20} className="text-blue-600 mr-3 shrink-0 mt-0.5" />
+                                <div className="text-sm text-blue-900">
+                                    <strong>Tip:</strong> Once this profile is created, you can send the <strong>Intake Form Link</strong> to the family to collect detailed medical history, consents, and document uploads.
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                
+                {/* Modal Footer */}
+                <div className="pt-4 flex justify-between gap-3 border-t border-slate-100 mt-2 shrink-0">
+                    <button 
+                        type="button" 
+                        onClick={() => setIsAddModalOpen(false)}
+                        className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
                     >
-                        <option value="Costa del Sol">Costa del Sol</option>
-                        <option value="Costa Blanca">Costa Blanca</option>
-                        <option value="Costa Almeria">Costa Almeria</option>
-                    </select>
+                        {t('common.cancel')}
+                    </button>
+                    <div className="flex gap-2">
+                        {addClientTab !== 'basics' && (
+                            <button type="button" onClick={() => setAddClientTab(addClientTab === 'care' ? 'contact' : 'basics')} className="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-lg border border-slate-200">
+                                Back
+                            </button>
+                        )}
+                        {addClientTab !== 'care' ? (
+                            <button type="button" onClick={() => setAddClientTab(addClientTab === 'basics' ? 'contact' : 'care')} className="px-4 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800">
+                                Continue
+                            </button>
+                        ) : (
+                            <button 
+                                type="submit" 
+                                className="px-6 py-2 text-sm font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 flex items-center shadow-lg"
+                            >
+                                <Save size={16} className="mr-2" /> Create Client Profile
+                            </button>
+                        )}
+                    </div>
                 </div>
-                <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('clients.form.city')}</label>
-                    <input 
-                        type="text" 
-                        className="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-slate-800 outline-none"
-                        value={newClient.city}
-                        onChange={e => setNewClient({...newClient, city: e.target.value})}
-                    />
-                </div>
-            </div>
-            
-            <div className="pt-4 flex justify-end gap-3 border-t border-slate-100 mt-2">
-                <button 
-                    type="button" 
-                    onClick={() => setIsAddModalOpen(false)}
-                    className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200"
-                >
-                    {t('common.cancel')}
-                </button>
-                <button 
-                    type="submit" 
-                    className="px-6 py-2 text-sm font-bold text-white bg-slate-900 rounded-lg hover:bg-slate-800 flex items-center"
-                >
-                    <Save size={16} className="mr-2" /> {t('common.save')}
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
       </Modal>
     </div>
   );

@@ -311,6 +311,13 @@ export interface Shift {
     status: 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled';
     staffId?: string;
     clientId: string;
+    // New fields for advanced planner
+    resources?: { label: string, url: string }[];
+    notifyOnComplete?: {
+        family: boolean;
+        admin: boolean;
+        manager: boolean;
+    };
 }
 
 // --- AI & SYSTEM ---

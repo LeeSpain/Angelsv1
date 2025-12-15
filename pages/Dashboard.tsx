@@ -6,7 +6,7 @@ import {
   Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User as UserIcon,
   Bot, Sparkles, Send, X, MessageSquare, Search, Command, ChevronLeft, ChevronRight, Plus, Check,
   Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink,
-  Trash2, RotateCcw, Layers, ShieldCheck
+  Trash2, RotateCcw, Layers, ShieldCheck, Link2
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -40,6 +40,11 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const [globalShifts, setGlobalShifts] = useState<Shift[]>([]);
   const [draftShifts, setDraftShifts] = useState<Shift[]>([]);
   const [isPublishing, setIsPublishing] = useState(false);
+
+  // --- SHIFT EDITOR STATE ---
+  const [isShiftEditorOpen, setIsShiftEditorOpen] = useState(false);
+  const [editingShift, setEditingShift] = useState<Partial<Shift> | null>(null);
+  const [newResourceLink, setNewResourceLink] = useState({ label: '', url: '' });
 
   useEffect(() => {
       // Initialize with data
@@ -161,19 +166,49 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   };
 
   // Roster Management (Client-centric)
-  const handleQuickAddShift = (clientId: string, dateStr: string) => {
-      // Create a new unassigned shift for this client
-      const newShift: Shift = {
+  const handleAddShiftStart = (clientId: string, dateStr: string) => {
+      setEditingShift({
           id: `draft_${Date.now()}_${Math.random()}`,
           date: dateStr,
           startTime: '09:00',
-          endTime: '17:00',
+          endTime: '12:00',
           type: 'Visit',
           status: 'Scheduled',
           clientId: clientId,
-          staffId: undefined // Unassigned
-      };
-      setDraftShifts(prev => [...prev, newShift]);
+          staffId: '', // Default to empty string for "Unassigned"
+          resources: [],
+          notifyOnComplete: { family: false, admin: false, manager: false }
+      });
+      setIsShiftEditorOpen(true);
+  };
+
+  const handleEditShiftStart = (shift: Shift) => {
+      setEditingShift({ ...shift });
+      setIsShiftEditorOpen(true);
+  };
+
+  const handleSaveShift = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!editingShift) return;
+
+      const updatedShift = { 
+          ...editingShift,
+          staffId: editingShift.staffId === '' ? undefined : editingShift.staffId 
+      } as Shift;
+
+      setDraftShifts(prev => {
+          const existingIndex = prev.findIndex(s => s.id === updatedShift.id);
+          if (existingIndex > -1) {
+              const newDrafts = [...prev];
+              newDrafts[existingIndex] = updatedShift;
+              return newDrafts;
+          } else {
+              return [...prev, updatedShift];
+          }
+      });
+      
+      setIsShiftEditorOpen(false);
+      setEditingShift(null);
   };
 
   const handlePublishRoster = () => {
@@ -210,6 +245,16 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const handleClearWeek = () => {
       if(confirm("Clear all draft shifts for this view?")) {
           setDraftShifts([]);
+      }
+  };
+
+  const handleAddResource = () => {
+      if(newResourceLink.label && newResourceLink.url) {
+          setEditingShift(prev => ({
+              ...prev,
+              resources: [...(prev?.resources || []), newResourceLink]
+          }));
+          setNewResourceLink({label: '', url: ''});
       }
   };
 
@@ -485,7 +530,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                           {filteredClients.map((client, idx) => (
                               <tr key={client.id} className="hover:bg-slate-50 transition-colors group">
                                   {/* Sticky Client Column */}
-                                  <td className="p-3 border-r border-b border-slate-200 bg-white group-hover:bg-slate-50 sticky left-0 z-10 transition-colors">
+                                  <td className="p-3 border-r border-b border-slate-200 bg-white group-hover:bg-slate-50 sticky left-0 z-10 transition-colors align-top">
                                       <div className="flex items-center gap-3">
                                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${client.careLevel === 'High' ? 'bg-red-100 text-red-600' : 'bg-slate-200 text-slate-600'}`}>
                                               {client.firstName[0]}{client.lastName[0]}
@@ -499,53 +544,69 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                                       </div>
                                   </td>
 
-                                  {/* Shift Cells */}
+                                  {/* Shift Cells - Multi-Shift Logic */}
                                   {rosterDays.map((d, i) => {
                                       const dateStr = d.toISOString().split('T')[0];
-                                      const shift = draftShifts.find(s => s.clientId === client.id && s.date === dateStr);
-                                      const staff = shift?.staffId ? mockStaff.find(s => s.id === shift.staffId) : null;
-                                      const isUnassigned = shift && !staff;
+                                      // Get ALL shifts for this client/day
+                                      const shifts = draftShifts.filter(s => s.clientId === client.id && s.date === dateStr);
                                       const isToday = d.toDateString() === new Date().toDateString();
 
                                       return (
                                           <td 
                                             key={i} 
-                                            onClick={() => !shift && handleQuickAddShift(client.id, dateStr)}
-                                            className={`p-1.5 border-b border-r border-slate-200 relative h-20 align-top cursor-pointer transition-colors ${isToday ? 'bg-purple-50/10' : ''} hover:bg-blue-50/50`}
+                                            className={`p-1.5 border-b border-r border-slate-200 relative align-top min-h-[5rem] transition-colors ${isToday ? 'bg-purple-50/10' : ''} hover:bg-blue-50/20`}
                                           >
-                                              {shift ? (
-                                                  <div className={`
-                                                      w-full h-full rounded-md border p-1.5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all group/card
-                                                      ${isUnassigned 
-                                                          ? 'bg-amber-50 border-amber-200 border-dashed' 
-                                                          : 'bg-white border-slate-200 border-l-4 border-l-blue-500'}
-                                                  `}>
-                                                      <div className="flex justify-between items-start">
-                                                          <span className={`text-[10px] font-bold ${isUnassigned ? 'text-amber-700' : 'text-slate-700'}`}>
-                                                              {shift.startTime} - {shift.endTime}
-                                                          </span>
-                                                          {isUnassigned && <AlertCircle size={10} className="text-amber-500" />}
-                                                      </div>
-                                                      
-                                                      <div className="text-xs font-medium truncate mt-1">
-                                                          {staff ? (
-                                                              <span className="text-blue-700">{staff.firstName}</span>
-                                                          ) : (
-                                                              <span className="text-amber-600 italic">OPEN</span>
-                                                          )}
-                                                      </div>
-                                                      
-                                                      <div className="text-[9px] text-slate-400 uppercase font-bold tracking-wider mt-auto pt-1 border-t border-slate-100/50">
-                                                          {shift.type === 'Visit' ? 'VIS' : shift.type.substring(0,4)}
-                                                      </div>
-                                                  </div>
-                                              ) : (
-                                                  <div className="w-full h-full flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                                      <div className="w-6 h-6 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-                                                          <Plus size={14} />
-                                                      </div>
-                                                  </div>
-                                              )}
+                                              <div className="flex flex-col gap-1.5 h-full min-h-[4rem]">
+                                                  {shifts.map((shift) => {
+                                                      const staff = shift.staffId ? mockStaff.find(s => s.id === shift.staffId) : null;
+                                                      const isUnassigned = !staff;
+                                                      return (
+                                                          <div 
+                                                              key={shift.id}
+                                                              onClick={() => handleEditShiftStart(shift)}
+                                                              className={`
+                                                                  w-full rounded-md border p-1.5 flex flex-col justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group/card
+                                                                  ${isUnassigned 
+                                                                      ? 'bg-amber-50 border-amber-200 border-dashed' 
+                                                                      : 'bg-white border-slate-200 border-l-4 border-l-blue-500'}
+                                                              `}
+                                                          >
+                                                              <div className="flex justify-between items-start">
+                                                                  <span className={`text-[10px] font-bold ${isUnassigned ? 'text-amber-700' : 'text-slate-700'}`}>
+                                                                      {shift.startTime} - {shift.endTime}
+                                                                  </span>
+                                                                  {isUnassigned && <AlertCircle size={10} className="text-amber-500" />}
+                                                              </div>
+                                                              
+                                                              <div className="text-xs font-medium truncate mt-1">
+                                                                  {staff ? (
+                                                                      <span className="text-blue-700">{staff.firstName}</span>
+                                                                  ) : (
+                                                                      <span className="text-amber-600 italic">Unassigned</span>
+                                                                  )}
+                                                              </div>
+                                                              
+                                                              <div className="flex justify-between items-center mt-1 pt-1 border-t border-slate-100/50">
+                                                                  <span className="text-[9px] text-slate-400 uppercase font-bold tracking-wider">
+                                                                      {shift.type === 'Visit' ? 'VIS' : shift.type.substring(0,3)}
+                                                                  </span>
+                                                                  <div className="flex gap-1">
+                                                                      {shift.resources && shift.resources.length > 0 && <Link2 size={10} className="text-slate-400" />}
+                                                                      {(shift.notifyOnComplete?.admin || shift.notifyOnComplete?.family) && <Bell size={10} className="text-slate-400" />}
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+                                                      );
+                                                  })}
+                                                  
+                                                  {/* Add Button Inside Cell */}
+                                                  <button 
+                                                      onClick={() => handleAddShiftStart(client.id, dateStr)}
+                                                      className="w-full py-1 rounded border border-dashed border-slate-200 text-slate-300 hover:text-blue-500 hover:border-blue-300 hover:bg-blue-50 transition-all flex items-center justify-center mt-auto"
+                                                  >
+                                                      <Plus size={14} />
+                                                  </button>
+                                              </div>
                                           </td>
                                       )
                                   })}
@@ -555,6 +616,153 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                   </table>
               </div>
           </div>
+      </Modal>
+
+      {/* SHIFT EDITOR MODAL */}
+      <Modal isOpen={isShiftEditorOpen} onClose={() => setIsShiftEditorOpen(false)} title="Shift Details" size="lg">
+          {editingShift && (
+              <form onSubmit={handleSaveShift} className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
+                      <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Time</label>
+                          <div className="flex gap-2 items-center">
+                              <input 
+                                  type="time" 
+                                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                                  value={editingShift.startTime}
+                                  onChange={e => setEditingShift({...editingShift, startTime: e.target.value})}
+                              />
+                              <span className="text-slate-400">-</span>
+                              <input 
+                                  type="time" 
+                                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                                  value={editingShift.endTime}
+                                  onChange={e => setEditingShift({...editingShift, endTime: e.target.value})}
+                              />
+                          </div>
+                      </div>
+                      <div>
+                          <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Type</label>
+                          <select 
+                              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+                              value={editingShift.type}
+                              onChange={e => setEditingShift({...editingShift, type: e.target.value as any})}
+                          >
+                              <option value="Visit">Hourly Visit</option>
+                              <option value="Live-in">Live-In</option>
+                              <option value="Night Shift">Night Shift</option>
+                              <option value="Nursing Procedure">Nursing Procedure</option>
+                          </select>
+                      </div>
+                  </div>
+
+                  {/* Staff Association */}
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Associate Staff Member</label>
+                      <select 
+                          className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"
+                          value={editingShift.staffId || ''}
+                          onChange={e => setEditingShift({...editingShift, staffId: e.target.value})}
+                      >
+                          <option value="">-- Unassigned (Open) --</option>
+                          {filteredStaff.map(s => (
+                              <option key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.role})</option>
+                          ))}
+                      </select>
+                  </div>
+
+                  {/* Advanced Options Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      
+                      {/* Notifications */}
+                      <div className="border border-slate-200 rounded-xl p-4">
+                          <h4 className="text-sm font-bold text-slate-800 mb-3 flex items-center">
+                              <Bell size={16} className="mr-2 text-slate-500" /> Notify on Completion
+                          </h4>
+                          <div className="space-y-2">
+                              <label className="flex items-center space-x-2 cursor-pointer">
+                                  <input 
+                                      type="checkbox" 
+                                      className="rounded text-blue-600 focus:ring-blue-500"
+                                      checked={editingShift.notifyOnComplete?.family || false}
+                                      onChange={e => setEditingShift({
+                                          ...editingShift, 
+                                          notifyOnComplete: { ...editingShift.notifyOnComplete!, family: e.target.checked }
+                                      })}
+                                  />
+                                  <span className="text-sm text-slate-600">Family App Notification</span>
+                              </label>
+                              <label className="flex items-center space-x-2 cursor-pointer">
+                                  <input 
+                                      type="checkbox" 
+                                      className="rounded text-blue-600 focus:ring-blue-500"
+                                      checked={editingShift.notifyOnComplete?.admin || false}
+                                      onChange={e => setEditingShift({
+                                          ...editingShift, 
+                                          notifyOnComplete: { ...editingShift.notifyOnComplete!, admin: e.target.checked }
+                                      })}
+                                  />
+                                  <span className="text-sm text-slate-600">Admin Email Alert</span>
+                              </label>
+                          </div>
+                      </div>
+
+                      {/* Links */}
+                      <div className="border border-slate-200 rounded-xl p-4">
+                          <h4 className="text-sm font-bold text-slate-800 mb-3 flex items-center">
+                              <Link2 size={16} className="mr-2 text-slate-500" /> Links & Resources
+                          </h4>
+                          <div className="space-y-2 mb-3">
+                              {editingShift.resources?.map((res, i) => (
+                                  <div key={i} className="flex justify-between items-center text-xs bg-slate-50 p-2 rounded">
+                                      <a href={res.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline truncate max-w-[150px]">{res.label}</a>
+                                      <button 
+                                          type="button"
+                                          onClick={() => setEditingShift({
+                                              ...editingShift,
+                                              resources: editingShift.resources?.filter((_, idx) => idx !== i)
+                                          })}
+                                          className="text-slate-400 hover:text-red-500"
+                                      >
+                                          <X size={12} />
+                                      </button>
+                                  </div>
+                              ))}
+                          </div>
+                          <div className="flex gap-2">
+                              <input 
+                                  type="text" 
+                                  placeholder="Label" 
+                                  className="w-1/3 border rounded px-2 py-1 text-xs"
+                                  value={newResourceLink.label}
+                                  onChange={e => setNewResourceLink({...newResourceLink, label: e.target.value})}
+                              />
+                              <input 
+                                  type="text" 
+                                  placeholder="https://..." 
+                                  className="flex-1 border rounded px-2 py-1 text-xs"
+                                  value={newResourceLink.url}
+                                  onChange={e => setNewResourceLink({...newResourceLink, url: e.target.value})}
+                              />
+                              <button 
+                                  type="button" 
+                                  onClick={handleAddResource}
+                                  className="bg-slate-100 px-2 rounded hover:bg-slate-200 text-slate-600"
+                              >
+                                  <Plus size={14} />
+                              </button>
+                          </div>
+                      </div>
+                  </div>
+
+                  <div className="pt-4 flex justify-end gap-3 border-t border-slate-100">
+                      <button type="button" onClick={() => setIsShiftEditorOpen(false)} className="px-4 py-2 text-sm text-slate-600 font-bold bg-slate-100 rounded-lg hover:bg-slate-200">{t('common.cancel')}</button>
+                      <button type="submit" className="px-6 py-2 text-sm text-white font-bold bg-slate-900 rounded-lg hover:bg-slate-800 flex items-center">
+                          <Check size={16} className="mr-2" /> Save Shift
+                      </button>
+                  </div>
+              </form>
+          )}
       </Modal>
 
       {/* ANNOUNCEMENT MODAL - UPGRADED UI */}

@@ -31,6 +31,40 @@ class ShiftService {
         return this.shifts.find(s => s.id === id);
     }
 
+    // New: Helper to get all completed shifts for revenue calculation
+    getCompletedShifts(): Shift[] {
+        return this.shifts.filter(s => s.status === 'Completed');
+    }
+
+    // New: Helper to check specific staff availability
+    checkStaffAvailability(staffId: string, date: string, startTime: string, endTime: string, excludeShiftId?: string): boolean {
+        const staffShifts = this.shifts.filter(s => 
+            s.staffId === staffId && 
+            s.date === date && 
+            s.id !== excludeShiftId &&
+            s.status !== 'Cancelled'
+        );
+
+        const targetStart = this.timeToDecimal(startTime);
+        const targetEnd = this.timeToDecimal(endTime);
+
+        for (const shift of staffShifts) {
+            const currentStart = this.timeToDecimal(shift.startTime);
+            const currentEnd = this.timeToDecimal(shift.endTime);
+
+            // Check overlap
+            if (targetStart < currentEnd && targetEnd > currentStart) {
+                return false; // Conflict found
+            }
+        }
+        return true;
+    }
+
+    private timeToDecimal(time: string): number {
+        const [h, m] = time.split(':').map(Number);
+        return h + (m || 0) / 60;
+    }
+
     // --- WRITE OPERATIONS ---
     
     // Add or overwrite a single shift

@@ -106,5 +106,11 @@ export const api = {
   },
   expenses: {
     list: () => request('/expenses', 'GET', undefined, false, mockExpenses),
+  },
+  ai: {
+    query: (data: { query: string; history?: any[]; filters?: any; language?: string }) => 
+        request<{ answer: string; sources: any[]; recommendedActions: any[]; auditId: string }>('/ai/query', 'POST', data),
+    summarizeDocument: (documentId: string, language?: string) => 
+        request<{ summary: string }>('/ai/actions/summarizeDocument', 'POST', { documentId, language })
   }
 };

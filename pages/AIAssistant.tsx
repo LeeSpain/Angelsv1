@@ -4,9 +4,11 @@ import {
     Bot, BrainCircuit, Database, Shield, Save, 
     MessageSquare, Activity, Terminal, Plus, Trash2, 
     RefreshCw, Zap, Search, CheckCircle, AlertCircle,
-    FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload
+    FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload,
+    Send, Sparkles, ExternalLink, Link, AlertTriangle
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
+import { api } from '../services/api';
 
 // --- MOCK DATA FOR AI PAGE ---
 const MOCK_AUDIT_LOGS: AIAuditLog[] = [
@@ -21,7 +23,7 @@ const MOCK_TRAINING: AITrainingExample[] = [
 ];
 
 const AIAssistant: React.FC = () => {
-    const [activeTab, setActiveTab] = useState<'overview' | 'instructions' | 'knowledge' | 'training' | 'logs'>('overview');
+    const [activeTab, setActiveTab] = useState<'search' | 'overview' | 'instructions' | 'knowledge' | 'training' | 'logs'>('search');
     const [isSaved, setIsSaved] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -49,6 +51,23 @@ Your core responsibilities are:
 
     const [trainingExamples, setTrainingExamples] = useState<AITrainingExample[]>(MOCK_TRAINING);
     const [newExample, setNewExample] = useState<Partial<AITrainingExample>>({ category: 'Tone', input: '', output: '' });
+
+    // --- CHAT / RAG STATE ---
+    const [chatQuery, setChatQuery] = useState('');
+    // Updated to store sources per message for context switching
+    const [chatHistory, setChatHistory] = useState<{role: 'user' | 'assistant', content: string, sources?: any[]}[]>([
+        { role: 'assistant', content: `Hello! I'm ${aiName}. I can search our internal knowledge base including staff records, contracts, and clinical guidelines. What do you need?` }
+    ]);
+    const [currentSources, setCurrentSources] = useState<any[]>([]);
+    const [isQuerying, setIsQuerying] = useState(false);
+    const [showMobileSources, setShowMobileSources] = useState(false);
+    const chatEndRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if(chatEndRef.current) {
+            chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [chatHistory]);
 
     // --- ACTIONS ---
     const handleSave = () => {
@@ -123,6 +142,100 @@ Your core responsibilities are:
         setTrainingExamples(trainingExamples.filter(t => t.id !== id));
     };
 
+    const handleChatSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if(!chatQuery.trim()) return;
+        
+        const userMsg = chatQuery;
+        setChatQuery('');
+        setChatHistory(prev => [...prev, { role: 'user', content: userMsg }]);
+        setIsQuerying(true);
+        // Reset sources on new query
+        setCurrentSources([]);
+        setShowMobileSources(false); 
+
+        try {
+            const res = await api.ai.query({
+                query: userMsg,
+                history: chatHistory.map(m => ({ role: m.role, content: m.content })),
+            });
+            
+            // Store sources in the message so we can retrieve them later if needed
+            setChatHistory(prev => [...prev, { role: 'assistant', content: res.answer, sources: res.sources }]);
+            setCurrentSources(res.sources || []);
+            
+            // Auto show sources on mobile if found
+            if (window.innerWidth < 1024 && res.sources?.length > 0) {
+                 setShowMobileSources(true); 
+            }
+        } catch (err) {
+            console.error(err);
+            setChatHistory(prev => [...prev, { role: 'assistant', content: "I'm sorry, I encountered an error connecting to the knowledge base." }]);
+        } finally {
+            setIsQuerying(false);
+        }
+    };
+
+    // --- CITATION HANDLERS ---
+    
+    const handleCitationClick = (sourceIndex: number, messageSources?: any[]) => {
+        // Use sources from the message if provided (historical), otherwise fallback to current
+        const sourcesToUse = messageSources || currentSources;
+        const source = sourcesToUse[sourceIndex];
+        
+        if (source) {
+            // 1. If looking at historical sources, switch the panel view to show them
+            if (messageSources && messageSources !== currentSources) {
+                setCurrentSources(messageSources);
+                // On mobile, ensure panel is visible
+                if (window.innerWidth < 1024) setShowMobileSources(true);
+            }
+
+            // 2. Scroll and highlight
+            // Timeout allows React to render the new sources list first if we switched context
+            setTimeout(() => {
+                const el = document.getElementById(`source-${source.id}`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('ring-2', 'ring-purple-500', 'bg-purple-50');
+                    setTimeout(() => el.classList.remove('ring-2', 'ring-purple-500', 'bg-purple-50'), 2500);
+                }
+            }, 100);
+        }
+    };
+
+    const renderMessageContent = (msg: {role: 'user' | 'assistant', content: string, sources?: any[]}) => {
+        if (msg.role === 'user') return <div className="whitespace-pre-wrap">{msg.content}</div>;
+
+        // Split by citations pattern [N]
+        const parts = msg.content.split(/(\[\d+\])/g);
+        const activeSources = msg.sources || [];
+
+        return (
+            <div className="whitespace-pre-wrap">
+                {parts.map((part, i) => {
+                    const match = part.match(/^\[(\d+)\]$/);
+                    if (match) {
+                        const idx = parseInt(match[1]) - 1;
+                        if (activeSources[idx]) {
+                            return (
+                                <button
+                                    key={i}
+                                    onClick={() => handleCitationClick(idx, msg.sources)}
+                                    className="text-purple-600 font-bold hover:underline bg-purple-50 px-1.5 rounded mx-0.5 text-xs align-baseline border border-purple-200 transition-colors hover:bg-purple-100"
+                                    title={activeSources[idx].title}
+                                >
+                                    {part}
+                                </button>
+                            );
+                        }
+                    }
+                    return <span key={i}>{part}</span>;
+                })}
+            </div>
+        );
+    };
+
     return (
         <div className="flex flex-col h-full space-y-6">
             
@@ -149,9 +262,10 @@ Your core responsibilities are:
             {/* MAIN CONTENT */}
             <div className="flex flex-col lg:flex-row gap-6 h-full overflow-hidden">
                 
-                {/* Sidebar Navigation for AI Settings */}
+                {/* Sidebar Navigation */}
                 <div className="w-full lg:w-64 shrink-0 space-y-2">
                     {[
+                        { id: 'search', label: 'RAG Research', icon: Search },
                         { id: 'overview', label: 'Overview & Stats', icon: Activity },
                         { id: 'instructions', label: 'Instructions & Identity', icon: Terminal },
                         { id: 'knowledge', label: 'Knowledge Access', icon: Database },
@@ -186,11 +300,144 @@ Your core responsibilities are:
                 </div>
 
                 {/* Content Panel */}
-                <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-y-auto">
+                <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-full relative">
                     
+                    {/* TAB: SEARCH (CHAT + SOURCES) */}
+                    {activeTab === 'search' && (
+                        <div className="flex h-full relative">
+                            {/* Chat Column */}
+                            <div className={`flex-1 flex flex-col h-full transition-all ${showMobileSources ? 'hidden lg:flex' : 'flex'}`}>
+                                <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
+                                    {chatHistory.map((msg, i) => (
+                                        <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                            <div className={`flex max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : 'flex-row'} items-start gap-3`}>
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 border shadow-sm ${msg.role === 'user' ? 'bg-slate-800 text-white border-slate-700' : 'bg-purple-100 text-purple-600 border-purple-200'}`}>
+                                                    {msg.role === 'user' ? <UserCircle size={16} /> : <Bot size={16} />}
+                                                </div>
+                                                <div className={`p-4 rounded-2xl text-sm leading-relaxed shadow-sm ${
+                                                    msg.role === 'user' 
+                                                        ? 'bg-slate-800 text-white rounded-tr-none' 
+                                                        : 'bg-white border border-slate-200 text-slate-700 rounded-tl-none'
+                                                }`}>
+                                                    {renderMessageContent(msg)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                    {isQuerying && (
+                                        <div className="flex justify-start">
+                                            <div className="flex items-center gap-3 bg-white border border-slate-200 p-4 rounded-2xl rounded-tl-none shadow-sm ml-11">
+                                                <div className="flex space-x-1">
+                                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce"></div>
+                                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-75"></div>
+                                                    <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-150"></div>
+                                                </div>
+                                                <span className="text-xs text-slate-400 font-medium">Searching knowledge base...</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <div ref={chatEndRef} />
+                                </div>
+
+                                <div className="p-4 bg-white border-t border-slate-200 relative z-10">
+                                    <form onSubmit={handleChatSubmit} className="relative">
+                                        <input 
+                                            type="text" 
+                                            value={chatQuery}
+                                            onChange={e => setChatQuery(e.target.value)}
+                                            placeholder="Search contracts, staff records, or ask a question..."
+                                            className="w-full pl-5 pr-14 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white shadow-inner transition-all font-medium text-slate-700 placeholder:text-slate-400"
+                                            disabled={isQuerying}
+                                        />
+                                        <button 
+                                            type="submit"
+                                            disabled={!chatQuery.trim() || isQuerying}
+                                            className="absolute right-2 top-2 p-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+                                        >
+                                            <Send size={18} />
+                                        </button>
+                                    </form>
+                                    <div className="flex justify-between items-center mt-2 px-1">
+                                        <p className="text-[10px] text-slate-400">
+                                            Context: {currentSources.length} sources active.
+                                        </p>
+                                        <button 
+                                            onClick={() => setShowMobileSources(!showMobileSources)}
+                                            className="lg:hidden text-xs font-bold text-purple-600 hover:underline"
+                                        >
+                                            {showMobileSources ? 'Back to Chat' : 'View Sources'}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Sources Column */}
+                            <div className={`
+                                w-full lg:w-1/3 bg-slate-50 border-l border-slate-200 flex flex-col h-full absolute lg:relative z-20 lg:z-0
+                                ${showMobileSources ? 'flex' : 'hidden lg:flex'}
+                            `}>
+                                <div className="p-4 border-b border-slate-200 bg-white/50 backdrop-blur-sm sticky top-0 flex justify-between items-center">
+                                    <h3 className="font-bold text-slate-800 flex items-center">
+                                        <Database size={16} className="mr-2 text-purple-500" /> Source Context
+                                    </h3>
+                                    {showMobileSources && (
+                                        <button onClick={() => setShowMobileSources(false)} className="lg:hidden p-1 bg-slate-200 rounded-full">
+                                            <Trash2 size={14} /> 
+                                        </button>
+                                    )}
+                                </div>
+                                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                                    {currentSources.length > 0 ? currentSources.map((source, idx) => (
+                                        <div 
+                                            key={idx} 
+                                            id={`source-${source.id}`}
+                                            className="bg-white p-3 rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 group scroll-mt-20"
+                                        >
+                                            <div className="flex justify-between items-start mb-2">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="bg-slate-100 text-slate-500 font-bold text-xs w-5 h-5 flex items-center justify-center rounded">
+                                                        {idx + 1}
+                                                    </div>
+                                                    <h4 className="font-bold text-xs text-slate-800 line-clamp-2 leading-tight">{source.title}</h4>
+                                                </div>
+                                                <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase border ${
+                                                    source.sensitivity === 'MEDICAL' ? 'bg-red-50 text-red-600 border-red-100' :
+                                                    source.sensitivity === 'FINANCE' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                                    'bg-slate-100 text-slate-500 border-slate-200'
+                                                }`}>
+                                                    {source.sensitivity}
+                                                </span>
+                                            </div>
+                                            <p className="text-[10px] text-slate-500 mb-2 line-clamp-3 bg-slate-50 p-2 rounded">
+                                                "{source.snippet}"
+                                            </p>
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-[9px] text-slate-400 font-mono">Score: {(source.score * 100).toFixed(0)}%</span>
+                                                <a 
+                                                    href={source.url || '#'} 
+                                                    target="_blank" 
+                                                    rel="noopener noreferrer"
+                                                    className="text-[10px] font-bold text-purple-600 hover:text-purple-800 flex items-center bg-purple-50 px-2 py-1 rounded hover:bg-purple-100 transition-colors"
+                                                >
+                                                    Open Source <ExternalLink size={10} className="ml-1" />
+                                                </a>
+                                            </div>
+                                        </div>
+                                    )) : (
+                                        <div className="flex flex-col items-center justify-center h-64 text-slate-400 text-center p-6">
+                                            <Search size={32} className="mb-3 opacity-30" />
+                                            <p className="text-sm font-medium">No sources active</p>
+                                            <p className="text-xs mt-1">Ask a question to retrieve relevant documents.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* TAB: OVERVIEW */}
                     {activeTab === 'overview' && (
-                        <div className="p-8 animate-in fade-in">
+                        <div className="p-8 animate-in fade-in h-full overflow-y-auto">
                             <h2 className="text-lg font-bold text-slate-800 mb-6">AI Health & Status</h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                                 <div className="p-6 bg-purple-50 rounded-xl border border-purple-100">
@@ -234,7 +481,7 @@ Your core responsibilities are:
 
                     {/* TAB: INSTRUCTIONS */}
                     {activeTab === 'instructions' && (
-                        <div className="p-8 h-full flex flex-col animate-in fade-in">
+                        <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
                             <div className="flex justify-between items-center mb-6">
                                 <div>
                                     <h2 className="text-lg font-bold text-slate-800">Instructions & Identity</h2>
@@ -331,9 +578,9 @@ Your core responsibilities are:
                             </div>
 
                             <h3 className="text-sm font-bold text-slate-700 mb-2">System Prompt / Persona Definition</h3>
-                            <div className="flex-1 relative">
+                            <div className="flex-1 relative min-h-[300px]">
                                 <textarea 
-                                    className="w-full h-[300px] p-4 bg-slate-900 text-slate-200 font-mono text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none shadow-inner"
+                                    className="w-full h-full p-4 bg-slate-900 text-slate-200 font-mono text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none shadow-inner"
                                     value={systemPrompt}
                                     onChange={(e) => setSystemPrompt(e.target.value)}
                                     spellCheck={false}
@@ -347,7 +594,7 @@ Your core responsibilities are:
 
                     {/* TAB: KNOWLEDGE ACCESS */}
                     {activeTab === 'knowledge' && (
-                        <div className="p-8 animate-in fade-in">
+                        <div className="p-8 animate-in fade-in overflow-y-auto h-full">
                             <h2 className="text-lg font-bold text-slate-800 mb-6">Data Access Control</h2>
                             <p className="text-sm text-slate-500 mb-8">
                                 Determine which parts of the database the AI is allowed to read to answer queries. 
@@ -401,7 +648,7 @@ Your core responsibilities are:
 
                     {/* TAB: TRAINING */}
                     {activeTab === 'training' && (
-                        <div className="p-8 h-full flex flex-col animate-in fade-in">
+                        <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
                             <h2 className="text-lg font-bold text-slate-800 mb-2">Fine-Tuning & Examples</h2>
                             <p className="text-sm text-slate-500 mb-6">
                                 Provide specific "Few-Shot" examples to teach the AI how to handle certain situations.
@@ -480,7 +727,7 @@ Your core responsibilities are:
 
                     {/* TAB: logs */}
                     {activeTab === 'logs' && (
-                        <div className="p-8 animate-in fade-in">
+                        <div className="p-8 animate-in fade-in overflow-y-auto h-full">
                             <div className="flex justify-between items-center mb-6">
                                 <h2 className="text-lg font-bold text-slate-800">Interaction Logs</h2>
                                 <button className="text-sm text-slate-500 hover:text-purple-600 flex items-center">

@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
     Download, Filter, Search, Plus, CreditCard, DollarSign, Clock, 
     Save, FileText, X, TrendingUp, TrendingDown, PieChart, 
@@ -12,8 +12,9 @@ import {
     AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, 
     ResponsiveContainer, BarChart, Bar, Legend, Cell, PieChart as RePieChart, Pie
 } from 'recharts';
-import { mockClients, mockShifts, mockExpenses, mockStaff } from '../services/mockData';
-import { Expense, Region, InvoiceLineItem, Invoice, Client } from '../types';
+import { mockClients, mockExpenses, mockStaff } from '../services/mockData';
+import { shiftService } from '../services/shiftService';
+import { Expense, Region, InvoiceLineItem, Invoice, Client, Shift } from '../types';
 import Modal from '../components/Modal';
 import StatCard from '../components/StatCard';
 import { geminiService } from '../services/geminiService';
@@ -23,6 +24,16 @@ const Billing: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'expenses' | 'payroll'>('overview');
     const [filterStatus, setFilterStatus] = useState<'All' | 'Paid' | 'Overdue' | 'Sent' | 'Draft'>('All');
     const [searchTerm, setSearchTerm] = useState('');
+    
+    // Live Roster Data for Billing Logic
+    const [rosterShifts, setRosterShifts] = useState<Shift[]>([]);
+
+    useEffect(() => {
+        const unsubscribe = shiftService.subscribe((shifts) => {
+            setRosterShifts(shifts);
+        });
+        return () => unsubscribe();
+    }, []);
     
     // Expense Filters
     const [expenseSearch, setExpenseSearch] = useState('');

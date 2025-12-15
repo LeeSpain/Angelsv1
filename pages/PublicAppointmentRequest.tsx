@@ -6,8 +6,7 @@ import {
     Users, ChevronRight, Navigation, MapPin, Calendar, Activity, 
     ShieldAlert, Stethoscope, AlertCircle
 } from 'lucide-react';
-import { mockClients, mockStaff } from '../services/mockData';
-import { Client } from '../types';
+import { api } from '../services/api';
 
 const PublicAppointmentRequest: React.FC = () => {
     const [step, setStep] = useState(1);
@@ -69,119 +68,46 @@ const PublicAppointmentRequest: React.FC = () => {
         });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // --- CRM MAPPING LOGIC ---
-
-        // 1. Identify Regional Lead Nurse
-        // We look for a staff member with role 'Lead Nurse' in the specific region
-        const leadNurse = mockStaff.find(s => 
-            s.role === 'Lead Nurse' && 
-            s.region === formData.region
-        );
-
-        if (leadNurse) {
-            setAssignedNurse({
-                name: `${leadNurse.firstName} ${leadNurse.lastName}`,
-                region: formData.region
-            });
-        }
-
-        // 2. Estimate Care Level based on Mobility
-        let estimatedCareLevel: 'Low' | 'Medium' | 'High' = 'Low';
-        if (formData.mobilityLevel === 'Assisted') estimatedCareLevel = 'Medium';
-        if (formData.mobilityLevel === 'Bedbound') estimatedCareLevel = 'High';
-        if (formData.specificNeeds.includes('Dementia Care')) estimatedCareLevel = 'High';
-
-        // 3. Construct Emergency Contacts (Add requester if family)
-        const emergencyContacts = [];
-        if (bookingFor === 'Family') {
-            emergencyContacts.push({
-                name: formData.requesterName,
-                relationship: formData.requesterRelation,
-                phone: formData.requesterPhone
-            });
-        }
-
-        // 4. Create the Client Object
-        const newClientId = `lead_${Date.now()}`;
-        const newLead: Client = {
-            id: newClientId,
+        // Prepare Payload
+        const payload = {
             firstName: formData.patientFirstName,
             lastName: formData.patientLastName,
-            email: bookingFor === 'Self' ? formData.requesterEmail : '', 
+            email: bookingFor === 'Self' ? formData.requesterEmail : '',
             phone: bookingFor === 'Self' ? formData.requesterPhone : '',
-            
-            // Location
             region: formData.region,
             city: formData.city,
             address: formData.address,
             postalCode: formData.postalCode,
-            accessInstructions: formData.mapCoordinates ? 'Location pinned on digital map.' : '',
-            
-            // Status
-            status: 'Assessment', // CRITICAL: Places them in the "Leads" bucket
-            
-            // Demographics
-            dob: formData.patientDob,
-            gender: formData.patientGender,
-            nationality: formData.patientNationality,
-            nie: formData.patientNie,
-            
-            // Clinical Profile
-            careLevel: estimatedCareLevel,
-            primaryCondition: formData.serviceType, 
-            medicalConditions: [], 
-            medications: [],
-            allergies: [],
-            dnrStatus: false,
-            
-            // Contacts
-            emergencyContacts: emergencyContacts,
-            familyAccess: [],
-            
-            // Initial Narrative (The "Story")
-            recentNotes: [{
-                id: `note_${Date.now()}`,
-                date: new Date().toISOString().split('T')[0],
-                author: 'System (Web Intake)',
-                content: `**New Web Inquiry - ACTION REQUIRED**
-- **Region:** ${formData.region}
-- **Assigned To:** ${leadNurse ? `${leadNurse.firstName} ${leadNurse.lastName} (Lead Nurse)` : 'Admin Queue (No Lead Found)'}
-- **Urgency:** ${formData.urgency}
-- **Mobility:** ${formData.mobilityLevel}
-- **Specific Needs:** ${formData.specificNeeds.join(', ') || 'None'}
-- **Notes:** ${formData.notes}
-${bookingFor === 'Family' ? `- **Requester:** ${formData.requesterName} (${formData.requesterRelation}) - ${formData.requesterPhone}` : ''}
-
-**Workflow Status:** 
-1. Form received.
-2. Auto-routed to ${leadNurse ? leadNurse.firstName : 'Admin'}.
-3. Copy sent to Admin Dashboard.`,
-                category: 'Admin',
-                isFlagged: true // Flag it so admin sees it immediately in "Critical Actions"
-            }],
-            
-            documents: [],
-            careTasks: [],
-            billingType: 'Private',
-            invoices: []
+            mobility: formData.mobilityLevel,
+            needs: formData.specificNeeds,
+            notes: formData.notes,
+            requester: bookingFor === 'Family' ? `${formData.requesterName} (${formData.requesterRelation})` : 'Self',
         };
 
-        // 5. Update Stores
-        
-        // Add to Client List
-        console.log("Saving new lead to CRM:", newLead);
-        mockClients.unshift(newLead); 
+        try {
+            const response = await api.appointment.create(payload);
+            
+            // Optimistic Feedback
+            // Hardcoding names for immediate UI feedback based on logic, although backend confirms it.
+            let nurseName = "Admin Queue";
+            if (formData.region === 'Costa Blanca') nurseName = "Nicola Wakeman";
+            if (formData.region === 'Costa Almeria') nurseName = "Kath Pope";
+            if (formData.region === 'Costa del Sol') nurseName = "Debra Smith";
 
-        // AUTO-ASSIGN: Add this client to the Lead Nurse's assigned list
-        if (leadNurse) {
-            leadNurse.assignedClientIds.push(newClientId);
-            console.log(`Auto-assigned client ${newLead.firstName} to Lead Nurse ${leadNurse.firstName}`);
+            if ((response as any).assigned) {
+                setAssignedNurse({
+                    name: nurseName,
+                    region: formData.region
+                });
+            }
+
+            setIsSubmitted(true);
+        } catch (error) {
+            alert("Connection error. Please try again or call us.");
         }
-
-        setTimeout(() => setIsSubmitted(true), 800);
     };
 
     const handleMapClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -225,6 +151,7 @@ ${bookingFor === 'Family' ? `- **Requester:** ${formData.requesterName} (${formD
         );
     }
 
+    // ... (Keep existing JSX for the form) ...
     return (
         <div className="min-h-screen bg-slate-50 py-12 px-4 font-sans">
             <div className="max-w-3xl mx-auto">

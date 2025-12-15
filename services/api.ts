@@ -1,6 +1,6 @@
 
 import { mockStaff, mockClients, mockShifts, mockExpenses, mockPayroll } from './mockData';
-import { User, Contract, Staff } from '../types';
+import { User, Contract, Staff, CentralDocument } from '../types';
 
 const API_URL = 'http://localhost:3001/api';
 
@@ -33,7 +33,7 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
     }
     
     const contentType = res.headers.get('content-type');
-    if (contentType && (contentType.includes('text/csv') || contentType.includes('application/pdf') || contentType.includes('text/html') || contentType.includes('application/zip'))) {
+    if (contentType && (contentType.includes('text/csv') || contentType.includes('application/pdf') || contentType.includes('text/html') || contentType.includes('application/zip') || contentType.includes('image/') || contentType.includes('application/octet-stream'))) {
         return await res.blob() as unknown as T; // Return blob for binary downloads
     }
 
@@ -83,6 +83,22 @@ export const api = {
     finalize: (contractId: string) => 
         request(`/contracts/${contractId}/accountant-finalise`, 'PUT'),
   },
+  documents: {
+      upload: (formData: FormData) => request<CentralDocument>('/documents/upload', 'POST', formData, true),
+      list: (categoryKey?: string) => request<CentralDocument[]>(`/documents?categoryKey=${categoryKey || 'all'}`, 'GET', undefined, false, []),
+      download: async (id: string, filename: string) => {
+          const blob = await request<Blob>(`/documents/${id}/download`, 'GET');
+          // Helper to trigger download in browser
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          window.URL.revokeObjectURL(url);
+      }
+  },
   payroll: {
       listMonths: () => request('/payroll/months', 'GET', undefined, false, mockPayroll),
       createMonth: (month: number, year: number) => request('/payroll/months', 'POST', { month, year }),
@@ -106,6 +122,9 @@ export const api = {
   },
   expenses: {
     list: () => request('/expenses', 'GET', undefined, false, mockExpenses),
+  },
+  appointment: {
+    create: (data: any) => request('/public/appointment-request', 'POST', data)
   },
   ai: {
     query: (data: { query: string; history?: any[]; filters?: any; language?: string }) => 

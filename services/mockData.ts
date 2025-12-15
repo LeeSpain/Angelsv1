@@ -1,5 +1,53 @@
 
-import { Contract, Client, Staff, Shift, Expense, CentralDocument, PayrollRun, Invoice } from '../types';
+import { Contract, Client, Staff, Shift, Expense, CentralDocument, PayrollRun, Invoice, StaffAvailability, Announcement } from '../types';
+
+const defaultAvailability: StaffAvailability[] = [
+    { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+    { day: 'Tuesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+    { day: 'Wednesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+    { day: 'Thursday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+    { day: 'Friday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+    { day: 'Saturday', isAvailable: false, startTime: '09:00', endTime: '17:00' },
+    { day: 'Sunday', isAvailable: false, startTime: '09:00', endTime: '17:00' },
+];
+
+export const mockAnnouncements: Announcement[] = [
+    {
+        id: 'ann_1',
+        title: 'New Uniform Policy',
+        content: 'Please ensure you are wearing the new ID badges visible at all times during visits.',
+        date: new Date().toISOString().split('T')[0],
+        author: 'HR Dept',
+        priority: 'High',
+        type: 'General',
+        region: 'All',
+        status: 'Open'
+    },
+    {
+        id: 'ann_2',
+        title: 'Training Session: Manual Handling',
+        content: 'Mandatory refresher on Zoom next Tuesday at 14:00.',
+        date: new Date(Date.now() - 86400000).toISOString().split('T')[0],
+        author: 'Training Team',
+        priority: 'Medium',
+        type: 'General',
+        region: 'All',
+        status: 'Open'
+    },
+    {
+        id: 'ann_3',
+        title: 'Shift Cover Needed: Arthur T.',
+        content: 'Immediate cover needed. Mornings 09:00-11:00 Mon-Fri. Client requires 2-person assist.',
+        date: new Date().toISOString().split('T')[0],
+        author: 'Scheduler',
+        priority: 'High',
+        type: 'Opportunity',
+        region: 'Costa del Sol',
+        linkedClientId: 'c1',
+        locationLabel: 'Marbella (Golden Mile)',
+        status: 'Open'
+    }
+];
 
 export const mockContracts: Contract[] = [
     {
@@ -167,14 +215,15 @@ export const mockStaff: Staff[] = [
             { id: 'sd1', name: 'Passport.pdf', type: 'PDF', date: '2020-05-10', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
             { id: 'sd2', name: 'Contract Signed.pdf', type: 'PDF', date: '2020-05-15', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
         ],
-        availability: [],
+        availability: defaultAvailability,
         hourlyRate: 18.50,
         contracts: [mockContracts[0]],
         nif: '12345678A',
         socialSecurityNumber: '29/12345678',
         bankDetails: { bankName: 'BBVA', accountHolder: 'Elena Rodriguez', iban: 'ES91 0000 0000 0000', swift: 'BBVAESMM' },
         vaccinations: { covid: true, flu: true, hepB: true },
-        uniformSize: 'M'
+        uniformSize: 'M',
+        emergencyContact: { name: 'Juan Rodriguez', relationship: 'Husband', phone: '+34 666 777 888' }
     },
     {
         id: 's_debra',
@@ -198,7 +247,7 @@ export const mockStaff: Staff[] = [
             { id: 'sd_deb1', name: 'TIE_Card.pdf', type: 'PDF', date: '2020-01-10', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
             { id: 'sd_deb2', name: 'Contract_Perm.pdf', type: 'PDF', date: '2015-06-15', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
         ],
-        availability: [],
+        availability: defaultAvailability,
         hourlyRate: 25.00,
         contracts: [],
         nif: 'X5556667D',
@@ -229,7 +278,7 @@ export const mockStaff: Staff[] = [
             { id: 'sd_nic1', name: 'Passport_Copy.pdf', type: 'PDF', date: '2019-03-01', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
             { id: 'sd_nic2', name: 'Employment_Contract.pdf', type: 'PDF', date: '2019-03-10', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
         ],
-        availability: [],
+        availability: defaultAvailability,
         hourlyRate: 22.00,
         contracts: [],
         nif: 'Y1234567B',
@@ -260,7 +309,7 @@ export const mockStaff: Staff[] = [
             { id: 'sd_kat1', name: 'Residency_Card.pdf', type: 'PDF', date: '2018-10-15', category: 'ID / Passport', status: 'Active', visibility: 'Internal', department: 'HR' },
             { id: 'sd_kat2', name: 'Senior_Contract.pdf', type: 'PDF', date: '2018-11-01', category: 'Contract', status: 'Active', visibility: 'Internal', department: 'HR' }
         ],
-        availability: [],
+        availability: defaultAvailability,
         hourlyRate: 23.50,
         contracts: [],
         nif: 'Z9876543C',
@@ -285,7 +334,7 @@ export const mockStaff: Staff[] = [
         leaveRequests: [],
         assignedClientIds: ['c2'],
         documents: [],
-        availability: [],
+        availability: defaultAvailability,
         hourlyRate: 12.00,
         contracts: [mockContracts[1]],
         nif: 'Y8765432B',
@@ -309,8 +358,56 @@ export const mockExpenses: Expense[] = [
 ];
 
 export const mockCompanyDocs: CentralDocument[] = [
-    { id: 'cd1', name: 'Staff Handbook 2024.pdf', title: 'Staff Handbook', type: 'PDF', category: 'Policies', department: 'HR', visibility: 'Staff', status: 'Active', date: '2023-09-01', uploadDate: '2023-09-01', region: 'All', version: 2 },
-    { id: 'cd2', name: 'GDPR Policy.pdf', title: 'Data Protection Policy', type: 'PDF', category: 'Data Protection', department: 'Legal', visibility: 'Internal', status: 'Active', date: '2023-01-01', uploadDate: '2023-01-01', region: 'All', version: 1 }
+    { 
+        id: 'cd1', 
+        name: 'Staff Handbook 2024.pdf', 
+        title: 'Staff Handbook 2024', 
+        type: 'PDF', 
+        category: 'Policies', 
+        categoryKey: 'policies',
+        sensitivity: 'GENERAL',
+        department: 'HR', 
+        visibility: 'Staff', 
+        status: 'Active', 
+        date: '2023-09-01', 
+        uploadDate: '2023-09-01', 
+        region: 'All', 
+        version: 2,
+        size: 1024000
+    },
+    { 
+        id: 'cd2', 
+        name: 'GDPR Policy.pdf', 
+        title: 'Data Protection Policy', 
+        type: 'PDF', 
+        category: 'Data Protection',
+        categoryKey: 'rat', 
+        sensitivity: 'LEGAL',
+        department: 'Legal', 
+        visibility: 'Internal', 
+        status: 'Active', 
+        date: '2023-01-01', 
+        uploadDate: '2023-01-01', 
+        region: 'All', 
+        version: 1,
+        size: 512000
+    },
+    {
+        id: 'cd3',
+        name: 'Model 303 Q3.pdf',
+        title: 'VAT Q3 2023',
+        type: 'PDF',
+        category: 'Tax Filings',
+        categoryKey: 'taxes',
+        sensitivity: 'FINANCE',
+        department: 'Finance',
+        visibility: 'Internal',
+        status: 'Filed',
+        date: '2023-10-15',
+        uploadDate: '2023-10-15',
+        region: 'All',
+        size: 256000
+    }
 ];
 
 export const mockPayroll: PayrollRun[] = [

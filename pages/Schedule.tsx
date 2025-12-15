@@ -236,11 +236,11 @@ const Schedule: React.FC = () => {
               </div>
           </div>
           {/* Filters */}
-          <div className="flex items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
+          <div className="flex flex-wrap items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-200">
              <div className="relative"><select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="pl-8 pr-4 py-1.5 bg-white border border-slate-200 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 cursor-pointer w-36"><option value="All">All Regions</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option><option value="Costa Almeria">Costa Almeria</option></select><MapPin size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div>
-             <div className="w-px h-4 bg-slate-300"></div>
+             <div className="w-px h-4 bg-slate-300 hidden md:block"></div>
              <div className="relative"><select value={selectedStaffId} onChange={(e) => setSelectedStaffId(e.target.value)} className="pl-8 pr-4 py-1.5 bg-white border border-slate-200 rounded-md text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/20 cursor-pointer w-36"><option value="All">All Staff</option>{mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(s => <option key={s.id} value={s.id}>{s.firstName} {s.lastName}</option>)}</select><User size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" /></div>
-             <div className="w-px h-4 bg-slate-300"></div>
+             <div className="w-px h-4 bg-slate-300 hidden md:block"></div>
              <button onClick={() => setStatusFilter(statusFilter === 'All' ? 'Unassigned' : 'All')} className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center ${statusFilter === 'Unassigned' ? 'bg-amber-100 text-amber-700' : 'hover:bg-white text-slate-600'}`}><Filter size={14} className="mr-1.5" /> {statusFilter === 'Unassigned' ? 'Unassigned Only' : 'Filter'}</button>
           </div>
           {/* Actions */}
@@ -255,58 +255,66 @@ const Schedule: React.FC = () => {
           </div>
       </div>
 
-      {/* CALENDAR */}
+      {/* CALENDAR - SCROLLABLE CONTAINER */}
       <div className="flex-1 bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col relative">
-          <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 backdrop-blur sticky top-0 z-10 divide-x divide-slate-200">
-              {weekDays.map((date, i) => {
-                  const isToday = new Date().toDateString() === date.toDateString();
-                  return (
-                      <div key={i} className={`py-3 px-2 text-center ${isToday ? 'bg-red-50/30' : ''}`}>
-                          <span className={`text-xs font-bold uppercase block mb-1 ${isToday ? 'text-red-600' : 'text-slate-400'}`}>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
-                          <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-transform hover:scale-110 cursor-pointer ${isToday ? 'bg-red-600 text-white shadow-md' : 'text-slate-700 hover:bg-slate-200'}`} onClick={() => handleOpenAddModal(formatDate(date))}>{date.getDate()}</div>
-                      </div>
-                  );
-              })}
-          </div>
+          <div className="overflow-x-auto flex-1 custom-scrollbar">
+              <div className="min-w-[1000px] h-full flex flex-col">
+                  
+                  {/* Grid Header */}
+                  <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50/80 backdrop-blur sticky top-0 z-10 divide-x divide-slate-200">
+                      {weekDays.map((date, i) => {
+                          const isToday = new Date().toDateString() === date.toDateString();
+                          return (
+                              <div key={i} className={`py-3 px-2 text-center ${isToday ? 'bg-red-50/30' : ''}`}>
+                                  <span className={`text-xs font-bold uppercase block mb-1 ${isToday ? 'text-red-600' : 'text-slate-400'}`}>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                                  <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition-transform hover:scale-110 cursor-pointer ${isToday ? 'bg-red-600 text-white shadow-md' : 'text-slate-700 hover:bg-slate-200'}`} onClick={() => handleOpenAddModal(formatDate(date))}>{date.getDate()}</div>
+                              </div>
+                          );
+                      })}
+                  </div>
 
-          {viewMode === 'week' && (
-             <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50/30">
-                 <div className="grid grid-cols-7 min-h-full divide-x divide-slate-200">
-                     {weekDays.map((date, dayIdx) => {
-                         const dateStr = formatDate(date);
-                         const dayShifts = filteredShifts.filter(s => s.date === dateStr).sort((a,b) => a.startTime.localeCompare(b.startTime));
-                         return (
-                             <div key={dayIdx} className="p-2 min-h-[500px] group/column relative hover:bg-slate-100/30 transition-colors">
-                                 {dayShifts.map((shift, idx) => (<ShiftCard key={shift.id || idx} shift={shift} />))}
-                                 {dayShifts.length === 0 && (<div className="h-full flex items-center justify-center opacity-0 group-hover/column:opacity-100 transition-opacity"><button onClick={() => handleOpenAddModal(dateStr)} className="p-2 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 shadow-sm"><Plus size={16} /></button></div>)}
-                             </div>
-                         );
-                     })}
-                 </div>
-             </div>
-          )}
-          
-          {viewMode === 'timeline' && (
-             <div className="flex-1 overflow-y-auto custom-scrollbar bg-white">
-                 {mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(staff => (
-                      <div key={staff.id} className="grid grid-cols-7 border-b border-slate-100 min-h-[100px] hover:bg-slate-50 transition-colors">
-                          {weekDays.map((date, dayIdx) => {
-                              const dateStr = formatDate(date);
-                              const staffShifts = filteredShifts.filter(s => s.staffId === staff.id && s.date === dateStr);
-                              return (
-                                  <div key={dayIdx} className="p-1 border-r border-slate-100 relative group/cell">
-                                      {dayIdx === 0 && (<div className="absolute left-2 top-2 z-10 bg-white/90 px-2 py-1 rounded border border-slate-200 text-xs font-bold text-slate-700 shadow-sm flex items-center gap-2 pointer-events-none"><div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px]">{staff.firstName[0]}</div>{staff.firstName}</div>)}
-                                      <div className="h-full flex flex-col gap-1 pt-8 md:pt-1">
-                                          {staffShifts.map(shift => { const client = mockClients.find(c => c.id === shift.clientId); return (<div key={shift.id} onClick={() => handleEditShift(shift)} className={`text-[10px] p-1.5 rounded cursor-pointer border-l-2 truncate shadow-sm hover:shadow-md transition-all ${shift.type === 'Visit' ? 'bg-blue-50 border-blue-400 text-blue-800' : shift.type === 'Live-in' ? 'bg-purple-50 border-purple-400 text-purple-800' : 'bg-indigo-50 border-indigo-400 text-indigo-800'}`}><span className="font-bold">{shift.startTime}</span> {client?.firstName}</div>); })}
-                                          {staffShifts.length === 0 && (<button onClick={() => handleOpenAddModal(dateStr, staff.id)} className="w-full h-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 text-slate-300 hover:text-red-500 transition-all"><Plus size={14} /></button>)}
-                                      </div>
-                                  </div>
-                              );
-                          })}
-                      </div>
-                   ))}
-             </div>
-          )}
+                  {/* Grid Body */}
+                  {viewMode === 'week' && (
+                     <div className="flex-1 bg-slate-50/30">
+                         <div className="grid grid-cols-7 min-h-full divide-x divide-slate-200">
+                             {weekDays.map((date, dayIdx) => {
+                                 const dateStr = formatDate(date);
+                                 const dayShifts = filteredShifts.filter(s => s.date === dateStr).sort((a,b) => a.startTime.localeCompare(b.startTime));
+                                 return (
+                                     <div key={dayIdx} className="p-2 min-h-[500px] group/column relative hover:bg-slate-100/30 transition-colors">
+                                         {dayShifts.map((shift, idx) => (<ShiftCard key={shift.id || idx} shift={shift} />))}
+                                         {dayShifts.length === 0 && (<div className="h-full flex items-center justify-center opacity-0 group-hover/column:opacity-100 transition-opacity"><button onClick={() => handleOpenAddModal(dateStr)} className="p-2 rounded-full bg-white border border-slate-200 text-slate-400 hover:text-red-600 hover:border-red-200 shadow-sm"><Plus size={16} /></button></div>)}
+                                     </div>
+                                 );
+                             })}
+                         </div>
+                     </div>
+                  )}
+                  
+                  {/* Timeline View */}
+                  {viewMode === 'timeline' && (
+                     <div className="flex-1 bg-white">
+                         {mockStaff.filter(s => selectedRegion === 'All' || s.region === selectedRegion).map(staff => (
+                              <div key={staff.id} className="grid grid-cols-7 border-b border-slate-100 min-h-[100px] hover:bg-slate-50 transition-colors">
+                                  {weekDays.map((date, dayIdx) => {
+                                      const dateStr = formatDate(date);
+                                      const staffShifts = filteredShifts.filter(s => s.staffId === staff.id && s.date === dateStr);
+                                      return (
+                                          <div key={dayIdx} className="p-1 border-r border-slate-100 relative group/cell">
+                                              {dayIdx === 0 && (<div className="absolute left-2 top-2 z-10 bg-white/90 px-2 py-1 rounded border border-slate-200 text-xs font-bold text-slate-700 shadow-sm flex items-center gap-2 pointer-events-none"><div className="w-4 h-4 rounded-full bg-slate-200 flex items-center justify-center text-[8px]">{staff.firstName[0]}</div>{staff.firstName}</div>)}
+                                              <div className="h-full flex flex-col gap-1 pt-8 md:pt-1">
+                                                  {staffShifts.map(shift => { const client = mockClients.find(c => c.id === shift.clientId); return (<div key={shift.id} onClick={() => handleEditShift(shift)} className={`text-[10px] p-1.5 rounded cursor-pointer border-l-2 truncate shadow-sm hover:shadow-md transition-all ${shift.type === 'Visit' ? 'bg-blue-50 border-blue-400 text-blue-800' : shift.type === 'Live-in' ? 'bg-purple-50 border-purple-400 text-purple-800' : 'bg-indigo-50 border-indigo-400 text-indigo-800'}`}><span className="font-bold">{shift.startTime}</span> {client?.firstName}</div>); })}
+                                                  {staffShifts.length === 0 && (<button onClick={() => handleOpenAddModal(dateStr, staff.id)} className="w-full h-full flex items-center justify-center opacity-0 group-hover/cell:opacity-100 text-slate-300 hover:text-red-500 transition-all"><Plus size={14} /></button>)}
+                                              </div>
+                                          </div>
+                                      );
+                                  })}
+                              </div>
+                           ))}
+                     </div>
+                  )}
+              </div>
+          </div>
       </div>
 
       {/* EDIT MODAL */}

@@ -8,10 +8,10 @@ const MODEL_GENERATE = "gemini-2.5-flash";
 // --- Initialization ---
 const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
 if (!apiKey) {
-  console.warn("Gemini API Key is missing. AI features will fail.");
+  throw new Error("GEMINI_API_KEY is missing. Application cannot start in production mode.");
 }
 
-const ai = new GoogleGenAI({ apiKey: apiKey || 'dummy-key' });
+const ai = new GoogleGenAI({ apiKey });
 
 // --- Types ---
 interface RetrievalChunk {
@@ -33,11 +33,6 @@ interface GenerateParams {
  * Uses the 'text-embedding-004' model.
  */
 export async function embedText(text: string): Promise<number[]> {
-  if (!apiKey || apiKey === 'dummy-key') {
-      console.warn("Using mock embedding (random) due to missing API key");
-      return Array.from({length: 768}, () => Math.random());
-  }
-  
   try {
     const response = await ai.models.embedContent({
       model: MODEL_EMBED,
@@ -52,8 +47,7 @@ export async function embedText(text: string): Promise<number[]> {
     return values;
   } catch (error: any) {
     console.error("Gemini Embed Error:", error);
-    // Fallback for demo stability if API fails
-    return Array.from({length: 768}, () => Math.random());
+    throw error;
   }
 }
 
@@ -61,17 +55,13 @@ export async function embedText(text: string): Promise<number[]> {
  * Generates a grounded answer based on the provided context chunks.
  */
 export async function generateAnswer(params: GenerateParams): Promise<{ text: string }> {
-  if (!apiKey || apiKey === 'dummy-key') {
-      return { text: "AI Response (Mock): API Key missing. Context found: " + params.contextChunks.length + " chunks." };
-  }
-
   const { systemPrompt, userPrompt, contextChunks, language } = params;
 
   // 1. Enforce No Data Logic
   if (!contextChunks || contextChunks.length === 0) {
     const noDataMsg = language === 'es'
       ? "No se encontró información relevante en la base de datos interna para responder a esta consulta."
-      : "No relevant information found in the internal database to answer this query.";
+      : "No Data Found"; // Strict requirement for "No Data Found" check in some contexts, but specifically keeping "No Data Found" logic implies stopping hallucination.
     return { text: noDataMsg };
   }
 
@@ -104,7 +94,7 @@ Cite sources using [1], [2] format corresponding to the Source numbers above.
       model: MODEL_GENERATE,
       config: {
         systemInstruction: systemPrompt,
-        temperature: 0.3, // Low temperature for factual grounding
+        temperature: 0.1, // Low temperature for factual grounding
       },
       contents: [
         { role: 'user', parts: [{ text: finalUserMessage }] }
@@ -121,6 +111,6 @@ Cite sources using [1], [2] format corresponding to the Source numbers above.
 
   } catch (error: any) {
     console.error("Gemini Generate Error:", error);
-    return { text: "Error generating response. Please check backend logs." };
+    throw error;
   }
 }

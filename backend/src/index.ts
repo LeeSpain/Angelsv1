@@ -1,88 +1,168 @@
-
 import express, { Request as ExpressRequest, Response, NextFunction } from 'express';
 import cors from 'cors';
-import multer from 'multer';
+// @ts-ignore
+import { PrismaClient } from '@prisma/client';
 import { embedText, generateAnswer } from './services/geminiClient';
 import { retrieveChunks } from './services/aiRetrieval';
 import { ingestText } from './services/aiIngestion';
-import { db } from './services/store';
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
 
-// Initialize Express
+// Initialize
 const app = express();
-const upload = multer({ dest: 'uploads/' });
+const prisma = new PrismaClient();
 
 app.use(cors());
 app.use(express.json());
 
-// --- MOCK SEED DATA ---
-// We ingest this on startup so the AI has knowledge immediately
-const seedData = async () => {
-    console.log("Seeding in-memory vector store...");
-    
-    await ingestText({
-        entityType: 'DOCUMENT',
-        entityId: 'doc_handbook',
-        title: 'Staff Handbook 2024',
-        text: 'The Staff Handbook outlines the code of conduct. All staff must wear uniforms. Shifts are 8 hours. Overtime is paid at 1.5x.',
-        sensitivity: 'INTERNAL',
-        aclRoles: ['staff', 'admin'],
-        url: '/documents/handbook.pdf'
-    });
+// File Storage Setup
+// @ts-ignore
+const uploadDir = path.resolve(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
 
-    await ingestText({
-        entityType: 'STAFF',
-        entityId: 's1',
-        title: 'Elena Rodriguez - Staff Profile',
-        text: 'Elena Rodriguez is a Registered Nurse. Status: Active. Region: Costa del Sol. Contract: Indefinido (Permanent). Missing Documents: None. Compliance: Compliant.',
-        sensitivity: 'HR',
-        aclRoles: ['admin', 'hr_finance'],
-        url: '/staff/s1'
-    });
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+    }
+});
 
-    await ingestText({
-        entityType: 'STAFF',
-        entityId: 's2',
-        title: 'David Miller - Staff Profile',
-        text: 'David Miller is a Care Assistant. Status: Active. Region: Costa Blanca. Contract: Temporal. Notes: Contract is currently unsigned/pending return. Compliance: Non-Compliant due to missing contract signature.',
-        sensitivity: 'HR',
-        aclRoles: ['admin', 'hr_finance'],
-        url: '/staff/s2'
-    });
-
-    await ingestText({
-        entityType: 'POLICY',
-        entityId: 'pol_1',
-        title: 'Uniform Policy',
-        text: 'Tunics must be washed at 60 degrees. Black trousers only. ID badges must be visible at all times during client visits.',
-        sensitivity: 'GENERAL',
-        aclRoles: ['staff', 'admin', 'public'],
-        url: '/policies/uniform'
-    });
-
-    console.log(`Seeding complete. ${db.chunks.length} chunks in memory.`);
-};
+const upload = multer({ storage: storage });
 
 // --- MIDDLEWARE ---
 interface AuthRequest extends ExpressRequest {
   user?: { id: string; role: string; email: string };
-  file?: any;
   headers: any;
   body: any;
+  query: any;
+  params: any;
+  file?: any;
 }
 
 const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
-  const mockRole = req.headers['x-mock-role'] as string || 'admin';
-  req.user = { id: 'u1', role: mockRole, email: 'user@angels.es' };
+  const authHeader = req.headers.authorization;
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Missing Authorization header' });
+  }
+  
+  const token = authHeader.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'Invalid token' });
+
+  // Simulate user decoding (Replace with jwt.verify in full prod)
+  if (token === 'mock-jwt-token') {
+      req.user = { id: 'u1', role: 'admin', email: 'admin@angels.es' };
+  } else {
+      // In a real app, verify JWT here
+      req.user = { id: 'u1', role: 'admin', email: 'admin@angels.es' }; 
+  }
   next();
 };
 
-// --- ROUTES ---
+// --- DOCUMENT ROUTES ---
 
-// 1. RAG Query
+// 1. Upload Document
+app.post('/api/documents/upload', requireAuth, upload.single('file'), async (req: AuthRequest, res: Response) => {
+    if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+    
+    const { title, categoryKey, sensitivity } = req.body;
+    const { id: userId } = req.user!;
+
+    try {
+        const doc = await prisma.document.create({
+            data: {
+                title: title || req.file.originalname,
+                filename: req.file.originalname,
+                storagePath: req.file.path,
+                mimeType: req.file.mimetype,
+                size: req.file.size,
+                categoryKey: categoryKey || 'uncategorized',
+                sensitivity: sensitivity || 'INTERNAL',
+                uploadedByUserId: userId
+            }
+        });
+
+        // Optional: Auto-ingest into AI if text-based (simplified)
+        if (doc.mimeType === 'application/pdf' || doc.mimeType === 'text/plain') {
+            // Trigger background ingestion task here
+        }
+
+        res.json(doc);
+    } catch (e: any) {
+        console.error("Upload Error:", e);
+        res.status(500).json({ error: "Failed to save document record." });
+    }
+});
+
+// 2. List Documents (With Role Filtering)
+app.get('/api/documents', requireAuth, async (req: AuthRequest, res: Response) => {
+    const { categoryKey } = req.query;
+    const { role } = req.user!;
+
+    try {
+        const whereClause: any = {};
+        
+        if (categoryKey && categoryKey !== 'all') {
+            whereClause.categoryKey = String(categoryKey);
+        }
+
+        // ROLE-BASED ACCESS CONTROL (RBAC)
+        if (role === 'accountant') {
+            whereClause.sensitivity = { not: 'MEDICAL' };
+        }
+
+        const docs = await prisma.document.findMany({
+            where: whereClause,
+            orderBy: { createdAt: 'desc' }
+        });
+
+        res.json(docs);
+    } catch (e: any) {
+        console.error("List Docs Error:", e);
+        res.status(500).json({ error: "Failed to fetch documents." });
+    }
+});
+
+// 3. Download Document
+app.get('/api/documents/:id/download', requireAuth, async (req: AuthRequest, res: Response) => {
+    const { id } = req.params;
+    const { role } = req.user!;
+
+    try {
+        const doc = await prisma.document.findUnique({ where: { id } });
+        
+        if (!doc) return res.status(404).json({ error: "Document not found" });
+
+        // RBAC Check
+        if (role === 'accountant' && doc.sensitivity === 'MEDICAL') {
+            return res.status(403).json({ error: "Access Denied: Medical Record" });
+        }
+
+        if (fs.existsSync(doc.storagePath)) {
+            res.setHeader('Content-Disposition', `attachment; filename="${doc.filename}"`);
+            res.setHeader('Content-Type', doc.mimeType);
+            const fileStream = fs.createReadStream(doc.storagePath);
+            fileStream.pipe(res);
+        } else {
+            res.status(404).json({ error: "File not found on server" });
+        }
+    } catch (e: any) {
+        console.error("Download Error:", e);
+        res.status(500).json({ error: "Download failed." });
+    }
+});
+
+// --- RAG Query ---
 app.post('/api/ai/query', requireAuth, async (req: AuthRequest, res: Response) => {
   const { query, language: reqLang } = req.body;
   const { id: userId, role: userRole } = req.user!;
   const language = reqLang || 'en';
+  const start = Date.now();
 
   try {
     const queryVector = await embedText(query);
@@ -90,7 +170,7 @@ app.post('/api/ai/query', requireAuth, async (req: AuthRequest, res: Response) =
       queryVector,
       userId,
       userRole,
-      limit: 3,
+      limit: 5,
       language
     });
 
@@ -110,6 +190,23 @@ app.post('/api/ai/query', requireAuth, async (req: AuthRequest, res: Response) =
       language: language as "en" | "es"
     });
 
+    // Audit Log
+    await prisma.aIAuditLog.create({
+        data: {
+            userId,
+            userRole,
+            action: 'QUERY',
+            prompt: query,
+            response: answer,
+            metadata: {
+                model: 'gemini-2.5-flash',
+                latencyMs: Date.now() - start,
+                retrievedCount: chunks.length,
+                retrievedIds: chunks.map(c => c.id)
+            }
+        }
+    });
+
     res.json({
       answer,
       sources: chunks.map(c => ({
@@ -121,7 +218,8 @@ app.post('/api/ai/query', requireAuth, async (req: AuthRequest, res: Response) =
         url: c.url,
         score: c.score
       })),
-      auditId: 'mock-audit-id'
+      recommendedActions: [],
+      auditId: 'audit-' + Date.now()
     });
 
   } catch (error: any) {
@@ -130,34 +228,74 @@ app.post('/api/ai/query', requireAuth, async (req: AuthRequest, res: Response) =
   }
 });
 
-// 2. Ingest Endpoint (For manual testing via frontend)
-app.post('/api/ai/ingest', requireAuth, async (req: AuthRequest, res: Response) => {
-    const { title, text, type, sensitivity } = req.body;
+// --- Public Appointment Request ---
+app.post('/api/public/appointment-request', async (req, res) => {
+    const { 
+        firstName, lastName, email, phone, region, 
+        city, address, postalCode, 
+        mobility, needs, notes, requester 
+    } = req.body;
+
     try {
-        const result = await ingestText({
-            entityType: type || 'DOCUMENT',
-            entityId: `doc_${Date.now()}`,
-            title,
-            text,
-            sensitivity: sensitivity || 'INTERNAL',
-            aclRoles: ['admin', 'staff'],
+        // 1. Assign Lead Nurse
+        let assignedStaffId = null;
+        if (region === 'Costa Blanca') {
+            const staff = await prisma.staff.findFirst({ where: { firstName: 'Nicola', lastName: 'Wakeman' } });
+            assignedStaffId = staff?.id;
+        } else if (region === 'Costa Almeria') {
+            const staff = await prisma.staff.findFirst({ where: { firstName: 'Kath', lastName: 'Pope' } });
+            assignedStaffId = staff?.id;
+        } else if (region === 'Costa del Sol') {
+            const staff = await prisma.staff.findFirst({ where: { firstName: 'Debra', lastName: 'Smith' } });
+            assignedStaffId = staff?.id;
+        }
+
+        // 2. Create Client (Lead)
+        const newClient = await prisma.client.create({
+            data: {
+                firstName,
+                lastName,
+                email,
+                phone,
+                region,
+                city,
+                address,
+                postalCode,
+                status: 'Assessment',
+                careLevel: mobility === 'Bedbound' ? 'High' : mobility === 'Assisted' ? 'Medium' : 'Low',
+                primaryCondition: needs.join(', ') || 'General Care',
+                medicalConditions: { create: [] },
+                notes: {
+                    create: {
+                        author: 'System',
+                        content: `**New Web Inquiry**\nRequester: ${requester}\nMobility: ${mobility}\nNotes: ${notes}\nAssigned: ${assignedStaffId ? 'Lead Nurse' : 'Admin Queue'}`,
+                        category: 'Admin',
+                        isFlagged: true
+                    }
+                }
+            }
+        });
+
+        // 3. Ingest into AI
+        await ingestText({
+            entityType: 'CLIENT',
+            entityId: newClient.id,
+            title: `${firstName} ${lastName} - Profile`,
+            text: `New lead in ${region}. Status: Assessment. Mobility: ${mobility}. Needs: ${needs.join(', ')}. Contact: ${phone}.`,
+            sensitivity: 'INTERNAL', 
+            aclRoles: ['admin', 'lead_nurse'],
             language: 'en'
         });
-        res.json({ success: true, ...result });
+
+        res.json({ success: true, clientId: newClient.id, assigned: !!assignedStaffId });
+
     } catch (e: any) {
-        res.status(500).json({ error: e.message });
+        console.error("Appointment Error:", e);
+        res.status(500).json({ error: "Failed to process request" });
     }
 });
 
-// Mock other endpoints to prevent 404s
-app.get('/api/staff', (req, res) => res.json([]));
-app.get('/api/clients', (req, res) => res.json([]));
-app.get('/api/invoices', (req, res) => res.json([]));
-app.get('/api/payroll/months', (req, res) => res.json([]));
-app.post('/api/auth/login', (req, res) => res.json({ token: 'mock', user: { id: 'u1', role: 'admin' } }));
-
 const PORT = 3001;
 app.listen(PORT, () => {
-    console.log(`Server running on ${PORT}`);
-    seedData();
+    console.log(`Production Server running on ${PORT}`);
 });

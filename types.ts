@@ -22,6 +22,22 @@ export interface User {
 
 export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
 
+// --- ANNOUNCEMENTS ---
+export interface Announcement {
+    id: string;
+    title: string;
+    content: string;
+    date: string;
+    author: string;
+    priority: 'Low' | 'Medium' | 'High';
+    type: 'General' | 'Opportunity'; // Opportunity = Shift cover / New Client
+    region: Region | 'All';
+    linkedClientId?: string; // If specific to a client
+    locationLabel?: string; // e.g. "Marbella (Golden Mile)"
+    status: 'Open' | 'Filled' | 'Archived';
+    acceptedByStaffId?: string; // Who took the shift
+}
+
 // --- CONTRACT LIFECYCLE TYPES ---
 export type ContractStatus = 
   | 'REQUESTED' 
@@ -79,6 +95,8 @@ export interface Document {
     title?: string; // Alias for name for compatibility
     type: string;
     category: string;
+    categoryKey?: string; // New: For folder structure mapping (e.g., 'payslips')
+    sensitivity?: 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'MEDICAL' | 'LEGAL'; // New: For RBAC
     date: string;
     uploadDate?: string; // Alias for date
     status: string;
@@ -92,6 +110,9 @@ export interface Document {
     linkedEntityId?: string;
     linkedEntityName?: string;
     region?: Region;
+    size?: number;
+    mimeType?: string;
+    createdAt?: string; // Backend date
 }
 
 export type CentralDocument = Document;
@@ -245,8 +266,10 @@ export interface StaffNote {
 }
 
 export interface StaffAvailability {
-    day: string;
-    shifts: string[];
+    day: string; // 'Monday', 'Tuesday', etc.
+    isAvailable: boolean;
+    startTime: string; // '09:00'
+    endTime: string;   // '17:00'
 }
 
 export interface Staff {
@@ -275,6 +298,7 @@ export interface Staff {
     uniformSize?: string;
     performanceReviews?: StaffPerformanceReview[];
     notes?: StaffNote[];
+    emergencyContact?: { name: string, relationship: string, phone: string };
 }
 
 // --- SCHEDULE ---

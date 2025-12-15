@@ -4,18 +4,12 @@ import {
     Calendar, MapPin, Clock, CheckCircle, User, ArrowLeft, 
     LogOut, Bell, ChevronRight, Navigation, Phone, Play, Square,
     Home, Users, FileText, AlertTriangle, ShieldCheck, Search,
-    MessageSquare, Briefcase, File, Menu, X
+    MessageSquare, Briefcase, File, Menu, X, Edit, RotateCcw, Megaphone
 } from 'lucide-react';
-import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
+import { mockStaff, mockClients, mockCompanyDocs, mockAnnouncements } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
-import { Shift, Client } from '../types';
+import { Shift, Client, StaffAvailability } from '../types';
 import Modal from '../components/Modal';
-
-// --- MOCK ANNOUNCEMENTS ---
-const ANNOUNCEMENTS = [
-    { id: 1, title: 'New Uniform Policy', date: '2 days ago', preview: 'Please ensure you are wearing the new ID badges...', priority: 'High' },
-    { id: 2, title: 'Training Session', date: '5 days ago', preview: 'Mandatory Manual Handling refresher on Zoom...', priority: 'Medium' }
-];
 
 const StaffPortal: React.FC = () => {
     // Simulate logged-in staff (Elena Rodriguez)
@@ -25,6 +19,11 @@ const StaffPortal: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'resources' | 'profile'>('home');
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [myShifts, setMyShifts] = useState<Shift[]>([]);
+    const [announcements, setAnnouncements] = useState(mockAnnouncements);
+    
+    // Availability State
+    const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
+    const [availability, setAvailability] = useState<StaffAvailability[]>(currentUser.availability || []);
 
     // --- SUBSCRIPTION ---
     useEffect(() => {
@@ -45,6 +44,14 @@ const StaffPortal: React.FC = () => {
     const activeShift = myShifts.find(s => s.status === 'In Progress');
     const nextShift = upcomingShifts.length > 0 ? upcomingShifts[0] : null;
     
+    // Announcements Logic
+    const relevantAnnouncements = useMemo(() => {
+        return announcements.filter(a => 
+            (a.region === 'All' || a.region === currentUser.region) &&
+            a.status === 'Open'
+        );
+    }, [announcements, currentUser.region]);
+
     // Assigned Clients (Unique clients from roster + direct assignment)
     const assignedClients = useMemo(() => {
         const fromRoster = new Set(myShifts.map(s => s.clientId));
@@ -74,8 +81,48 @@ const StaffPortal: React.FC = () => {
         }
     };
 
+    const handleAcceptOpportunity = (announcementId: string) => {
+        const ann = announcements.find(a => a.id === announcementId);
+        if (!ann) return;
+
+        if (window.confirm(`Confirm you want to take this: ${ann.title}?`)) {
+            // 1. Assign Client to Staff
+            if (ann.linkedClientId) {
+                // In real app, API call. Here, modify mock.
+                const alreadyAssigned = currentUser.assignedClientIds.includes(ann.linkedClientId);
+                if (!alreadyAssigned) {
+                    currentUser.assignedClientIds.push(ann.linkedClientId);
+                }
+            }
+
+            // 2. Mark Announcement as Filled
+            ann.status = 'Filled';
+            ann.acceptedByStaffId = currentUser.id;
+            
+            // Force re-render
+            setAnnouncements([...mockAnnouncements]);
+            
+            alert("✅ Confirmed! This client has been added to your list. The admin has been notified.");
+        }
+    };
+
     const handleCallOffice = () => {
         window.location.href = "tel:+34952000000";
+    };
+
+    const updateAvailability = (day: string, field: keyof StaffAvailability, value: any) => {
+        setAvailability(prev => prev.map(a => a.day === day ? { ...a, [field]: value } : a));
+    };
+
+    const saveAvailability = () => {
+        // In real app: API call to save
+        // For mock: Update local user object
+        const userIndex = mockStaff.findIndex(s => s.id === currentUser.id);
+        if (userIndex !== -1) {
+            mockStaff[userIndex].availability = availability;
+        }
+        setIsAvailabilityModalOpen(false);
+        alert("Weekly availability pattern updated.");
     };
 
     // --- SUB-COMPONENTS ---
@@ -188,22 +235,54 @@ const StaffPortal: React.FC = () => {
                                 )}
                             </div>
 
-                            {/* Announcements */}
+                            {/* Announcements (Live from Mock Data) */}
                             <div>
-                                <h2 className="font-bold text-slate-800 text-lg mb-3 px-1">Announcements</h2>
+                                <h2 className="font-bold text-slate-800 text-lg mb-3 px-1 flex items-center">
+                                    <Megaphone size={18} className="mr-2 text-red-500"/> Announcements
+                                </h2>
                                 <div className="space-y-3">
-                                    {ANNOUNCEMENTS.map(ann => (
-                                        <div key={ann.id} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex gap-3">
-                                            <div className={`w-1 h-full rounded-full ${ann.priority === 'High' ? 'bg-red-500' : 'bg-blue-500'}`}></div>
-                                            <div className="flex-1">
-                                                <div className="flex justify-between items-start">
-                                                    <h3 className="font-bold text-slate-800 text-sm">{ann.title}</h3>
-                                                    <span className="text-[10px] text-slate-400">{ann.date}</span>
+                                    {relevantAnnouncements.map(ann => (
+                                        <div 
+                                            key={ann.id} 
+                                            className={`p-4 rounded-xl border shadow-sm flex flex-col gap-2 ${
+                                                ann.type === 'Opportunity' 
+                                                ? 'bg-emerald-50 border-emerald-200 ring-1 ring-emerald-100' 
+                                                : 'bg-white border-slate-100'
+                                            }`}
+                                        >
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <h3 className={`font-bold text-sm ${ann.type === 'Opportunity' ? 'text-emerald-900' : 'text-slate-800'}`}>{ann.title}</h3>
+                                                    <span className="text-[10px] text-slate-400">{ann.date} • {ann.author}</span>
                                                 </div>
-                                                <p className="text-xs text-slate-500 mt-1 line-clamp-2">{ann.preview}</p>
+                                                {ann.type === 'Opportunity' && (
+                                                    <span className="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded uppercase">Opportunity</span>
+                                                )}
                                             </div>
+                                            <p className={`text-xs mt-1 ${ann.type === 'Opportunity' ? 'text-emerald-800' : 'text-slate-500'}`}>{ann.content}</p>
+                                            
+                                            {/* Location Tag */}
+                                            {ann.locationLabel && (
+                                                <div className="flex items-center text-xs font-bold text-slate-600 mt-2 bg-white/50 p-1.5 rounded border border-slate-200 w-fit">
+                                                    <MapPin size={12} className="mr-1 text-red-500" />
+                                                    {ann.locationLabel}
+                                                </div>
+                                            )}
+
+                                            {/* Accept Button for Opportunities */}
+                                            {ann.type === 'Opportunity' && (
+                                                <button 
+                                                    onClick={() => handleAcceptOpportunity(ann.id)}
+                                                    className="mt-2 w-full bg-emerald-600 text-white py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center justify-center shadow-sm transition-colors"
+                                                >
+                                                    <CheckCircle size={14} className="mr-2" /> I Can Cover This
+                                                </button>
+                                            )}
                                         </div>
                                     ))}
+                                    {relevantAnnouncements.length === 0 && (
+                                        <div className="text-center py-6 text-slate-400 text-xs">No new announcements.</div>
+                                    )}
                                 </div>
                             </div>
 
@@ -223,8 +302,29 @@ const StaffPortal: React.FC = () => {
 
                     {/* 2. SCHEDULE TAB */}
                     {activeTab === 'schedule' && (
-                        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
-                            <h2 className="font-bold text-slate-800 text-lg px-1">Your Roster</h2>
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
+                            
+                            {/* Availability Card */}
+                            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <div className="flex justify-between items-center mb-3">
+                                    <h3 className="font-bold text-slate-800 text-sm flex items-center"><RotateCcw size={16} className="mr-2 text-blue-600"/> Recurring Availability</h3>
+                                    <button onClick={() => setIsAvailabilityModalOpen(true)} className="text-blue-600 text-xs font-bold hover:underline">Edit</button>
+                                </div>
+                                <div className="space-y-2">
+                                    {currentUser.availability.map((a, i) => (
+                                        <div key={i} className="flex justify-between items-center text-xs">
+                                            <span className="text-slate-500 font-medium w-24">{a.day}</span>
+                                            {a.isAvailable ? (
+                                                <span className="font-mono font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded">{a.startTime} - {a.endTime}</span>
+                                            ) : (
+                                                <span className="text-slate-400 italic">Off</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <h2 className="font-bold text-slate-800 text-lg px-1">Upcoming Shifts</h2>
                             
                             {/* Date Selector Mock */}
                             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
@@ -374,7 +474,9 @@ const StaffPortal: React.FC = () => {
                     </div>
                 </div>
 
-                {/* --- CLIENT BRIEF MODAL --- */}
+                {/* --- MODALS --- */}
+
+                {/* CLIENT BRIEF MODAL */}
                 <Modal isOpen={!!selectedClient} onClose={() => setSelectedClient(null)} title="Care Brief" size="full">
                     {selectedClient && (
                         <div className="space-y-6 pb-20">
@@ -450,6 +552,42 @@ const StaffPortal: React.FC = () => {
                             </div>
                         </div>
                     )}
+                </Modal>
+
+                {/* AVAILABILITY MODAL */}
+                <Modal isOpen={isAvailabilityModalOpen} onClose={() => setIsAvailabilityModalOpen(false)} title="My Standard Availability">
+                    <div className="space-y-4">
+                        <p className="text-xs text-slate-500 mb-4">Set your standard working hours. Toggle days off if you are unavailable.</p>
+                        
+                        <div className="space-y-3">
+                            {availability.map((slot) => (
+                                <div key={slot.day} className="flex items-center justify-between p-3 border rounded-lg bg-slate-50">
+                                    <div className="flex items-center gap-3">
+                                        <label className="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" className="sr-only peer" checked={slot.isAvailable} onChange={(e) => updateAvailability(slot.day, 'isAvailable', e.target.checked)} />
+                                            <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                        <span className={`text-sm font-bold w-20 ${slot.isAvailable ? 'text-slate-800' : 'text-slate-400'}`}>{slot.day}</span>
+                                    </div>
+                                    
+                                    {slot.isAvailable ? (
+                                        <div className="flex gap-2">
+                                            <input type="time" className="text-xs border rounded p-1" value={slot.startTime} onChange={(e) => updateAvailability(slot.day, 'startTime', e.target.value)} />
+                                            <span className="text-slate-400">-</span>
+                                            <input type="time" className="text-xs border rounded p-1" value={slot.endTime} onChange={(e) => updateAvailability(slot.day, 'endTime', e.target.value)} />
+                                        </div>
+                                    ) : (
+                                        <span className="text-xs text-slate-400 font-medium px-4">Unavailable</span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100">
+                            <button onClick={() => setIsAvailabilityModalOpen(false)} className="px-4 py-2 text-sm text-slate-600 font-bold bg-slate-100 rounded-lg hover:bg-slate-200">Cancel</button>
+                            <button onClick={saveAvailability} className="px-6 py-2 text-sm text-white font-bold bg-blue-600 rounded-lg hover:bg-blue-700">Save Changes</button>
+                        </div>
+                    </div>
                 </Modal>
 
             </div>

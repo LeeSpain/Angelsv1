@@ -619,26 +619,50 @@ const Staff: React.FC = () => {
 
                     {/* 4. SCHEDULE - UPDATED */}
                     {activeTab === 'schedule' && (
-                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-2">
-                            <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">Upcoming Shifts</div>
-                            <div className="divide-y divide-slate-100">
-                                {staffShifts.filter(s => s.status !== 'Completed').map(shift => {
-                                    const client = mockClients.find(c => c.id === shift.clientId);
-                                    return (
-                                        <div key={shift.id} className="p-4 flex items-center hover:bg-slate-50">
-                                            <div className="w-14 text-center mr-4 bg-slate-100 rounded-lg p-1">
-                                                <div className="text-[10px] font-bold text-slate-500 uppercase">{new Date(shift.date).toLocaleDateString('en-GB', {weekday: 'short'})}</div>
-                                                <div className="text-lg font-bold text-slate-800">{new Date(shift.date).getDate()}</div>
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="text-sm font-bold text-slate-800">{shift.startTime} - {shift.endTime}</div>
-                                                <div className="text-xs text-slate-500">{client?.firstName} {client?.lastName} • {client?.city}</div>
-                                            </div>
-                                            <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded font-medium">{shift.type}</span>
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
+                            {/* Availability Summary Card */}
+                            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+                                <h3 className="font-bold text-slate-800 mb-3 flex items-center">
+                                    <Clock size={18} className="mr-2 text-slate-500"/> Recurring Availability
+                                </h3>
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2">
+                                    {(selectedStaff.availability || []).map((slot, i) => (
+                                        <div key={i} className={`p-2 rounded border text-center ${slot.isAvailable ? 'bg-emerald-50 border-emerald-100' : 'bg-slate-50 border-slate-100 opacity-60'}`}>
+                                            <div className="text-[10px] font-bold text-slate-500 uppercase mb-1">{slot.day.substring(0,3)}</div>
+                                            {slot.isAvailable ? (
+                                                <div className="text-xs font-bold text-emerald-700">{slot.startTime}<br/>{slot.endTime}</div>
+                                            ) : (
+                                                <div className="text-xs font-bold text-slate-400">OFF</div>
+                                            )}
                                         </div>
-                                    );
-                                })}
-                                {staffShifts.filter(s => s.status !== 'Completed').length === 0 && <div className="p-8 text-center text-slate-400">No upcoming shifts.</div>}
+                                    ))}
+                                    {(!selectedStaff.availability || selectedStaff.availability.length === 0) && (
+                                        <div className="col-span-full text-center text-slate-400 text-sm italic py-2">No availability pattern set.</div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                                <div className="p-4 border-b border-slate-100 bg-slate-50 font-bold text-slate-700">Upcoming Shifts</div>
+                                <div className="divide-y divide-slate-100">
+                                    {staffShifts.filter(s => s.status !== 'Completed').map(shift => {
+                                        const client = mockClients.find(c => c.id === shift.clientId);
+                                        return (
+                                            <div key={shift.id} className="p-4 flex items-center hover:bg-slate-50">
+                                                <div className="w-14 text-center mr-4 bg-slate-100 rounded-lg p-1">
+                                                    <div className="text-[10px] font-bold text-slate-500 uppercase">{new Date(shift.date).toLocaleDateString('en-GB', {weekday: 'short'})}</div>
+                                                    <div className="text-lg font-bold text-slate-800">{new Date(shift.date).getDate()}</div>
+                                                </div>
+                                                <div className="flex-1">
+                                                    <div className="text-sm font-bold text-slate-800">{shift.startTime} - {shift.endTime}</div>
+                                                    <div className="text-xs text-slate-500">{client?.firstName} {client?.lastName} • {client?.city}</div>
+                                                </div>
+                                                <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded font-medium">{shift.type}</span>
+                                            </div>
+                                        );
+                                    })}
+                                    {staffShifts.filter(s => s.status !== 'Completed').length === 0 && <div className="p-8 text-center text-slate-400">No upcoming shifts.</div>}
+                                </div>
                             </div>
                         </div>
                     )}

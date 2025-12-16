@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, Sparkles, UserCheck, Globe
+  Menu, X, Sparkles, UserCheck, Globe, MessageSquare
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -22,6 +22,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
   const navItems = [
     { path: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { path: '/messages', label: 'Messages', icon: MessageSquare },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/staff', label: t('nav.staff'), icon: UserCog },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },

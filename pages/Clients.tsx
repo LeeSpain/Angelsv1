@@ -1,12 +1,10 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
-    Search, Plus, Filter, MapPin, ChevronRight, User, Save, 
-    Mail, Phone, Clock, LayoutGrid, List, SortAsc, 
-    MoreHorizontal, Activity, HeartPulse, UserPlus, FileText, CheckCircle2,
-    CreditCard, Key, Shield
+    Search, Plus, MapPin, Phone, SortAsc, 
+    Activity, UserPlus, Save, Mail, User, Shield, Key
 } from 'lucide-react';
-import { mockClients, mockStaff } from '../services/mockData';
+import { mockClients } from '../services/mockData';
 import { Client, Region } from '../types';
 import ClientProfile from '../components/ClientProfile';
 import Modal from '../components/Modal';
@@ -100,7 +98,6 @@ const Clients: React.FC = () => {
     setNewClient(initialClientState);
     setAddClientTab('basics');
     
-    // Optional: Show alert about the intake link
     alert(`Client Created!\n\nSend this Intake Link for remaining details:\n${window.location.origin}/#/onboarding/${client.id}`);
   };
 
@@ -145,7 +142,6 @@ const Clients: React.FC = () => {
           if (sortBy === 'name') {
               return a.lastName.localeCompare(b.lastName);
           } else {
-              // Mock date sort (using ID for mock)
               return b.id.localeCompare(a.id);
           }
       });
@@ -361,41 +357,12 @@ const Clients: React.FC = () => {
                             color="red" 
                         />
                     </div>
-
-                    {/* Recent Leads Preview */}
-                    <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-                            <h3 className="font-bold text-slate-800 flex items-center">
-                                <UserPlus size={18} className="mr-2 text-purple-600" /> {t('clients.recent_inquiries')}
-                            </h3>
-                            <button onClick={() => setActiveTab('Leads')} className="text-xs text-purple-600 font-bold hover:underline">{t('clients.view_all_leads')}</button>
-                        </div>
-                        <div className="divide-y divide-slate-100">
-                            {clients.filter(c => c.status === 'Assessment').slice(0, 3).map(lead => (
-                                <div key={lead.id} className="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer" onClick={() => setSelectedClient(lead)}>
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 font-bold">
-                                            {lead.firstName[0]}{lead.lastName[0]}
-                                        </div>
-                                        <div>
-                                            <div className="text-sm font-bold text-slate-800">{lead.firstName} {lead.lastName}</div>
-                                            <div className="text-xs text-slate-500">{lead.city} • {lead.primaryCondition}</div>
-                                        </div>
-                                    </div>
-                                    <ChevronRight size={16} className="text-slate-300" />
-                                </div>
-                            ))}
-                            {clients.filter(c => c.status === 'Assessment').length === 0 && (
-                                <div className="p-8 text-center text-slate-400 text-sm">{t('clients.no_recent')}</div>
-                            )}
-                        </div>
-                    </div>
                 </div>
             </div>
         )}
       </div>
 
-      {/* Add Client Modal - FULL PROFILE CREATOR */}
+      {/* Add Client Modal */}
       <Modal 
         isOpen={isAddModalOpen} 
         onClose={() => setIsAddModalOpen(false)} 

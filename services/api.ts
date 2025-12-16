@@ -1,6 +1,6 @@
 
-import { mockStaff, mockClients, mockShifts, mockExpenses, mockPayroll } from './mockData';
-import { User, Contract, Staff, CentralDocument } from '../types';
+import { mockStaff, mockClients, mockShifts, mockExpenses, mockPayroll, mockConversations, mockMessages } from './mockData';
+import { User, Contract, Staff, CentralDocument, Conversation, Message } from '../types';
 
 const API_URL = 'http://localhost:3001/api';
 
@@ -27,7 +27,7 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
     const res = await fetch(`${API_URL}${endpoint}`, config);
 
     if (!res.ok) {
-        console.warn(`API Error ${res.status}: ${res.statusText}`);
+        // console.warn(`API Error ${res.status}: ${res.statusText}`);
         if (fallback !== undefined) return fallback; 
         throw new Error(`API Error: ${res.statusText}`);
     }
@@ -39,7 +39,7 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
 
     return await res.json();
   } catch (error) {
-    console.warn(`Backend unreachable for ${endpoint}. Using mock/fallback data if available.`);
+    // console.warn(`Backend unreachable for ${endpoint}. Using mock/fallback data if available.`);
     if (fallback !== undefined) return fallback;
     throw error;
   }
@@ -88,7 +88,6 @@ export const api = {
       list: (categoryKey?: string) => request<CentralDocument[]>(`/documents?categoryKey=${categoryKey || 'all'}`, 'GET', undefined, false, []),
       download: async (id: string, filename: string) => {
           const blob = await request<Blob>(`/documents/${id}/download`, 'GET');
-          // Helper to trigger download in browser
           const url = window.URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -98,6 +97,74 @@ export const api = {
           a.remove();
           window.URL.revokeObjectURL(url);
       }
+  },
+  messages: {
+      listConversations: (filter: string = 'all') => {
+          let filtered = [...mockConversations];
+          if (filter === 'client') filtered = filtered.filter(c => c.type === 'CLIENT');
+          if (filter === 'direct') filtered = filtered.filter(c => c.type === 'DM');
+          if (filter === 'teams') filtered = filtered.filter(c => c.type === 'GROUP');
+          return request<Conversation[]>(`/messages/conversations?filter=${filter}`, 'GET', undefined, false, filtered);
+      },
+          
+      getConversation: (id: string) => {
+          const convo = mockConversations.find(c => c.id === id);
+          if (!convo) return request<Conversation>(`/messages/conversations/${id}`, 'GET');
+          
+          return request<Conversation>(`/messages/conversations/${id}`, 'GET', undefined, false, {
+              ...convo,
+              // @ts-ignore - Injecting messages into conversation response for simplicity
+              messages: mockMessages[id] || []
+          });
+      },
+          
+      createConversation: (data: { type: string, title?: string, clientId?: string, participantIds?: string[] }) => {
+          const newConvo: Conversation = {
+              id: `conv_${Date.now()}`,
+              type: data.type as any,
+              title: data.title || 'New Conversation',
+              sensitivity: 'GENERAL',
+              clientId: data.clientId,
+              unreadCount: 0,
+              hasUrgentUnread: false,
+              participants: []
+          };
+          mockConversations.unshift(newConvo);
+          return request<Conversation>('/messages/conversations', 'POST', data, false, newConvo);
+      },
+          
+      sendMessage: (conversationId: string, body: string, isUrgent: boolean = false) => {
+          const newMsg: Message = {
+              id: `msg_${Date.now()}`,
+              conversationId,
+              senderUserId: 'u1',
+              senderName: 'Me',
+              type: 'USER',
+              body,
+              isUrgent,
+              createdAt: new Date().toISOString(),
+              attachments: []
+          };
+          if (!mockMessages[conversationId]) mockMessages[conversationId] = [];
+          mockMessages[conversationId].push(newMsg);
+          
+          // Update conversation last message
+          const convo = mockConversations.find(c => c.id === conversationId);
+          if (convo) {
+              convo.lastMessage = newMsg;
+          }
+          
+          return request<Message>(`/messages/conversations/${conversationId}/messages`, 'POST', { body, isUrgent }, false, newMsg);
+      },
+          
+      markRead: (conversationId: string) => {
+          const convo = mockConversations.find(c => c.id === conversationId);
+          if (convo) convo.unreadCount = 0;
+          return request(`/messages/conversations/${conversationId}/read`, 'POST', undefined, false, { success: true });
+      },
+          
+      attach: (messageId: string, documentId: string) =>
+          request(`/messages/messages/${messageId}/attachments`, 'POST', { documentId })
   },
   payroll: {
       listMonths: () => request('/payroll/months', 'GET', undefined, false, mockPayroll),

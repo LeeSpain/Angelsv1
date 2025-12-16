@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -8,6 +7,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { Region } from '../types';
 
 const PublicAppointmentRequest: React.FC = () => {
     const { t } = useLanguage();
@@ -30,7 +30,7 @@ const PublicAppointmentRequest: React.FC = () => {
         patientNie: '', 
         address: '',
         city: '',
-        region: 'Costa del Sol' as const,
+        region: 'Costa del Sol' as Region,
         postalCode: '',
         mapCoordinates: null as {x: number, y: number} | null,
         serviceType: 'Personal Care', 
@@ -211,7 +211,7 @@ const PublicAppointmentRequest: React.FC = () => {
                                         <input type="text" required placeholder="Address" className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none" value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} />
                                         <div className="grid grid-cols-2 gap-3">
                                             <input type="text" required placeholder="City" className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none" value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} />
-                                            <select className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none bg-white" value={formData.region} onChange={e => setFormData({...formData, region: e.target.value as any})}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option><option value="Costa Almeria">Costa Almeria</option></select>
+                                            <select className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm outline-none bg-white" value={formData.region} onChange={e => setFormData({...formData, region: e.target.value as Region})}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option><option value="Costa Almeria">Costa Almeria</option></select>
                                         </div>
                                     </div>
                                 </div>

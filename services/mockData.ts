@@ -1,5 +1,5 @@
 
-import { Contract, Client, Staff, Shift, Expense, CentralDocument, PayrollRun, Invoice, StaffAvailability, Announcement } from '../types';
+import { Contract, Client, Staff, Shift, Expense, CentralDocument, PayrollRun, Invoice, StaffAvailability, Announcement, Conversation, Message } from '../types';
 
 const defaultAvailability: StaffAvailability[] = [
     { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
@@ -419,3 +419,102 @@ export const getMockCentralDocuments = () => mockCompanyDocs;
 
 // Generate ALL_INVOICES for Dashboard aggregation
 export const ALL_INVOICES: Invoice[] = mockClients.flatMap(c => c.invoices.map(i => ({...i, clientName: c.firstName + ' ' + c.lastName, clientRegion: c.region})));
+
+// --- MESSAGING MOCKS ---
+export const mockConversations: Conversation[] = [
+    {
+        id: 'conv_1',
+        type: 'CLIENT',
+        title: 'Arthur Thompson (Care Team)',
+        sensitivity: 'MEDICAL',
+        clientId: 'c1',
+        region: 'Costa del Sol',
+        unreadCount: 2,
+        hasUrgentUnread: true,
+        participants: [
+            { userId: 'u1', user: { name: 'Admin', role: 'admin' } },
+            { userId: 's1', user: { name: 'Elena Rodriguez', role: 'nurse' } },
+            { userId: 's_debra', user: { name: 'Debra Smith', role: 'lead_nurse' } }
+        ],
+        lastMessage: {
+            body: 'Arthur had a fall this morning. Please review incident report.',
+            createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+            isUrgent: true,
+            senderUserId: 's1',
+            senderName: 'Elena R.',
+            type: 'USER'
+        }
+    },
+    {
+        id: 'conv_2',
+        type: 'DM',
+        title: 'Elena Rodriguez',
+        sensitivity: 'GENERAL',
+        unreadCount: 0,
+        hasUrgentUnread: false,
+        participants: [
+            { userId: 'u1', user: { name: 'Admin', role: 'admin' } },
+            { userId: 's1', user: { name: 'Elena Rodriguez', role: 'nurse' } }
+        ],
+        lastMessage: {
+            body: 'Can I swap my Tuesday shift?',
+            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
+            isUrgent: false,
+            senderUserId: 's1',
+            senderName: 'Elena R.',
+            type: 'USER'
+        }
+    },
+    {
+        id: 'conv_3',
+        type: 'GROUP',
+        title: 'Costa Blanca Team',
+        sensitivity: 'GENERAL',
+        region: 'Costa Blanca',
+        unreadCount: 5,
+        hasUrgentUnread: false,
+        participants: [
+            { userId: 'u1', user: { name: 'Admin', role: 'admin' } },
+            { userId: 's_nicola', user: { name: 'Nicola Wakeman', role: 'lead_nurse' } },
+            { userId: 's2', user: { name: 'David Miller', role: 'carer' } }
+        ],
+        lastMessage: {
+            body: 'Meeting scheduled for next Friday at the office.',
+            createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
+            isUrgent: false,
+            senderUserId: 's_nicola',
+            senderName: 'Nicola W.',
+            type: 'USER'
+        }
+    }
+];
+
+export const mockMessages: Record<string, Message[]> = {
+    'conv_1': [
+        {
+            id: 'm1', conversationId: 'conv_1', type: 'SYSTEM', body: 'Conversation created for Arthur Thompson', isUrgent: false, createdAt: '2023-10-20T09:00:00Z', attachments: []
+        },
+        {
+            id: 'm2', conversationId: 'conv_1', senderUserId: 's1', senderName: 'Elena R.', type: 'USER', body: 'Arthur had a fall this morning. Checking vitals now.', isUrgent: true, createdAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(), attachments: []
+        },
+        {
+            id: 'm3', conversationId: 'conv_1', senderUserId: 's_debra', senderName: 'Debra S.', type: 'USER', body: 'Thanks Elena. Any visible injuries?', isUrgent: false, createdAt: new Date(Date.now() - 1000 * 60 * 33).toISOString(), attachments: []
+        },
+        {
+            id: 'm4', conversationId: 'conv_1', senderUserId: 's1', senderName: 'Elena R.', type: 'USER', body: 'Small bruise on left arm. Mobility seems unaffected but he is shaken.', isUrgent: false, createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(), attachments: []
+        }
+    ],
+    'conv_2': [
+        {
+            id: 'm5', conversationId: 'conv_2', senderUserId: 's1', senderName: 'Elena R.', type: 'USER', body: 'Hi, can I swap my Tuesday shift?', isUrgent: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), attachments: []
+        },
+        {
+            id: 'm6', conversationId: 'conv_2', senderUserId: 'u1', senderName: 'Admin', type: 'USER', body: 'I will check the roster. Who is covering?', isUrgent: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 23).toISOString(), attachments: []
+        }
+    ],
+    'conv_3': [
+        {
+            id: 'm7', conversationId: 'conv_3', senderUserId: 's_nicola', senderName: 'Nicola W.', type: 'USER', body: 'Meeting scheduled for next Friday at the office.', isUrgent: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), attachments: []
+        }
+    ]
+};

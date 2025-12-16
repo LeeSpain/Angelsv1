@@ -1,3 +1,4 @@
+
 import { GoogleGenAI } from "@google/genai";
 import { Client, CentralDocument, Staff, Document, Expense } from "../types";
 
@@ -26,40 +27,44 @@ export class GeminiService {
       .map(c => `- ${c.name} (Status: ${c.status}, Severity: ${c.severity || 'N/A'})`)
       .join('\n');
 
-    const notesSummary = client.recentNotes.slice(0, 3).map(n => `[${n.date}] ${n.category}: ${n.content}`).join('\n');
+    const notesSummary = client.recentNotes.slice(0, 5).map(n => `[${n.date}] ${n.category}: ${n.content}`).join('\n');
     
     if (!this.ai) {
       return new Promise((resolve) => {
         setTimeout(() => {
           resolve(lang === 'es' 
-            ? `**Resumen Clínico AI para ${client.firstName} ${client.lastName}**\n\n**Enfoque Principal**: Gestión de ${client.primaryCondition}.\n**Recomendaciones**: Monitorizar constantes vitales.` 
-            : `**AI Clinical Summary for ${client.firstName} ${client.lastName}**\n\n**Primary Focus**: Managing ${client.primaryCondition}.`);
+            ? `**Resumen Ejecutivo**\nPaciente estable con gestión activa de ${client.primaryCondition}.\n\n**Riesgos Críticos**\n- Monitorizar presión arterial.\n- Riesgo de caídas moderado.\n\n**Acciones Recomendadas**\n- Revisar adherencia a la medicación.\n- Programar cita de seguimiento.` 
+            : `**Executive Summary**\nPatient is stable with active management of ${client.primaryCondition}.\n\n**Critical Risks**\n- Blood pressure monitoring required.\n- Moderate fall risk.\n\n**Recommended Actions**\n- Review medication adherence.\n- Schedule follow-up appointment.`);
         }, 1500);
       });
     }
 
     try {
       const prompt = `
-        You are a senior nursing supervisor in Spain. Create a concise, professional clinical summary.
+        Act as a senior clinical nurse specialist. Generate a structured clinical brief for this client.
         
         **Client Profile**:
         - Name: ${client.firstName} ${client.lastName}
+        - Age/DOB: ${client.dob}
         - Care Level: ${client.careLevel}
         - Primary Condition: ${client.primaryCondition}
         
-        **Medical History**:
+        **Medical Data**:
         ${conditionsList}
         
-        **Current Medications**:
+        **Active Medications**:
         ${medicationsList}
         
-        **Alerts**:
-        - Allergies: ${client.allergies.join(', ') || 'None'}
-        - DNR: ${client.dnrStatus ? 'Yes' : 'No'}
+        **Recent Clinical Notes**:
+        ${notesSummary}
         
         **Instructions**:
-        Provide a Markdown formatted summary.
-        IMPORTANT: Respond entirely in ${lang === 'es' ? 'SPANISH (Español de España)' : 'ENGLISH'}.
+        1. Summarize the patient's current clinical status.
+        2. Identify specific red flags or risks based on the combination of conditions and meds.
+        3. Suggest 2-3 immediate nursing actions.
+        4. Use Markdown headers (e.g. **Header**) and bullet points.
+        5. Keep it concise and professional.
+        6. IMPORTANT: Respond entirely in ${lang === 'es' ? 'SPANISH (Español de España)' : 'ENGLISH'}.
       `;
 
       const response = await this.ai.models.generateContent({

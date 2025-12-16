@@ -1,4 +1,3 @@
-
 // --- USER ROLES & AUTH ---
 export type UserRole = 
   | 'super_admin' 
@@ -21,6 +20,52 @@ export interface User {
 }
 
 export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
+
+// --- MESSAGING (NEW) ---
+export type ConversationType = 'DM' | 'GROUP' | 'CLIENT';
+export type Sensitivity = 'GENERAL' | 'HR' | 'FINANCE' | 'MEDICAL';
+export type MessageType = 'USER' | 'SYSTEM';
+
+export interface Conversation {
+    id: string;
+    type: ConversationType;
+    title: string;
+    sensitivity: Sensitivity;
+    clientId?: string;
+    region?: Region;
+    lastMessage?: {
+        body: string;
+        createdAt: string;
+        isUrgent: boolean;
+        senderUserId?: string;
+        senderName?: string;
+        type: MessageType;
+    };
+    unreadCount: number;
+    hasUrgentUnread: boolean;
+    participants?: {
+        userId: string;
+        user: { name: string; role: string; avatarUrl?: string };
+        lastReadAt?: string;
+    }[];
+}
+
+export interface Message {
+    id: string;
+    conversationId: string;
+    senderUserId?: string; // Null if system
+    senderName?: string; // Computed or joined
+    type: MessageType;
+    body: string;
+    isUrgent: boolean;
+    createdAt: string;
+    attachments: {
+        id: string;
+        documentId: string;
+        filename: string;
+        url?: string;
+    }[];
+}
 
 // --- ANNOUNCEMENTS ---
 export interface Announcement {
@@ -284,6 +329,8 @@ export interface Staff {
     phone: string;
     nif?: string;
     socialSecurityNumber?: string;
+    address?: string;
+    city?: string;
     contractType: string;
     startDate: string;
     qualifications: StaffQualification[];

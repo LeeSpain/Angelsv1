@@ -8,6 +8,7 @@ import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
 import Schedule from './pages/Schedule';
+import Messages from './pages/Messages';
 import Login from './pages/Login';
 import Billing from './pages/Billing';
 import Settings from './pages/Settings';
@@ -90,6 +91,18 @@ function AppContent() {
             user ? (
               <Layout user={user} onLogout={handleLogout}>
                 <AccountantDashboard />
+              </Layout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          } 
+        />
+        <Route 
+          path="/messages" 
+          element={
+            user ? (
+              <Layout user={user} onLogout={handleLogout}>
+                <Messages />
               </Layout>
             ) : (
               <Navigate to="/login" replace />
@@ -193,3 +206,4 @@ function App() {
 }
 
 export default App;
+    

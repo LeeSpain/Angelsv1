@@ -1,116 +1,42 @@
+// src/services/geminiClient.ts
+// TEMP STUB (internal messaging first).
+// No external AI deps. ESM-safe. Replace later with real Gemini.
 
-import { GoogleGenAI } from "@google/genai";
-
-// --- Constants ---
-const MODEL_EMBED = "text-embedding-004";
-const MODEL_GENERATE = "gemini-2.5-flash";
-
-// --- Initialization ---
-const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
-if (!apiKey) {
-  throw new Error("GEMINI_API_KEY is missing. Application cannot start in production mode.");
-}
-
-const ai = new GoogleGenAI({ apiKey });
-
-// --- Types ---
-interface RetrievalChunk {
+export type RetrievalChunk = {
   id: string;
   title: string;
   snippet: string;
   url?: string | null;
+};
+
+export async function embedText(_text: string): Promise<number[]> {
+  // Deterministic dummy embedding (768 dims)
+  return Array.from({ length: 768 }, () => 0);
 }
 
-interface GenerateParams {
+export async function generateAnswer(params: {
   systemPrompt: string;
   userPrompt: string;
   contextChunks: RetrievalChunk[];
   language: "en" | "es";
-}
+}): Promise<{ text: string }> {
+  const { contextChunks, language } = params;
 
-/**
- * Generates a 768-dimensional vector embedding for the provided text.
- * Uses the 'text-embedding-004' model.
- */
-export async function embedText(text: string): Promise<number[]> {
-  try {
-    const response = await ai.models.embedContent({
-      model: MODEL_EMBED,
-      content: { parts: [{ text }] },
-    });
-
-    const values = response.embedding?.values;
-    if (!values) {
-      throw new Error("Received empty embedding from Gemini API.");
-    }
-
-    return values;
-  } catch (error: any) {
-    console.error("Gemini Embed Error:", error);
-    throw error;
-  }
-}
-
-/**
- * Generates a grounded answer based on the provided context chunks.
- */
-export async function generateAnswer(params: GenerateParams): Promise<{ text: string }> {
-  const { systemPrompt, userPrompt, contextChunks, language } = params;
-
-  // 1. Enforce No Data Logic
+  // Strict "no data" behavior
   if (!contextChunks || contextChunks.length === 0) {
-    const noDataMsg = language === 'es'
-      ? "No se encontró información relevante en la base de datos interna para responder a esta consulta."
-      : "No Data Found"; // Strict requirement for "No Data Found" check in some contexts, but specifically keeping "No Data Found" logic implies stopping hallucination.
-    return { text: noDataMsg };
+    return {
+      text:
+        language === "es"
+          ? "No se encontró información relevante en la base de datos interna para responder a esta consulta."
+          : "No Data Found",
+    };
   }
 
-  try {
-    // 2. Construct Context Block
-    const contextText = contextChunks.map((chunk, index) => {
-      const source = chunk.url ? ` (Source: ${chunk.url})` : '';
-      return `SOURCE [${index + 1}] Title: ${chunk.title}${source}\nContent: ${chunk.snippet}`;
-    }).join("\n\n");
-
-    // 3. Construct Final Prompt
-    // We inject the context into the user message to keep the system prompt clean for instructions.
-    const finalUserMessage = `
-Context Information:
-"""
-${contextText}
-"""
-
-User Question: 
-${userPrompt}
-
-Answer the user question using ONLY the context information above. 
-If the answer is not in the context, state that you do not know. 
-Respond in ${language === 'es' ? 'Spanish' : 'English'}.
-Cite sources using [1], [2] format corresponding to the Source numbers above.
-`;
-
-    // 4. Call Gemini
-    const response = await ai.models.generateContent({
-      model: MODEL_GENERATE,
-      config: {
-        systemInstruction: systemPrompt,
-        temperature: 0.1, // Low temperature for factual grounding
-      },
-      contents: [
-        { role: 'user', parts: [{ text: finalUserMessage }] }
-      ]
-    });
-
-    const outputText = response.text;
-
-    if (!outputText) {
-      throw new Error("Empty response received from Gemini.");
-    }
-
-    return { text: outputText };
-
-  } catch (error: any) {
-    console.error("Gemini Generate Error:", error);
-    throw error;
-  }
+  // Stubbed response
+  return {
+    text:
+      language === "es"
+        ? "IA no configurada todavía."
+        : "AI not configured yet.",
+  };
 }

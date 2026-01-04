@@ -11,9 +11,10 @@ interface Props {
     filter: 'all' | 'client' | 'direct' | 'teams';
     onFilterChange: (f: 'all' | 'client' | 'direct' | 'teams') => void;
     loading: boolean;
+    onNewChat?: () => void;
 }
 
-const ConversationList: React.FC<Props> = ({ conversations, onSelect, selectedId, filter, onFilterChange, loading }) => {
+const ConversationList: React.FC<Props> = ({ conversations, onSelect, selectedId, filter, onFilterChange, loading, onNewChat }) => {
     return (
         <div className="flex flex-col h-full bg-white">
             <div className="p-4 border-b border-slate-100">
@@ -21,9 +22,15 @@ const ConversationList: React.FC<Props> = ({ conversations, onSelect, selectedId
                     <h2 className="font-bold text-slate-800 text-lg flex items-center">
                         Messages <span className="ml-2 bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full">{conversations.length}</span>
                     </h2>
-                    <button className="p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors">
-                        <Plus size={18} />
-                    </button>
+                    {onNewChat && (
+                        <button 
+                            onClick={onNewChat}
+                            className="p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition-colors"
+                            title="New Message"
+                        >
+                            <Plus size={18} />
+                        </button>
+                    )}
                 </div>
                 
                 <div className="relative mb-4 group">

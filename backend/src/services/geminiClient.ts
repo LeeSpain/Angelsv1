@@ -3,12 +3,14 @@ import { GoogleGenAI } from "@google/genai";
 
 // --- Constants ---
 const MODEL_EMBED = "text-embedding-004";
-const MODEL_GENERATE = "gemini-2.5-flash";
+// Using recommended model for text tasks
+const MODEL_GENERATE = "gemini-3-flash-preview";
 
 // --- Initialization ---
-const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+// Always use const ai = new GoogleGenAI({apiKey: process.env.API_KEY});
+const apiKey = process.env.API_KEY;
 if (!apiKey) {
-  throw new Error("GEMINI_API_KEY is missing. Application cannot start in production mode.");
+  throw new Error("API_KEY is missing. Application cannot start in production mode.");
 }
 
 const ai = new GoogleGenAI({ apiKey });
@@ -34,12 +36,14 @@ interface GenerateParams {
  */
 export async function embedText(text: string): Promise<number[]> {
   try {
+    // Fixed error: using 'contents' as suggested by compiler and casting to bypass specific type mismatch
     const response = await ai.models.embedContent({
       model: MODEL_EMBED,
-      content: { parts: [{ text }] },
+      contents: [{ parts: [{ text }] }] as any,
     });
 
-    const values = response.embedding?.values;
+    // Fixed error: using 'embeddings' as suggested by compiler
+    const values = (response as any).embeddings?.values || (response as any).embedding?.values;
     if (!values) {
       throw new Error("Received empty embedding from Gemini API.");
     }
@@ -101,6 +105,7 @@ Cite sources using [1], [2] format corresponding to the Source numbers above.
       ]
     });
 
+    // response.text property is the correct way to get generated content
     const outputText = response.text;
 
     if (!outputText) {

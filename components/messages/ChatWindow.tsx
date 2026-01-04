@@ -4,13 +4,14 @@ import { Conversation, Message } from '../../types';
 import { api } from '../../services/api';
 import MessageBubble from './MessageBubble';
 import Composer from './Composer';
-import { Loader2, Phone, Video, Info, UserCircle } from 'lucide-react';
+import { Loader2, Phone, Video, Info, UserCircle, ChevronLeft } from 'lucide-react';
 
 interface Props {
     conversation: Conversation;
+    onBack?: () => void;
 }
 
-const ChatWindow: React.FC<Props> = ({ conversation }) => {
+const ChatWindow: React.FC<Props> = ({ conversation, onBack }) => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [loading, setLoading] = useState(true);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -57,8 +58,13 @@ const ChatWindow: React.FC<Props> = ({ conversation }) => {
     return (
         <div className="flex flex-col h-full bg-white relative">
             {/* Header */}
-            <div className="px-6 py-3 border-b border-slate-200 bg-white flex justify-between items-center shadow-sm z-10 shrink-0">
+            <div className="px-4 py-3 border-b border-slate-200 bg-white flex justify-between items-center shadow-sm z-10 shrink-0">
                 <div className="flex items-center gap-3">
+                    {onBack && (
+                        <button onClick={onBack} className="p-1 -ml-2 text-slate-500 hover:bg-slate-100 rounded-full">
+                            <ChevronLeft size={24} />
+                        </button>
+                    )}
                     <div className="relative">
                         <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-bold border border-indigo-200">
                             {conversation.title.charAt(0)}
@@ -66,7 +72,7 @@ const ChatWindow: React.FC<Props> = ({ conversation }) => {
                         <div className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-white rounded-full"></div>
                     </div>
                     <div>
-                        <h2 className="font-bold text-slate-800 text-sm">{conversation.title}</h2>
+                        <h2 className="font-bold text-slate-800 text-sm max-w-[150px] truncate">{conversation.title}</h2>
                         <div className="flex items-center gap-2">
                             <span className="text-xs text-slate-500 capitalize">{conversation.type.toLowerCase()}</span>
                             {conversation.sensitivity === 'MEDICAL' && (
@@ -75,7 +81,7 @@ const ChatWindow: React.FC<Props> = ({ conversation }) => {
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                     <button className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors">
                         <Phone size={18} />
                     </button>
@@ -90,7 +96,7 @@ const ChatWindow: React.FC<Props> = ({ conversation }) => {
 
             {/* Messages */}
             <div 
-                className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50 scroll-smooth" 
+                className="flex-1 overflow-y-auto p-4 space-y-6 bg-slate-50/50 scroll-smooth" 
                 ref={scrollRef}
             >
                 {loading ? (
@@ -120,7 +126,7 @@ const ChatWindow: React.FC<Props> = ({ conversation }) => {
             </div>
 
             {/* Composer */}
-            <div className="p-4 bg-white border-t border-slate-200">
+            <div className="p-3 bg-white border-t border-slate-200">
                 <Composer onSend={handleSendMessage} conversationId={conversation.id} />
             </div>
         </div>

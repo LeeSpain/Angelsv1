@@ -8,7 +8,7 @@ import {
   AlertCircle, DollarSign, CreditCard, Users, History, 
   UserCheck, Flag, Save, FileText, Upload, Mail, AlertTriangle,
   Zap, Volume2, Map, Edit, Plus, FileSignature, Share2, Eye, EyeOff, Sparkles, Loader2, Trash2, Key,
-  Send, CalendarPlus, Archive, Power, ExternalLink, RefreshCw, MessageSquare
+  Send, CalendarPlus, Archive, Power, ExternalLink, RefreshCw, MessageSquare, ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Client, CareNote, Document, FamilyMemberAccess, CareTask, Shift, Conversation } from '../types';
@@ -138,30 +138,72 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   return (
     <div className="flex flex-col h-full bg-slate-50 border-l border-slate-200 overflow-hidden shadow-2xl animate-in slide-in-from-right duration-300">
         {/* HEADER */}
-        <div className="bg-white border-b border-slate-200 shrink-0 z-10">
-          <div className="p-6 pb-0">
-            <div className="flex justify-between items-start mb-6">
-              <div className="flex items-start space-x-5">
-                <div className="relative group"><div className="h-20 w-20 rounded-xl bg-red-100 flex items-center justify-center text-red-600 text-2xl font-bold border-4 border-white shadow-md">{client.firstName[0]}{client.lastName[0]}</div><div className={`absolute -bottom-2 -right-2 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border shadow-sm cursor-pointer transition-all hover:scale-105 ${client.status === 'Active' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-purple-100 text-purple-700 border-purple-200'}`}>{client.status}</div></div>
-                <div><h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">{client.firstName} {client.lastName}</h2><div className="flex flex-wrap items-center text-slate-500 text-xs gap-x-4 gap-y-1 mt-2"><span className="flex items-center"><MapPin size={12} className="mr-1 text-slate-400" /> {client.city}</span>{client.dob && <span className="flex items-center"><Calendar size={12} className="mr-1 text-slate-400" /> {calculateAge(client.dob)} yrs</span>}</div></div>
+        <div className="bg-white border-b border-slate-200 shrink-0 z-10 sticky top-0">
+          <div className="p-4 md:p-6 pb-0">
+            {/* Mobile Back Button & Actions */}
+            <div className="flex justify-between items-start mb-4 md:mb-6">
+              <div className="flex items-center gap-3 md:gap-5">
+                <button onClick={onClose} className="md:hidden p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-full">
+                    <ArrowLeft size={24} />
+                </button>
+                <div className="relative group shrink-0">
+                    <div className="h-14 w-14 md:h-20 md:w-20 rounded-xl bg-red-100 flex items-center justify-center text-red-600 text-xl md:text-2xl font-bold border-2 md:border-4 border-white shadow-md">
+                        {client.firstName[0]}{client.lastName[0]}
+                    </div>
+                    <div className={`absolute -bottom-2 -right-2 px-1.5 py-0.5 rounded text-[9px] md:text-[10px] font-bold uppercase tracking-wider border shadow-sm cursor-pointer transition-all hover:scale-105 ${client.status === 'Active' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-purple-100 text-purple-700 border-purple-200'}`}>
+                        {client.status}
+                    </div>
+                </div>
+                <div>
+                    <h2 className="text-xl md:text-2xl font-bold text-slate-900 flex flex-col md:flex-row md:items-center gap-1 md:gap-2 leading-tight">
+                        <span>{client.firstName} {client.lastName}</span>
+                    </h2>
+                    <div className="flex flex-wrap items-center text-slate-500 text-xs gap-x-3 gap-y-1 mt-1">
+                        <span className="flex items-center"><MapPin size={12} className="mr-1 text-slate-400" /> {client.city}</span>
+                        {client.dob && <span className="flex items-center"><Calendar size={12} className="mr-1 text-slate-400" /> {calculateAge(client.dob)} yrs</span>}
+                    </div>
+                </div>
               </div>
+              
               <div className="flex items-start gap-2">
-                 <button onClick={() => setIsEditModalOpen(true)} className="hidden md:flex items-center px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-colors shadow-sm"><Edit size={14} className="mr-2" /> {t('common.edit')}</button>
-                <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><X size={24} /></button>
+                 <button onClick={() => setIsEditModalOpen(true)} className="flex items-center px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition-colors shadow-sm">
+                    <Edit size={14} className="mr-0 md:mr-2" /> <span className="hidden md:inline">{t('common.edit')}</span>
+                 </button>
+                <button onClick={onClose} className="hidden md:block p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors"><X size={24} /></button>
               </div>
             </div>
-            {(client.allergies.length > 0 || client.dnrStatus) && (<div className="flex items-center gap-3 bg-rose-50 border border-rose-100 p-3 rounded-lg mb-4 text-sm"><AlertOctagon className="text-rose-600 shrink-0" size={18} /><div className="flex flex-wrap gap-x-6 gap-y-1">{client.dnrStatus && <span className="font-bold text-rose-700 flex items-center bg-rose-100 px-2 py-0.5 rounded">DO NOT RESUSCITATE</span>}{client.allergies.length > 0 && <span className="text-rose-800"><strong className="text-rose-900">Allergies:</strong> {client.allergies.join(', ')}</span>}</div></div>)}
+
+            {(client.allergies.length > 0 || client.dnrStatus) && (
+                <div className="flex items-center gap-3 bg-rose-50 border border-rose-100 p-3 rounded-lg mb-4 text-xs md:text-sm">
+                    <AlertOctagon className="text-rose-600 shrink-0" size={18} />
+                    <div className="flex flex-wrap gap-x-4 gap-y-1">
+                        {client.dnrStatus && <span className="font-bold text-rose-700 flex items-center bg-rose-100 px-2 py-0.5 rounded">DO NOT RESUSCITATE</span>}
+                        {client.allergies.length > 0 && <span className="text-rose-800"><strong className="text-rose-900">Allergies:</strong> {client.allergies.join(', ')}</span>}
+                    </div>
+                </div>
+            )}
             
-            <div className="flex space-x-1 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex space-x-1 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
               {tabs.map((tab) => (
-                <button key={tab.id} onClick={() => setActiveTab(tab.id as TabType)} className={`flex items-center px-4 py-3 text-sm font-medium transition-all whitespace-nowrap border-b-2 ${activeTab === tab.id ? 'border-red-600 text-red-700 bg-red-50/50 rounded-t-lg' : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-t-lg'}`}><tab.icon size={16} className={`mr-2 ${activeTab === tab.id ? 'text-red-600' : 'text-slate-400'}`} />{tab.label}</button>
+                <button 
+                    key={tab.id} 
+                    onClick={() => setActiveTab(tab.id as TabType)} 
+                    className={`flex items-center px-4 py-3 text-sm font-medium transition-all whitespace-nowrap border-b-2 ${
+                        activeTab === tab.id 
+                        ? 'border-red-600 text-red-700 bg-red-50/50 rounded-t-lg' 
+                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50 rounded-t-lg'
+                    }`}
+                >
+                    <tab.icon size={16} className={`mr-2 ${activeTab === tab.id ? 'text-red-600' : 'text-slate-400'}`} />
+                    {tab.label}
+                </button>
               ))}
             </div>
           </div>
         </div>
 
         {/* CONTENT AREA */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50/50">
+        <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 bg-slate-50/50 pb-20 md:pb-8">
             
             {activeTab === 'overview' && (
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">

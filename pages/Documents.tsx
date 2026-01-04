@@ -3,9 +3,10 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { 
     Search, Upload, FileText, Download, Eye, 
     Trash2, Folder, ChevronRight, ChevronDown, 
-    Shield, ShieldAlert, Briefcase, Users, 
-    CreditCard, HeartPulse, HardHat, Scale, 
-    BookOpen, Archive, Lock, FileCheck, Loader2
+    Shield, Briefcase, Users, CreditCard, HeartPulse, HardHat, Scale, 
+    BookOpen, Archive, Lock, Loader2, Grid, List, Clock, Star,
+    MoreHorizontal, Filter, AlertCircle, File as FileIcon, X,
+    Sparkles, RefreshCw, Calendar, HardDrive
 } from 'lucide-react';
 import { CentralDocument } from '../types';
 import { api } from '../services/api';
@@ -13,127 +14,57 @@ import { getMockCentralDocuments } from '../services/mockData';
 import Modal from '../components/Modal';
 import { usePermissions } from '../hooks/usePermissions';
 import { useLanguage } from '../contexts/LanguageContext';
+import { geminiService } from '../services/geminiService';
 
-// --- CONFIGURATION: SPANISH COMPLIANT LIBRARY STRUCTURE ---
+// --- CONFIGURATION ---
 
 type Sensitivity = 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'MEDICAL' | 'LEGAL';
-
-interface SubCategory {
-    id: string;
-    labelKey: string;
-    docTypes: string[];
-}
 
 interface DocCategory {
     id: string;
     labelKey: string;
     icon: any;
     sensitivity: Sensitivity;
-    restrictedTo?: string[]; // Roles who CAN see this. If undefined, all.
-    hiddenFrom?: string[]; // Roles who can NOT see this.
-    subcategories: SubCategory[];
+    subcategories: { id: string; labelKey: string }[];
 }
 
 const LIBRARY_STRUCTURE: DocCategory[] = [
     {
-        id: 'legal',
-        labelKey: 'docs.cat.legal',
-        icon: Scale,
-        sensitivity: 'LEGAL',
+        id: 'legal', labelKey: 'docs.cat.legal', icon: Scale, sensitivity: 'LEGAL',
         subcategories: [
-            { id: 'constitution', labelKey: 'docs.sub.constitution', docTypes: ['Escritura', 'NIF', 'Modifications'] },
-            { id: 'powers', labelKey: 'docs.sub.powers', docTypes: ['Poderes', 'Certificado Digital'] },
-            { id: 'licenses', labelKey: 'docs.sub.licenses', docTypes: ['Registro Sanitario', 'Licencia Apertura'] }
+            { id: 'constitution', labelKey: 'docs.sub.constitution' },
+            { id: 'powers', labelKey: 'docs.sub.powers' },
+            { id: 'licenses', labelKey: 'docs.sub.licenses' }
         ]
     },
     {
-        id: 'hr',
-        labelKey: 'docs.cat.hr',
-        icon: Users,
-        sensitivity: 'HR',
+        id: 'hr', labelKey: 'docs.cat.hr', icon: Users, sensitivity: 'HR',
         subcategories: [
-            { id: 'contracts', labelKey: 'docs.sub.contracts', docTypes: ['Indefinido', 'Temporal', 'Prórroga'] },
-            { id: 'employee_data', labelKey: 'docs.sub.employee_data', docTypes: ['DNI/NIE', 'Affiliation TA.2', 'IBAN'] },
-            { id: 'credentials', labelKey: 'docs.sub.credentials', docTypes: ['Nursing Degree', 'Colegiado', 'Cert. Delitos Sexuales'] },
-            { id: 'termination', labelKey: 'docs.sub.termination', docTypes: ['Resignation', 'Dismissal', 'Settlement'] }
+            { id: 'contracts', labelKey: 'docs.sub.contracts' },
+            { id: 'employee_data', labelKey: 'docs.sub.employee_data' },
+            { id: 'termination', labelKey: 'docs.sub.termination' }
         ]
     },
     {
-        id: 'payroll',
-        labelKey: 'docs.cat.payroll',
-        icon: CreditCard,
-        sensitivity: 'FINANCE',
+        id: 'payroll', labelKey: 'docs.cat.payroll', icon: CreditCard, sensitivity: 'FINANCE',
         subcategories: [
-            { id: 'payslips', labelKey: 'docs.sub.payslips', docTypes: ['Payslips', 'Variable Hours'] },
-            { id: 'social_security', labelKey: 'docs.sub.social_security', docTypes: ['RLC (TC1)', 'RNT (TC2)', 'ITA Report'] },
-            { id: 'tax_withholding', labelKey: 'docs.sub.tax_withholding', docTypes: ['Modelo 145', 'Retenciones Anuales'] }
+            { id: 'payslips', labelKey: 'docs.sub.payslips' },
+            { id: 'social_security', labelKey: 'docs.sub.social_security' },
+            { id: 'tax_withholding', labelKey: 'docs.sub.tax_withholding' }
         ]
     },
     {
-        id: 'accounting',
-        labelKey: 'docs.cat.accounting',
-        icon: Briefcase,
-        sensitivity: 'FINANCE',
+        id: 'clinical', labelKey: 'docs.cat.clinical', icon: HeartPulse, sensitivity: 'MEDICAL',
         subcategories: [
-            { id: 'expenses', labelKey: 'docs.sub.expenses', docTypes: ['Supplier Invoices', 'Rent', 'Utilities'] },
-            { id: 'revenue', labelKey: 'docs.sub.revenue', docTypes: ['Client Invoices', 'Credit Notes'] },
-            { id: 'taxes', labelKey: 'docs.sub.taxes', docTypes: ['Mod 303 (IVA)', 'Mod 111 (IRPF)', 'Mod 200 (IS)'] },
-            { id: 'banking', labelKey: 'docs.sub.banking', docTypes: ['Statements', 'Loans'] }
+            { id: 'care_plans', labelKey: 'docs.sub.care_plans' },
+            { id: 'daily_records', labelKey: 'docs.sub.daily_records' }
         ]
     },
     {
-        id: 'clients',
-        labelKey: 'docs.cat.clients',
-        icon: Users,
-        sensitivity: 'LEGAL',
+        id: 'internal', labelKey: 'docs.cat.internal', icon: BookOpen, sensitivity: 'GENERAL',
         subcategories: [
-            { id: 'service_contracts', labelKey: 'docs.sub.service_contracts', docTypes: ['Service Agreement', 'SEPA Mandate', 'Quote'] },
-            { id: 'identity', labelKey: 'docs.sub.identity', docTypes: ['DNI/Passport', 'Guardianship'] }
-        ]
-    },
-    {
-        id: 'clinical',
-        labelKey: 'docs.cat.clinical',
-        icon: HeartPulse,
-        sensitivity: 'MEDICAL',
-        hiddenFrom: ['accountant'], // STRICT BARRIER
-        subcategories: [
-            { id: 'assessments', labelKey: 'docs.sub.assessments', docTypes: ['Initial Assessment', 'Risk Assessment', 'Barthel'] },
-            { id: 'care_plans', labelKey: 'docs.sub.care_plans', docTypes: ['ICP', 'MAR Charts'] },
-            { id: 'daily_records', labelKey: 'docs.sub.daily_records', docTypes: ['Shift Notes', 'Incident Reports'] }
-        ]
-    },
-    {
-        id: 'prl',
-        labelKey: 'docs.cat.prl',
-        icon: HardHat,
-        sensitivity: 'INTERNAL',
-        subcategories: [
-            { id: 'risk_prevention', labelKey: 'docs.sub.risk_prevention', docTypes: ['Plan PRL', 'Job Risk Eval'] },
-            { id: 'surveillance', labelKey: 'docs.sub.surveillance', docTypes: ['Aptitude Certificate'] },
-            { id: 'training_prl', labelKey: 'docs.sub.training_prl', docTypes: ['Course Certificates'] }
-        ]
-    },
-    {
-        id: 'gdpr',
-        labelKey: 'docs.cat.gdpr',
-        icon: Shield,
-        sensitivity: 'LEGAL',
-        subcategories: [
-            { id: 'rat', labelKey: 'docs.sub.rat', docTypes: ['RAT Internal'] },
-            { id: 'consents', labelKey: 'docs.sub.consents', docTypes: ['Staff Consent', 'Client Consent'] },
-            { id: 'breaches', labelKey: 'docs.sub.breaches', docTypes: ['Security Incidents'] }
-        ]
-    },
-    {
-        id: 'internal',
-        labelKey: 'docs.cat.internal',
-        icon: BookOpen,
-        sensitivity: 'GENERAL',
-        subcategories: [
-            { id: 'policies', labelKey: 'docs.sub.policies', docTypes: ['Staff Handbook', 'Uniform Policy'] },
-            { id: 'assets', labelKey: 'docs.sub.assets', docTypes: ['Car Docs', 'Key Register'] },
-            { id: 'minutes', labelKey: 'docs.sub.minutes', docTypes: ['Management', 'Staff'] }
+            { id: 'policies', labelKey: 'docs.sub.policies' },
+            { id: 'assets', labelKey: 'docs.sub.assets' }
         ]
     }
 ];
@@ -141,346 +72,488 @@ const LIBRARY_STRUCTURE: DocCategory[] = [
 const Documents: React.FC = () => {
     const { t } = useLanguage();
     const { role: userRole } = usePermissions();
+    
+    // Data State
     const [documents, setDocuments] = useState<CentralDocument[]>([]);
     const [loading, setLoading] = useState(false);
     
-    // UI State
-    const [selectedCategory, setSelectedCategory] = useState<string>('internal');
-    const [selectedSubcategory, setSelectedSubcategory] = useState<string | 'all'>('all');
-    const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['internal', 'hr']));
+    // View State
+    const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+    const [activeFolderId, setActiveFolderId] = useState<string>('all'); // 'all', 'recent', 'starred', or categoryId
+    const [selectedDoc, setSelectedDoc] = useState<CentralDocument | null>(null);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-    const [search, setSearch] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set(['legal', 'hr']));
 
-    // New Doc State
+    // AI State
+    const [aiSummary, setAiSummary] = useState<string>('');
+    const [isAiAnalyzing, setIsAiAnalyzing] = useState(false);
+
+    // New Upload State
     const [uploadFile, setUploadFile] = useState<File | null>(null);
     const [newDocTitle, setNewDocTitle] = useState('');
     const [uploadCategoryKey, setUploadCategoryKey] = useState('');
 
-    // Load Documents
     useEffect(() => {
-        const fetchDocs = async () => {
-            setLoading(true);
-            try {
-                let queryKey = selectedSubcategory !== 'all' ? selectedSubcategory : 'all';
-                let docs = await api.documents.list(queryKey);
-                
-                // FALLBACK TO MOCK IF EMPTY (For UI Demo)
-                if (docs.length === 0) {
-                    const mocks = getMockCentralDocuments();
-                    // Filter mocks based on key if needed
-                    if (queryKey !== 'all') {
-                        docs = mocks.filter(d => d.categoryKey === queryKey);
-                    } else {
-                        docs = mocks;
-                    }
-                }
-                
-                setDocuments(docs);
-            } catch (err) {
-                console.error("Failed to load documents, using mock", err);
-                setDocuments(getMockCentralDocuments());
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchDocs();
-    }, [selectedSubcategory]); 
+        loadDocuments();
+    }, []);
 
-    // --- PERMISSIONS LOGIC ---
-    const availableCategories = useMemo(() => {
-        return LIBRARY_STRUCTURE.filter(cat => {
-            if (cat.hiddenFrom && cat.hiddenFrom.includes(userRole)) return false;
-            // Add allow logic if needed
-            return true;
-        });
-    }, [userRole]);
+    const loadDocuments = async () => {
+        setLoading(true);
+        try {
+            // In a real app, we might fetch only specific folders, but for now fetch all and filter client-side
+            let docs = await api.documents.list('all');
+            if (docs.length === 0) docs = getMockCentralDocuments();
+            setDocuments(docs);
+        } catch (e) {
+            console.error(e);
+            setDocuments(getMockCentralDocuments());
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    // --- FILTERING ---
+    // --- FILTER LOGIC ---
     const filteredDocs = useMemo(() => {
-        let docs = documents;
+        let filtered = documents;
 
-        // 1. Filter by Search
-        if (search) {
-            docs = docs.filter(d => d.title?.toLowerCase().includes(search.toLowerCase()));
+        // 1. Search
+        if (searchQuery) {
+            filtered = filtered.filter(d => d.name.toLowerCase().includes(searchQuery.toLowerCase()));
         }
-        
-        // 2. Client-side Parent Category Filter (if 'all' is selected in subcategory)
-        if (selectedSubcategory === 'all') {
-            const activeCat = availableCategories.find(c => c.id === selectedCategory);
-            if (activeCat) {
-                const subIds = activeCat.subcategories.map(s => s.id);
-                // Filter docs that belong to any of these subcategories
-                docs = docs.filter(d => 
-                    d.categoryKey && subIds.includes(d.categoryKey)
-                );
+
+        // 2. Folder Context
+        if (activeFolderId === 'recent') {
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 30); // Mocking "Recent" as last 30 days for demo data
+            filtered = filtered.filter(d => new Date(d.date) > sevenDaysAgo);
+        } else if (activeFolderId === 'starred') {
+            filtered = filtered.filter(d => d.status === 'Active'); // Mock logic for starred
+        } else if (activeFolderId !== 'all') {
+            // Check if it's a main category or subcategory
+            const isMainCategory = LIBRARY_STRUCTURE.some(c => c.id === activeFolderId);
+            
+            if (isMainCategory) {
+                const cat = LIBRARY_STRUCTURE.find(c => c.id === activeFolderId);
+                const subIds = cat?.subcategories.map(s => s.id) || [];
+                filtered = filtered.filter(d => d.categoryKey && subIds.includes(d.categoryKey));
+            } else {
+                filtered = filtered.filter(d => d.categoryKey === activeFolderId);
             }
-        } else {
-            docs = docs.filter(d => d.categoryKey === selectedSubcategory);
         }
 
-        return docs;
-    }, [documents, search, selectedCategory, selectedSubcategory, availableCategories]);
+        return filtered;
+    }, [documents, searchQuery, activeFolderId]);
 
     // --- HANDLERS ---
-    const toggleCategory = (id: string) => {
-        const newSet = new Set(expandedCategories);
-        if (newSet.has(id)) newSet.delete(id);
-        else newSet.add(id);
-        setExpandedCategories(newSet);
-        setSelectedCategory(id);
-        setSelectedSubcategory('all');
+    const toggleFolder = (id: string) => {
+        const next = new Set(expandedFolders);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        setExpandedFolders(next);
+    };
+
+    const handleSelectDoc = (doc: CentralDocument) => {
+        setSelectedDoc(doc);
+        setAiSummary(''); // Reset AI context
+    };
+
+    const handleRunAI = async () => {
+        if (!selectedDoc) return;
+        setIsAiAnalyzing(true);
+        try {
+            const summary = await geminiService.performLegalReview(selectedDoc, 'en');
+            setAiSummary(summary);
+        } catch (e) {
+            setAiSummary("Analysis failed.");
+        } finally {
+            setIsAiAnalyzing(false);
+        }
     };
 
     const handleUpload = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!uploadFile || !uploadCategoryKey) return;
-
-        const formData = new FormData();
-        formData.append('file', uploadFile);
-        formData.append('title', newDocTitle || uploadFile.name);
-        formData.append('categoryKey', uploadCategoryKey);
-        
-        // Find sensitivity based on selected categoryKey
-        let sensitivity = 'INTERNAL';
-        for (const cat of LIBRARY_STRUCTURE) {
-            if (cat.subcategories.find(s => s.id === uploadCategoryKey)) {
-                sensitivity = cat.sensitivity;
-                break;
-            }
-        }
-        formData.append('sensitivity', sensitivity);
-
-        try {
-            const newDoc = await api.documents.upload(formData);
-            setDocuments([newDoc, ...documents]);
-            setIsUploadModalOpen(false);
-            setUploadFile(null);
-            setNewDocTitle('');
-        } catch (error) {
-            // Mock Fallback for Demo
-            const mockDoc: CentralDocument = {
-                id: `new_${Date.now()}`,
-                name: uploadFile.name,
-                title: newDocTitle || uploadFile.name,
-                type: uploadFile.type,
-                date: new Date().toISOString().split('T')[0],
-                category: uploadCategoryKey,
-                categoryKey: uploadCategoryKey,
-                sensitivity: sensitivity as any,
-                visibility: 'Internal',
-                status: 'Active',
-                department: 'Admin',
-                size: uploadFile.size
-            };
-            setDocuments([mockDoc, ...documents]);
-            setIsUploadModalOpen(false);
-            setUploadFile(null);
-            setNewDocTitle('');
-            // alert("Upload failed (Backend unreachable). Mock document added.");
-        }
+        if(!uploadFile) return;
+        // Mock upload logic
+        const newDoc: CentralDocument = {
+            id: `doc_${Date.now()}`,
+            name: uploadFile.name,
+            title: newDocTitle || uploadFile.name,
+            type: uploadFile.type,
+            size: uploadFile.size,
+            date: new Date().toISOString().split('T')[0],
+            categoryKey: uploadCategoryKey,
+            category: uploadCategoryKey, // Simple mapping
+            sensitivity: 'INTERNAL',
+            status: 'Active',
+            visibility: 'Internal'
+        };
+        setDocuments([newDoc, ...documents]);
+        setIsUploadModalOpen(false);
+        setUploadFile(null);
     };
 
-    const handleDownload = async (doc: CentralDocument) => {
-        try {
-            await api.documents.download(doc.id, doc.name);
-        } catch (e) {
-            alert("Download unavailable in demo mode (Mock File).");
-        }
-    };
-
-    const getSensitivityColor = (level: Sensitivity) => {
-        switch(level) {
+    const getSensitivityColor = (s?: string) => {
+        switch(s) {
             case 'MEDICAL': return 'bg-red-100 text-red-700 border-red-200';
-            case 'LEGAL': return 'bg-slate-100 text-slate-800 border-slate-300 font-bold';
+            case 'LEGAL': return 'bg-slate-800 text-white border-slate-900';
             case 'FINANCE': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
             case 'HR': return 'bg-purple-100 text-purple-700 border-purple-200';
-            case 'INTERNAL': return 'bg-blue-50 text-blue-700 border-blue-200';
-            default: return 'bg-gray-100 text-gray-600 border-gray-200';
+            default: return 'bg-slate-100 text-slate-600 border-slate-200';
         }
+    };
+
+    const getFileIcon = (type: string) => {
+        if (type?.includes('pdf')) return <FileText className="text-red-500" />;
+        if (type?.includes('image')) return <FileIcon className="text-purple-500" />;
+        if (type?.includes('sheet') || type?.includes('csv')) return <FileText className="text-emerald-500" />;
+        return <FileIcon className="text-blue-500" />;
     };
 
     return (
-        <div className="flex h-full bg-slate-50 -m-6 md:-m-10 overflow-hidden">
+        <div className="flex h-full bg-slate-50 overflow-hidden rounded-2xl border border-slate-200 shadow-sm relative">
             
-            {/* SIDEBAR: LIBRARY STRUCTURE */}
-            <div className="w-80 bg-white border-r border-slate-200 flex flex-col h-full shrink-0 z-10">
-                <div className="p-5 border-b border-slate-100">
-                    <h2 className="font-bold text-lg text-slate-800 flex items-center">
-                        <Archive className="mr-2 text-red-600" size={20} /> {t('docs.title')}
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-1">{t('docs.library')}</p>
-                </div>
-                
-                <div className="flex-1 overflow-y-auto p-3 space-y-1">
-                    {availableCategories.map(cat => (
-                        <div key={cat.id} className="mb-2">
-                            <button 
-                                onClick={() => toggleCategory(cat.id)}
-                                className={`w-full flex items-center justify-between p-2 rounded-lg text-sm font-medium transition-colors ${
-                                    selectedCategory === cat.id ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
-                                }`}
-                            >
-                                <div className="flex items-center">
-                                    <cat.icon size={16} className={`mr-2 ${selectedCategory === cat.id ? 'text-slate-900' : 'text-slate-400'}`} />
-                                    {t(cat.labelKey)}
-                                </div>
-                                {expandedCategories.has(cat.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                            </button>
-                            
-                            {/* Subcategories */}
-                            {expandedCategories.has(cat.id) && (
-                                <div className="ml-4 mt-1 space-y-0.5 border-l-2 border-slate-100 pl-2">
-                                    {cat.subcategories.map(sub => (
-                                        <button
-                                            key={sub.id}
-                                            onClick={() => { setSelectedCategory(cat.id); setSelectedSubcategory(sub.id); }}
-                                            className={`w-full text-left px-3 py-1.5 rounded text-xs transition-colors ${
-                                                selectedSubcategory === sub.id && selectedCategory === cat.id
-                                                ? 'bg-red-50 text-red-700 font-bold' 
-                                                : 'text-slate-500 hover:text-slate-800'
-                                            }`}
-                                        >
-                                            {t(sub.labelKey)}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    ))}
+            {/* --- LEFT SIDEBAR (Folder Tree) --- */}
+            <div className="w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 z-10 h-full">
+                <div className="p-4 border-b border-slate-100 flex items-center gap-2">
+                    <div className="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center text-white">
+                        <Archive size={16} />
+                    </div>
+                    <span className="font-bold text-slate-800">DocCenter</span>
                 </div>
 
-                <div className="p-4 border-t border-slate-100 bg-slate-50">
-                    <button 
-                        onClick={() => {
-                            // Pre-fill category if a subcategory is active
-                            setUploadCategoryKey(selectedSubcategory !== 'all' ? selectedSubcategory : '');
-                            setIsUploadModalOpen(true);
-                        }}
-                        className="w-full bg-slate-900 text-white py-2.5 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-slate-800 transition-colors shadow-sm"
-                    >
-                        <Upload size={16} className="mr-2" /> {t('docs.upload')}
-                    </button>
+                <div className="flex-1 overflow-y-auto p-3 space-y-6 custom-scrollbar">
+                    {/* Smart Views */}
+                    <div className="space-y-1">
+                        <div className="px-3 text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Smart Views</div>
+                        {[
+                            { id: 'all', label: 'All Documents', icon: HardDrive },
+                            { id: 'recent', label: 'Recent', icon: Clock },
+                            { id: 'starred', label: 'Starred', icon: Star },
+                        ].map(item => (
+                            <button
+                                key={item.id}
+                                onClick={() => setActiveFolderId(item.id)}
+                                className={`w-full flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                                    activeFolderId === item.id 
+                                    ? 'bg-blue-50 text-blue-700' 
+                                    : 'text-slate-600 hover:bg-slate-50'
+                                }`}
+                            >
+                                <item.icon size={16} className={`mr-2 ${activeFolderId === item.id ? 'text-blue-600' : 'text-slate-400'}`} />
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Folders */}
+                    <div className="space-y-1">
+                        <div className="px-3 text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Library</div>
+                        {LIBRARY_STRUCTURE.map(cat => (
+                            <div key={cat.id}>
+                                <button
+                                    onClick={() => { toggleFolder(cat.id); setActiveFolderId(cat.id); }}
+                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-all group ${
+                                        activeFolderId === cat.id ? 'bg-slate-100 text-slate-900' : 'text-slate-600 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <div className="flex items-center">
+                                        <cat.icon size={16} className={`mr-2 ${activeFolderId === cat.id ? 'text-slate-800' : 'text-slate-400 group-hover:text-slate-600'}`} />
+                                        {t(cat.labelKey)}
+                                    </div>
+                                    <ChevronRight size={14} className={`text-slate-300 transition-transform ${expandedFolders.has(cat.id) ? 'rotate-90' : ''}`} />
+                                </button>
+                                
+                                {/* Subcategories */}
+                                {expandedFolders.has(cat.id) && (
+                                    <div className="ml-4 pl-2 border-l border-slate-200 mt-1 space-y-0.5">
+                                        {cat.subcategories.map(sub => (
+                                            <button
+                                                key={sub.id}
+                                                onClick={() => setActiveFolderId(sub.id)}
+                                                className={`w-full text-left px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+                                                    activeFolderId === sub.id 
+                                                    ? 'text-blue-700 bg-blue-50' 
+                                                    : 'text-slate-500 hover:text-slate-700'
+                                                }`}
+                                            >
+                                                {t(sub.labelKey)}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="p-4 border-t border-slate-100">
+                    <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                        <div className="flex justify-between text-xs mb-1">
+                            <span className="font-bold text-slate-700">Storage</span>
+                            <span className="text-slate-500">45%</span>
+                        </div>
+                        <div className="w-full bg-slate-200 rounded-full h-1.5">
+                            <div className="bg-slate-800 h-1.5 rounded-full w-[45%]"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* MAIN CONTENT: DOCUMENT LIST */}
-            <div className="flex-1 flex flex-col h-full overflow-hidden">
-                {/* Toolbar */}
+            {/* --- MAIN CONTENT AREA --- */}
+            <div className="flex-1 flex flex-col h-full bg-slate-50 min-w-0">
+                
+                {/* Top Toolbar */}
                 <div className="bg-white border-b border-slate-200 p-4 flex justify-between items-center shrink-0">
-                    <div className="flex items-center text-sm text-slate-500">
-                        <span className="font-medium text-slate-800">
-                            {t(availableCategories.find(c => c.id === selectedCategory)?.labelKey || '')}
-                        </span>
-                        {selectedSubcategory !== 'all' && (
-                            <>
-                                <ChevronRight size={14} className="mx-2" />
-                                <span>
-                                    {t(availableCategories.find(c => c.id === selectedCategory)?.subcategories.find(s => s.id === selectedSubcategory)?.labelKey || '')}
-                                </span>
-                            </>
-                        )}
-                        <span className={`ml-4 text-[10px] px-2 py-0.5 rounded border ${getSensitivityColor(availableCategories.find(c => c.id === selectedCategory)?.sensitivity || 'GENERAL')}`}>
-                            {availableCategories.find(c => c.id === selectedCategory)?.sensitivity}
-                        </span>
+                    <div className="flex items-center gap-4 flex-1">
+                        <div className="relative w-full max-w-md">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                            <input 
+                                type="text" 
+                                placeholder="Search documents..." 
+                                value={searchQuery}
+                                onChange={e => setSearchQuery(e.target.value)}
+                                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                            />
+                        </div>
                     </div>
-                    
-                    <div className="relative w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                        <input 
-                            type="text" 
-                            placeholder={t('common.search')}
-                            value={search} 
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="w-full pl-9 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-slate-200 outline-none"
-                        />
+                    <div className="flex items-center gap-2">
+                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                            <button onClick={() => setViewMode('list')} className={`p-1.5 rounded ${viewMode === 'list' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}><List size={16} /></button>
+                            <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-400 hover:text-slate-600'}`}><Grid size={16} /></button>
+                        </div>
+                        <div className="w-px h-6 bg-slate-300 mx-2"></div>
+                        <button 
+                            onClick={() => setIsUploadModalOpen(true)}
+                            className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center hover:bg-slate-800 transition-colors shadow-sm"
+                        >
+                            <Upload size={16} className="mr-2" /> Upload
+                        </button>
                     </div>
                 </div>
 
-                {/* File Grid */}
-                <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
-                    {loading ? (
-                        <div className="h-full flex items-center justify-center text-slate-400">
-                            <Loader2 size={32} className="animate-spin mb-2" />
+                {/* File Browser */}
+                <div className="flex-1 overflow-y-auto p-4 md:p-6" onClick={() => setSelectedDoc(null)}>
+                    
+                    {/* Stats Strip */}
+                    <div className="flex gap-4 mb-6 overflow-x-auto no-scrollbar pb-2">
+                        <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-[140px] flex items-center gap-3">
+                            <div className="p-2 bg-blue-50 text-blue-600 rounded-lg"><FileText size={18} /></div>
+                            <div><div className="text-lg font-bold text-slate-800">{filteredDocs.length}</div><div className="text-[10px] text-slate-500 uppercase font-bold">Files</div></div>
                         </div>
-                    ) : filteredDocs.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                        <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-[140px] flex items-center gap-3">
+                            <div className="p-2 bg-purple-50 text-purple-600 rounded-lg"><HardDrive size={18} /></div>
+                            <div><div className="text-lg font-bold text-slate-800">1.2</div><div className="text-[10px] text-slate-500 uppercase font-bold">GB Used</div></div>
+                        </div>
+                        <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm min-w-[140px] flex items-center gap-3">
+                            <div className="p-2 bg-amber-50 text-amber-600 rounded-lg"><Clock size={18} /></div>
+                            <div><div className="text-lg font-bold text-slate-800">3</div><div className="text-[10px] text-slate-500 uppercase font-bold">Recent</div></div>
+                        </div>
+                    </div>
+
+                    {loading ? (
+                        <div className="flex flex-col items-center justify-center h-64 text-slate-400">
+                            <Loader2 size={32} className="animate-spin mb-2" /> Loading...
+                        </div>
+                    ) : filteredDocs.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-64 text-slate-400 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                            <Folder size={48} className="mb-2 opacity-20" />
+                            <p className="text-sm font-medium">No documents found</p>
+                        </div>
+                    ) : viewMode === 'list' ? (
+                        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                                    <tr>
+                                        <th className="px-4 py-3 font-medium w-8"></th>
+                                        <th className="px-4 py-3 font-medium">Name</th>
+                                        <th className="px-4 py-3 font-medium hidden md:table-cell">Category</th>
+                                        <th className="px-4 py-3 font-medium hidden md:table-cell">Date</th>
+                                        <th className="px-4 py-3 font-medium">Status</th>
+                                        <th className="px-4 py-3 font-medium text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {filteredDocs.map(doc => (
+                                        <tr 
+                                            key={doc.id} 
+                                            onClick={(e) => { e.stopPropagation(); handleSelectDoc(doc); }}
+                                            className={`group cursor-pointer transition-colors ${selectedDoc?.id === doc.id ? 'bg-blue-50' : 'hover:bg-slate-50'}`}
+                                        >
+                                            <td className="px-4 py-3 text-center">
+                                                {getFileIcon(doc.type)}
+                                            </td>
+                                            <td className="px-4 py-3 font-medium text-slate-800">
+                                                {doc.title || doc.name}
+                                                <div className="md:hidden text-xs text-slate-400 mt-0.5">{doc.category}</div>
+                                            </td>
+                                            <td className="px-4 py-3 text-slate-500 hidden md:table-cell">
+                                                <span className="bg-slate-100 px-2 py-1 rounded text-xs">{doc.category}</span>
+                                            </td>
+                                            <td className="px-4 py-3 text-slate-500 hidden md:table-cell whitespace-nowrap">
+                                                {new Date(doc.date).toLocaleDateString()}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className={`text-[10px] px-2 py-0.5 rounded border font-bold uppercase ${getSensitivityColor(doc.sensitivity)}`}>
+                                                    {doc.sensitivity || 'General'}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                <button className="p-1.5 text-slate-400 hover:bg-slate-200 rounded-lg">
+                                                    <MoreHorizontal size={16} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                             {filteredDocs.map(doc => (
-                                <div key={doc.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow group cursor-pointer flex flex-col justify-between h-40">
+                                <div 
+                                    key={doc.id}
+                                    onClick={(e) => { e.stopPropagation(); handleSelectDoc(doc); }}
+                                    className={`
+                                        bg-white p-4 rounded-xl border transition-all cursor-pointer flex flex-col h-40 justify-between
+                                        ${selectedDoc?.id === doc.id ? 'border-blue-500 ring-2 ring-blue-100 shadow-md' : 'border-slate-200 hover:shadow-md hover:border-slate-300'}
+                                    `}
+                                >
                                     <div className="flex justify-between items-start">
-                                        <div className="p-2 bg-red-50 rounded-lg text-red-600">
-                                            <FileText size={24} />
+                                        <div className="p-2.5 bg-slate-50 rounded-lg">
+                                            {getFileIcon(doc.type)}
                                         </div>
-                                        <span className="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-500 font-medium uppercase">{doc.type ? doc.type.split('/')[1] : 'FILE'}</span>
+                                        {doc.status === 'Active' && <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>}
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-slate-800 text-sm line-clamp-1 mb-1">{doc.title}</h3>
-                                        <p className="text-xs text-slate-500">{new Date(doc.date).toLocaleDateString()} • {doc.size ? (doc.size/1024).toFixed(0) : '0'} KB</p>
-                                    </div>
-                                    <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
-                                        <span className="text-[10px] text-slate-400">
-                                            {/* Map category key back to label */}
-                                            {t(LIBRARY_STRUCTURE.flatMap(c => c.subcategories).find(s => s.id === doc.categoryKey)?.labelKey || doc.categoryKey)}
-                                        </span>
-                                        <div className="flex gap-2">
-                                            <button onClick={() => handleDownload(doc)} className="text-slate-400 hover:text-blue-600 p-1"><Download size={14} /></button>
-                                        </div>
+                                        <h4 className="font-bold text-sm text-slate-800 line-clamp-2 mb-1">{doc.title}</h4>
+                                        <p className="text-xs text-slate-400">{new Date(doc.date).toLocaleDateString()}</p>
                                     </div>
                                 </div>
                             ))}
-                        </div>
-                    ) : (
-                        <div className="h-full flex flex-col items-center justify-center text-slate-400">
-                            <Folder size={48} className="mb-4 opacity-20" />
-                            <p className="text-sm font-medium">{t('staff.no_docs')}</p>
-                            <p className="text-xs mt-1">Upload a file to this category.</p>
                         </div>
                     )}
                 </div>
             </div>
 
+            {/* --- RIGHT INSPECTOR PANEL --- */}
+            {selectedDoc && (
+                <div className="w-80 bg-white border-l border-slate-200 shadow-xl flex flex-col z-20 absolute right-0 h-full animate-in slide-in-from-right duration-300">
+                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                        <span className="font-bold text-slate-700 text-sm">File Inspector</span>
+                        <button onClick={() => setSelectedDoc(null)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+                    </div>
+                    
+                    <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                        {/* Preview Placeholder */}
+                        <div className="aspect-[3/4] bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center relative overflow-hidden group">
+                            <FileText size={48} className="text-slate-300" />
+                            <div className="absolute inset-0 bg-black/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onClick={() => api.documents.download(selectedDoc.id, selectedDoc.name)} className="bg-white text-slate-800 px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center">
+                                    <Eye size={14} className="mr-2" /> Preview
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Metadata */}
+                        <div>
+                            <h3 className="font-bold text-slate-800 text-lg mb-1">{selectedDoc.title}</h3>
+                            <p className="text-xs text-slate-500 mb-4">{selectedDoc.name}</p>
+                            
+                            <div className="space-y-3 text-sm">
+                                <div className="flex justify-between border-b border-slate-100 pb-2">
+                                    <span className="text-slate-500">Size</span>
+                                    <span className="font-medium text-slate-800">{(selectedDoc.size || 0 / 1024).toFixed(0)} KB</span>
+                                </div>
+                                <div className="flex justify-between border-b border-slate-100 pb-2">
+                                    <span className="text-slate-500">Date</span>
+                                    <span className="font-medium text-slate-800">{new Date(selectedDoc.date).toLocaleDateString()}</span>
+                                </div>
+                                <div className="flex justify-between border-b border-slate-100 pb-2">
+                                    <span className="text-slate-500">Category</span>
+                                    <span className="font-medium text-slate-800">{selectedDoc.category}</span>
+                                </div>
+                                <div className="flex justify-between border-b border-slate-100 pb-2">
+                                    <span className="text-slate-500">Sensitivity</span>
+                                    <span className={`text-[10px] px-2 py-0.5 rounded font-bold uppercase ${getSensitivityColor(selectedDoc.sensitivity)}`}>
+                                        {selectedDoc.sensitivity}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* AI Action */}
+                        <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                            <h4 className="font-bold text-purple-900 text-xs uppercase mb-2 flex items-center">
+                                <Sparkles size={12} className="mr-1" /> AI Assistant
+                            </h4>
+                            {!aiSummary ? (
+                                <button 
+                                    onClick={handleRunAI}
+                                    disabled={isAiAnalyzing}
+                                    className="w-full bg-white border border-purple-200 text-purple-700 py-2 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors flex items-center justify-center"
+                                >
+                                    {isAiAnalyzing ? <Loader2 size={14} className="animate-spin mr-2" /> : "Analyze & Summarize"}
+                                </button>
+                            ) : (
+                                <div className="text-xs text-slate-700 leading-relaxed bg-white p-3 rounded border border-purple-100">
+                                    {aiSummary}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
+                        <button onClick={() => api.documents.download(selectedDoc.id, selectedDoc.name)} className="flex-1 bg-slate-900 text-white py-2 rounded-lg text-sm font-bold hover:bg-slate-800">Download</button>
+                        <button className="p-2 border border-slate-300 rounded-lg text-slate-500 hover:bg-white hover:text-red-600"><Trash2 size={18} /></button>
+                    </div>
+                </div>
+            )}
+
+            {/* UPLOAD MODAL */}
             <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title={t('docs.upload')}>
                 <form onSubmit={handleUpload} className="space-y-4">
                     <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1">File</label>
-                        <input type="file" required onChange={e => setUploadFile(e.target.files?.[0] || null)} className="w-full text-sm" />
+                        <div className="border-2 border-dashed border-slate-300 rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-50 hover:border-slate-400 transition-colors relative">
+                            <input 
+                                type="file" 
+                                className="absolute inset-0 opacity-0 cursor-pointer" 
+                                onChange={e => setUploadFile(e.target.files?.[0] || null)}
+                                required 
+                            />
+                            <Upload size={32} className="text-slate-400 mb-2" />
+                            <span className="text-sm font-medium text-slate-700">{uploadFile ? uploadFile.name : "Click to select file"}</span>
+                            <span className="text-xs text-slate-400 mt-1">PDF, DOCX, PNG, JPG (Max 10MB)</span>
+                        </div>
                     </div>
                     <div>
                         <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Document Title</label>
-                        <input className="w-full border rounded p-2 text-sm" value={newDocTitle} onChange={e => setNewDocTitle(e.target.value)} placeholder={uploadFile?.name || "e.g. Employee Handbook 2024"} />
+                        <input className="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" value={newDocTitle} onChange={e => setNewDocTitle(e.target.value)} placeholder={uploadFile?.name || "e.g. Employee Contract"} />
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.category')}</label>
-                            <select 
-                                className="w-full border rounded p-2 text-sm bg-white" 
-                                required
-                                value={uploadCategoryKey}
-                                onChange={e => setUploadCategoryKey(e.target.value)}
-                            >
-                                <option value="">-- Select Folder --</option>
-                                {availableCategories.map(cat => (
-                                    <optgroup key={cat.id} label={t(cat.labelKey)}>
-                                        {cat.subcategories.map(sub => (
-                                            <option key={sub.id} value={sub.id}>{t(sub.labelKey)}</option>
-                                        ))}
-                                    </optgroup>
-                                ))}
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.sensitivity')}</label>
-                            <div className="p-2 bg-slate-100 rounded text-xs text-slate-600">
-                                {uploadCategoryKey 
-                                    ? LIBRARY_STRUCTURE.find(c => c.subcategories.some(s => s.id === uploadCategoryKey))?.sensitivity 
-                                    : 'Auto-detected'}
-                            </div>
-                        </div>
+                    <div>
+                        <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('docs.category')}</label>
+                        <select 
+                            className="w-full border border-slate-300 rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none" 
+                            required
+                            value={uploadCategoryKey}
+                            onChange={e => setUploadCategoryKey(e.target.value)}
+                        >
+                            <option value="">-- Select Folder --</option>
+                            {LIBRARY_STRUCTURE.map(cat => (
+                                <optgroup key={cat.id} label={t(cat.labelKey)}>
+                                    {cat.subcategories.map(sub => (
+                                        <option key={sub.id} value={sub.id}>{t(sub.labelKey)}</option>
+                                    ))}
+                                </optgroup>
+                            ))}
+                        </select>
                     </div>
-                    <div className="bg-blue-50 p-3 rounded text-xs text-blue-800 flex items-start">
-                        <Lock size={14} className="mr-2 shrink-0 mt-0.5" />
-                        Access permissions will be automatically applied based on the selected folder's sensitivity level.
+                    <div className="pt-2">
+                        <button type="submit" disabled={!uploadFile || !uploadCategoryKey} className="bg-slate-900 text-white w-full py-3 rounded-lg font-bold text-sm hover:bg-slate-800 disabled:opacity-50 transition-all shadow-md">
+                            Upload Document
+                        </button>
                     </div>
-                    <button type="submit" disabled={!uploadFile || !uploadCategoryKey} className="bg-red-600 text-white w-full py-2.5 rounded-lg font-bold text-sm hover:bg-red-700 disabled:opacity-50">{t('common.save')}</button>
                 </form>
             </Modal>
         </div>

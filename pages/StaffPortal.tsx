@@ -8,9 +8,12 @@ import {
 } from 'lucide-react';
 import { mockStaff, mockClients, mockCompanyDocs, mockAnnouncements } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
-import { Shift, Client, StaffAvailability } from '../types';
+import { api } from '../services/api';
+import { Shift, Client, StaffAvailability, Conversation } from '../types';
 import Modal from '../components/Modal';
 import { useLanguage } from '../contexts/LanguageContext';
+import ConversationList from '../components/messages/ConversationList';
+import ChatWindow from '../components/messages/ChatWindow';
 
 const StaffPortal: React.FC = () => {
     const { t } = useLanguage();
@@ -18,12 +21,18 @@ const StaffPortal: React.FC = () => {
     const currentUser = mockStaff.find(s => s.id === 's1') || mockStaff[0];
     
     // --- STATE ---
-    const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'resources' | 'profile'>('home');
+    const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'messages' | 'resources' | 'profile'>('home');
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [myShifts, setMyShifts] = useState<Shift[]>([]);
     const [announcements, setAnnouncements] = useState(mockAnnouncements);
     const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
     const [availability, setAvailability] = useState<StaffAvailability[]>(currentUser.availability || []);
+
+    // Messaging State
+    const [conversations, setConversations] = useState<Conversation[]>([]);
+    const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
+    const [messageFilter, setMessageFilter] = useState<'all' | 'client' | 'direct' | 'teams'>('all');
+    const [messagesLoading, setMessagesLoading] = useState(false);
 
     // --- SUBSCRIPTION ---
     useEffect(() => {
@@ -35,6 +44,32 @@ const StaffPortal: React.FC = () => {
         const unsubscribe = shiftService.subscribe(updateMyShifts);
         return () => unsubscribe();
     }, [currentUser.id]);
+
+    useEffect(() => {
+        if (activeTab === 'messages') {
+            loadConversations();
+        }
+    }, [activeTab, messageFilter]);
+
+    const loadConversations = async () => {
+        setMessagesLoading(true);
+        try {
+            const data = await api.messages.listConversations(messageFilter);
+            setConversations(data);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setMessagesLoading(false);
+        }
+    };
+
+    const handleSelectConversation = async (conv: Conversation) => {
+        setSelectedConversation(conv);
+        // Mark read
+        const updated = conversations.map(c => c.id === conv.id ? { ...c, unreadCount: 0, hasUrgentUnread: false } : c);
+        setConversations(updated);
+        await api.messages.markRead(conv.id);
+    };
 
     const today = new Date().toISOString().split('T')[0];
     const upcomingShifts = myShifts.filter(s => new Date(s.date) >= new Date(today) && s.status !== 'Completed');
@@ -97,21 +132,24 @@ const StaffPortal: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-100 flex justify-center font-sans">
-            <div className="w-full max-w-md bg-white min-h-screen shadow-2xl relative flex flex-col pb-20">
-                <div className="bg-slate-900 text-white p-6 pt-8 rounded-b-[2rem] shadow-lg sticky top-0 z-20">
-                    <div className="flex justify-between items-center mb-1">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-sm font-bold border-2 border-white/20">{currentUser.firstName[0]}{currentUser.lastName[0]}</div>
-                            <div><h1 className="font-bold text-lg leading-tight">{currentUser.firstName}</h1><p className="text-xs text-slate-400">{currentUser.role}</p></div>
-                        </div>
-                        <div className="flex gap-3">
-                            <button onClick={handleCallOffice} className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors"><Phone size={18} /></button>
-                            <button className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors relative"><Bell size={18} /><span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border border-slate-900"></span></button>
+            <div className="w-full max-w-md bg-white min-h-screen shadow-2xl relative flex flex-col pb-safe-area">
+                {/* Header - Hide if inside a chat conversation */}
+                {!selectedConversation && (
+                    <div className="bg-slate-900 text-white p-6 pt-8 rounded-b-[2rem] shadow-lg sticky top-0 z-20">
+                        <div className="flex justify-between items-center mb-1">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-sm font-bold border-2 border-white/20">{currentUser.firstName[0]}{currentUser.lastName[0]}</div>
+                                <div><h1 className="font-bold text-lg leading-tight">{currentUser.firstName}</h1><p className="text-xs text-slate-400">{currentUser.role}</p></div>
+                            </div>
+                            <div className="flex gap-3">
+                                <button onClick={handleCallOffice} className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors"><Phone size={18} /></button>
+                                <button className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors relative"><Bell size={18} /><span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border border-slate-900"></span></button>
+                            </div>
                         </div>
                     </div>
-                </div>
+                )}
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-6 scroll-smooth">
+                <div className={`flex-1 overflow-y-auto ${!selectedConversation ? 'p-4 space-y-6 pb-24' : ''} scroll-smooth`}>
                     {activeTab === 'home' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
                             <div>
@@ -142,6 +180,25 @@ const StaffPortal: React.FC = () => {
                         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2"><h2 className="font-bold text-slate-800 text-lg px-1">{t('nav.clients')}</h2><div className="space-y-3">{assignedClients.map(client => (<div key={client.id} onClick={() => setSelectedClient(client)} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between active:scale-95 transition-transform"><div className="flex items-center gap-4"><div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg">{client.firstName[0]}{client.lastName[0]}</div><div><div className="font-bold text-slate-800">{client.firstName} {client.lastName}</div><div className="text-xs text-slate-500">{client.city}</div></div></div><ChevronRight size={20} className="text-slate-300" /></div>))}{assignedClients.length === 0 && <p className="text-center text-slate-400 text-sm py-8">No assigned clients.</p>}</div></div>
                     )}
 
+                    {activeTab === 'messages' && (
+                        <div className="h-full flex flex-col animate-in fade-in">
+                            {selectedConversation ? (
+                                <div className="flex-1 h-full">
+                                    <ChatWindow conversation={selectedConversation} onBack={() => setSelectedConversation(null)} />
+                                </div>
+                            ) : (
+                                <ConversationList 
+                                    conversations={conversations}
+                                    onSelect={handleSelectConversation}
+                                    selectedId={selectedConversation?.id}
+                                    filter={messageFilter}
+                                    onFilterChange={setMessageFilter}
+                                    loading={messagesLoading}
+                                />
+                            )}
+                        </div>
+                    )}
+
                     {activeTab === 'resources' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2"><h2 className="font-bold text-slate-800 text-lg px-1">{t('portal.doc_centre')}</h2><div className="bg-white rounded-xl border border-slate-200 overflow-hidden"><div className="p-4 border-b border-slate-100 bg-slate-50/50 font-bold text-sm text-slate-700">{t('portal.handbook')}</div><div className="divide-y divide-slate-100">{mockCompanyDocs.filter(d => d.visibility === 'Staff' || d.visibility === 'Public').slice(0, 5).map(doc => (<div key={doc.id} className="p-4 flex items-center justify-between"><div className="flex items-center gap-3 overflow-hidden"><FileText size={20} className="text-slate-400 shrink-0" /><div className="truncate"><div className="text-sm font-medium text-slate-800 truncate">{doc.title}</div><div className="text-[10px] text-slate-500">{doc.category}</div></div></div><button className="text-blue-600 font-bold text-xs">{t('common.view')}</button></div>))}</div></div></div>
                     )}
@@ -151,7 +208,26 @@ const StaffPortal: React.FC = () => {
                     )}
                 </div>
 
-                <div className="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md pb-safe-area shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30"><div className="flex justify-around items-center h-16">{[{ id: 'home', icon: Home, label: 'Home' }, { id: 'schedule', icon: Calendar, label: 'Schedule' }, { id: 'clients', icon: Users, label: 'Clients' }, { id: 'resources', icon: FileText, label: 'Docs' }, { id: 'profile', icon: User, label: 'Profile' }].map(item => (<button key={item.id} onClick={() => setActiveTab(item.id as any)} className={`flex flex-col items-center justify-center w-full h-full transition-all duration-200 ${activeTab === item.id ? 'text-red-600' : 'text-slate-400 hover:text-slate-600'}`}><item.icon size={22} strokeWidth={activeTab === item.id ? 2.5 : 2} className={`mb-1 transition-transform ${activeTab === item.id ? 'scale-110' : ''}`} /><span className="text-[10px] font-medium">{item.label}</span></button>))}</div></div>
+                {/* Bottom Nav - Hide when in chat detail to give space for keyboard/input */}
+                {!selectedConversation && (
+                    <div className="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md pb-safe-area shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30">
+                        <div className="flex justify-around items-center h-16">
+                            {[
+                                { id: 'home', icon: Home, label: 'Home' }, 
+                                { id: 'schedule', icon: Calendar, label: 'Schedule' }, 
+                                { id: 'clients', icon: Users, label: 'Clients' }, 
+                                { id: 'messages', icon: MessageSquare, label: 'Chat' },
+                                { id: 'resources', icon: FileText, label: 'Docs' }, 
+                                { id: 'profile', icon: User, label: 'Profile' }
+                            ].map(item => (
+                                <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={`flex flex-col items-center justify-center w-full h-full transition-all duration-200 ${activeTab === item.id ? 'text-red-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                                    <item.icon size={20} strokeWidth={activeTab === item.id ? 2.5 : 2} className={`mb-1 transition-transform ${activeTab === item.id ? 'scale-110' : ''}`} />
+                                    <span className="text-[9px] font-medium">{item.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 <Modal isOpen={!!selectedClient} onClose={() => setSelectedClient(null)} title="Care Brief" size="full">
                     {selectedClient && (

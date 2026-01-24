@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, AlertCircle, ArrowRight } from 'lucide-react';
+import { HeartHandshake, AlertCircle, ArrowRight } from 'lucide-react';
 import { User } from '../types';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -36,9 +36,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans">
       <div className="mb-8 flex flex-col items-center">
-        <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg mb-4">
-            <Activity className="text-white w-10 h-10" />
-        </div>
+        <Link to="/" className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg mb-4 hover:scale-105 transition-transform">
+            <HeartHandshake className="text-white w-10 h-10" />
+        </Link>
         <h1 className="text-3xl font-bold text-slate-900">{t('login.title')}</h1>
         <p className="text-slate-500 mt-2">{t('login.subtitle')}</p>
       </div>
@@ -109,7 +109,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           </div>
       </div>
       
-      <p className="mt-8 text-xs text-gray-400">
+      <p className="mt-8 text-xs text-gray-400 text-center">
         {t('login.footer')}
       </p>
     </div>

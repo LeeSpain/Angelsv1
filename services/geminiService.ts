@@ -1,22 +1,20 @@
-
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, Modality, Type } from "@google/genai";
 import { Client, CentralDocument, Staff, Document, Expense } from "../types";
 
 export class GeminiService {
   private ai: GoogleGenAI | null = null;
 
   constructor() {
-    // @ts-ignore
-    const apiKey = process.env.API_KEY;
-    if (apiKey) {
-      this.ai = new GoogleGenAI({ apiKey });
+    // Adhere to strictly use process.env.API_KEY directly.
+    if (process.env.API_KEY) {
+      this.ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     } else {
       console.warn("Gemini API Key not found. AI features will use mock responses.");
     }
   }
 
   // --- Feature: Gemini Intelligence (Analysis) ---
-  // Model: gemini-2.5-flash (Standard)
+  // Model: gemini-3-flash-preview (Standard for text tasks)
   async generateCarePlanSummary(client: Client, lang: 'en' | 'es' = 'en'): Promise<string> {
     const medicationsList = client.medications
       .filter(m => m.active)
@@ -67,8 +65,9 @@ export class GeminiService {
         6. IMPORTANT: Respond entirely in ${lang === 'es' ? 'SPANISH (Español de España)' : 'ENGLISH'}.
       `;
 
+      // Use gemini-3-flash-preview for text summarization
       const response = await this.ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3-flash-preview',
         contents: prompt,
       });
 
@@ -81,18 +80,30 @@ export class GeminiService {
 
   // --- Feature: Receipt Analysis ---
   async analyzeReceipt(base64Image: string): Promise<Partial<Expense>> {
-      // (Receipt extraction logic remains language-agnostic for fields, but descriptions might vary)
-      // Keeping implementation concise for brevity
       if (!this.ai) return {};
       try {
           const base64Data = base64Image.includes('base64,') ? base64Image.split('base64,')[1] : base64Image;
           const prompt = `Analyze this receipt. Extract amount, date, description, category. Return JSON.`;
+          
+          // Use gemini-3-flash-preview for multimodal task with responseSchema
           const response = await this.ai.models.generateContent({
-              model: 'gemini-2.5-flash',
+              model: 'gemini-3-flash-preview',
               contents: {
                   parts: [{ inlineData: { mimeType: 'image/jpeg', data: base64Data } }, { text: prompt }]
               },
-              config: { responseMimeType: "application/json" }
+              config: { 
+                  responseMimeType: "application/json",
+                  responseSchema: {
+                      type: Type.OBJECT,
+                      properties: {
+                          amount: { type: Type.NUMBER },
+                          date: { type: Type.STRING },
+                          description: { type: Type.STRING },
+                          category: { type: Type.STRING }
+                      },
+                      required: ['amount', 'date', 'description', 'category']
+                  }
+              }
           });
           const text = response.text || "{}";
           return JSON.parse(text);
@@ -107,6 +118,7 @@ export class GeminiService {
         ? `Identifica las 3 farmacias o centros de salud más cercanos a: "${address}" en España.`
         : `Identify 3 nearest pharmacies or hospitals to: "${address}" in Spain.`;
         
+      // Maps grounding is only supported in Gemini 2.5 series models
       const response = await this.ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
@@ -120,6 +132,7 @@ export class GeminiService {
   async chat(message: string, lang: 'en' | 'es' = 'en'): Promise<string> {
     if (!this.ai) return lang === 'es' ? "No puedo responder ahora." : "I cannot respond right now.";
     try {
+      // Complex text task, use gemini-3-pro-preview
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-pro-preview',
         contents: `You are 'Angels Assistant', a helpful AI for the Angels Nursing Care platform in Spain. Answer professionally. 
@@ -138,9 +151,12 @@ export class GeminiService {
               model: 'gemini-2.5-flash-preview-tts',
               contents: { parts: [{ text: text.substring(0, 300) }] },
               config: {
-                  responseModalities: ['AUDIO'],
+                  // Must use Modality.AUDIO
+                  responseModalities: [Modality.AUDIO],
                   speechConfig: {
-                      voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }
+                      voiceConfig: {
+                        prebuiltVoiceConfig: { voiceName: 'Kore' },
+                      },
                   }
               }
           });
@@ -158,8 +174,9 @@ export class GeminiService {
             Check compliance with Spanish Regulations (GDPR/LOPDGDD, Estatuto de los Trabajadores).
             Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
           `;
+           // Use gemini-3-flash-preview for text tasks
            const response = await this.ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3-flash-preview',
             contents: prompt,
           });
           return response.text || "No review generated.";
@@ -189,8 +206,9 @@ export class GeminiService {
             Output as Markdown text. Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
           `;
 
+          // Use gemini-3-flash-preview for text tasks
           const response = await this.ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3-flash-preview',
             contents: prompt,
           });
 
@@ -215,8 +233,9 @@ export class GeminiService {
             Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
           `;
 
+          // Use gemini-3-flash-preview for text tasks
           const response = await this.ai.models.generateContent({
-            model: 'gemini-2.5-flash',
+            model: 'gemini-3-flash-preview',
             contents: prompt,
           });
 

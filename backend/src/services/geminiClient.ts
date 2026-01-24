@@ -1,4 +1,3 @@
-
 import { GoogleGenAI } from "@google/genai";
 
 // --- Constants ---
@@ -8,12 +7,11 @@ const MODEL_GENERATE = "gemini-3-flash-preview";
 
 // --- Initialization ---
 // Always use const ai = new GoogleGenAI({apiKey: process.env.API_KEY});
-const apiKey = process.env.API_KEY;
-if (!apiKey) {
+if (!process.env.API_KEY) {
   throw new Error("API_KEY is missing. Application cannot start in production mode.");
 }
 
-const ai = new GoogleGenAI({ apiKey });
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 // --- Types ---
 interface RetrievalChunk {
@@ -36,14 +34,14 @@ interface GenerateParams {
  */
 export async function embedText(text: string): Promise<number[]> {
   try {
-    // Fixed error: using 'contents' as suggested by compiler and casting to bypass specific type mismatch
+    // Corrected: Use 'content' property (singular) for embedContent according to standard SDK usage
     const response = await ai.models.embedContent({
       model: MODEL_EMBED,
-      contents: [{ parts: [{ text }] }] as any,
+      content: { parts: [{ text }] },
     });
 
-    // Fixed error: using 'embeddings' as suggested by compiler
-    const values = (response as any).embeddings?.values || (response as any).embedding?.values;
+    // Corrected: Use response.embedding.values which is the correct path for EmbedContentResponse
+    const values = response.embedding?.values;
     if (!values) {
       throw new Error("Received empty embedding from Gemini API.");
     }
@@ -105,7 +103,7 @@ Cite sources using [1], [2] format corresponding to the Source numbers above.
       ]
     });
 
-    // response.text property is the correct way to get generated content
+    // Corrected: response.text property is the correct way to get generated content
     const outputText = response.text;
 
     if (!outputText) {

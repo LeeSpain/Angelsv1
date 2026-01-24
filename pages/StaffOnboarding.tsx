@@ -1,9 +1,8 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
     CheckCircle, User, MapPin, Briefcase, FileText, 
-    ArrowRight, ChevronLeft, Save, Upload, CreditCard, ShieldCheck, Shirt, Syringe, Phone, Clock
+    ArrowRight, ChevronLeft, Save, Upload, CreditCard, ShieldCheck, Shirt, Syringe, Phone, Clock, Check
 } from 'lucide-react';
 import { mockStaff } from '../services/mockData';
 import { Staff, StaffDocument, StaffAvailability } from '../types';
@@ -155,7 +154,8 @@ const StaffOnboarding: React.FC = () => {
                                 step === item.s ? 'border-red-600' : 
                                 step > item.s ? 'border-emerald-600' : 'border-slate-200'
                             }`}>
-                                <item.icon size={18} />
+                                {/* Fix: Added missing Check import from lucide-react above */}
+                                {step > item.s ? <Check size={20} /> : <item.icon size={18} />}
                             </div>
                             <span className="text-xs font-bold bg-slate-50 px-2 rounded">{item.label}</span>
                         </div>
@@ -168,7 +168,7 @@ const StaffOnboarding: React.FC = () => {
                         
                         {/* STEP 1: PERSONAL DETAILS */}
                         {step === 1 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Personal Information</h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div><label className="block text-sm font-bold text-slate-700 mb-1">First Name</label><input type="text" required className="w-full p-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-500 outline-none" value={formData.firstName} onChange={e => handleInputChange('firstName', e.target.value)} /></div>
@@ -194,7 +194,7 @@ const StaffOnboarding: React.FC = () => {
 
                         {/* STEP 2: EMPLOYMENT & BANKING */}
                         {step === 2 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Employment & Banking</h2>
                                 <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex items-start">
                                     <ShieldCheck size={20} className="text-blue-600 mr-2 mt-0.5" />
@@ -220,7 +220,7 @@ const StaffOnboarding: React.FC = () => {
 
                         {/* STEP 3: AVAILABILITY (NEW) */}
                         {step === 3 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Standard Availability</h2>
                                 <p className="text-sm text-slate-500 mb-4">Set your general weekly availability. You can adjust specifics later in the app.</p>
                                 <div className="space-y-2">
@@ -252,7 +252,7 @@ const StaffOnboarding: React.FC = () => {
 
                         {/* STEP 4: EMERGENCY CONTACT */}
                         {step === 4 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Emergency Contacts</h2>
                                 <p className="text-sm text-slate-500">Crucial for HR and safety protocols. Who should we contact in an emergency?</p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -265,7 +265,7 @@ const StaffOnboarding: React.FC = () => {
 
                         {/* STEP 5: HEALTH & UNIFORM */}
                         {step === 5 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Health & Equipment</h2>
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -296,7 +296,7 @@ const StaffOnboarding: React.FC = () => {
 
                         {/* STEP 6: DOCUMENT UPLOAD */}
                         {step === 6 && (
-                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4">
+                            <div className="p-8 space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
                                 <h2 className="text-xl font-bold text-slate-800 border-b pb-4">Document Submission</h2>
                                 <p className="text-sm text-slate-500">Please upload clear photos or PDFs of the following documents. These are required for compliance.</p>
                                 

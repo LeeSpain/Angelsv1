@@ -18,12 +18,14 @@ import StaffPortal from './pages/StaffPortal';
 import ClientOnboarding from './pages/ClientOnboarding';
 import StaffOnboarding from './pages/StaffOnboarding';
 import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
+import PublicJobApplication from './pages/PublicJobApplication';
+import LandingPage from './pages/LandingPage';
+import RegionCostaDelSol from './pages/RegionCostaDelSol';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 
 function AppContent() {
   const { setLanguage } = useLanguage();
-  // Initialize user from localStorage to persist session across refreshes
   const [user, setUser] = useState<User | null>(() => {
     try {
       const savedUser = localStorage.getItem('angels_platform_user');
@@ -37,8 +39,6 @@ function AppContent() {
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
     localStorage.setItem('angels_platform_user', JSON.stringify(loggedInUser));
-    
-    // Auto-switch language for Accountant / HR roles
     if (loggedInUser.role === 'accountant' || loggedInUser.role === 'hr_finance') {
         setLanguage('es');
     }
@@ -61,140 +61,39 @@ function AppContent() {
   return (
     <HashRouter>
       <Routes>
-        <Route 
-          path="/login" 
-          element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/" replace />} 
-        />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
         
-        {/* Public/Standalone Routes */}
+        {/* Public Routes */}
         <Route path="/appointment-request" element={<PublicAppointmentRequest />} />
+        <Route path="/careers/apply" element={<PublicJobApplication />} />
         <Route path="/staff-portal" element={<StaffPortal />} />
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
+        <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
         
-        {/* Protected Routes */}
+        {/* Protected Dashboard Routes */}
         <Route 
-          path="/" 
+          path="/dashboard" 
           element={
             user ? (
               <Layout user={user} onLogout={handleLogout}>
                 {user.role === 'hr_finance' ? <HRFinanceDashboard /> : user.role === 'accountant' ? <AccountantDashboard /> : <Dashboard user={user} />}
               </Layout>
             ) : (
-              <Navigate to="/login" replace />
+              <Navigate to="/auth" replace />
             )
           } 
         />
-        <Route 
-          path="/accountant" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <AccountantDashboard />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/messages" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Messages />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/clients" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Clients />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/staff" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Staff />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/schedule" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Schedule />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/documents" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Documents />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/billing" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Billing />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/ai-assistant" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <AIAssistant />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        <Route 
-          path="/settings" 
-          element={
-            user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                <Settings user={user} onUpdateUser={handleUpdateUser} />
-              </Layout>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          } 
-        />
-        
-        {/* Fallback */}
+        <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><Billing /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={handleUpdateUser} /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
@@ -206,4 +105,3 @@ function App() {
 }
 
 export default App;
-    

@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, Sparkles, UserCheck, Globe, MessageSquare
+  Menu, X, Sparkles, UserCheck, Globe, MessageSquare, HeartHandshake
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -21,7 +21,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const { t, language, setLanguage } = useLanguage();
 
   const navItems = [
-    { path: '/', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: 'Messages', icon: MessageSquare },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/staff', label: t('nav.staff'), icon: UserCog },
@@ -52,12 +52,12 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       `}>
         {/* Logo */}
         <div className="p-4 flex items-center justify-between border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-900/50">
-              <span className="font-bold text-base text-white">A</span>
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-900/50">
+              <HeartHandshake className="text-white w-5 h-5" />
             </div>
             <span className="font-bold text-base tracking-tight text-slate-100 whitespace-nowrap">Angels Nursing</span>
-          </div>
+          </Link>
           <button onClick={() => setIsMobileMenuOpen(false)} className="md:hidden text-slate-400 hover:text-white transition-colors">
             <X size={20} />
           </button>
@@ -158,12 +158,12 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       <div className="flex-1 flex flex-col h-full overflow-hidden relative bg-slate-50">
         {/* Mobile Header */}
         <header className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between shrink-0 z-20 shadow-sm">
-          <div className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center text-white shadow-sm">
-              <span className="font-bold">A</span>
+              <HeartHandshake size={18} />
             </div>
             <span className="font-bold text-slate-800 text-lg">Angels Nursing</span>
-          </div>
+          </Link>
           <button onClick={() => setIsMobileMenuOpen(true)} className="text-slate-600 p-2 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-95 transition-all">
             <Menu size={24} />
           </button>

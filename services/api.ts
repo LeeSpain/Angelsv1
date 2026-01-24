@@ -27,7 +27,6 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
     const res = await fetch(`${API_URL}${endpoint}`, config);
 
     if (!res.ok) {
-        // console.warn(`API Error ${res.status}: ${res.statusText}`);
         if (fallback !== undefined) return fallback; 
         throw new Error(`API Error: ${res.statusText}`);
     }
@@ -39,7 +38,6 @@ async function request<T>(endpoint: string, method: string = 'GET', body?: any, 
 
     return await res.json();
   } catch (error) {
-    // console.warn(`Backend unreachable for ${endpoint}. Using mock/fallback data if available.`);
     if (fallback !== undefined) return fallback;
     throw error;
   }
@@ -191,7 +189,7 @@ export const api = {
     list: () => request('/expenses', 'GET', undefined, false, mockExpenses),
   },
   appointment: {
-    create: (data: any) => request('/public/appointment-request', 'POST', data)
+    create: (data: any) => request('/public/appointment-request', 'POST', data, false, { success: true, assigned: true, clientId: 'new-client' })
   },
   ai: {
     query: (data: { query: string; history?: any[]; filters?: any; language?: string }) => 

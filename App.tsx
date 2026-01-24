@@ -58,6 +58,8 @@ function AppContent() {
     }
   };
 
+  const isAdmin = user?.role === 'super_admin' || user?.role === 'admin';
+
   return (
     <HashRouter>
       <ScrollToTop />
@@ -68,34 +70,55 @@ function AppContent() {
         {/* Public Routes */}
         <Route path="/appointment-request" element={<PublicAppointmentRequest />} />
         <Route path="/careers/apply" element={<PublicJobApplication />} />
-        <Route path="/staff-portal" element={<StaffPortal />} />
-        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
-        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
-        <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
         
-        {/* Protected Dashboard Routes */}
+        {/* Protected Dashboard Route with Intelligent Role-Based Switching */}
         <Route 
           path="/dashboard" 
           element={
             user ? (
-              <Layout user={user} onLogout={handleLogout}>
-                {user.role === 'hr_finance' ? <HRFinanceDashboard /> : user.role === 'accountant' ? <AccountantDashboard /> : <Dashboard user={user} />}
-              </Layout>
+              user.role === 'nurse' || user.role === 'carer' 
+                ? <StaffPortal onLogout={handleLogout} /> 
+                : (
+                  <Layout user={user} onLogout={handleLogout}>
+                    {user.role === 'hr_finance' ? <HRFinanceDashboard /> : user.role === 'accountant' ? <AccountantDashboard /> : <Dashboard user={user} />}
+                  </Layout>
+                )
             ) : (
               <Navigate to="/auth" replace />
             )
           } 
         />
+
+        {/* Specialized Admin Routes */}
         <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/hr-finance" element={user ? <Layout user={user} onLogout={handleLogout}><HRFinanceDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
+        
+        {/* Core Operational Routes */}
         <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><Billing /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
+        
+        {/* AI Assistant Protected Route */}
+        <Route 
+          path="/ai-assistant" 
+          element={
+            user && isAdmin 
+              ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> 
+              : <Navigate to="/dashboard" replace />
+          } 
+        />
+        
         <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={handleUpdateUser} /></Layout> : <Navigate to="/auth" replace />} />
+        
+        {/* Onboarding & Regional Pages */}
+        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
+        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
+        <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
+        
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

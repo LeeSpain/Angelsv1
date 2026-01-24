@@ -123,7 +123,12 @@ const PublicAppointmentRequest: React.FC = () => {
                                     <div className="text-center"><h2 className="text-3xl font-bold text-slate-900 mb-2">Location</h2><p className="text-sm text-slate-500">Where is care needed?</p></div>
                                     <input type="text" placeholder="Patient First Name" className={inputClasses} value={formData.patientFirstName} onChange={e => setFormData({...formData, patientFirstName: e.target.value})} />
                                     <input type="text" placeholder="Address" className={inputClasses} value={formData.address} onChange={e => setFormData({...formData, address: e.target.value})} />
-                                    <select className={inputClasses} value={formData.region} onChange={e => setFormData({...formData, region: e.target.value as any})}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select>
+                                    <select className={inputClasses} value={formData.region} onChange={e => setFormData({...formData, region: e.target.value as any})}>
+                                        <option value="Costa del Sol">Costa del Sol</option>
+                                        <option value="Costa Blanca">Costa Blanca</option>
+                                        <option value="Costa Almeria">Costa Almeria</option>
+                                        <option value="Costa Calida">Costa Calida</option>
+                                    </select>
                                 </div>
                             )}
 

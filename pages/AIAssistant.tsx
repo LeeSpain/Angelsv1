@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     Bot, BrainCircuit, Database, Shield, Save, 
@@ -11,7 +10,6 @@ import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
 
-// --- MOCK DATA FOR AI PAGE ---
 const MOCK_AUDIT_LOGS: AIAuditLog[] = [
     { id: 'log_1', timestamp: '2023-10-27 10:30:00', user: 'Dr. Sarah Connor', prompt: 'Summarize care plan for Arthur T.', response: 'Generated summary...', tokensUsed: 450, model: 'gemini-2.5-flash' },
     { id: 'log_2', timestamp: '2023-10-27 10:45:22', user: 'James Rodriguez', prompt: 'Draft contract for new carer', response: 'Draft created...', tokensUsed: 1200, model: 'gemini-2.5-flash' },
@@ -30,7 +28,6 @@ const AIAssistant: React.FC = () => {
     const [uploadError, setUploadError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // --- STATE ---
     const [aiName, setAiName] = useState(() => localStorage.getItem('aiName') || 'Daisy');
     const [aiAvatar, setAiAvatar] = useState(() => localStorage.getItem('aiAvatar') || `https://api.dicebear.com/7.x/bottts/svg?seed=Daisy&backgroundColor=ffdfbf`);
     
@@ -54,9 +51,7 @@ Your core responsibilities are:
     const [trainingExamples, setTrainingExamples] = useState<AITrainingExample[]>(MOCK_TRAINING);
     const [newExample, setNewExample] = useState<Partial<AITrainingExample>>({ category: 'Tone', input: '', output: '' });
 
-    // --- CHAT / RAG STATE ---
     const [chatQuery, setChatQuery] = useState('');
-    // Updated to store sources per message for context switching
     const [chatHistory, setChatHistory] = useState<{role: 'user' | 'assistant', content: string, sources?: any[]}[]>([
         { role: 'assistant', content: `Hello! I'm ${aiName}. I can search our internal knowledge base including staff records, contracts, and clinical guidelines. What do you need?` }
     ]);
@@ -71,15 +66,11 @@ Your core responsibilities are:
         }
     }, [chatHistory]);
 
-    // --- ACTIONS ---
     const handleSave = () => {
         try {
             localStorage.setItem('aiName', aiName);
             localStorage.setItem('aiAvatar', aiAvatar);
-            
-            // Dispatch event so ChatBot updates immediately
             window.dispatchEvent(new Event('ai-settings-changed'));
-
             setIsSaved(true);
             setUploadError(null);
             setTimeout(() => setIsSaved(false), 2000);
@@ -102,20 +93,15 @@ Your core responsibilities are:
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         setUploadError(null);
         const file = e.target.files?.[0];
-        
         if (file) {
-            // Strict limit: 1MB (Base64 encoding increases size by ~33%, so 1MB file -> 1.3MB string)
-            // LocalStorage limit is usually 5MB total for the whole domain.
             if (file.size > 1 * 1024 * 1024) {
                 setUploadError("File is too large. Max size is 1MB for browser storage.");
                 return;
             }
-
             if (!file.type.startsWith('image/')) {
                 setUploadError("Invalid file type. Please upload an image (JPG, PNG, GIF).");
                 return;
             }
-
             const reader = new FileReader();
             reader.onloadend = () => {
                 if (typeof reader.result === 'string') {
@@ -147,12 +133,10 @@ Your core responsibilities are:
     const handleChatSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if(!chatQuery.trim()) return;
-        
         const userMsg = chatQuery;
         setChatQuery('');
         setChatHistory(prev => [...prev, { role: 'user', content: userMsg }]);
         setIsQuerying(true);
-        // Reset sources on new query
         setCurrentSources([]);
         setShowMobileSources(false); 
 
@@ -161,12 +145,8 @@ Your core responsibilities are:
                 query: userMsg,
                 history: chatHistory.map(m => ({ role: m.role, content: m.content })),
             });
-            
-            // Store sources in the message so we can retrieve them later if needed
             setChatHistory(prev => [...prev, { role: 'assistant', content: res.answer, sources: res.sources }]);
             setCurrentSources(res.sources || []);
-            
-            // Auto show sources on mobile if found
             if (window.innerWidth < 1024 && res.sources?.length > 0) {
                  setShowMobileSources(true); 
             }
@@ -178,23 +158,14 @@ Your core responsibilities are:
         }
     };
 
-    // --- CITATION HANDLERS ---
-    
     const handleCitationClick = (sourceIndex: number, messageSources?: any[]) => {
-        // Use sources from the message if provided (historical), otherwise fallback to current
         const sourcesToUse = messageSources || currentSources;
         const source = sourcesToUse[sourceIndex];
-        
         if (source) {
-            // 1. If looking at historical sources, switch the panel view to show them
             if (messageSources && messageSources !== currentSources) {
                 setCurrentSources(messageSources);
-                // On mobile, ensure panel is visible
                 if (window.innerWidth < 1024) setShowMobileSources(true);
             }
-
-            // 2. Scroll and highlight
-            // Timeout allows React to render the new sources list first if we switched context
             setTimeout(() => {
                 const el = document.getElementById(`source-${source.id}`);
                 if (el) {
@@ -208,11 +179,8 @@ Your core responsibilities are:
 
     const renderMessageContent = (msg: {role: 'user' | 'assistant', content: string, sources?: any[]}) => {
         if (msg.role === 'user') return <div className="whitespace-pre-wrap">{msg.content}</div>;
-
-        // Split by citations pattern [N]
         const parts = msg.content.split(/(\[\d+\])/g);
         const activeSources = msg.sources || [];
-
         return (
             <div className="whitespace-pre-wrap">
                 {parts.map((part, i) => {
@@ -240,8 +208,6 @@ Your core responsibilities are:
 
     return (
         <div className="flex flex-col h-full space-y-6">
-            
-            {/* HEADER */}
             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-800 flex items-center">
@@ -261,10 +227,7 @@ Your core responsibilities are:
                 </div>
             </div>
 
-            {/* MAIN CONTENT */}
             <div className="flex flex-col lg:flex-row gap-6 h-full overflow-hidden">
-                
-                {/* Sidebar Navigation */}
                 <div className="w-full lg:w-64 shrink-0 space-y-2">
                     {[
                         { id: 'search', label: t('ai.tab.search'), icon: Search },
@@ -301,13 +264,9 @@ Your core responsibilities are:
                     </div>
                 </div>
 
-                {/* Content Panel */}
                 <div className="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-full relative">
-                    
-                    {/* TAB: SEARCH (CHAT + SOURCES) */}
                     {activeTab === 'search' && (
                         <div className="flex h-full relative">
-                            {/* Chat Column */}
                             <div className={`flex-1 flex flex-col h-full transition-all ${showMobileSources ? 'hidden lg:flex' : 'flex'}`}>
                                 <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50">
                                     {chatHistory.map((msg, i) => (
@@ -373,7 +332,6 @@ Your core responsibilities are:
                                 </div>
                             </div>
 
-                            {/* Sources Column */}
                             <div className={`
                                 w-full lg:w-1/3 bg-slate-50 border-l border-slate-200 flex flex-col h-full absolute lg:relative z-20 lg:z-0
                                 ${showMobileSources ? 'flex' : 'hidden lg:flex'}
@@ -437,7 +395,6 @@ Your core responsibilities are:
                         </div>
                     )}
 
-                    {/* TAB: OVERVIEW */}
                     {activeTab === 'overview' && (
                         <div className="p-8 animate-in fade-in h-full overflow-y-auto">
                             <h2 className="text-lg font-bold text-slate-800 mb-6">{t('ai.health_status')}</h2>
@@ -481,7 +438,6 @@ Your core responsibilities are:
                         </div>
                     )}
 
-                    {/* TAB: INSTRUCTIONS */}
                     {activeTab === 'instructions' && (
                         <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
                             <div className="flex justify-between items-center mb-6">
@@ -498,14 +454,12 @@ Your core responsibilities are:
                                 </button>
                             </div>
 
-                            {/* Identity Section */}
                             <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 mb-6">
                                 <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center">
                                     <UserCircle size={18} className="mr-2 text-purple-600" /> {t('ai.identity_persona')}
                                 </h3>
                                 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    {/* Avatar Upload Area */}
                                     <div className="flex flex-col items-center md:items-start">
                                         <label className="block text-xs font-bold text-slate-500 uppercase mb-2">{t('ai.avatar_image')}</label>
                                         <div className="flex items-center gap-6">
@@ -540,14 +494,10 @@ Your core responsibilities are:
                                                 {uploadError && (
                                                     <p className="text-[10px] text-red-600 mt-1 flex items-center"><AlertCircle size={10} className="mr-1"/> {uploadError}</p>
                                                 )}
-                                                {!uploadError && (
-                                                    <p className="text-[10px] text-slate-400">Max 1MB. JPG, PNG, GIF.</p>
-                                                )}
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Name & URL Input */}
                                     <div className="space-y-4">
                                         <div>
                                             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.assistant_name')}</label>
@@ -558,9 +508,7 @@ Your core responsibilities are:
                                                 className="w-full px-4 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-purple-500 outline-none"
                                                 placeholder="e.g., Daisy"
                                             />
-                                            <p className="text-xs text-slate-400 mt-1">Displayed in chat header.</p>
                                         </div>
-                                        
                                         <div>
                                             <label className="block text-xs font-bold text-slate-500 uppercase mb-1">{t('ai.image_url')} (Alternative)</label>
                                             <div className="relative">
@@ -594,15 +542,9 @@ Your core responsibilities are:
                         </div>
                     )}
 
-                    {/* TAB: KNOWLEDGE ACCESS */}
                     {activeTab === 'knowledge' && (
                         <div className="p-8 animate-in fade-in overflow-y-auto h-full">
                             <h2 className="text-lg font-bold text-slate-800 mb-6">{t('ai.data_access')}</h2>
-                            <p className="text-sm text-slate-500 mb-8">
-                                Determine which parts of the database the AI is allowed to read to answer queries. 
-                                Deselected items will be invisible to the AI.
-                            </p>
-                            
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {[
                                     { key: 'clients', label: 'Client Records', icon: Users, desc: 'Medical history, care plans, notes.' },
@@ -639,24 +581,12 @@ Your core responsibilities are:
                                     </div>
                                 ))}
                             </div>
-
-                            <div className="mt-8 flex justify-end">
-                                <button onClick={handleSave} className="bg-slate-800 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-slate-700 transition-colors">
-                                    {t('ai.update_permissions')}
-                                </button>
-                            </div>
                         </div>
                     )}
 
-                    {/* TAB: TRAINING */}
                     {activeTab === 'training' && (
                         <div className="p-8 h-full flex flex-col animate-in fade-in overflow-y-auto">
                             <h2 className="text-lg font-bold text-slate-800 mb-2">{t('ai.fine_tuning')}</h2>
-                            <p className="text-sm text-slate-500 mb-6">
-                                Provide specific "Few-Shot" examples to teach the AI how to handle certain situations.
-                            </p>
-
-                            {/* Add New */}
                             <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6">
                                 <h4 className="text-sm font-bold text-slate-700 mb-3">{t('ai.add_example')}</h4>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
@@ -689,7 +619,7 @@ Your core responsibilities are:
                                     <textarea 
                                         className="w-full p-2 rounded border border-slate-300 text-sm"
                                         rows={2}
-                                        placeholder="e.g., I cannot fire staff directly. Please refer to the Disciplinary Policy..."
+                                        placeholder="Ideal response..."
                                         value={newExample.output}
                                         onChange={(e) => setNewExample({...newExample, output: e.target.value})}
                                     />
@@ -702,8 +632,6 @@ Your core responsibilities are:
                                     <Plus size={14} className="inline mr-1" /> {t('ai.add_example')}
                                 </button>
                             </div>
-
-                            {/* List */}
                             <div className="flex-1 overflow-y-auto space-y-3">
                                 {trainingExamples.map(ex => (
                                     <div key={ex.id} className="p-4 border border-slate-200 rounded-lg hover:shadow-sm bg-white group relative">
@@ -727,7 +655,6 @@ Your core responsibilities are:
                         </div>
                     )}
 
-                    {/* TAB: logs */}
                     {activeTab === 'logs' && (
                         <div className="p-8 animate-in fade-in overflow-y-auto h-full">
                             <div className="flex justify-between items-center mb-6">
@@ -736,7 +663,6 @@ Your core responsibilities are:
                                     <RefreshCw size={14} className="mr-1" /> {t('ai.refresh')}
                                 </button>
                             </div>
-                            
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left text-sm">
                                     <thead className="bg-slate-50 text-slate-500 border-b border-slate-200">
@@ -744,7 +670,6 @@ Your core responsibilities are:
                                             <th className="p-3 font-medium">Timestamp</th>
                                             <th className="p-3 font-medium">User</th>
                                             <th className="p-3 font-medium">Prompt Preview</th>
-                                            <th className="p-3 font-medium">Model</th>
                                             <th className="p-3 font-medium text-right">Tokens</th>
                                         </tr>
                                     </thead>
@@ -754,9 +679,6 @@ Your core responsibilities are:
                                                 <td className="p-3 text-slate-500 font-mono text-xs">{log.timestamp}</td>
                                                 <td className="p-3 text-slate-800 font-medium">{log.user}</td>
                                                 <td className="p-3 text-slate-600 truncate max-w-xs">{log.prompt}</td>
-                                                <td className="p-3 text-slate-500">
-                                                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-xs border border-blue-100">{log.model}</span>
-                                                </td>
                                                 <td className="p-3 text-right font-mono text-slate-500">{log.tokensUsed}</td>
                                             </tr>
                                         ))}
@@ -765,7 +687,6 @@ Your core responsibilities are:
                             </div>
                         </div>
                     )}
-
                 </div>
             </div>
         </div>

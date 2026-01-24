@@ -15,7 +15,11 @@ import { useLanguage } from '../contexts/LanguageContext';
 import ConversationList from '../components/messages/ConversationList';
 import ChatWindow from '../components/messages/ChatWindow';
 
-const StaffPortal: React.FC = () => {
+interface StaffPortalProps {
+    onLogout?: () => void;
+}
+
+const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
     const { t } = useLanguage();
     // Simulate logged-in staff (Elena Rodriguez)
     const currentUser = mockStaff.find(s => s.id === 's1') || mockStaff[0];
@@ -204,7 +208,7 @@ const StaffPortal: React.FC = () => {
                     )}
 
                     {activeTab === 'profile' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2"><div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center"><div className="w-24 h-24 bg-slate-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-slate-500 border-4 border-white shadow-lg">{currentUser.firstName[0]}{currentUser.lastName[0]}</div><h2 className="text-xl font-bold text-slate-800">{currentUser.firstName} {currentUser.lastName}</h2><p className="text-slate-500 text-sm">{currentUser.role}</p></div><div className="bg-white rounded-xl border border-slate-200 overflow-hidden"><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><ShieldCheck size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.compliance')}</span></div><span className={`text-xs font-bold px-2 py-1 rounded uppercase ${currentUser.complianceStatus === 'Compliant' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{currentUser.complianceStatus}</span></div><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><Clock size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.hours_month')}</span></div><span className="text-sm font-bold text-slate-800">142h</span></div></div><button className="w-full bg-slate-200 text-slate-600 py-3 rounded-xl font-bold text-sm flex items-center justify-center hover:bg-slate-300 transition-colors"><LogOut size={18} className="mr-2" /> {t('nav.logout')}</button></div>
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2"><div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center"><div className="w-24 h-24 bg-slate-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-slate-500 border-4 border-white shadow-lg">{currentUser.firstName[0]}{currentUser.lastName[0]}</div><h2 className="text-xl font-bold text-slate-800">{currentUser.firstName} {currentUser.lastName}</h2><p className="text-slate-500 text-sm">{currentUser.role}</p></div><div className="bg-white rounded-xl border border-slate-200 overflow-hidden"><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><ShieldCheck size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.compliance')}</span></div><span className={`text-xs font-bold px-2 py-1 rounded uppercase ${currentUser.complianceStatus === 'Compliant' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{currentUser.complianceStatus}</span></div><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><Clock size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.hours_month')}</span></div><span className="text-sm font-bold text-slate-800">142h</span></div></div><button onClick={onLogout} className="w-full bg-slate-200 text-slate-600 py-3 rounded-xl font-bold text-sm flex items-center justify-center hover:bg-slate-300 transition-colors"><LogOut size={18} className="mr-2" /> {t('nav.logout')}</button></div>
                     )}
                 </div>
 

@@ -1,4 +1,3 @@
-
 import { Contract, Client, Staff, Shift, Expense, CentralDocument, PayrollRun, Invoice, StaffAvailability, Announcement, Conversation, Message } from '../types';
 
 const defaultAvailability: StaffAvailability[] = [
@@ -189,6 +188,58 @@ export const mockClients: Client[] = [
         careTasks: [],
         billingType: 'Insurance',
         invoices: []
+    },
+    {
+        id: 'c3',
+        firstName: 'Jean',
+        lastName: 'Dupont',
+        region: 'Costa Almeria',
+        city: 'Mojacar',
+        status: 'Assessment',
+        careLevel: 'Low',
+        primaryCondition: 'Elderly Support',
+        medicalConditions: [],
+        medications: [],
+        allergies: [],
+        dnrStatus: false,
+        address: 'Pueblo Luna 42',
+        postalCode: '04638',
+        dob: '1940-03-12',
+        gender: 'Male',
+        nationality: 'French',
+        emergencyContacts: [],
+        familyAccess: [],
+        recentNotes: [],
+        documents: [],
+        careTasks: [],
+        billingType: 'Private',
+        invoices: []
+    },
+    {
+        id: 'c4',
+        firstName: 'Robert',
+        lastName: 'Smith',
+        region: 'Costa Calida',
+        city: 'Cartagena',
+        status: 'Active',
+        careLevel: 'High',
+        primaryCondition: 'Parkinson\'s',
+        medicalConditions: [],
+        medications: [],
+        allergies: [],
+        dnrStatus: true,
+        address: 'Av. del Puerto 10',
+        postalCode: '30201',
+        dob: '1938-09-25',
+        gender: 'Male',
+        nationality: 'British',
+        emergencyContacts: [],
+        familyAccess: [],
+        recentNotes: [],
+        documents: [],
+        careTasks: [],
+        billingType: 'Private',
+        invoices: []
     }
 ];
 
@@ -342,6 +393,25 @@ export const mockStaff: Staff[] = [
         bankDetails: { bankName: 'Santander', accountHolder: 'David Miller', iban: 'ES91 0000 1111 2222', swift: 'SANESMM' },
         vaccinations: { covid: true, flu: false, hepB: false },
         uniformSize: 'XL'
+    },
+    {
+        id: 's_calida',
+        firstName: 'Carlos',
+        lastName: 'Mendez',
+        email: 'carlos.m@angels.es',
+        role: 'Registered Nurse',
+        region: 'Costa Calida',
+        status: 'Active',
+        complianceStatus: 'Compliant',
+        phone: '+34 600 999 888',
+        contractType: 'Indefinido',
+        startDate: '2022-01-01',
+        qualifications: [],
+        leaveRequests: [],
+        assignedClientIds: ['c4'],
+        documents: [],
+        availability: defaultAvailability,
+        hourlyRate: 19.00
     }
 ];
 
@@ -349,12 +419,15 @@ export const mockShifts: Shift[] = [
     { id: 'sh1', date: new Date().toISOString().split('T')[0], startTime: '09:00', endTime: '13:00', type: 'Visit', status: 'Scheduled', staffId: 's1', clientId: 'c1' },
     { id: 'sh2', date: new Date().toISOString().split('T')[0], startTime: '14:00', endTime: '18:00', type: 'Visit', status: 'Scheduled', staffId: 's2', clientId: 'c2' },
     { id: 'sh3', date: '2023-11-01', startTime: '20:00', endTime: '08:00', type: 'Night Shift', status: 'Scheduled', staffId: 's1', clientId: 'c1' },
-    { id: 'sh_deb1', date: new Date().toISOString().split('T')[0], startTime: '10:00', endTime: '14:00', type: 'Nursing Procedure', status: 'Scheduled', staffId: 's_debra', clientId: 'c1' }
+    { id: 'sh_deb1', date: new Date().toISOString().split('T')[0], startTime: '10:00', endTime: '14:00', type: 'Nursing Procedure', status: 'Scheduled', staffId: 's_debra', clientId: 'c1' },
+    { id: 'sh_cal1', date: new Date().toISOString().split('T')[0], startTime: '09:00', endTime: '12:00', type: 'Visit', status: 'Scheduled', staffId: 's_calida', clientId: 'c4' }
 ];
 
 export const mockExpenses: Expense[] = [
     { id: 'ex1', category: 'Supplies', description: 'Medical Gloves', amount: 45.50, taxRate: 21, date: '2023-10-20', status: 'Paid', region: 'Costa del Sol' },
-    { id: 'ex2', category: 'Travel', description: 'Fuel Allowance - Oct', amount: 120.00, taxRate: 21, date: '2023-10-28', status: 'Pending', region: 'Costa Blanca' }
+    { id: 'ex2', category: 'Travel', description: 'Fuel Allowance - Oct', amount: 120.00, taxRate: 21, date: '2023-10-28', status: 'Pending', region: 'Costa Blanca' },
+    { id: 'ex3', category: 'Marketing', description: 'Regional Flyers', amount: 300.00, taxRate: 21, date: '2023-11-05', status: 'Paid', region: 'Costa Almeria' },
+    { id: 'ex4', category: 'Supplies', description: 'Wound Care Kits', amount: 150.00, taxRate: 21, date: '2023-11-10', status: 'Paid', region: 'Costa Calida' }
 ];
 
 export const mockCompanyDocs: CentralDocument[] = [

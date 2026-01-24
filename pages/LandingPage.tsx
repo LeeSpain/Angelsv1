@@ -1,5 +1,5 @@
-
 import React, { useEffect, useMemo, useState } from "react";
+// Added missing Link import from react-router-dom
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -531,6 +531,15 @@ export default function LandingPage() {
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Full Name</label><input value={contactForm.fullName} onChange={(e) => updateContact("fullName", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Your name" /></div>
                   <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Email</label><input value={contactForm.email} onChange={(e) => updateContact("email", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="you@example.com" /></div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Region</label>
+                  <select value={contactForm.region} onChange={(e) => updateContact("region", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium">
+                    <option value="Costa del Sol">Costa del Sol</option>
+                    <option value="Costa Blanca">Costa Blanca</option>
+                    <option value="Costa Almeria">Costa Almeria</option>
+                    <option value="Costa Calida">Costa Calida</option>
+                  </select>
                 </div>
                 <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Message</label><textarea value={contactForm.message} onChange={(e) => updateContact("message", e.target.value)} rows={5} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Tell us how we can help..." /></div>
                 <button type="submit" disabled={contactSubmitting} className="w-full bg-red-600 text-white py-5 rounded-2xl font-bold uppercase tracking-widest text-xs shadow-2xl active:scale-95 disabled:opacity-60">{contactSubmitting ? "Sending..." : "Send Message"}</button>

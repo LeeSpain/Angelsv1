@@ -1,10 +1,7 @@
-
 import { User, Contract, Staff, CentralDocument, Conversation, Message, Client, Shift, Expense, Invoice, Region } from '../types';
 
 /**
  * ANGELS PLATFORM LOCAL PERSISTENCE ENGINE
- * This mimics a full database using the browser's localStorage.
- * Hardcoded defaults ensure the site looks professional out-of-the-box.
  */
 class LiveStore {
   private get<T>(key: string, defaultValue: T): T {
@@ -19,7 +16,10 @@ class LiveStore {
   // --- PERSISTENT DATA SETS ---
   get users(): User[] { 
     return this.get('users', [
-      { id: 'u1', name: 'Nicola Wakeman', email: 'wakemanlee20@gmail.com', password: 'password', role: 'super_admin' }
+      { id: 'u1', name: 'Nicola Wakeman', email: 'wakemanlee20@gmail.com', password: 'password', role: 'super_admin' },
+      { id: 'u2', name: 'HR Manager', email: 'hr@angelsnursing.es', password: 'password', role: 'hr_finance' },
+      { id: 'u3', name: 'Official Accountant', email: 'finance@angelsnursing.es', password: 'password', role: 'accountant' },
+      { id: 'u4', name: 'Elena Rodriguez', email: 'elena.r@angels.es', password: 'password', role: 'nurse' }
     ] as any); 
   }
   set users(val: User[]) { this.set('users', val); }
@@ -218,7 +218,6 @@ export const api = {
   settings: {
     get: async () => {
       return {
-        // --- PERMANENT HARDCODED DEFAULTS (THE VILLA & THE NURSE) ---
         site_hero_bg: localStorage.getItem('site_hero_bg') || "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
         site_hero_bg_opacity: parseInt(localStorage.getItem('site_hero_bg_opacity') || "70"),
         site_hero_secondary: localStorage.getItem('site_hero_secondary') || "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000"

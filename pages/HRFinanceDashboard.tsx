@@ -1,164 +1,151 @@
-
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { 
     PieChart, Wallet, Users, AlertTriangle, Calendar, 
     TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, FileText, Briefcase,
     ShieldCheck, UserCheck, MapPin, Activity, DollarSign, BarChart3,
-    Layers, Clock
+    Layers, Clock, Loader2, Sparkles, Target, Zap
 } from 'lucide-react';
 import { 
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
-    PieChart as RePieChart, Pie, Cell, AreaChart, Area, ComposedChart, Line, ScatterChart, Scatter, ZAxis
+    PieChart as RePieChart, Pie, Cell, AreaChart, Area, ComposedChart, Line
 } from 'recharts';
-import { mockStaff, mockExpenses, mockClients, mockShifts } from '../services/mockData';
-import { Region } from '../types';
+import { api } from '../services/api';
+import { Region, Staff, Client, Expense, Shift, Invoice } from '../types';
+import StatCard from '../components/StatCard';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const HRFinanceDashboard: React.FC = () => {
-    // --- STATE ---
+    const { t } = useLanguage();
     const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
+    const [loading, setLoading] = useState(true);
+    
+    // LIVE DATA STATE
+    const [staff, setStaff] = useState<Staff[]>([]);
+    const [clients, setClients] = useState<Client[]>([]);
+    const [expenses, setExpenses] = useState<Expense[]>([]);
+    const [shifts, setShifts] = useState<Shift[]>([]);
+    const [invoices, setInvoices] = useState<Invoice[]>([]);
 
-    // --- DATA ENGINE ---
+    useEffect(() => {
+        const loadAllData = async () => {
+            setLoading(true);
+            try {
+                const [s, c, e, sh, inv] = await Promise.all([
+                    api.staff.list(),
+                    api.clients.list(),
+                    api.expenses.list(),
+                    api.shifts.list(),
+                    api.invoices.list()
+                ]);
+                setStaff(s);
+                setClients(c);
+                setExpenses(e);
+                setShifts(sh);
+                setInvoices(inv);
+            } catch (err) {
+                console.error("Dashboard sync error", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadAllData();
+    }, []);
+
+    const filteredStaff = useMemo(() => selectedRegion === 'All' ? staff : staff.filter(s => s.region === selectedRegion), [selectedRegion, staff]);
     
-    // 1. Filtered Base Data
-    const filteredStaff = useMemo(() => selectedRegion === 'All' ? mockStaff : mockStaff.filter(s => s.region === selectedRegion), [selectedRegion]);
-    const filteredExpenses = useMemo(() => selectedRegion === 'All' ? mockExpenses : mockExpenses.filter(e => e.region === selectedRegion), [selectedRegion]);
-    
-    // 2. REGIONAL PROFITABILITY MATRIX (New)
     const regionalPerformance = useMemo(() => {
-        const regions = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria', 'Costa Calida'];
-        
+        // FIXED: Now includes all 4 regions for full aggregation
+        const regions: Region[] = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria', 'Costa Calida'];
         return regions.map(r => {
-            // Revenue: Sum of Paid Invoices for clients in this region
-            const regionClients = mockClients.filter(c => c.region === r);
-            const revenue = regionClients.reduce((acc, c) => {
-                return acc + c.invoices.filter(i => i.status === 'Paid').reduce((sum, inv) => sum + inv.total, 0);
-            }, 0);
-
-            // Expenses: Sum of expenses tagged to this region
-            const expenses = mockExpenses.filter(e => e.region === r).reduce((sum, e) => sum + e.amount, 0);
+            const revenue = invoices
+                .filter(inv => inv.clientRegion === r && inv.status === 'Paid')
+                .reduce((sum, inv) => sum + inv.total, 0);
+            const regionExpenses = expenses
+                .filter(e => e.region === r)
+                .reduce((sum, e) => sum + e.amount, 0);
 
             return {
                 region: r,
                 Revenue: revenue,
-                Expenses: expenses,
-                Profit: revenue - expenses,
-                Margin: revenue > 0 ? Math.round(((revenue - expenses) / revenue) * 100) : 0
+                Expenses: regionExpenses,
+                Profit: revenue - regionExpenses,
+                Margin: revenue > 0 ? Math.round(((revenue - regionExpenses) / revenue) * 100) : 0
             };
-        }).sort((a,b) => b.Revenue - a.Revenue); // Sort by highest revenue
-    }, []);
+        }).sort((a,b) => b.Revenue - a.Revenue);
+    }, [invoices, expenses]);
 
-    // 3. REVENUE PIPELINE & FLOW (New)
     const pipelineData = useMemo(() => {
-        const clientsInScope = selectedRegion === 'All' ? mockClients : mockClients.filter(c => c.region === selectedRegion);
-        const clientIds = new Set(clientsInScope.map(c => c.id));
-
-        // A. Unbilled Work (Completed shifts, no invoice logic simulated here by checking recent completed shifts)
-        // In a real app, you'd check if shift is linked to an invoice.
-        const unbilledValue = mockShifts
-            .filter(s => clientIds.has(s.clientId) && s.status === 'Completed') // Simplified logic
-            .length * 25 * 4; // Mock avg shift value
-
-        // B. Invoice Stages
+        const regionInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => i.clientRegion === selectedRegion);
         let draft = 0, sent = 0, overdue = 0, paid = 0;
         
-        clientsInScope.forEach(c => {
-            c.invoices.forEach(inv => {
-                if (inv.status === 'Draft') draft += inv.total;
-                if (inv.status === 'Sent') sent += inv.total;
-                if (inv.status === 'Overdue') overdue += inv.total;
-                if (inv.status === 'Paid') paid += inv.total;
-            });
+        regionInvoices.forEach(inv => {
+            if (inv.status === 'Draft') draft += inv.total;
+            if (inv.status === 'Sent') sent += inv.total;
+            if (inv.status === 'Overdue') overdue += inv.total;
+            if (inv.status === 'Paid') paid += inv.total;
         });
 
+        const unbilledValue = shifts
+            .filter(s => s.status === 'Completed') 
+            .length * 100; // Mock value per shift
+
         return [
-            { stage: 'Unbilled Work', value: unbilledValue, color: '#94a3b8' }, // Slate
-            { stage: 'Draft Invoices', value: draft, color: '#60a5fa' }, // Blue
-            { stage: 'Outstanding (Sent)', value: sent, color: '#f59e0b' }, // Amber
-            { stage: 'Overdue Collections', value: overdue, color: '#ef4444' }, // Red
-            { stage: 'Cash Collected', value: paid, color: '#10b981' } // Green
+            { stage: 'Unbilled Work', value: unbilledValue, color: '#94a3b8' },
+            { stage: 'Draft Invoices', value: draft, color: '#60a5fa' },
+            { stage: 'Outstanding', value: sent, color: '#f59e0b' },
+            { stage: 'Overdue', value: overdue, color: '#ef4444' },
+            { stage: 'Collected', value: paid, color: '#10b981' }
         ];
-    }, [selectedRegion]);
+    }, [selectedRegion, invoices, shifts]);
 
-    // 4. CASH FLOW PROJECTION (Actuals + Scheduled)
-    const cashFlowProjection = useMemo(() => {
-        const data = [];
-        const today = new Date();
-        
-        // Generate last 3 months + next 1 month
-        for (let i = -3; i <= 1; i++) {
-            const date = new Date(today.getFullYear(), today.getMonth() + i, 1);
-            const monthLabel = date.toLocaleDateString('en-GB', { month: 'short' });
-            
-            let actualRevenue = 0;
-            let projectedRevenue = 0;
-            let expenses = 0;
-
-            if (i <= 0) {
-                // Past: Use Mock Invoices & Expenses
-                // (Simplified random generation rooted in mock data for demo visual)
-                actualRevenue = selectedRegion === 'All' ? 45000 + (Math.random() * 5000) : 12000 + (Math.random() * 2000);
-                expenses = selectedRegion === 'All' ? 28000 + (Math.random() * 2000) : 8000 + (Math.random() * 1000);
-            } else {
-                // Future: Use Scheduled Shifts * Avg Rate
-                // (Simplified projection)
-                projectedRevenue = selectedRegion === 'All' ? 48000 : 13000;
-                expenses = selectedRegion === 'All' ? 29000 : 8500;
-            }
-
-            data.push({
-                name: monthLabel,
-                Actual: actualRevenue,
-                Projected: projectedRevenue,
-                Expenses: expenses,
-                Net: (actualRevenue + projectedRevenue) - expenses
-            });
-        }
-        return data;
-    }, [selectedRegion]);
-
-    // 5. STAFF EFFICIENCY (Revenue Generated vs Cost)
     const staffEfficiency = useMemo(() => {
         return filteredStaff.slice(0, 10).map(s => {
-            // Mock Calculation
-            const hoursWorked = 160; // Monthly avg
-            const cost = hoursWorked * (s.hourlyRate || 12);
-            const revenueGenerated = hoursWorked * 25; // Client charge rate
+            const hoursWorked = shifts.filter(sh => sh.staffId === s.id && sh.status === 'Completed').length * 4; // Mock 4hr avg
+            const cost = hoursWorked * (s.hourlyRate || 15);
+            const revenue = hoursWorked * 35; // Mock bill rate
             return {
                 name: `${s.firstName} ${s.lastName.charAt(0)}`,
-                role: s.role,
-                Cost: cost,
-                Revenue: revenueGenerated,
-                Efficiency: Math.round((revenueGenerated / cost) * 100)
+                Efficiency: cost > 0 ? Math.round((revenue / cost) * 100) : 0,
+                Revenue: revenue,
+                Cost: cost
             };
         }).sort((a,b) => b.Efficiency - a.Efficiency);
-    }, [filteredStaff]);
+    }, [filteredStaff, shifts]);
 
-    // KPI Aggregates for Top Cards
     const kpiTotals = useMemo(() => {
-        const revenue = regionalPerformance.reduce((a,b) => a + b.Revenue, 0);
-        const expense = regionalPerformance.reduce((a,b) => a + b.Expenses, 0);
-        const net = revenue - expense;
-        const margin = revenue > 0 ? (net/revenue)*100 : 0;
-        return { revenue, expense, net, margin };
+        const net = regionalPerformance.reduce((a,b) => a + b.Profit, 0);
+        const rev = regionalPerformance.reduce((a,b) => a + b.Revenue, 0);
+        return { net, rev, margin: rev > 0 ? (net/rev)*100 : 0 };
     }, [regionalPerformance]);
 
-    const COLORS = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#6366f1'];
+    if (loading) {
+        return (
+            <div className="h-full flex flex-col items-center justify-center -m-8 bg-slate-50 text-slate-400">
+                <Loader2 size={48} className="animate-spin mb-4" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.3em]">Processing Strategic Matrix...</p>
+            </div>
+        );
+    }
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 pb-10">
-            {/* Header with Filters */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-6">
+        <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden">
+            {/* HEADER - Standardized Layout Detail Header */}
+            <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Financial Command Center</h1>
-                    <p className="text-slate-500 text-sm mt-1">Strategic Analysis • {selectedRegion}</p>
+                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight">HR & Strategic Finance</h1>
+                    <div className="flex gap-6 mt-1.5">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><Target size={12} className="mr-1.5 text-red-500" /> Operational ROI</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><MapPin size={12} className="mr-1.5 text-blue-500" /> Census Context: {selectedRegion}</span>
+                    </div>
                 </div>
-                
-                <div className="flex items-center gap-3">
+
+                <div className="flex flex-wrap items-center gap-3">
+                    {/* Region Selector - FIXED ALL REGIONS */}
                     <div className="relative">
                         <select 
                             value={selectedRegion}
                             onChange={(e) => setSelectedRegion(e.target.value as any)}
-                            className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm cursor-pointer hover:border-red-300 transition-colors"
+                            className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm cursor-pointer"
                         >
                             <option value="All">All Regions (HQ)</option>
                             <option value="Costa del Sol">Costa del Sol</option>
@@ -166,212 +153,60 @@ const HRFinanceDashboard: React.FC = () => {
                             <option value="Costa Almeria">Costa Almeria</option>
                             <option value="Costa Calida">Costa Calida</option>
                         </select>
-                        <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-red-500" size={18} />
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-red-500" size={18} />
                     </div>
-                    <div className="bg-slate-100 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 flex items-center">
-                        <Calendar size={16} className="mr-2 text-slate-400" /> YTD 2025
-                    </div>
+                    <button className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-600 transition-all shadow-lg active:scale-95">
+                        Export Projections
+                    </button>
                 </div>
             </div>
 
-            {/* ROW 1: CORE METRICS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase">Net Income (YTD)</p>
-                            <h3 className="text-2xl font-bold text-emerald-600">€{kpiTotals.net.toLocaleString()}</h3>
+            <div className="flex-1 overflow-y-auto p-8 md:p-10 space-y-8 bg-slate-50/50 custom-scrollbar">
+                {/* KPI GRID */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <StatCard title="Net Regional Income" value={`€${kpiTotals.net.toLocaleString()}`} trend={`${kpiTotals.margin.toFixed(1)}% Margin`} trendUp={true} icon={TrendingUp} color="green" />
+                    <StatCard title="Personnel Strength" value={filteredStaff.length} trend="Active Contracts" trendUp={true} icon={Users} color="blue" />
+                    <StatCard title="Gross Pipeline" value={`€${kpiTotals.rev.toLocaleString()}`} trend="Realized Rev" trendUp={true} icon={Zap} color="purple" />
+                    <StatCard title="Unbilled Backlog" value={`€${pipelineData[0].value.toLocaleString()}`} trend="WIP" trendUp={false} icon={Clock} color="orange" />
+                </div>
+
+                {/* CHARTS */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div className="lg:col-span-2 bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
+                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.2em] mb-8 flex items-center"><Activity size={20} className="mr-2 text-red-500" /> Revenue vs. Direct OpEx</h3>
+                        <div className="h-[350px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={regionalPerformance}>
+                                    <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                                    <XAxis dataKey="region" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
+                                    <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
+                                    <Tooltip contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'}} />
+                                    <Bar dataKey="Revenue" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="Expenses" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
                         </div>
-                        <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600"><Wallet size={20} /></div>
                     </div>
-                    <div className="w-full bg-slate-100 rounded-full h-1.5"><div className="bg-emerald-500 h-1.5 rounded-full" style={{width: `${kpiTotals.margin}%`}}></div></div>
-                    <p className="text-xs text-slate-500 mt-2">{kpiTotals.margin.toFixed(1)}% Profit Margin</p>
-                </div>
-
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase">Total Revenue</p>
-                            <h3 className="text-2xl font-bold text-blue-600">€{kpiTotals.revenue.toLocaleString()}</h3>
-                        </div>
-                        <div className="p-2 bg-blue-50 rounded-lg text-blue-600"><TrendingUp size={20} /></div>
-                    </div>
-                    <div className="flex items-center text-xs text-emerald-600 font-bold"><ArrowUpRight size={14} className="mr-1"/> +12% vs last year</div>
-                </div>
-
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase">Total Expenses</p>
-                            <h3 className="text-2xl font-bold text-red-600">€{kpiTotals.expense.toLocaleString()}</h3>
-                        </div>
-                        <div className="p-2 bg-red-50 rounded-lg text-red-600"><TrendingDown size={20} /></div>
-                    </div>
-                    <p className="text-xs text-slate-500">Payroll is {(filteredExpenses.filter(e=>e.category==='Payroll').reduce((a,b)=>a+b.amount,0)/kpiTotals.expense * 100).toFixed(0)}% of costs</p>
-                </div>
-
-                <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-                    <div className="flex justify-between items-start mb-4">
-                        <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase">Pipeline Value</p>
-                            <h3 className="text-2xl font-bold text-amber-600">€{pipelineData[0].value.toLocaleString()}</h3>
-                        </div>
-                        <div className="p-2 bg-amber-50 rounded-lg text-amber-600"><Clock size={20} /></div>
-                    </div>
-                    <p className="text-xs text-slate-500">Unbilled completed shifts</p>
-                </div>
-            </div>
-
-            {/* ROW 2: REGIONAL DEEP DIVE & PROFITABILITY */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col">
-                    <div className="flex justify-between items-center mb-6">
-                        <h3 className="font-bold text-slate-800 text-lg flex items-center">
-                            <MapPin size={20} className="mr-2 text-red-500" /> Regional Profitability Matrix
-                        </h3>
-                    </div>
-                    <div className="h-72 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <ComposedChart data={regionalPerformance} layout="vertical" margin={{ top: 0, right: 20, bottom: 0, left: 20 }}>
-                                <CartesianGrid stroke="#f1f5f9" horizontal={false} />
-                                <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} unit="€" />
-                                <YAxis dataKey="region" type="category" axisLine={false} tickLine={false} tick={{fill: '#1e293b', fontSize: 12, fontWeight: 600}} width={100} />
-                                <Tooltip 
-                                    cursor={{fill: 'transparent'}}
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                />
-                                <Legend wrapperStyle={{fontSize: '12px', paddingTop: '10px'}} />
-                                <Bar dataKey="Revenue" fill="#3b82f6" barSize={20} radius={[0, 4, 4, 0]} name="Total Revenue" />
-                                <Bar dataKey="Expenses" fill="#cbd5e1" barSize={20} radius={[0, 4, 4, 0]} name="Total Costs" />
-                                <Bar dataKey="Profit" fill="#10b981" barSize={10} radius={[0, 4, 4, 0]} name="Net Profit" />
-                            </ComposedChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col">
-                    <h3 className="font-bold text-slate-800 text-lg mb-4 flex items-center">
-                        <Activity size={20} className="mr-2 text-emerald-500" /> Margin Analysis
-                    </h3>
-                    <div className="flex-1 overflow-y-auto pr-2 space-y-4">
-                        {regionalPerformance.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between p-3 rounded-lg border border-slate-100 hover:border-slate-200 hover:bg-slate-50 transition-all">
-                                <div>
-                                    <div className="text-sm font-bold text-slate-800">{item.region}</div>
-                                    <div className="text-xs text-slate-500">Rev: €{(item.Revenue/1000).toFixed(1)}k</div>
-                                </div>
-                                <div className="text-right">
-                                    <div className={`text-lg font-bold ${item.Margin > 20 ? 'text-emerald-600' : item.Margin > 10 ? 'text-amber-600' : 'text-red-600'}`}>
-                                        {item.Margin}%
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.2em] mb-8">Personnel Yield (ROI)</h3>
+                        <div className="space-y-4 overflow-y-auto max-h-[350px] pr-2 custom-scrollbar">
+                            {staffEfficiency.map((s, i) => (
+                                <div key={i} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-red-100 transition-colors">
+                                    <div>
+                                        <p className="text-sm font-bold text-slate-800">{s.name}</p>
+                                        <div className="flex gap-3 mt-1">
+                                            <span className="text-[9px] font-bold text-slate-400 uppercase">Rev: €{s.Revenue}</span>
+                                            <span className="text-[9px] font-bold text-slate-400 uppercase">Cost: €{s.Cost}</span>
+                                        </div>
                                     </div>
-                                    <div className="text-[10px] text-slate-400 uppercase font-bold">Margin</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* ROW 3: REVENUE PIPELINE & CASH FLOW */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                
-                {/* 3a. Pipeline Funnel */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <h3 className="font-bold text-slate-800 text-lg mb-2 flex items-center">
-                        <Layers size={20} className="mr-2 text-purple-600" /> Revenue Pipeline Flow
-                    </h3>
-                    <p className="text-xs text-slate-500 mb-6">Tracking revenue from shift completion to cash collection.</p>
-                    
-                    <div className="space-y-4">
-                        {pipelineData.map((item, idx) => (
-                            <div key={idx} className="relative">
-                                <div className="flex justify-between text-sm mb-1">
-                                    <span className="font-medium text-slate-700">{item.stage}</span>
-                                    <span className="font-bold text-slate-900">€{item.value.toLocaleString()}</span>
-                                </div>
-                                <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
-                                    <div 
-                                        className="h-full rounded-full transition-all duration-1000 ease-out relative overflow-hidden" 
-                                        style={{ width: `${(item.value / (pipelineData[0].value + pipelineData[4].value)) * 100}%`, backgroundColor: item.color }}
-                                    >
-                                        <div className="absolute inset-0 bg-white/20 animate-[shimmer_2s_infinite]"></div>
+                                    <div className="text-right">
+                                        <div className={`text-sm font-black ${s.Efficiency > 200 ? 'text-emerald-600' : 'text-blue-600'}`}>{s.Efficiency}%</div>
+                                        <div className="text-[8px] font-bold text-slate-400 uppercase">Return</div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
-                </div>
-
-                {/* 3b. Cash Flow Projection (UPDATED CHART) */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                    <h3 className="font-bold text-slate-800 text-lg mb-2 flex items-center">
-                        <TrendingUp size={20} className="mr-2 text-blue-600" /> Cash Flow Projection
-                    </h3>
-                    <p className="text-xs text-slate-500 mb-6">
-                        <span className="font-bold text-blue-600">Actuals</span> vs <span className="font-bold text-blue-300">Projected</span> Revenue against <span className="font-bold text-red-500">Expenses</span>.
-                    </p>
-                    
-                    <div className="h-64 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <ComposedChart data={cashFlowProjection} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="colorActual" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                                    </linearGradient>
-                                    <linearGradient id="colorProjected" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#93c5fd" stopOpacity={0.3}/>
-                                        <stop offset="95%" stopColor="#93c5fd" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                                <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                                <Tooltip 
-                                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                                    formatter={(val: number) => `€${val.toLocaleString()}`}
-                                />
-                                <Legend iconType="circle" wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                                
-                                {/* Actual Revenue Area */}
-                                <Area type="monotone" dataKey="Actual" stroke="#3b82f6" strokeWidth={2} fill="url(#colorActual)" name="Actual Revenue" />
-                                
-                                {/* Projected Revenue Area (Dashed) */}
-                                <Area type="monotone" dataKey="Projected" stroke="#93c5fd" strokeWidth={2} strokeDasharray="5 5" fill="url(#colorProjected)" name="Projected Revenue" />
-                                
-                                {/* Expenses Line */}
-                                <Line type="monotone" dataKey="Expenses" stroke="#ef4444" strokeWidth={3} dot={{ r: 4, fill: '#ef4444', strokeWidth: 2, stroke: '#fff' }} name="Expenses" />
-                            </ComposedChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-            </div>
-
-            {/* ROW 4: STAFF ECONOMICS */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <div className="flex justify-between items-center mb-6">
-                    <div>
-                        <h3 className="font-bold text-slate-800 text-lg flex items-center">
-                            <Briefcase size={20} className="mr-2 text-indigo-600" /> Staff Efficiency Analysis
-                        </h3>
-                        <p className="text-xs text-slate-500">Revenue Generated vs. Payroll Cost (Top 10 Staff)</p>
-                    </div>
-                </div>
-                <div className="h-72 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={staffEfficiency} margin={{top: 10, right: 10, left: 0, bottom: 0}} barCategoryGap="20%">
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                            <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 11}} />
-                            <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b', fontSize: 12}} />
-                            <Tooltip 
-                                cursor={{fill: '#f8fafc'}}
-                                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                            />
-                            <Legend />
-                            <Bar dataKey="Revenue" fill="#8b5cf6" radius={[4, 4, 0, 0]} name="Revenue Generated" />
-                            <Bar dataKey="Cost" fill="#e2e8f0" radius={[4, 4, 0, 0]} name="Payroll Cost" />
-                        </BarChart>
-                    </ResponsiveContainer>
                 </div>
             </div>
         </div>

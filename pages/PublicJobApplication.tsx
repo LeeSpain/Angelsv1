@@ -169,6 +169,7 @@ const PublicJobApplication: React.FC = () => {
                                             <option>Costa del Sol</option>
                                             <option>Costa Blanca</option>
                                             <option>Costa Almeria</option>
+                                            <option>Costa Calida</option>
                                         </select>
                                     </div>
                                     <div><label className={labelClasses}>Do you have a car?</label>

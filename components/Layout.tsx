@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, Sparkles, UserCheck, Globe, MessageSquare, HeartHandshake,
-  TrendingUp
+  Menu, X, HeartHandshake, TrendingUp, UserCheck, MessageSquare
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -20,6 +19,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { t, language, setLanguage } = useLanguage();
 
+  const isAdmin = user.role === 'super_admin' || user.role === 'admin';
+
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: 'Messages', icon: MessageSquare },
@@ -28,10 +29,15 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
     { path: '/billing', label: t('nav.billing'), icon: Receipt },
-    { path: '/ai-assistant', label: t('nav.ai'), icon: Bot },
+    { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },
   ].filter(item => {
-    if (user.role === 'accountant' && item.path === '/staff') return false;
+    // Strict Role-Based Navigation Filtering
+    if (item.adminOnly && !isAdmin) return false;
+    
+    // Hide specific operational pages for the external Accountant view
+    if (user.role === 'accountant' && (item.path === '/staff' || item.path === '/schedule')) return false;
+    
     return true;
   });
 
@@ -103,49 +109,48 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             );
           })}
 
-          <div className="pt-4 mt-4 border-t border-slate-800 space-y-2 px-1">
-             <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Access</div>
-             
-            {(user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'accountant' || user?.role === 'hr_finance') && (
-                <>
-                  <Link 
-                    to="/hr-finance"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
-                  >
-                     <span className="flex items-center">
-                        <TrendingUp size={14} className="mr-2 text-blue-400" /> 
-                        {t('nav.hr_dashboard')}
-                     </span>
-                     <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
-                  </Link>
+          {/* ACCESS SECTION - RESTRICTED TO ADMINS */}
+          {isAdmin && (
+            <div className="pt-4 mt-4 border-t border-slate-800 space-y-2 px-1">
+               <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Access Control</div>
+               
+                <Link 
+                  to="/hr-finance"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
+                >
+                    <span className="flex items-center">
+                      <TrendingUp size={14} className="mr-2 text-blue-400" /> 
+                      {t('nav.hr_dashboard')}
+                    </span>
+                    <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
+                </Link>
 
-                  <Link 
-                    to="/accountant"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
-                  >
-                     <span className="flex items-center">
-                        <Calculator size={14} className="mr-2 text-emerald-400" /> 
-                        {t('nav.accountant')}
-                     </span>
-                     <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
-                  </Link>
-                </>
-            )}
+                <Link 
+                  to="/accountant"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
+                >
+                    <span className="flex items-center">
+                      <Calculator size={14} className="mr-2 text-emerald-400" /> 
+                      {t('nav.accountant')}
+                    </span>
+                    <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
+                </Link>
 
-            <Link 
-              to="/staff-portal"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
-            >
-               <span className="flex items-center">
-                  <UserCheck size={14} className="mr-2 text-orange-400" /> 
-                  {t('nav.staff_portal')}
-               </span>
-               <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
-            </Link>
-          </div>
+                <Link 
+                  to="/staff-portal"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
+                >
+                    <span className="flex items-center">
+                        <UserCheck size={14} className="mr-2 text-orange-400" /> 
+                        {t('nav.staff_portal')}
+                    </span>
+                    <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
+                </Link>
+            </div>
+          )}
         </nav>
 
         {/* User Profile */}

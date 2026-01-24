@@ -1,4 +1,3 @@
-
 export type Language = 'en' | 'es';
 
 export const translations = {
@@ -15,6 +14,7 @@ export const translations = {
     "nav.settings": "Settings",
     "nav.logout": "Sign Out",
     "nav.accountant": "Accountant View",
+    "nav.hr_dashboard": "HR & Finance",
     "nav.staff_portal": "Staff Portal",
     "nav.access": "ACCESS",
 
@@ -345,6 +345,7 @@ export const translations = {
     "nav.settings": "Configuración",
     "nav.logout": "Cerrar Sesión",
     "nav.accountant": "Vista Contable",
+    "nav.hr_dashboard": "RRHH y Finanzas",
     "nav.staff_portal": "Portal del Empleado",
     "nav.access": "ACCESO",
 

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -24,7 +25,9 @@ import {
   Users,
   X,
   Zap,
+  ImageOff
 } from "lucide-react";
+import { api } from "../services/api";
 
 interface ServiceDetail {
   icon: any;
@@ -55,20 +58,20 @@ export default function LandingPage() {
     consent: false,
   });
 
-  // SITE IMAGE OVERRIDES FROM SETTINGS
-  const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80&w=2000");
+  // SITE IMAGE STATE
+  const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("");
   const [heroBgOpacity, setHeroBgOpacity] = useState(100);
-  const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=1200");
+  const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
 
   useEffect(() => {
-    // Load overrides if they exist in localStorage (set from Admin Settings)
-    const storedBg = localStorage.getItem('site_hero_bg');
-    const storedOpacity = localStorage.getItem('site_hero_bg_opacity');
-    const storedSecondary = localStorage.getItem('site_hero_secondary');
+    const loadSettings = async () => {
+        const settings = await api.settings.get();
+        setHeroBackgroundUrl(settings.site_hero_bg);
+        setHeroBgOpacity(settings.site_hero_bg_opacity);
+        setHeroSecondaryUrl(settings.site_hero_secondary);
+    };
     
-    if (storedBg) setHeroBackgroundUrl(storedBg);
-    if (storedOpacity) setHeroBgOpacity(parseInt(storedOpacity));
-    if (storedSecondary) setHeroSecondaryUrl(storedSecondary);
+    loadSettings();
 
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
@@ -274,12 +277,20 @@ export default function LandingPage() {
       <section className="relative min-h-screen flex items-center overflow-hidden">
         {/* Background photo + Refined gradient for better visibility */}
         <div className="absolute inset-0 z-0 bg-slate-950">
-          <img 
-            src={heroBackgroundUrl} 
-            alt="Mediterranean Spain Background" 
-            style={{ opacity: heroBgOpacity / 100 }}
-            className="w-full h-full object-cover object-center transition-opacity duration-700" 
-          />
+          {heroBackgroundUrl ? (
+            <img 
+              src={heroBackgroundUrl} 
+              alt="Background" 
+              style={{ opacity: heroBgOpacity / 100 }}
+              className="w-full h-full object-cover object-center transition-opacity duration-1000" 
+            />
+          ) : (
+             <div className="w-full h-full bg-slate-900 flex items-center justify-center">
+                <div className="animate-pulse flex flex-col items-center opacity-20">
+                    <HeartHandshake size={120} className="text-slate-700" />
+                </div>
+             </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/70 via-slate-950/40 to-red-950/40" />
           <div className="absolute top-24 left-10 w-96 h-96 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
           <div className="absolute bottom-20 right-10 w-[30rem] h-[30rem] bg-rose-500/10 rounded-full blur-[150px] pointer-events-none" />
@@ -340,17 +351,24 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right Side - Image Card Fix */}
+            {/* Right Side - Image Card */}
             <div className="hidden lg:block animate-in zoom-in duration-1000 relative">
               <div className="relative group">
                 <div className="absolute -inset-4 bg-red-500/10 rounded-[4rem] blur-3xl opacity-50 pointer-events-none"></div>
                 <div className="relative rounded-[4rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.55)] border-[12px] border-white ring-1 ring-slate-100/10 bg-slate-200">
-                  <img 
-                    src={heroSecondaryUrl} 
-                    alt="Happy senior with professional carer in Spain" 
-                    className="w-full h-[650px] object-cover object-center transition-transform duration-[4s] group-hover:scale-105 block"
-                    loading="eager"
-                  />
+                  {heroSecondaryUrl ? (
+                    <img 
+                      src={heroSecondaryUrl} 
+                      alt="Interaction" 
+                      className="w-full h-[650px] object-cover object-center transition-transform duration-[4s] group-hover:scale-105 block"
+                      loading="eager"
+                    />
+                  ) : (
+                    <div className="w-full h-[650px] bg-slate-300 flex flex-col items-center justify-center text-slate-400 gap-4">
+                        <ImageOff size={64} strokeWidth={1} />
+                        <p className="text-[10px] font-bold uppercase tracking-widest">No Interaction Image</p>
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
                   
                   {/* Quality Badge Overlay */}

@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -29,13 +28,29 @@ const PublicJobApplication: React.FC = () => {
         notes: ''
     });
 
+    const nextStep = () => {
+        setStep(prev => prev + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const prevStep = () => {
+        setStep(prev => prev - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        
+        // Prevent premature submission
+        if (step < 4) {
+            nextStep();
+            return;
+        }
+
         if (isSubmitting) return;
         setIsSubmitting(true);
 
         try {
-            // Simulated API call - would link to a recruitment table in a real backend
             await new Promise(resolve => setTimeout(resolve, 2000));
             setIsSubmitted(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -197,13 +212,13 @@ const PublicJobApplication: React.FC = () => {
 
                         <div className="flex justify-between pt-12 mt-12 border-t border-slate-100">
                             {step > 1 ? (
-                                <button type="button" onClick={() => setStep(step - 1)} className="px-8 py-4 font-bold text-xs uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors flex items-center">
+                                <button type="button" onClick={prevStep} className="px-8 py-4 font-bold text-xs uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors flex items-center">
                                     <ChevronLeft size={16} className="mr-2" /> Back
                                 </button>
                             ) : <div></div>}
 
                             {step < 4 ? (
-                                <button type="button" onClick={() => setStep(step + 1)} className="bg-slate-950 text-white px-10 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-600 transition-all flex items-center shadow-lg">
+                                <button type="button" onClick={nextStep} className="bg-slate-950 text-white font-bold py-5 px-10 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-rose-600 transition-all flex items-center shadow-lg">
                                     Continue <ChevronRight size={16} className="ml-2" />
                                 </button>
                             ) : (

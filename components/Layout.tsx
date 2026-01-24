@@ -1,10 +1,10 @@
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, Sparkles, UserCheck, Globe, MessageSquare, HeartHandshake
+  Menu, X, Sparkles, UserCheck, Globe, MessageSquare, HeartHandshake,
+  TrendingUp
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -104,20 +104,34 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           })}
 
           <div className="pt-4 mt-4 border-t border-slate-800 space-y-2 px-1">
-             <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider uppercase">Access</div>
+             <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Access</div>
              
             {(user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'accountant' || user?.role === 'hr_finance') && (
-                <Link 
-                  to="/accountant"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
-                >
-                   <span className="flex items-center">
-                      <Calculator size={14} className="mr-2 text-emerald-400" /> 
-                      {t('nav.accountant')}
-                   </span>
-                   <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
-                </Link>
+                <>
+                  <Link 
+                    to="/hr-finance"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
+                  >
+                     <span className="flex items-center">
+                        <TrendingUp size={14} className="mr-2 text-blue-400" /> 
+                        {t('nav.hr_dashboard')}
+                     </span>
+                     <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
+                  </Link>
+
+                  <Link 
+                    to="/accountant"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
+                  >
+                     <span className="flex items-center">
+                        <Calculator size={14} className="mr-2 text-emerald-400" /> 
+                        {t('nav.accountant')}
+                     </span>
+                     <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
+                  </Link>
+                </>
             )}
 
             <Link 
@@ -126,7 +140,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
               className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group`}
             >
                <span className="flex items-center">
-                  <UserCheck size={14} className="mr-2 text-blue-400" /> 
+                  <UserCheck size={14} className="mr-2 text-orange-400" /> 
                   {t('nav.staff_portal')}
                </span>
                <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />

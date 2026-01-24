@@ -300,6 +300,7 @@ export const translations = {
     "settings.tab.org": "Organization",
     "settings.tab.team": "Team Access",
     "settings.tab.platform": "Platform Config",
+    "settings.tab.images": "Website Images",
     "settings.save": "Save Changes",
 
     // --- PUBLIC / ONBOARDING ---
@@ -629,6 +630,7 @@ export const translations = {
     "settings.tab.org": "Organización",
     "settings.tab.team": "Equipo",
     "settings.tab.platform": "Configuración",
+    "settings.tab.images": "Imágenes del Sitio",
     "settings.save": "Guardar Cambios",
 
     // --- PUBLIC / ONBOARDING ---

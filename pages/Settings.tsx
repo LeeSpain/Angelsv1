@@ -1,9 +1,9 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     User, Bell, Lock, Save, Building, Shield, 
     CreditCard, Users, Sliders, Smartphone,
-    History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle, Camera
+    History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle, Camera,
+    Image as ImageIcon, Link as LinkIcon, X, FileImage, Globe, SlidersHorizontal
 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { User as UserType } from '../types';
@@ -24,12 +24,14 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'team' | 'platform' | 'security'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'organization' | 'team' | 'platform' | 'images' | 'security'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const heroBgInputRef = useRef<HTMLInputElement>(null);
+  const heroSecondaryInputRef = useRef<HTMLInputElement>(null);
 
   // --- STATE: Profile ---
-  // Initialize from global user prop
   const [profile, setProfile] = useState({
       firstName: user.name.split(' ')[0] || '',
       lastName: user.name.split(' ').slice(1).join(' ') || '',
@@ -38,7 +40,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       avatarUrl: user.avatarUrl || ''
   });
 
-  // Sync state if user prop changes
   useEffect(() => {
       setProfile({
           firstName: user.name.split(' ')[0] || '',
@@ -57,6 +58,13 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       email: 'billing@angelsnursing.es',
       phone: '+34 952 000 000',
       website: 'www.angelsnursing.es'
+  });
+
+  // --- STATE: Website Images ---
+  const [siteImages, setSiteImages] = useState({
+      heroBg: localStorage.getItem('site_hero_bg') || "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80&w=2000",
+      heroBgOpacity: parseInt(localStorage.getItem('site_hero_bg_opacity') || "100"),
+      heroSecondary: localStorage.getItem('site_hero_secondary') || "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&q=80&w=1200"
   });
 
   // --- STATE: Team ---
@@ -87,7 +95,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
 
   const handleSaveProfile = () => {
       const fullName = `${profile.firstName} ${profile.lastName}`.trim();
-      // Persist changes to Global App State (which persists to localStorage)
       onUpdateUser({ 
           name: fullName, 
           email: profile.email,
@@ -96,10 +103,38 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       showToast('Personal profile updated successfully.');
   };
 
+  const handleSaveSiteImages = () => {
+      try {
+          localStorage.setItem('site_hero_bg', siteImages.heroBg);
+          localStorage.setItem('site_hero_bg_opacity', siteImages.heroBgOpacity.toString());
+          localStorage.setItem('site_hero_secondary', siteImages.heroSecondary);
+          showToast('Website images updated. Changes are now live on the homepage.');
+      } catch (e) {
+          alert("Image data is too large for browser storage. Please use a URL or a smaller file (under 1MB).");
+      }
+  };
+
+  const handleFileUpload = (type: 'heroBg' | 'heroSecondary', e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file) {
+          if (file.size > 2 * 1024 * 1024) {
+              alert("Image is too large. Please use an image under 2MB for browser compatibility.");
+              return;
+          }
+          const reader = new FileReader();
+          reader.onloadend = () => {
+              if (typeof reader.result === 'string') {
+                  setSiteImages(prev => ({ ...prev, [type]: reader.result as string }));
+              }
+          };
+          reader.readAsDataURL(file);
+      }
+  };
+
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
-          if (file.size > 500 * 1024) { // 500KB Limit for LocalStorage safety
+          if (file.size > 500 * 1024) {
               alert("Image is too large. Please use an image under 500KB.");
               return;
           }
@@ -162,6 +197,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                   { id: 'organization', label: t('settings.tab.org'), icon: Building, desc: 'Legal entity & branding' },
                   { id: 'team', label: t('settings.tab.team'), icon: Users, desc: 'Roles & permissions' },
                   { id: 'platform', label: t('settings.tab.platform'), icon: Sliders, desc: 'Rates & rules' },
+                  { id: 'images', label: t('settings.tab.images'), icon: ImageIcon, desc: 'Website visuals' },
                   { id: 'security', label: 'Security', icon: Shield, desc: '2FA & Audit' },
               ].map(tab => (
                   <button
@@ -270,28 +306,144 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                               </button>
                           </div>
                       </div>
+                  </div>
+              )}
 
+              {/* --- WEBSITE IMAGES SETTINGS (UPGRADED) --- */}
+              {activeTab === 'images' && (
+                  <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
                       <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                          <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
-                              <Bell className="mr-2 text-orange-500" size={20} /> Notification Preferences
+                           <h2 className="text-lg font-bold text-slate-800 mb-2 flex items-center">
+                              <ImageIcon className="mr-2 text-rose-600" size={20} /> {t('settings.tab.images')}
                           </h2>
-                          <div className="space-y-4">
-                              {[
-                                  { label: 'Daily Shift Summary', desc: 'Receive an email every morning with the day\'s roster.' },
-                                  { label: 'Critical Incident Alerts', desc: 'Immediate notification for high-severity incidents.' },
-                                  { label: 'Billing Updates', desc: 'Weekly financial performance digest.' }
-                              ].map((item, i) => (
-                                  <div key={i} className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
-                                      <div>
-                                          <div className="text-sm font-bold text-slate-800">{item.label}</div>
-                                          <div className="text-xs text-slate-500">{item.desc}</div>
+                          <p className="text-sm text-slate-500 mb-8">Manage high-impact visuals. You can now upload JPEG/PNG files directly or link to external URLs.</p>
+                          
+                          <div className="space-y-12">
+                              {/* Hero Background */}
+                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-10 border-b border-slate-100">
+                                  <div className="lg:col-span-1">
+                                      <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider mb-2">Homepage Hero Background</h3>
+                                      <p className="text-xs text-slate-500 leading-relaxed mb-4">The main scenic background. High resolution recommended.</p>
+                                      
+                                      <div className="flex flex-col gap-2">
+                                          <input type="file" ref={heroBgInputRef} className="hidden" accept="image/jpeg,image/png" onChange={(e) => handleFileUpload('heroBg', e)} />
+                                          <button onClick={() => heroBgInputRef.current?.click()} className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition-all">
+                                              <Upload size={14} /> Upload File
+                                          </button>
                                       </div>
-                                      <label className="relative inline-flex items-center cursor-pointer">
-                                          <input type="checkbox" defaultChecked className="sr-only peer" />
-                                          <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-                                      </label>
+
+                                      <div className="mt-6 pt-6 border-t border-slate-100">
+                                          <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                                              <SlidersHorizontal size={12} /> Image Transparency
+                                          </label>
+                                          <div className="space-y-3">
+                                              <input 
+                                                type="range" 
+                                                min="0" 
+                                                max="100" 
+                                                step="5"
+                                                value={siteImages.heroBgOpacity}
+                                                onChange={e => setSiteImages({...siteImages, heroBgOpacity: parseInt(e.target.value)})}
+                                                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-rose-600" 
+                                              />
+                                              <div className="flex justify-between text-[10px] font-bold text-slate-500">
+                                                  <span>TRANSPARENT</span>
+                                                  <span className="text-rose-600 bg-rose-50 px-2 py-0.5 rounded">{siteImages.heroBgOpacity}%</span>
+                                                  <span>OPAQUE</span>
+                                              </div>
+                                          </div>
+                                      </div>
                                   </div>
-                              ))}
+                                  <div className="lg:col-span-2 space-y-4">
+                                      <div className="aspect-video w-full rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden shadow-inner relative group">
+                                          <img 
+                                            src={siteImages.heroBg} 
+                                            alt="Hero BG" 
+                                            style={{ opacity: siteImages.heroBgOpacity / 100 }}
+                                            className="w-full h-full object-cover transition-opacity duration-300" 
+                                            onError={(e) => { e.currentTarget.src = 'https://images.unsplash.com/photo-1460666819451-7410f58939b0?auto=format&fit=crop&q=80&w=800'; }} 
+                                          />
+                                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                              <span className="text-white text-[10px] font-bold uppercase tracking-widest bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/20">Live Preview</span>
+                                          </div>
+                                      </div>
+                                      <div className="space-y-1.5">
+                                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Or provide image URL</label>
+                                          <div className="relative">
+                                              <Globe size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                              <input 
+                                                type="text" 
+                                                value={siteImages.heroBg.startsWith('data:') ? '(Local Attachment Uploaded)' : siteImages.heroBg}
+                                                onChange={e => !siteImages.heroBg.startsWith('data:') && setSiteImages({...siteImages, heroBg: e.target.value})}
+                                                className={`w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none transition-all font-mono text-[11px] ${siteImages.heroBg.startsWith('data:') ? 'bg-slate-50 text-slate-400 italic' : ''}`} 
+                                                placeholder="https://images.unsplash.com/..."
+                                                disabled={siteImages.heroBg.startsWith('data:')}
+                                              />
+                                              {siteImages.heroBg.startsWith('data:') && (
+                                                  <button onClick={() => setSiteImages({...siteImages, heroBg: ''})} className="absolute right-3 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700">
+                                                      <Trash2 size={14} />
+                                                  </button>
+                                              )}
+                                          </div>
+                                      </div>
+                                  </div>
+                              </div>
+
+                              {/* Hero Secondary Image */}
+                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                  <div className="lg:col-span-1">
+                                      <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wider mb-2">Hero Interaction Image</h3>
+                                      <p className="text-xs text-slate-500 leading-relaxed mb-4">The portrait card showing personal care interaction.</p>
+                                      
+                                      <div className="flex flex-col gap-2">
+                                          <input type="file" ref={heroSecondaryInputRef} className="hidden" accept="image/jpeg,image/png" onChange={(e) => handleFileUpload('heroSecondary', e)} />
+                                          <button onClick={() => heroSecondaryInputRef.current?.click()} className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200 transition-all">
+                                              <Upload size={14} /> Upload File
+                                          </button>
+                                      </div>
+                                  </div>
+                                  <div className="lg:col-span-2 space-y-4">
+                                      <div className="flex gap-6 items-start">
+                                          <div className="aspect-[4/5] w-32 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden shadow-md shrink-0 relative group">
+                                              <img src={siteImages.heroSecondary} alt="Secondary Hero" className="w-full h-full object-cover" />
+                                              <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                                  <FileImage size={20} className="text-white" />
+                                              </div>
+                                          </div>
+                                          <div className="flex-1 space-y-4">
+                                              <div className="space-y-1.5">
+                                                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Image URL Source</label>
+                                                  <div className="relative">
+                                                      <LinkIcon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                                                      <input 
+                                                        type="text" 
+                                                        value={siteImages.heroSecondary.startsWith('data:') ? '(Local Attachment Uploaded)' : siteImages.heroSecondary}
+                                                        onChange={e => !siteImages.heroSecondary.startsWith('data:') && setSiteImages({...siteImages, heroSecondary: e.target.value})}
+                                                        className={`w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rose-500 outline-none transition-all font-mono text-[11px] ${siteImages.heroSecondary.startsWith('data:') ? 'bg-slate-50 text-slate-400 italic' : ''}`} 
+                                                        placeholder="https://..."
+                                                        disabled={siteImages.heroSecondary.startsWith('data:')}
+                                                      />
+                                                      {siteImages.heroSecondary.startsWith('data:') && (
+                                                          <button onClick={() => setSiteImages({...siteImages, heroSecondary: ''})} className="absolute right-3 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-700">
+                                                              <Trash2 size={14} />
+                                                          </button>
+                                                      )}
+                                                  </div>
+                                              </div>
+                                              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 flex items-center gap-3">
+                                                  <AlertCircle size={14} className="text-blue-500" />
+                                                  <span className="text-[10px] text-slate-500 leading-tight">Attachments are stored locally in your browser. For long-term use, please use a permanent URL.</span>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </div>
+                          </div>
+
+                          <div className="mt-12 pt-8 border-t border-slate-100 flex justify-end">
+                              <button onClick={handleSaveSiteImages} className="bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold text-xs uppercase tracking-[0.2em] hover:bg-rose-600 transition-all shadow-2xl shadow-rose-500/10 active:scale-95 flex items-center gap-3">
+                                  <Save size={18} /> {t('settings.save')}
+                              </button>
                           </div>
                       </div>
                   </div>
@@ -311,7 +463,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                           </div>
                           
                           <div className="flex flex-col md:flex-row gap-8 mb-6">
-                              {/* Logo Upload Mock */}
                               <div className="w-full md:w-48 shrink-0">
                                   <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Company Logo</label>
                                   <div className="w-full aspect-video bg-slate-50 rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:bg-slate-100 transition-colors cursor-pointer group">
@@ -581,7 +732,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
               {/* --- SECURITY SETTINGS --- */}
               {activeTab === 'security' && (
                   <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
-                      {/* ... Security Content (Unchanged) ... */}
                       <div className="bg-white p-8 rounded-xl border border-slate-200 shadow-sm text-center text-slate-500">
                           Security Settings Panel
                       </div>
@@ -594,7 +744,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       {/* Invite User Modal */}
       <Modal isOpen={isInviteModalOpen} onClose={() => setIsInviteModalOpen(false)} title="Invite Team Member">
           <form onSubmit={handleInviteUser} className="space-y-4">
-             {/* ... Form inputs ... */}
               <div className="pt-4 flex justify-end gap-3">
                   <button 
                       type="button" 

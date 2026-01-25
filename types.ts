@@ -95,11 +95,18 @@ export interface Shift {
     auditLog: ShiftAuditEntry[];
 }
 
+export interface CareSlot {
+    day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+    startTime: string;
+    endTime: string;
+    isActive: boolean;
+}
+
 export interface ClientCareRequirement {
     serviceType: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
-    visitsPerWeek: number;
-    durationHours: number;
-    preferredTimeSlots?: string[];
+    weeklyPattern: CareSlot[];
+    startDate: string;
+    endDate?: string;
 }
 
 // --- CLIENT ---
@@ -178,7 +185,7 @@ export interface Client {
     status: 'Active' | 'Assessment' | 'Hospitalized' | 'Inactive';
     careLevel: string;
     primaryCondition: string;
-    careRequirement?: ClientCareRequirement;
+    careRequirement: ClientCareRequirement;
     medicalConditions: { name: string, status: string, severity?: string }[];
     medications: { name: string, dosage: string, frequency: string, active: boolean }[];
     allergies: string[];

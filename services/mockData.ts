@@ -1,5 +1,15 @@
 
-import { Client, Staff, Shift, Region, StaffAvailability, AIAuditLog, Conversation, Message, CentralDocument, Invoice, Expense } from '../types';
+import { Client, Staff, Shift, Region, StaffAvailability, AIAuditLog, Conversation, Message, CentralDocument, Invoice, Expense, CareSlot } from '../types';
+
+const defaultWeeklyPattern: CareSlot[] = [
+    { day: 'Monday', startTime: '09:00', endTime: '13:00', isActive: true },
+    { day: 'Tuesday', startTime: '09:00', endTime: '13:00', isActive: true },
+    { day: 'Wednesday', startTime: '09:00', endTime: '13:00', isActive: true },
+    { day: 'Thursday', startTime: '09:00', endTime: '13:00', isActive: true },
+    { day: 'Friday', startTime: '09:00', endTime: '13:00', isActive: true },
+    { day: 'Saturday', startTime: '09:00', endTime: '13:00', isActive: false },
+    { day: 'Sunday', startTime: '09:00', endTime: '13:00', isActive: false },
+];
 
 export const mockAILogs: AIAuditLog[] = [
     { id: 'log_1', timestamp: new Date(Date.now() - 1000 * 60 * 15).toISOString(), user: 'Nicola Wakeman', prompt: 'Summarize the compliance status of the Costa Blanca team.', response: 'Analysis complete. 92% compliance detected.', tokensUsed: 450, model: 'Gemini 3.0 Pro' }
@@ -22,9 +32,8 @@ export const mockClients: Client[] = [
         primaryCondition: 'Dementia',
         careRequirement: {
             serviceType: 'Visit',
-            visitsPerWeek: 5,
-            durationHours: 2,
-            preferredTimeSlots: ["09:00"]
+            weeklyPattern: [...defaultWeeklyPattern],
+            startDate: '2025-01-01'
         },
         medicalConditions: [{ name: 'Alzheimer\'s', status: 'Active' }],
         medications: [{ name: 'Donepezil', dosage: '10mg', frequency: 'Daily', active: true }],
@@ -49,9 +58,8 @@ export const mockClients: Client[] = [
         primaryCondition: 'Post-Op Recovery',
         careRequirement: {
             serviceType: 'Nursing Procedure',
-            visitsPerWeek: 3,
-            durationHours: 1,
-            preferredTimeSlots: ["11:00"]
+            weeklyPattern: defaultWeeklyPattern.map(s => s.day === 'Monday' || s.day === 'Wednesday' || s.day === 'Friday' ? { ...s, isActive: true } : { ...s, isActive: false }),
+            startDate: '2025-02-15'
         },
         medicalConditions: [{ name: 'Hip Replacement', status: 'Active' }],
         medications: [],
@@ -130,9 +138,7 @@ export const mockShifts: Shift[] = [
 export const mockConversations: Conversation[] = [];
 export const mockMessages: Record<string, Message[]> = {};
 export const mockCompanyDocs: CentralDocument[] = [];
-// Added getMockCentralDocuments to fix Documents.tsx error
 export const getMockCentralDocuments = (): CentralDocument[] => [];
-// Added mockExpenses to fix api.ts error
 export const mockExpenses: Expense[] = [];
 export const ALL_INVOICES: Invoice[] = [];
 export const mockAnnouncements: any[] = [];

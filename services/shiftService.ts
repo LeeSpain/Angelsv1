@@ -1,5 +1,5 @@
 
-import { Shift, ShiftStatus, Region, Client, Staff, User } from '../types';
+import { Shift, ShiftStatus, Region, Client, Staff, User, CareSlot } from '../types';
 import { mockShifts, mockClients, mockStaff } from './mockData';
 
 type Listener = (shifts: Shift[]) => void;
@@ -38,24 +38,38 @@ class ShiftService {
         );
 
         let createdCount = 0;
+        const weekStartDate = new Date(weekStart);
+
         targetClients.forEach(client => {
             const req = client.careRequirement!;
-            // Check if we already have drafts for this client this week
-            const existing = this.shifts.filter(s => s.clientId === client.id && s.date >= weekStart);
             
-            if (existing.length < req.visitsPerWeek) {
-                const slotsToCreate = req.visitsPerWeek - existing.length;
-                for (let i = 0; i < slotsToCreate; i++) {
+            // Loop through each day in the weekly pattern
+            req.weeklyPattern.forEach((slot, dayIndex) => {
+                if (!slot.isActive) return;
+
+                // Calculate the specific date for this slot based on weekStart
+                const slotDate = new Date(weekStartDate);
+                slotDate.setDate(weekStartDate.getDate() + dayIndex);
+                const dateStr = slotDate.toISOString().split('T')[0];
+
+                // Check if a shift already exists for this client on this date/time
+                const existing = this.shifts.find(s => 
+                    s.clientId === client.id && 
+                    s.date === dateStr && 
+                    s.startTime === slot.startTime
+                );
+                
+                if (!existing) {
                     const newShift: Shift = {
-                        id: `draft_${Date.now()}_${client.id}_${i}`,
-                        date: weekStart, // Default to Mon
-                        startTime: req.preferredTimeSlots?.[0] || '09:00',
-                        endTime: '11:00', // Default 2hr
+                        id: `draft_${Date.now()}_${client.id}_${dayIndex}`,
+                        date: dateStr,
+                        startTime: slot.startTime,
+                        endTime: slot.endTime,
                         type: req.serviceType,
                         status: 'Draft',
                         clientId: client.id,
                         auditLog: [{
-                            action: 'System Draft Created',
+                            action: 'System Draft Created from Care Plan Pattern',
                             userId: user.id,
                             userName: user.name,
                             timestamp: new Date().toISOString()
@@ -64,7 +78,7 @@ class ShiftService {
                     this.shifts.push(newShift);
                     createdCount++;
                 }
-            }
+            });
         });
 
         this.notify();

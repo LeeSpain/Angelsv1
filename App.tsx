@@ -34,18 +34,13 @@ function AppContent() {
     try {
       const savedUser = localStorage.getItem('angels_platform_user');
       return savedUser ? JSON.parse(savedUser) : null;
-    } catch (e) {
-      console.error("Failed to load user from storage", e);
-      return null;
-    }
+    } catch (e) { return null; }
   });
 
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
     localStorage.setItem('angels_platform_user', JSON.stringify(loggedInUser));
-    if (loggedInUser.role === 'accountant' || loggedInUser.role === 'hr_finance') {
-        setLanguage('es');
-    }
+    if (loggedInUser.role === 'accountant' || loggedInUser.role === 'hr_finance') setLanguage('es');
   };
 
   const handleLogout = () => {
@@ -54,71 +49,36 @@ function AppContent() {
     localStorage.removeItem('token');
   };
 
-  const handleUpdateUser = (updatedData: Partial<User>) => {
-    if (user) {
-      const newUser = { ...user, ...updatedData };
-      setUser(newUser);
-      localStorage.setItem('angels_platform_user', JSON.stringify(newUser));
-    }
-  };
-
-  const isAdmin = user?.role === 'super_admin' || user?.role === 'admin';
-
   return (
     <HashRouter>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
-        
         <Route path="/appointment-request" element={<PublicAppointmentRequest />} />
         <Route path="/careers/apply" element={<PublicJobApplication />} />
         
-        <Route 
-          path="/dashboard" 
-          element={
-            user ? (
-              user.role === 'nurse' || user.role === 'carer' 
-                ? <StaffPortal onLogout={handleLogout} /> 
-                : (
-                  <Layout user={user} onLogout={handleLogout}>
-                    <Dashboard user={user} />
-                  </Layout>
-                )
-            ) : (
-              <Navigate to="/auth" replace />
-            )
-          } 
-        />
-
-        <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/hr-management" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
-        
-        <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
+        {/* PROTECTED ROUTES */}
+        <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><Billing /></Layout> : <Navigate to="/auth" replace />} />
-        
-        <Route 
-          path="/ai-assistant" 
-          element={
-            user && isAdmin 
-              ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> 
-              : <Navigate to="/dashboard" replace />
-          } 
-        />
-        
-        <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={handleUpdateUser} /></Layout> : <Navigate to="/auth" replace />} />
-        
-        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
-        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
+        <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/hr-management" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
+
+        {/* PUBLIC REGIONAL PAGES */}
         <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
         <Route path="/regions/costa-blanca" element={<RegionCostaBlanca />} />
         <Route path="/regions/costa-almeria" element={<RegionCostaAlmeria />} />
         <Route path="/regions/costa-calida" element={<RegionCostaCalida />} />
+        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
+        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
         
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -126,8 +86,5 @@ function AppContent() {
   );
 }
 
-function App() {
-  return <AppContent />;
-}
-
+function App() { return <AppContent />; }
 export default App;

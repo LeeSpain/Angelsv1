@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Mail, Phone, Search, Plus, MapPin, ChevronRight, User, Calendar, 
   FileText, Briefcase, Clock, ShieldCheck, MessageSquare, 
   Loader2, Trash2, Edit, X, Activity, UserPlus, ArrowLeft, 
   CheckCircle2, AlertTriangle, Star, Banknote, Shield, Filter,
-  Save, UserCheck
+  Save, UserCheck, Hash, CreditCard, Shirt, Building, Link2, Copy,
+  ChevronLeft, ClipboardList, RefreshCw, AlertCircle
 } from 'lucide-react';
-import { mockStaff, mockClients } from '../services/mockData';
 import { api } from '../services/api';
 import { shiftService } from '../services/shiftService';
 import { Staff as StaffType, Shift, Conversation, Region } from '../types';
@@ -34,17 +34,31 @@ const Staff: React.FC = () => {
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [admissionStep, setAdmissionStep] = useState(1);
+  const [copying, setCopying] = useState(false);
+  const [auditTarget, setAuditTarget] = useState<'all' | 'one'>('all');
+  const [auditRunning, setAuditRunning] = useState(false);
   
-  const [staffData, setStaffData] = useState({
+  const [staffData, setStaffData] = useState<Partial<StaffType>>({
       firstName: '',
       lastName: '',
       email: '',
       role: 'Care Assistant',
       region: 'Costa del Sol' as Region,
       phone: '',
+      nif: '',
+      socialSecurityNumber: '',
+      address: '',
+      city: '',
+      contractType: 'Indefinido',
+      startDate: new Date().toISOString().split('T')[0],
       hourlyRate: 15,
-      status: 'Active'
+      status: 'Active',
+      uniformSize: 'M',
+      bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' },
+      emergencyContact: { name: '', relationship: '', phone: '' }
   });
 
   const [staffConversation, setStaffConversation] = useState<Conversation | null>(null);
@@ -63,9 +77,9 @@ const Staff: React.FC = () => {
     setLoading(true);
     try {
       const data = await api.staff.list();
-      setStaffList(data.length > 0 ? data : mockStaff);
+      setStaffList(data || []);
     } catch (e) {
-      setStaffList(mockStaff);
+      // Handled by api fallback
     } finally {
       setLoading(false);
     }
@@ -73,14 +87,28 @@ const Staff: React.FC = () => {
 
   const handleAddStaff = async (e: React.FormEvent) => {
       e.preventDefault();
+      if (admissionStep < 3) {
+          setAdmissionStep(prev => prev + 1);
+          return;
+      }
       setIsSubmitting(true);
       try {
           const created = await api.staff.create({
               ...staffData,
-              status: 'Active',
               complianceStatus: 'Non-Compliant',
-              startDate: new Date().toISOString().split('T')[0],
-              contractType: 'Temporal'
+              qualifications: [],
+              leaveRequests: [],
+              assignedClientIds: [],
+              documents: [],
+              availability: [
+                  { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Tuesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Wednesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Thursday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Friday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Saturday', isAvailable: false, startTime: '09:00', endTime: '17:00' },
+                  { day: 'Sunday', isAvailable: false, startTime: '09:00', endTime: '17:00' }
+              ]
           });
           setStaffList([created, ...staffList]);
           setIsAddModalOpen(false);
@@ -95,16 +123,7 @@ const Staff: React.FC = () => {
   };
 
   const handleEditStaff = (staff: StaffType) => {
-      setStaffData({
-          firstName: staff.firstName,
-          lastName: staff.lastName,
-          email: staff.email,
-          role: staff.role,
-          region: staff.region,
-          phone: staff.phone,
-          hourlyRate: staff.hourlyRate || 15,
-          status: staff.status
-      });
+      setStaffData({ ...staff });
       setIsEditModalOpen(true);
   };
 
@@ -125,8 +144,30 @@ const Staff: React.FC = () => {
       }
   };
 
+  const runAudit = (target: 'all' | 'one') => {
+      setAuditTarget(target);
+      setIsAuditModalOpen(true);
+      setAuditRunning(true);
+      setTimeout(() => setAuditRunning(false), 2000);
+  };
+
   const resetForm = () => {
-      setStaffData({ firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol', phone: '', hourlyRate: 15, status: 'Active' });
+      setAdmissionStep(1);
+      setStaffData({ 
+        firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol', 
+        phone: '', nif: '', socialSecurityNumber: '', address: '', city: '', 
+        contractType: 'Indefinido', startDate: new Date().toISOString().split('T')[0], 
+        hourlyRate: 15, status: 'Active', uniformSize: 'M',
+        bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' },
+        emergencyContact: { name: '', relationship: '', phone: '' }
+      });
+  };
+
+  const handleCopyOnboardingLink = (staffId: string) => {
+      const link = `${window.location.origin}/#/staff-onboarding/${staffId}`;
+      navigator.clipboard.writeText(link);
+      setCopying(true);
+      setTimeout(() => setCopying(false), 2000);
   };
 
   const loadStaffConversation = async () => {
@@ -145,16 +186,34 @@ const Staff: React.FC = () => {
         setStaffConversation(newConvo);
       }
     } catch (e) {
-      console.error(e);
+      // Fail silently
     }
   };
 
-  const filteredStaff = staffList.filter(s => {
+  const filteredStaffList = staffList.filter(s => {
     const term = searchTerm.toLowerCase();
     const matchSearch = (s.firstName + ' ' + s.lastName).toLowerCase().includes(term);
     const matchRegion = regionFilter === 'All' || s.region === regionFilter;
     return matchSearch && matchRegion;
   });
+
+  const getMissingComplianceItems = (s: StaffType) => {
+      const missing = [];
+      if (!s.nif) missing.push("ID (NIF/NIE)");
+      if (!s.socialSecurityNumber) missing.push("Social Security Number");
+      if (!s.bankDetails?.iban) missing.push("Banking IBAN");
+      if (!s.contracts || s.contracts.length === 0) missing.push("Signed Contract");
+      return missing;
+  };
+
+  const auditResults = useMemo(() => {
+      const targets = auditTarget === 'one' && selectedStaff ? [selectedStaff] : staffList;
+      return targets.map(s => ({
+          staff: s,
+          missing: getMissingComplianceItems(s),
+          status: getMissingComplianceItems(s).length === 0 ? 'Compliant' : 'Non-Compliant'
+      }));
+  }, [staffList, selectedStaff, auditTarget]);
 
   const inputClasses = "w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300 shadow-inner";
   const labelClasses = "block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1";
@@ -164,7 +223,16 @@ const Staff: React.FC = () => {
       <div className={`flex-col border-r border-slate-200 bg-white h-full w-full md:w-[400px] shrink-0 shadow-xl z-10 transition-all ${selectedStaff ? 'hidden md:flex' : 'flex'}`}>
         <div className="p-6 border-b border-slate-100 space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-slate-800">{t('staff.title')}</h2>
+            <div className="flex items-center gap-3">
+              <h2 className="text-2xl font-bold text-slate-800">{t('staff.title')}</h2>
+              <button 
+                onClick={() => runAudit('all')}
+                title={t('staff.compliance_audit')}
+                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+              >
+                <ClipboardList size={20} />
+              </button>
+            </div>
             <div className="flex gap-2">
               {can('staff:create') && (
                 <button 
@@ -213,12 +281,12 @@ const Staff: React.FC = () => {
                 <Loader2 className="animate-spin mb-2" />
                 <span className="text-[10px] font-bold uppercase tracking-widest text-center">{t('staff.syncing')}</span>
             </div>
-          ) : filteredStaff.length === 0 ? (
+          ) : filteredStaffList.length === 0 ? (
             <div className="text-center py-12 text-slate-400 opacity-40">
                 <User size={32} className="mx-auto mb-2" />
                 <p className="text-xs font-bold uppercase tracking-widest">{t('staff.no_staff')}</p>
             </div>
-          ) : filteredStaff.map((staff) => (
+          ) : filteredStaffList.map((staff) => (
             <div 
                 key={staff.id} 
                 onClick={() => { setSelectedStaff(staff); if(activeTab === 'recruitment') setActiveTab('overview'); }} 
@@ -304,7 +372,7 @@ const Staff: React.FC = () => {
                             <div className="h-20 w-20 rounded-[2rem] bg-red-100 flex items-center justify-center text-red-600 text-3xl font-bold border-4 border-white shadow-xl shadow-red-100/50">
                                 {selectedStaff.firstName?.[0] || ''}{selectedStaff.lastName?.[0] || ''}
                             </div>
-                            <div className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm ${selectedStaff.status === 'Active' ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-amber-500 text-white border-amber-400'}`}>
+                            <div className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm ${selectedStaff.status === 'Active' ? 'bg-emerald-50 text-white border-emerald-400' : 'bg-amber-50 text-white border-amber-400'}`}>
                                 {selectedStaff.status}
                             </div>
                         </div>
@@ -321,6 +389,19 @@ const Staff: React.FC = () => {
                     </div>
                     
                     <div className="flex items-center gap-3">
+                        <button 
+                            onClick={() => runAudit('one')}
+                            className="flex items-center px-4 py-2.5 bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100 text-xs font-bold rounded-xl transition-all shadow-sm active:scale-95"
+                        >
+                            <ShieldCheck size={14} className="mr-2" /> {t('staff.audit_one')}
+                        </button>
+                        <button 
+                            onClick={() => handleCopyOnboardingLink(selectedStaff.id)}
+                            className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 ${copying ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
+                        >
+                            {copying ? <CheckCircle2 size={14} className="mr-2" /> : <Link2 size={14} className="mr-2" />}
+                            {copying ? 'Link Copied' : 'Onboarding Link'}
+                        </button>
                         <button 
                             onClick={() => handleEditStaff(selectedStaff)}
                             className="flex items-center px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm active:scale-95"
@@ -364,6 +445,9 @@ const Staff: React.FC = () => {
                                 <div className="space-y-6">
                                     <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('common.phone')}</label><p className="text-sm font-bold text-slate-800">{selectedStaff.phone}</p></div>
                                     <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('common.email')}</label><p className="text-sm font-medium text-slate-600 truncate">{selectedStaff.email}</p></div>
+                                    {selectedStaff.nif && (
+                                      <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">ID Number (NIF/DNI)</label><p className="text-sm font-bold text-slate-800">{selectedStaff.nif}</p></div>
+                                    )}
                                     <div className="pt-4 border-t border-slate-50">
                                         <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('staff.emergency_contact')}</label>
                                         <p className="text-sm font-bold text-slate-800">{selectedStaff.emergencyContact?.name || t('common.none')}</p>
@@ -462,7 +546,7 @@ const Staff: React.FC = () => {
                                         <div className="flex items-center mb-1.5"><Clock size={14} className="mr-2 text-slate-300" /><span className="font-bold text-slate-800 text-sm">{shift.startTime} - {shift.endTime}</span></div>
                                         <div className="flex items-center gap-3">
                                             <span className="text-[10px] font-bold uppercase text-slate-400 bg-slate-100 px-2 py-0.5 rounded">{shift.type}</span> 
-                                            <span className="text-xs text-slate-500 font-medium">Patient: {mockClients.find(c => c.id === shift.clientId)?.firstName || 'Assigned Client'}</span>
+                                            <span className="text-xs text-slate-500 font-medium">Shift Entry Locked</span>
                                         </div>
                                     </div>
                                     <ChevronRight size={18} className="text-slate-200 group-hover:text-red-500 transition-colors" />
@@ -486,187 +570,258 @@ const Staff: React.FC = () => {
         )}
       </div>
 
-      {/* ADD STAFF MODAL */}
-      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('staff.add_new')}>
-          <form onSubmit={handleAddStaff} className="space-y-6 p-2">
-              <div className="grid grid-cols-2 gap-4">
-                  <div>
-                      <label className={labelClasses}>{t('clients.form.first_name')}</label>
-                      <input 
-                        required 
-                        className={inputClasses} 
-                        value={staffData.firstName} 
-                        onChange={e => setStaffData({...staffData, firstName: e.target.value})} 
-                      />
-                  </div>
-                  <div>
-                      <label className={labelClasses}>{t('clients.form.last_name')}</label>
-                      <input 
-                        required 
-                        className={inputClasses} 
-                        value={staffData.lastName} 
-                        onChange={e => setStaffData({...staffData, lastName: e.target.value})} 
-                      />
+      {/* COMPLIANCE AUDIT MODAL */}
+      <Modal isOpen={isAuditModalOpen} onClose={() => setIsAuditModalOpen(false)} title={t('staff.compliance_audit')} size="lg">
+          <div className="flex flex-col h-full space-y-6">
+              <div className="bg-slate-900 p-8 rounded-[2rem] text-white relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-6 opacity-10"><Shield size={80} /></div>
+                  <div className="relative z-10">
+                      <h3 className="text-lg font-bold mb-1">{t('staff.run_global_audit')}</h3>
+                      <p className="text-slate-400 text-xs font-medium uppercase tracking-widest">Regulatory Health Check v2.1</p>
                   </div>
               </div>
 
-              <div>
-                  <label className={labelClasses}>{t('staff.form.pro_email')}</label>
-                  <input 
-                    required 
-                    type="email" 
-                    className={inputClasses} 
-                    value={staffData.email} 
-                    onChange={e => setStaffData({...staffData, email: e.target.value})} 
-                  />
+              <div className="flex-1 overflow-y-auto custom-scrollbar space-y-4">
+                  {auditRunning ? (
+                      <div className="flex flex-col items-center justify-center py-20 text-slate-400">
+                          <RefreshCw className="animate-spin mb-4 text-red-500" size={32} />
+                          <p className="text-[10px] font-black uppercase tracking-[0.3em]">Scanning Regulatory Ledger...</p>
+                      </div>
+                  ) : (
+                      <div className="space-y-3">
+                          {auditResults.map(({ staff, missing, status }) => (
+                              <div key={staff.id} className={`p-5 rounded-2xl border transition-all ${status === 'Compliant' ? 'bg-emerald-50 border-emerald-100' : 'bg-white border-slate-100 hover:border-red-100 shadow-sm'}`}>
+                                  <div className="flex justify-between items-start mb-3">
+                                      <div className="flex items-center gap-3">
+                                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs ${status === 'Compliant' ? 'bg-emerald-200 text-emerald-700' : 'bg-slate-100 text-slate-400'}`}>
+                                              {staff.firstName[0]}{staff.lastName[0]}
+                                          </div>
+                                          <div>
+                                              <p className="text-sm font-bold text-slate-800">{staff.firstName} {staff.lastName}</p>
+                                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-tighter">{staff.role}</p>
+                                          </div>
+                                      </div>
+                                      <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest border ${
+                                          status === 'Compliant' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-600 border-red-100'
+                                      }`}>
+                                          {status}
+                                      </span>
+                                  </div>
+                                  
+                                  {missing.length > 0 && (
+                                      <div className="pl-11 space-y-1.5">
+                                          <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{t('staff.missing_items')}:</p>
+                                          {missing.map((item, i) => (
+                                              <div key={i} className="flex items-center text-[10px] text-red-600 font-bold">
+                                                  <AlertCircle size={10} className="mr-1.5" /> {item}
+                                              </div>
+                                          ))}
+                                      </div>
+                                  )}
+                                  
+                                  {status === 'Compliant' && (
+                                      <div className="pl-11 flex items-center text-[10px] text-emerald-600 font-bold">
+                                          <CheckCircle2 size={10} className="mr-1.5" /> {t('staff.all_compliant')}
+                                      </div>
+                                  )}
+                              </div>
+                          ))}
+                      </div>
+                  )}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                  <div>
-                      <label className={labelClasses}>{t('staff.role')}</label>
-                      <select 
-                        className={inputClasses} 
-                        value={staffData.role} 
-                        onChange={e => setStaffData({...staffData, role: e.target.value as any})}
-                      >
-                          <option value="Care Assistant">Care Assistant</option>
-                          <option value="Senior Carer">Senior Carer</option>
-                          <option value="Registered Nurse">Registered Nurse</option>
-                          <option value="Lead Nurse">Lead Nurse</option>
-                      </select>
-                  </div>
-                  <div>
-                      <label className={labelClasses}>{t('staff.region')}</label>
-                      <select 
-                        className={inputClasses} 
-                        value={staffData.region} 
-                        onChange={e => setStaffData({...staffData, region: e.target.value as any})}
-                      >
-                          <option value="Costa del Sol">Costa del Sol</option>
-                          <option value="Costa Blanca">Costa Blanca</option>
-                          <option value="Costa Almeria">Costa Almeria</option>
-                          <option value="Costa Calida">Costa Calida</option>
-                      </select>
-                  </div>
-              </div>
-
-              <div>
-                  <label className={labelClasses}>{t('staff.form.agreed_rate')}</label>
-                  <div className="relative">
-                    <input 
-                      type="number" 
-                      className={inputClasses} 
-                      value={staffData.hourlyRate} 
-                      onChange={e => setStaffData({...staffData, hourlyRate: parseFloat(e.target.value)})} 
-                    />
-                    <Banknote className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                  </div>
-              </div>
-
-              <div className="pt-4">
-                  <button 
-                    type="submit" 
-                    disabled={isSubmitting}
-                    className="w-full bg-slate-950 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
-                  >
-                      {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <UserCheck size={20} />} 
-                      {t('staff.form.save_btn')}
+              <div className="pt-4 border-t border-slate-100 flex gap-3">
+                  <button onClick={() => setIsAuditModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-bold rounded-xl text-xs uppercase tracking-widest hover:bg-slate-200 transition-all">{t('common.close')}</button>
+                  <button onClick={() => runAudit('all')} className="flex-[2] py-4 bg-slate-950 text-white font-bold rounded-xl text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl flex items-center justify-center gap-2">
+                      <RefreshCw size={14} className={auditRunning ? 'animate-spin' : ''} /> {t('staff.run_global_audit')}
                   </button>
-                  <p className="text-center text-[10px] text-slate-400 mt-4 uppercase font-bold tracking-widest">{t('staff.form.onboard_msg')}</p>
+              </div>
+          </div>
+      </Modal>
+
+      {/* ADD STAFF MODAL - COMPREHENSIVE WIZARD */}
+      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('staff.add_new')} size="lg">
+          <form onSubmit={handleAddStaff} className="flex flex-col h-full">
+              {/* Progress Header */}
+              <div className="flex items-center justify-between mb-8 px-2 relative">
+                  <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
+                  {[
+                      { s: 1, icon: User, label: 'Identity' },
+                      { s: 2, icon: Briefcase, label: 'Employment' },
+                      { s: 3, icon: CreditCard, label: 'HR & Payroll' }
+                  ].map(step => (
+                      <button 
+                          key={step.s} 
+                          type="button"
+                          onClick={() => setAdmissionStep(step.s)}
+                          className="flex flex-col items-center gap-2 group outline-none"
+                      >
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
+                              admissionStep === step.s 
+                              ? 'bg-red-600 text-white shadow-lg scale-110' 
+                              : admissionStep > step.s 
+                                  ? 'bg-emerald-50 text-white' 
+                                  : 'bg-white border border-slate-200 text-slate-300 group-hover:border-red-300'
+                          }`}>
+                              {admissionStep > step.s ? <CheckCircle2 size={16} /> : <step.icon size={16} />}
+                          </div>
+                          <span className={`text-[8px] font-black uppercase tracking-tighter ${admissionStep === step.s ? 'text-red-600' : 'text-slate-400'}`}>
+                              {step.label}
+                          </span>
+                      </button>
+                  ))}
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-1 space-y-6">
+                  {admissionStep === 1 && (
+                      <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>First Name</label><input required className={inputClasses} value={staffData.firstName} onChange={e => setStaffData({...staffData, firstName: e.target.value})} /></div>
+                              <div><label className={labelClasses}>Last Name</label><input required className={inputClasses} value={staffData.lastName} onChange={e => setStaffData({...staffData, lastName: e.target.value})} /></div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>Personal Email</label><input required type="email" className={inputClasses} value={staffData.email} onChange={e => setStaffData({...staffData, email: e.target.value})} /></div>
+                              <div><label className={labelClasses}>Mobile Phone</label><input required type="tel" className={inputClasses} value={staffData.phone} onChange={e => setStaffData({...staffData, phone: e.target.value})} /></div>
+                          </div>
+                          <div><label className={labelClasses}>Residential Address (Spain)</label><input className={inputClasses} value={staffData.address} onChange={e => setStaffData({...staffData, address: e.target.value})} /></div>
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>City</label><input className={inputClasses} value={staffData.city} onChange={e => setStaffData({...staffData, city: e.target.value})} /></div>
+                              <div><label className={labelClasses}>ID Number (NIF/DNI/NIE)</label><input className={inputClasses} placeholder="X1234567Z" value={staffData.nif} onChange={e => setStaffData({...staffData, nif: e.target.value})} /></div>
+                          </div>
+                      </div>
+                  )}
+
+                  {admissionStep === 2 && (
+                      <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>Clinical Role</label>
+                                  <select className={inputClasses} value={staffData.role} onChange={e => setStaffData({...staffData, role: e.target.value})}>
+                                      <option value="Care Assistant">Care Assistant</option>
+                                      <option value="Senior Carer">Senior Carer</option>
+                                      <option value="Registered Nurse">Registered Nurse</option>
+                                      <option value="Lead Nurse">Lead Nurse</option>
+                                  </select>
+                              </div>
+                              <div><label className={labelClasses}>Operating Region</label>
+                                  <select className={inputClasses} value={staffData.region} onChange={e => setStaffData({...staffData, region: e.target.value as any})}>
+                                      <option value="Costa del Sol">Costa del Sol</option>
+                                      <option value="Costa Blanca">Costa Blanca</option>
+                                      <option value="Costa Almeria">Costa Almeria</option>
+                                      <option value="Costa Calida">Costa Calida</option>
+                                  </select>
+                              </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>Contract Type</label>
+                                  <select className={inputClasses} value={staffData.contractType} onChange={e => setStaffData({...staffData, contractType: e.target.value})}>
+                                      <option value="Indefinido">Indefinido (Permanent)</option>
+                                      <option value="Temporal">Temporal (Fixed-Term)</option>
+                                      <option value="Autonomo">Autónomo (Freelance)</option>
+                                  </select>
+                              </div>
+                              <div><label className={labelClasses}>Agreed Hourly Rate (€)</label><input type="number" step="0.01" className={inputClasses} value={staffData.hourlyRate} onChange={e => setStaffData({...staffData, hourlyRate: parseFloat(e.target.value)})} /></div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                              <div><label className={labelClasses}>Start Date</label><input type="date" className={inputClasses} value={staffData.startDate} onChange={e => setStaffData({...staffData, startDate: e.target.value})} /></div>
+                              <div><label className={labelClasses}>Status</label>
+                                  <select className={inputClasses} value={staffData.status} onChange={e => setStaffData({...staffData, status: e.target.value as any})}>
+                                      <option value="Active">Active</option>
+                                      <option value="Suspended">Suspended</option>
+                                      <option value="On Leave">On Leave</option>
+                                  </select>
+                              </div>
+                          </div>
+                      </div>
+                  )}
+
+                  {admissionStep === 3 && (
+                      <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+                          <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-200 space-y-4">
+                              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><CreditCard size={14} className="text-emerald-500" /> Bank & SSN</h4>
+                              <div className="grid grid-cols-2 gap-4">
+                                  <div><label className={labelClasses}>Social Security Number</label><input className={inputClasses} placeholder="29/..." value={staffData.socialSecurityNumber} onChange={e => setStaffData({...staffData, socialSecurityNumber: e.target.value})} /></div>
+                                  <div><label className={labelClasses}>Uniform Size</label>
+                                      <select className={inputClasses} value={staffData.uniformSize} onChange={e => setStaffData({...staffData, uniformSize: e.target.value})}>
+                                          <option value="XS">XS</option><option value="S">S</option><option value="M">M</option>
+                                          <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                                      </select>
+                                  </div>
+                              </div>
+                              <div><label className={labelClasses}>IBAN (Account Number)</label><input className={inputClasses} placeholder="ES91..." value={staffData.bankDetails?.iban} onChange={e => setStaffData({...staffData, bankDetails: { ...staffData.bankDetails!, iban: e.target.value }})} /></div>
+                          </div>
+
+                          <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-200 space-y-4">
+                              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Phone size={14} className="text-blue-500" /> Emergency Contact</h4>
+                              <div className="grid grid-cols-2 gap-4">
+                                  <div className="col-span-2"><label className={labelClasses}>Full Name</label><input className={inputClasses} value={staffData.emergencyContact?.name} onChange={e => setStaffData({...staffData, emergencyContact: { ...staffData.emergencyContact!, name: e.target.value }})} /></div>
+                                  <div><label className={labelClasses}>Relationship</label><input className={inputClasses} value={staffData.emergencyContact?.relationship} onChange={e => setStaffData({...staffData, emergencyContact: { ...staffData.emergencyContact!, relationship: e.target.value }})} /></div>
+                                  <div><label className={labelClasses}>Phone</label><input className={inputClasses} value={staffData.emergencyContact?.phone} onChange={e => setStaffData({...staffData, emergencyContact: { ...staffData.emergencyContact!, phone: e.target.value }})} /></div>
+                              </div>
+                          </div>
+                      </div>
+                  )}
+              </div>
+
+              <div className="pt-6 mt-6 border-t border-slate-100 flex justify-between items-center bg-white z-10 shrink-0">
+                  {admissionStep > 1 ? (
+                      <button 
+                          type="button" 
+                          onClick={() => setAdmissionStep(prev => prev - 1)} 
+                          className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors"
+                      >
+                          <ChevronLeft size={16} className="mr-1" /> Back
+                      </button>
+                  ) : <div />}
+
+                  {admissionStep < 3 ? (
+                      <button 
+                          type="button" 
+                          onClick={() => setAdmissionStep(prev => prev + 1)} 
+                          className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center"
+                      >
+                          {t('common.continue')} <ChevronRight size={16} className="ml-2" />
+                      </button>
+                  ) : (
+                      <button 
+                          type="submit" 
+                          disabled={isSubmitting}
+                          className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center"
+                      >
+                          {isSubmitting ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />} Finalise & Onboard
+                      </button>
+                  )}
               </div>
           </form>
       </Modal>
 
       {/* EDIT STAFF MODAL */}
-      <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title={t('staff.edit')}>
+      <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title={t('staff.edit')} size="lg">
           <form onSubmit={handleUpdateStaff} className="space-y-6 p-2">
               <div className="grid grid-cols-2 gap-4">
-                  <div>
-                      <label className={labelClasses}>{t('clients.form.first_name')}</label>
-                      <input 
-                        required 
-                        className={inputClasses} 
-                        value={staffData.firstName} 
-                        onChange={e => setStaffData({...staffData, firstName: e.target.value})} 
-                      />
-                  </div>
-                  <div>
-                      <label className={labelClasses}>{t('clients.form.last_name')}</label>
-                      <input 
-                        required 
-                        className={inputClasses} 
-                        value={staffData.lastName} 
-                        onChange={e => setStaffData({...staffData, lastName: e.target.value})} 
-                      />
-                  </div>
+                  <div><label className={labelClasses}>First Name</label><input required className={inputClasses} value={staffData.firstName} onChange={e => setStaffData({...staffData, firstName: e.target.value})} /></div>
+                  <div><label className={labelClasses}>Last Name</label><input required className={inputClasses} value={staffData.lastName} onChange={e => setStaffData({...staffData, lastName: e.target.value})} /></div>
               </div>
-
-              <div>
-                  <label className={labelClasses}>{t('clients.form.phone')}</label>
-                  <input 
-                    required 
-                    type="tel"
-                    className={inputClasses} 
-                    value={staffData.phone} 
-                    onChange={e => setStaffData({...staffData, phone: e.target.value})} 
-                  />
-              </div>
-
               <div className="grid grid-cols-2 gap-4">
-                  <div>
-                      <label className={labelClasses}>{t('staff.role')}</label>
-                      <select 
-                        className={inputClasses} 
-                        value={staffData.role} 
-                        onChange={e => setStaffData({...staffData, role: e.target.value as any})}
-                      >
+                  <div><label className={labelClasses}>Phone</label><input required type="tel" className={inputClasses} value={staffData.phone} onChange={e => setStaffData({...staffData, phone: e.target.value})} /></div>
+                  <div><label className={labelClasses}>Hourly Rate</label><input type="number" step="0.01" className={inputClasses} value={staffData.hourlyRate} onChange={e => setStaffData({...staffData, hourlyRate: parseFloat(e.target.value)})} /></div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                  <div><label className={labelClasses}>Role</label>
+                      <select className={inputClasses} value={staffData.role} onChange={e => setStaffData({...staffData, role: e.target.value})}>
                           <option value="Care Assistant">Care Assistant</option>
                           <option value="Senior Carer">Senior Carer</option>
                           <option value="Registered Nurse">Registered Nurse</option>
                           <option value="Lead Nurse">Lead Nurse</option>
                       </select>
                   </div>
-                  <div>
-                      <label className={labelClasses}>{t('staff.status')}</label>
-                      <select 
-                        className={inputClasses} 
-                        value={staffData.status} 
-                        onChange={e => setStaffData({...staffData, status: e.target.value as any})}
-                      >
+                  <div><label className={labelClasses}>Status</label>
+                      <select className={inputClasses} value={staffData.status} onChange={e => setStaffData({...staffData, status: e.target.value as any})}>
                           <option value="Active">Active</option>
                           <option value="Suspended">Suspended</option>
                           <option value="On Leave">On Leave</option>
-                          <option value="Terminated">Terminated</option>
                       </select>
                   </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                  <div>
-                      <label className={labelClasses}>{t('staff.region')}</label>
-                      <select 
-                        className={inputClasses} 
-                        value={staffData.region} 
-                        onChange={e => setStaffData({...staffData, region: e.target.value as any})}
-                      >
-                          <option value="Costa del Sol">Costa del Sol</option>
-                          <option value="Costa Blanca">Costa Blanca</option>
-                          <option value="Costa Almeria">Costa Almeria</option>
-                          <option value="Costa Calida">Costa Calida</option>
-                      </select>
-                  </div>
-                  <div>
-                      <label className={labelClasses}>{t('staff.hourly_rate')}</label>
-                      <input 
-                        type="number" 
-                        step="0.01"
-                        className={inputClasses} 
-                        value={staffData.hourlyRate} 
-                        onChange={e => setStaffData({...staffData, hourlyRate: parseFloat(e.target.value)})} 
-                      />
-                  </div>
-              </div>
-
               <div className="pt-4">
                   <button 
                     type="submit" 

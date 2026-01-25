@@ -34,11 +34,10 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
         const file = e.target.files?.[0];
         if (!file) return;
 
-        const formData = new FormData();
-        formData.append('file', file);
-
+        // Fix: api.contracts.upload expects a File object, not FormData. 
+        // The implementation of api.contracts.upload handles the FormData creation.
         try {
-            const newContract = await api.contracts.upload(staff.id, formData);
+            const newContract = await api.contracts.upload(staff.id, file);
             const mappedContract = {
                 ...newContract,
                 meta: (newContract as any).extractedJson || newContract.meta
@@ -191,7 +190,6 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
             </div>
 
             <Modal isOpen={isSignOpen} onClose={() => setIsSignOpen(false)} title="Digital Clinical Signature">
-                {/* Modal content remains same but benefits from standardized framing */}
                 <div className="space-y-6">
                     {signingStep === 1 && (
                         <div className="text-center space-y-4">
@@ -200,7 +198,6 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                             <button onClick={() => setSigningStep(2)} className="w-full bg-slate-950 text-white py-4 rounded-2xl font-bold text-sm uppercase tracking-widest shadow-xl hover:bg-rose-600 transition-all active:scale-95">Open Signing Pad</button>
                         </div>
                     )}
-                    {/* ... Step 2 & 3 would follow same aesthetic update ... */}
                 </div>
             </Modal>
         </div>

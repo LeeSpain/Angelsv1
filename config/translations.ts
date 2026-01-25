@@ -60,8 +60,6 @@ export const translations = {
     "landing.contact.form.message": "Message",
     "landing.contact.form.submit": "Send Message",
     "landing.contact.form.sending": "Sending...",
-    "landing.contact.talk.title": "Prefer to talk?",
-    "landing.contact.talk.desc": "Include a phone number and the best time to call. We’ll take it from there.",
     "landing.footer.reg": "Registered Health Provider: Junta de Andalucía",
 
     // --- ROLES ---
@@ -219,6 +217,12 @@ export const translations = {
     "staff.emergency_contact": "Emergency Contact",
     "staff.contract_type": "Contract Type",
     "staff.manual_entry": "Manual Entry",
+    "staff.compliance_audit": "Compliance Audit",
+    "staff.run_global_audit": "Run Global Compliance Check",
+    "staff.audit_one": "Audit This Profile",
+    "staff.audit_summary": "Audit Summary",
+    "staff.missing_items": "Missing Items",
+    "staff.all_compliant": "Fully Compliant",
 
     // --- SCHEDULE ---
     "schedule.title": "Schedule",
@@ -590,6 +594,12 @@ export const translations = {
     "staff.emergency_contact": "Contacto de Emergencia",
     "staff.contract_type": "Tipo de Contrato",
     "staff.manual_entry": "Entrada Manual",
+    "staff.compliance_audit": "Auditoría de Cumplimiento",
+    "staff.run_global_audit": "Ejecutar Control Global",
+    "staff.audit_one": "Auditar Este Perfil",
+    "staff.audit_summary": "Resumen de Auditoría",
+    "staff.missing_items": "Elementos Faltantes",
+    "staff.all_compliant": "Totalmente Cumplidor",
 
     // --- SCHEDULE ---
     "schedule.title": "Calendario",
@@ -653,7 +663,7 @@ export const translations = {
     "docs.syncing": "Escaneando Repositorio...",
     "docs.registered": "Archivos Registrados",
     "docs.region_context": "Contexto Regional",
-    "docs.global_lib": "Biblioteca Global",
+    "docs.global_lib": "Global Library",
     "docs.recent": "Archivado Reciente",
     "docs.starred": "Docs Principales",
     "docs.compliance_folders": "Carpetas de Cumplimiento",

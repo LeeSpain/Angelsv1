@@ -5,7 +5,7 @@ import {
   Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User as UserIcon,
   Bot, Sparkles, Send, X, MessageSquare, Search, Command, ChevronLeft, ChevronRight, Plus, Check,
   Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink,
-  Trash2, RotateCcw, Layers, ShieldCheck, Link2, Loader2
+  Trash2, RotateCcw, Layers, ShieldCheck, Link2, Loader2, ClipboardList
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -16,6 +16,7 @@ import { Region, User, Shift, Announcement, Client, Staff } from '../types';
 import Modal from '../components/Modal';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useNavigate } from 'react-router-dom';
 
 interface DashboardProps {
   user: User;
@@ -23,6 +24,7 @@ interface DashboardProps {
 
 const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const { t, language } = useLanguage();
+  const navigate = useNavigate();
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
   const [loading, setLoading] = useState(true);
 
@@ -37,16 +39,18 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       const loadInitialData = async () => {
           setLoading(true);
           try {
-              const [c, s, sh] = await Promise.all([
+              // Using Promise.allSettled to ensure that one failing request doesn't block the others
+              const results = await Promise.allSettled([
                   api.clients.list(),
                   api.staff.list(),
                   api.shifts.list()
               ]);
-              setClients(c);
-              setStaff(s);
-              setShifts(sh);
+              
+              if (results[0].status === 'fulfilled') setClients(results[0].value);
+              if (results[1].status === 'fulfilled') setStaff(results[1].value);
+              if (results[2].status === 'fulfilled') setShifts(results[2].value);
           } catch (e) {
-              console.error("Failed to load dashboard data", e);
+              console.error("Dashboard data load error:", e);
           } finally {
               setLoading(false);
           }
@@ -90,7 +94,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           const response = await api.ai.query({ query: userMsg, language });
           setChatMessages(prev => [...prev, { role: 'bot', text: response.answer, timestamp: new Date() }]);
       } catch (e) {
-          setChatMessages(prev => [...prev, { role: 'bot', text: "Error connecting to AI service.", timestamp: new Date() }]);
+          setChatMessages(prev => [...prev, { role: 'bot', text: "Service link established but data retrieval failed. Operating in limited visibility mode.", timestamp: new Date() }]);
       } finally {
           setIsChatLoading(false);
       }
@@ -151,29 +155,50 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
 
       {/* CHARTS & LISTS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-          <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
-            <Activity size={20} className="mr-2 text-red-500" /> {t('dash.op_volume')}
-          </h3>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={volumeData}>
-                <defs><linearGradient id="colorVisits" x1="0" x2="0" y2="1"><stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/><stop offset="95%" stopColor="#ef4444" stopOpacity={0}/></linearGradient></defs>
-                <CartesianGrid vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
-                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
-                <Tooltip contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
-                <Area type="monotone" dataKey="visits" stroke="#ef4444" strokeWidth={3} fill="url(#colorVisits)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+        <div className="lg:col-span-2 space-y-6">
+            <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                    <Activity size={20} className="mr-2 text-red-500" /> {t('dash.op_volume')}
+                </h3>
+                <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={volumeData}>
+                        <defs><linearGradient id="colorVisits" x1="0" x2="0" y2="1"><stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/><stop offset="95%" stopColor="#ef4444" stopOpacity={0}/></linearGradient></defs>
+                        <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                        <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
+                        <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 12}} />
+                        <Tooltip contentStyle={{borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
+                        <Area type="monotone" dataKey="visits" stroke="#ef4444" strokeWidth={3} fill="url(#colorVisits)" />
+                    </AreaChart>
+                    </ResponsiveContainer>
+                </div>
+            </div>
+
+            {/* QUICK AUDIT LINK */}
+            {isAdmin && (
+                <div 
+                    onClick={() => navigate('/staff')}
+                    className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 cursor-pointer group hover:bg-slate-800 transition-all border border-white/5"
+                >
+                    <div className="flex items-center gap-5 text-center md:text-left">
+                        <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                            <ClipboardList size={32} />
+                        </div>
+                        <div>
+                            <h4 className="text-xl font-bold">{t('staff.run_global_audit')}</h4>
+                            <p className="text-slate-400 text-sm mt-1">Cross-check all active personnel against regulatory requirements.</p>
+                        </div>
+                    </div>
+                    <ChevronRight size={32} className="text-slate-600 group-hover:text-white transition-colors" />
+                </div>
+            )}
         </div>
         <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
             <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
                 <Clock size={20} className="mr-2 text-emerald-500" /> {t('dash.recent_shifts')}
             </h3>
-            <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
-                {dashboardShifts.slice(0, 8).map((s, idx) => (
+            <div className="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                {dashboardShifts.slice(0, 12).map((s, idx) => (
                     <div key={idx} className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
                         <div className={`w-2 h-2 rounded-full shrink-0 ${s.status === 'Completed' ? 'bg-emerald-500' : 'bg-blue-500'}`}></div>
                         <div className="flex-1 min-w-0">

@@ -1,4 +1,3 @@
-
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -18,8 +17,8 @@ let clients = [
     }
 ];
 
-let staff = [
-    { id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'Registered Nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 001', hourlyRate: 18.5, documents: [], availability: [] }
+let staff: any[] = [
+    { id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'compliant', phone: '+34 600 000 001', hourlyRate: 18.5, documents: [], availability: [], employmentType: 'contract' }
 ];
 
 let shifts = [
@@ -36,9 +35,45 @@ let settings = {
     site_hero_secondary: "https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000"
 };
 
+// --- COMPLIANCE ENGINE ---
+function computeComplianceStatus(staffMember: any) {
+  const docs = staffMember.documents || [];
+  const now = Date.now();
+
+  // Minimal required docs for ALL staff
+  const required = ["ID", "DelitosSexuales"];
+
+  // Role-based requirements
+  if (staffMember.role === "nurse") {
+    required.push("NursingDegree", "NurseCollegeRegistration", "Insurance");
+  }
+
+  // Autonomo requirements
+  if (staffMember.employmentType === "autonomo") {
+    required.push("AutonomoRETA", "AutonomoHacienda");
+  }
+
+  // Missing or unverified docs
+  const missing = required.filter((r) => !docs.some((d: any) => d.type === r && d.status === "verified"));
+  if (missing.length > 0) return "non_compliant";
+
+  // Expiring soon (30 days)
+  const expiringSoon = docs.some((d: any) => {
+    if (!d.expiryDate) return false;
+    const exp = new Date(d.expiryDate).getTime();
+    return exp - now < 30 * 24 * 60 * 60 * 1000;
+  });
+
+  return expiringSoon ? "expiring" : "compliant";
+}
+
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Ensure uploads dir exists
+const uploadsDir = path.resolve("uploads");
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
 // --- AUTH ROUTES ---
 app.post('/api/auth/login', (req, res) => {
@@ -66,8 +101,70 @@ app.post('/api/clients', (req, res) => {
 app.get('/api/staff', (req, res) => res.json(staff));
 app.post('/api/staff', (req, res) => {
     const newStaff = { ...req.body, id: 's' + Date.now(), documents: [], availability: [] };
+    newStaff.complianceStatus = computeComplianceStatus(newStaff);
     staff.push(newStaff);
     res.json(newStaff);
+});
+
+app.patch("/api/staff/:id", (req, res) => {
+  const idx = staff.findIndex((s: any) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Not found" });
+
+  staff[idx] = { ...staff[idx], ...req.body, updatedAt: new Date().toISOString() };
+  staff[idx].complianceStatus = computeComplianceStatus(staff[idx]);
+  return res.json(staff[idx]);
+});
+
+// --- STAFF DOCUMENTS SUB-ROUTES ---
+app.post("/api/staff/:id/documents", (req, res) => {
+  const idx = staff.findIndex((s: any) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Not found" });
+
+  const doc = {
+    id: `doc_${Date.now()}`,
+    type: req.body.type, // e.g. "ID", "DelitosSexuales", "Insurance", "NursingDegree"
+    name: req.body.name || req.body.type,
+    status: req.body.status || "pending", // pending | verified | rejected
+    issueDate: req.body.issueDate || null,
+    expiryDate: req.body.expiryDate || null,
+    fileUrl: req.body.fileUrl || null,
+    verifiedBy: req.body.verifiedBy || null,
+    verifiedAt: req.body.verifiedAt || null,
+    notes: req.body.notes || "",
+    createdAt: new Date().toISOString(),
+  };
+
+  staff[idx].documents = staff[idx].documents || [];
+  staff[idx].documents.push(doc);
+
+  // Update compliance status quick rule
+  staff[idx].complianceStatus = computeComplianceStatus(staff[idx]);
+
+  return res.json(doc);
+});
+
+app.patch("/api/staff/:id/documents/:docId", (req, res) => {
+  const idx = staff.findIndex((s: any) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Not found" });
+
+  const docs = staff[idx].documents || [];
+  const dIdx = docs.findIndex((d: any) => d.id === req.params.docId);
+  if (dIdx === -1) return res.status(404).json({ error: "Doc not found" });
+
+  docs[dIdx] = { ...docs[dIdx], ...req.body, updatedAt: new Date().toISOString() };
+  staff[idx].complianceStatus = computeComplianceStatus(staff[idx]);
+
+  return res.json(docs[dIdx]);
+});
+
+app.delete("/api/staff/:id/documents/:docId", (req, res) => {
+  const idx = staff.findIndex((s: any) => s.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: "Not found" });
+
+  staff[idx].documents = (staff[idx].documents || []).filter((d: any) => d.id !== req.params.docId);
+  staff[idx].complianceStatus = computeComplianceStatus(staff[idx]);
+
+  return res.json({ success: true });
 });
 
 app.get('/api/shifts', (req, res) => res.json(shifts));
@@ -97,18 +194,27 @@ app.post('/api/settings', (req, res) => {
     res.json(settings);
 });
 
-// Added missing messaging routes to avoid runtime 404s
+app.post('/api/settings/reset', (req, res) => {
+    settings = {
+        site_hero_bg: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200",
+        site_hero_bg_opacity: 70,
+        site_hero_secondary: "https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000"
+    };
+    res.json(settings);
+});
+
+// Messaging routes
 app.get('/api/messages', (req, res) => res.json([]));
 app.get('/api/messages/:id', (req, res) => res.json({ id: req.params.id, messages: [] }));
 app.post('/api/messages/:id/send', (req, res) => res.json({ id: 'm' + Date.now(), body: req.body.text, createdAt: new Date().toISOString(), type: 'USER' }));
 app.post('/api/messages/:id/read', (req, res) => res.json({ success: true }));
 app.post('/api/messages', (req, res) => res.json({ id: 'conv' + Date.now(), ...req.body }));
 
-// Added missing document routes to avoid runtime 404s
+// Document routes
 app.get('/api/documents', (req, res) => res.json([]));
 app.get('/api/documents/:id/download', (req, res) => res.send('File Content'));
 
-// Added missing contract routes to avoid runtime 404s
+// Contract routes
 app.post('/api/contracts/:id/otp', (req, res) => res.json({ success: true }));
 app.post('/api/contracts/:id/verify', (req, res) => res.json({ success: true }));
 app.post('/api/contracts/:id/sign', (req, res) => res.json({ success: true, evidence: {} }));
@@ -117,10 +223,10 @@ app.post('/api/contracts/:id/confirm', (req, res) => res.json({ success: true })
 app.post('/api/contracts/:id/approve', (req, res) => res.json({ success: true }));
 app.post('/api/contracts/:id/finalize', (req, res) => res.json({ success: true }));
 
-// Added missing export routes to avoid runtime 404s
+// Export routes
 app.post('/api/exports/inspection', (req, res) => res.json({ success: true }));
 
-// Added missing AI query route to handle search grounding/RAG requests
+// AI query route
 app.post('/api/ai/query', (req, res) => {
     res.json({ 
         answer: "This is a placeholder AI response. In production, this would use the RAG pipeline.", 
@@ -130,7 +236,7 @@ app.post('/api/ai/query', (req, res) => {
     });
 });
 
-// --- PUBLIC LEAD INTAKE ---
+// --- PUBLIC ROUTES ---
 app.post('/api/public/appointment-request', (req, res) => {
     const newLead = {
         id: 'c_lead_' + Date.now(),
@@ -140,6 +246,31 @@ app.post('/api/public/appointment-request', (req, res) => {
     };
     clients.push(newLead);
     res.json({ success: true, clientId: newLead.id });
+});
+
+app.post("/api/public/contact", (req, res) => {
+  const { fullName, email, phone, region, serviceInterest, message, source, createdAt } = req.body || {};
+
+  if (!fullName || !email || !message) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+
+  const entry = {
+    id: `contact_${Date.now()}`,
+    fullName,
+    email,
+    phone: phone || "",
+    region: region || "",
+    serviceInterest: serviceInterest || "",
+    message,
+    source: source || "unknown",
+    createdAt: createdAt || new Date().toISOString(),
+  };
+
+  const filePath = path.resolve("uploads", "contact-submissions.jsonl");
+  fs.appendFileSync(filePath, JSON.stringify(entry) + "\n", "utf8");
+
+  return res.json({ success: true, id: entry.id });
 });
 
 const PORT = 3001;

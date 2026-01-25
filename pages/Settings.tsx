@@ -40,6 +40,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       site_hero_bg: "",
       site_hero_bg_opacity: 70,
       site_hero_secondary: "",
+      site_careers_img: "",
       region_sol_bg: "",
       region_sol_bg_opacity: 50,
       region_sol_card: "",
@@ -287,9 +288,10 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                              <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 transition-transform duration-[10s]"><Globe size={200} /></div>
                              <div className="relative z-10">
                                 <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-10 flex items-center gap-3"><div className="w-2 h-2 bg-red-600 rounded-full animate-pulse"></div> Global Site Entry Assets</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                                     <ImageSlot label="Main Site Hero (Wide)" assetKey="site_hero_bg" aspectRatio="aspect-[21/9]" opacityKey="site_hero_bg_opacity" />
                                     <ImageSlot label="Primary Interaction Media" assetKey="site_hero_secondary" aspectRatio="aspect-[4/3]" />
+                                    <ImageSlot label="Careers Section Image" assetKey="site_careers_img" aspectRatio="aspect-[4/3]" />
                                 </div>
                              </div>
                         </div>

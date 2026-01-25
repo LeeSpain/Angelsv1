@@ -66,12 +66,18 @@ export default function LandingPage() {
   const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("");
   const [heroBgOpacity, setHeroBgOpacity] = useState(100);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
+  const [careersImgUrl, setCareersImgUrl] = useState("");
 
   const loadVisualSettings = async () => {
-      const settings = await api.settings.get();
-      setHeroBackgroundUrl(settings.site_hero_bg);
-      setHeroBgOpacity(settings.site_hero_bg_opacity);
-      setHeroSecondaryUrl(settings.site_hero_secondary);
+      try {
+        const settings = await api.settings.get();
+        setHeroBackgroundUrl(settings.site_hero_bg);
+        setHeroBgOpacity(settings.site_hero_bg_opacity);
+        setHeroSecondaryUrl(settings.site_hero_secondary);
+        setCareersImgUrl(settings.site_careers_img);
+      } catch (e) {
+        console.warn("Could not load visual settings from backend, using defaults.");
+      }
   };
 
   useEffect(() => {
@@ -163,18 +169,11 @@ export default function LandingPage() {
 
     setContactSubmitting(true);
     try {
-      // API endpoint for general contact
-      const res = await fetch("http://localhost:3001/api/public/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...contactForm,
-          source: "landing-page",
-          createdAt: new Date().toISOString(),
-        }),
+      await api.public.contact({
+        ...contactForm,
+        source: "landing-page",
+        createdAt: new Date().toISOString(),
       });
-
-      if (!res.ok) throw new Error("Request failed");
 
       setContactSent(true);
       setContactForm({
@@ -504,11 +503,17 @@ export default function LandingPage() {
             </div>
             <div className="relative">
                 <div className="aspect-[4/3] rounded-[4rem] overflow-hidden shadow-3xl border-[15px] border-slate-50 relative group">
-                    <img 
-                        src="https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000" 
-                        alt="Team Working" 
-                        className="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110"
-                    />
+                    {careersImgUrl ? (
+                      <img 
+                          src={careersImgUrl} 
+                          alt="Team Working" 
+                          className="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-slate-200 flex flex-col items-center justify-center text-slate-400 gap-4">
+                          <ImageOff size={48} strokeWidth={1} />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
                     <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl flex items-center gap-4">
                         <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shadow-lg"><Briefcase size={20}/></div>

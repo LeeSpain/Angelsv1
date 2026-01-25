@@ -242,11 +242,18 @@ export const api = {
       return DEFAULT_SETTINGS;
     },
     save: async (data: any) => {
-      // Unified storage to ensure all visual and agency connections persist together
-      localStorage.setItem('angels_site_config', JSON.stringify(data));
-      // Notify components like LandingPage that visual identity has changed
-      window.dispatchEvent(new Event('site-settings-changed'));
-      return { success: true };
+      try {
+        const jsonStr = JSON.stringify(data);
+        localStorage.setItem('angels_site_config', jsonStr);
+        window.dispatchEvent(new Event('site-settings-changed'));
+        return { success: true };
+      } catch (error: any) {
+        if (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+            console.error("Storage quota exceeded. Image optimization required.");
+            throw new Error("QUOTA_EXCEEDED");
+        }
+        throw error;
+      }
     },
     reset: async () => {
         localStorage.removeItem('angels_site_config');

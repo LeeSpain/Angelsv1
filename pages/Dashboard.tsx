@@ -27,6 +27,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const navigate = useNavigate();
   const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
   const [loading, setLoading] = useState(true);
+  const [aiAvatar, setAiAvatar] = useState<string>('');
+  const [aiName, setAiName] = useState<string>('Daisy');
 
   const isAdmin = user.role === 'super_admin' || user.role === 'admin';
 
@@ -39,6 +41,12 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       const loadInitialData = async () => {
           setLoading(true);
           try {
+              // Load AI Settings
+              const storedName = localStorage.getItem('aiName') || 'Daisy';
+              const storedAvatar = localStorage.getItem('aiAvatar') || `https://api.dicebear.com/7.x/bottts/svg?seed=${storedName}&backgroundColor=ffdfbf`;
+              setAiName(storedName);
+              setAiAvatar(storedAvatar);
+
               // Using Promise.allSettled to ensure that one failing request doesn't block the others
               const results = await Promise.allSettled([
                   api.clients.list(),
@@ -126,9 +134,21 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
         <div className="flex items-center gap-3">
           {isAdmin && (
-            <button onClick={() => setIsDaisyOpen(true)} className="flex items-center gap-3 bg-white p-2 pr-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all group">
-                <div className="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform"><Bot size={20}/></div>
-                <div className="text-left"><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('ai.title')}</p><p className="text-xs font-bold text-slate-800">Operational Query</p></div>
+            <button 
+                onClick={() => setIsDaisyOpen(true)} 
+                className="flex items-center gap-3 bg-slate-950 p-1.5 pr-5 rounded-2xl border border-slate-800 shadow-2xl hover:bg-slate-900 transition-all group group-hover:scale-[1.02] active:scale-95"
+            >
+                <div className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500/50 transition-all overflow-hidden">
+                    {aiAvatar ? (
+                        <img src={aiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
+                    ) : (
+                        <Bot size={22} className="text-purple-400" />
+                    )}
+                </div>
+                <div className="text-left">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">{aiName} {t('ai.title')}</p>
+                    <p className="text-xs font-bold text-white tracking-tight">Operational Query</p>
+                </div>
             </button>
           )}
           
@@ -178,7 +198,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
             {isAdmin && (
                 <div 
                     onClick={() => navigate('/staff')}
-                    className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 cursor-pointer group hover:bg-slate-800 transition-all border border-white/5"
+                    className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 cursor-pointer group hover:bg-slate-800 transition-all border border-white/5 shadow-2xl"
                 >
                     <div className="flex items-center gap-5 text-center md:text-left">
                         <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
@@ -213,7 +233,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       </div>
 
       {isAdmin && (
-        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title={t('ai.title')} size="lg">
+        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title={aiName} size="lg">
             <div className="flex flex-col h-[500px]">
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 rounded-xl mb-4 border border-slate-100 shadow-inner">
                     {chatMessages.map((m, i) => (

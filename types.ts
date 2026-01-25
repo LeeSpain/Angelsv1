@@ -69,7 +69,6 @@ export interface Message {
 }
 
 // --- ROTA & SCHEDULING ---
-// Added 'Scheduled' to fix comparison errors in Dashboard.tsx
 export type ShiftStatus = 'Draft' | 'Sent' | 'Confirmed' | 'ChangeRequested' | 'Cancelled' | 'In Progress' | 'Completed' | 'Scheduled';
 
 export interface ShiftAuditEntry {
@@ -100,15 +99,16 @@ export interface ClientCareRequirement {
     serviceType: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
     visitsPerWeek: number;
     durationHours: number;
-    preferredTimeSlots?: string[]; // e.g. ["09:00", "17:00"]
+    preferredTimeSlots?: string[];
 }
 
 // --- CLIENT ---
-// Added missing interfaces used in ClientProfile and ClientOnboarding
+export type CareNoteCategory = 'Clinical' | 'General' | 'Emergency' | 'Administrative';
+
 export interface CareNote {
     id: string;
     date: string;
-    category: string;
+    category: CareNoteCategory;
     content: string;
     isFlagged: boolean;
     createdBy: string;
@@ -206,7 +206,6 @@ export interface StaffAvailability {
     endTime: string;
 }
 
-// Added StaffDocument and Contract interfaces used in Staff and ContractManager
 export interface StaffDocument {
     id: string;
     name: string;
@@ -293,7 +292,6 @@ export interface PlatformNotification {
     meta: any;
 }
 
-// Added missing members to fix Documents and Billing dashboard errors
 export interface CentralDocument {
     id: string;
     name: string;

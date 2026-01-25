@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { Conversation, Message } from '../../types';
 import { api } from '../../services/api';
@@ -66,7 +67,7 @@ const ChatWindow: React.FC<Props> = ({ conversation, onBack }) => {
                     )}
                     <div className="relative">
                         <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center text-red-600 font-bold border-2 border-white shadow-sm text-lg">
-                            {conversation.title.charAt(0)}
+                            {(conversation.title || '?').charAt(0)}
                         </div>
                         <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></div>
                     </div>

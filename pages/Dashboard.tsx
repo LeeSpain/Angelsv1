@@ -156,7 +156,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
     <div className="space-y-8 pb-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">{t('dash.welcome')}, {user.name.split(' ')[0]}</h1>
+          <h1 className="text-2xl font-bold text-slate-800">{t('dash.welcome')}, {(user?.name || 'User').split(' ')[0]}</h1>
           <p className="text-slate-500 text-sm mt-1">{t('dash.location')} • {selectedRegion === 'All' ? t('common.all_regions') : selectedRegion}</p>
         </div>
         <div className="flex items-center gap-3">
@@ -351,13 +351,13 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                                                       </div>
 
                                                       <h4 className="text-sm font-black text-slate-800 uppercase tracking-tighter truncate mb-4">
-                                                          {client?.firstName} {client?.lastName[0]}.
+                                                          {client?.firstName} {(client?.lastName || '').charAt(0)}.
                                                       </h4>
 
                                                       <div className="flex items-center justify-between border-t border-slate-50 pt-3">
                                                           <div className="flex items-center gap-2">
                                                               <div className="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center text-[10px] font-black text-white shadow-sm">
-                                                                  {professional?.firstName[0]}
+                                                                  {(professional?.firstName || '?')[0]}
                                                               </div>
                                                               <span className="text-[10px] font-bold text-slate-500">{professional?.firstName}</span>
                                                           </div>

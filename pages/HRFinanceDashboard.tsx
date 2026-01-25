@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState, useEffect } from 'react';
 import { 
     PieChart, Wallet, Users, AlertTriangle, Calendar, 
@@ -104,7 +105,7 @@ const HRFinanceDashboard: React.FC = () => {
             const cost = hoursWorked * (s.hourlyRate || 15);
             const revenue = hoursWorked * 35; // Mock bill rate
             return {
-                name: `${s.firstName} ${s.lastName.charAt(0)}`,
+                name: `${s.firstName} ${(s.lastName || '').charAt(0)}`,
                 Efficiency: cost > 0 ? Math.round((revenue / cost) * 100) : 0,
                 Revenue: revenue,
                 Cost: cost

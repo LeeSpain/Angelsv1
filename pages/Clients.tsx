@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
     Search, Plus, MapPin, Activity, UserPlus, Save, Mail, User, 
@@ -69,7 +70,6 @@ const Clients: React.FC = () => {
   const handleAddClient = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Only proceed with creation if we are on the final step
     if (admissionStep < 4) {
         setAdmissionStep(prev => prev + 1);
         return;
@@ -81,18 +81,17 @@ const Clients: React.FC = () => {
         medicalConditions: [], 
         medications: [], 
         allergies: [], 
-        emergencyContacts: [], 
         familyAccess: [], 
         recentNotes: [], 
         documents: [], 
-        careTasks: [] 
+        careTasks: [],
+        invoices: []
       } as Client);
       
       setClients([created, ...clients]);
       setIsAddModalOpen(false);
       setAdmissionStep(1);
       setSelectedClient(created);
-      // Reset form
       setNewClient({ firstName: '', lastName: '', email: '', phone: '', region: 'Costa del Sol', city: '', status: 'Active', careLevel: 'Medium' });
     } catch (e) {
       alert("Failed to create client.");
@@ -119,12 +118,12 @@ const Clients: React.FC = () => {
   ];
 
   return (
-    <div className="h-full flex flex-col md:flex-row overflow-hidden -m-4 md:-m-8 bg-slate-50">
-      {/* Left Sidebar List */}
-      <div className={`flex-col border-r border-slate-200 bg-white h-full w-full md:w-[400px] shrink-0 shadow-xl z-10 transition-all ${selectedClient ? 'hidden md:flex' : 'flex'}`}>
+    <div className="h-full flex overflow-hidden -m-4 md:-m-8 bg-slate-50">
+      {/* Sidebar List */}
+      <div className={`flex flex-col border-r border-slate-200 bg-white h-full w-full md:w-[380px] shrink-0 shadow-xl z-20 transition-all ${selectedClient ? 'hidden md:flex' : 'flex'}`}>
         <div className="p-6 border-b border-slate-100 space-y-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-slate-800">{t('clients.title')}</h2>
+            <h2 className="text-2xl font-bold text-slate-800 tracking-tight">{t('clients.title')}</h2>
             <button 
                 onClick={() => { setAdmissionStep(1); setIsAddModalOpen(true); }} 
                 className="bg-red-600 hover:bg-red-700 text-white p-2.5 rounded-xl transition-all shadow-lg shadow-red-200 active:scale-95"
@@ -155,17 +154,6 @@ const Clients: React.FC = () => {
               </button>
             ))}
           </div>
-
-          <div className="relative">
-            <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/10 appearance-none cursor-pointer">
-              <option value="All">{t('common.all_regions')}</option>
-              <option value="Costa del Sol">Costa del Sol</option>
-              <option value="Costa Blanca">Costa Blanca</option>
-              <option value="Costa Almeria">Costa Almeria</option>
-              <option value="Costa Calida">Costa Calida</option>
-            </select>
-            <Filter size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
@@ -195,7 +183,7 @@ const Clients: React.FC = () => {
                           <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-tighter ${client.careLevel === 'High' ? 'bg-red-100 text-red-600 border border-red-200' : 'bg-blue-100 text-blue-600 border border-blue-200'}`}>
                               {client.careLevel}
                           </span>
-                          <span className="text-[10px] text-slate-400 flex items-center font-medium"><MapPin size={10} className="mr-0.5" /> {client.city}</span>
+                          <span className="text-[10px] text-slate-400 flex items-center font-medium truncate"><MapPin size={10} className="mr-0.5" /> {client.city}</span>
                       </div>
                   </div>
                   <ChevronRight size={16} className={`transition-transform duration-300 ${selectedClient?.id === client.id ? 'text-red-600 translate-x-1' : 'text-slate-300'}`} />
@@ -205,32 +193,35 @@ const Clients: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Profile Area */}
-      <div className={`flex-1 bg-slate-50 relative ${selectedClient ? 'block' : 'hidden md:flex flex-col items-center justify-center p-12 text-center'}`}>
+      {/* Main CRM Content Area */}
+      <div className="flex-1 bg-slate-50 relative overflow-hidden flex flex-col">
         {selectedClient ? (
-            <ClientProfile 
-              client={selectedClient} 
-              onClose={() => setSelectedClient(null)} 
-              onUpdate={(updated) => {
-                setClients(prev => prev.map(c => c.id === updated.id ? updated : c));
-                setSelectedClient(updated);
-              }}
-            />
+            <div className="flex-1 h-full overflow-hidden">
+                <ClientProfile 
+                    client={selectedClient} 
+                    onClose={() => setSelectedClient(null)} 
+                    onUpdate={(updated) => {
+                        setClients(prev => prev.map(c => c.id === updated.id ? updated : c));
+                        setSelectedClient(updated);
+                    }}
+                />
+            </div>
         ) : (
-            <div className="max-w-sm animate-in fade-in zoom-in-95 duration-700">
-                <div className="w-24 h-24 bg-white rounded-[2rem] shadow-xl flex items-center justify-center mx-auto mb-8 text-slate-200 border border-slate-100">
-                    <User size={48} />
+            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
+                <div className="max-w-sm animate-in fade-in zoom-in-95 duration-700">
+                    <div className="w-24 h-24 bg-white rounded-[2rem] shadow-xl flex items-center justify-center mx-auto mb-8 text-slate-200 border border-slate-100">
+                        <User size={48} />
+                    </div>
+                    <h3 className="text-xl font-bold text-slate-800 mb-2">{t('clients.select_prompt')}</h3>
+                    <p className="text-slate-500 text-sm leading-relaxed">{t('clients.select_desc')}</p>
                 </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">{t('clients.select_prompt')}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{t('clients.select_desc')}</p>
             </div>
         )}
       </div>
 
-      {/* NEW COMPREHENSIVE ADMISSION MODAL */}
+      {/* ADMISSION MODAL */}
       <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('clients.quick_intake')} size="lg">
         <form onSubmit={handleAddClient} className="flex flex-col h-full">
-            {/* Progress Header - Now with direct click navigation */}
             <div className="flex items-center justify-between mb-8 px-2 relative">
                 <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
                 {admissionSteps.map(step => (
@@ -257,7 +248,6 @@ const Clients: React.FC = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto px-1">
-                {/* STEP 1: IDENTITY */}
                 {admissionStep === 1 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
@@ -269,14 +259,12 @@ const Clients: React.FC = () => {
                             <div><label className={labelClasses}>{t('clients.form.nie')}</label><input className={inputClasses} placeholder="X1234567Z" value={newClient.nie} onChange={e => setNewClient({...newClient, nie: e.target.value})} /></div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            {/* FIX: Cast string to gender union type to resolve TypeScript error */}
                             <div><label className={labelClasses}>{t('clients.form.gender')}</label><select className={inputClasses} value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value as any})}><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
                             <div><label className={labelClasses}>{t('clients.form.nationality')}</label><input className={inputClasses} placeholder="e.g. British" value={newClient.nationality} onChange={e => setNewClient({...newClient, nationality: e.target.value})} /></div>
                         </div>
                     </div>
                 )}
 
-                {/* STEP 2: LOGISTICS */}
                 {admissionStep === 2 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
@@ -296,17 +284,9 @@ const Clients: React.FC = () => {
                                 </select>
                             </div>
                         </div>
-                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex gap-4">
-                            <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-slate-400 shrink-0"><Key size={18} /></div>
-                            <div className="flex-1">
-                                <label className={labelClasses}>{t('clients.form.keysafe')}</label>
-                                <input className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-mono tracking-widest font-bold" value={newClient.keySafeCode} onChange={e => setNewClient({...newClient, keySafeCode: e.target.value})} placeholder="XXXX" />
-                            </div>
-                        </div>
                     </div>
                 )}
 
-                {/* STEP 3: CLINICAL */}
                 {admissionStep === 3 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
@@ -325,9 +305,7 @@ const Clients: React.FC = () => {
                                 </select>
                             </div>
                         </div>
-                        {/* Fix: Replaced handleInputChange with setNewClient to resolve 'Cannot find name' error */}
                         <div><label className={labelClasses}>{t('clients.form.primary_condition')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="e.g. Early-stage Dementia, Post-hip replacement..." value={newClient.primaryCondition} onChange={e => setNewClient({...newClient, primaryCondition: e.target.value})} /></div>
-                        <div><label className={labelClasses}>{t('clients.form.access_instr')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="Parking details, pet info, or security gate codes..." value={newClient.accessInstructions} onChange={e => setNewClient({...newClient, accessInstructions: e.target.value})} /></div>
                         <div className="flex items-center justify-between p-4 bg-red-50 border border-red-100 rounded-2xl">
                             <div className="flex items-center gap-3">
                                 <AlertTriangle className="text-red-600" size={20} />
@@ -338,18 +316,12 @@ const Clients: React.FC = () => {
                     </div>
                 )}
 
-                {/* STEP 4: BILLING & MD */}
                 {admissionStep === 4 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-                        <div className="bg-slate-50 p-5 rounded-[2rem] border border-slate-100 space-y-5">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Stethoscope size={14} className="text-red-500" /> {t('docs.sub.care_plans')}</h4>
-                            <div className="grid grid-cols-2 gap-4">
-                                <div><label className={labelClasses}>{t('clients.form.gp_name')}</label><input className={inputClasses} value={newClient.gpName} onChange={e => setNewClient({...newClient, gpName: e.target.value})} /></div>
-                                <div><label className={labelClasses}>{t('clients.form.gp_clinic')}</label><input className={inputClasses} value={newClient.gpClinic} onChange={e => setNewClient({...newClient, gpClinic: e.target.value})} /></div>
-                                <div className="col-span-2"><label className={labelClasses}>{t('clients.form.gp_phone')}</label><input type="tel" className={inputClasses} value={newClient.gpPhone} onChange={e => setNewClient({...newClient, gpPhone: e.target.value})} /></div>
-                            </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div><label className={labelClasses}>{t('clients.form.gp_name')}</label><input className={inputClasses} value={newClient.gpName} onChange={e => setNewClient({...newClient, gpName: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.gp_phone')}</label><input type="tel" className={inputClasses} value={newClient.gpPhone} onChange={e => setNewClient({...newClient, gpPhone: e.target.value})} /></div>
                         </div>
-
                         <div><label className={labelClasses}>{t('clients.form.billing_type')}</label>
                             <div className="grid grid-cols-3 gap-3">
                                 {['Private', 'Insurance', 'Subsidized'].map(type => (
@@ -364,42 +336,23 @@ const Clients: React.FC = () => {
                                 ))}
                             </div>
                         </div>
-
-                        <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 flex gap-3">
-                            <Info size={18} className="text-emerald-600 shrink-0" />
-                            <p className="text-[10px] text-emerald-800 font-medium leading-relaxed">
-                                {t('clients.onboarding_note')}
-                            </p>
-                        </div>
                     </div>
                 )}
             </div>
 
-            {/* Modal Footer Controls - Corrected Back button logic */}
             <div className="pt-6 mt-6 border-t border-slate-100 flex justify-between items-center bg-white z-10 shrink-0">
                 {admissionStep > 1 ? (
-                    <button 
-                        type="button" 
-                        onClick={() => setAdmissionStep(prev => prev - 1)} 
-                        className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors"
-                    >
+                    <button type="button" onClick={() => setAdmissionStep(prev => prev - 1)} className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors">
                         <ChevronLeft size={16} className="mr-1" /> {t('common.back')}
                     </button>
                 ) : <div />}
 
                 {admissionStep < 4 ? (
-                    <button 
-                        type="button" 
-                        onClick={() => setAdmissionStep(prev => prev + 1)} 
-                        className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center"
-                    >
+                    <button type="button" onClick={() => setAdmissionStep(prev => prev + 1)} className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center">
                         {t('common.continue')} <ChevronRight size={16} className="ml-2" />
                     </button>
                 ) : (
-                    <button 
-                        type="submit" 
-                        className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center"
-                    >
+                    <button type="submit" className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center">
                         <Save size={16} className="mr-2" /> {t('common.finalize')}
                     </button>
                 )}

@@ -68,6 +68,8 @@ const Clients: React.FC = () => {
 
   const handleAddClient = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Only proceed with creation if we are on the final step
     if (admissionStep < 4) {
         setAdmissionStep(prev => prev + 1);
         return;
@@ -108,6 +110,13 @@ const Clients: React.FC = () => {
 
   const inputClasses = "w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none transition-all font-bold text-slate-800 placeholder:text-slate-300 shadow-inner";
   const labelClasses = "block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1";
+
+  const admissionSteps = [
+    { s: 1, icon: User, label: t('admission.step.identity') },
+    { s: 2, icon: MapPin, label: t('admission.step.logistics') },
+    { s: 3, icon: HeartPulse, label: t('admission.step.clinical') },
+    { s: 4, icon: CreditCard, label: t('admission.step.billing') }
+  ];
 
   return (
     <div className="h-full flex flex-col md:flex-row overflow-hidden -m-4 md:-m-8 bg-slate-50">
@@ -221,21 +230,29 @@ const Clients: React.FC = () => {
       {/* NEW COMPREHENSIVE ADMISSION MODAL */}
       <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('clients.quick_intake')} size="lg">
         <form onSubmit={handleAddClient} className="flex flex-col h-full">
-            {/* Progress Header */}
+            {/* Progress Header - Now with direct click navigation */}
             <div className="flex items-center justify-between mb-8 px-2 relative">
                 <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
-                {[
-                    { s: 1, icon: User, label: t('admission.step.identity') },
-                    { s: 2, icon: MapPin, label: t('admission.step.logistics') },
-                    { s: 3, icon: HeartPulse, label: t('admission.step.clinical') },
-                    { s: 4, icon: CreditCard, label: t('admission.step.billing') }
-                ].map(step => (
-                    <div key={step.s} className="flex flex-col items-center gap-2">
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${admissionStep === step.s ? 'bg-red-600 text-white shadow-lg scale-110' : admissionStep > step.s ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-200 text-slate-300'}`}>
+                {admissionSteps.map(step => (
+                    <button 
+                        key={step.s} 
+                        type="button"
+                        onClick={() => setAdmissionStep(step.s)}
+                        className="flex flex-col items-center gap-2 group outline-none"
+                    >
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
+                            admissionStep === step.s 
+                            ? 'bg-red-600 text-white shadow-lg scale-110' 
+                            : admissionStep > step.s 
+                                ? 'bg-emerald-50 text-white' 
+                                : 'bg-white border border-slate-200 text-slate-300 group-hover:border-red-300'
+                        }`}>
                             {admissionStep > step.s ? <CheckCircle size={16} /> : <step.icon size={16} />}
                         </div>
-                        <span className={`text-[8px] font-black uppercase tracking-tighter ${admissionStep === step.s ? 'text-red-600' : 'text-slate-400'}`}>{step.label}</span>
-                    </div>
+                        <span className={`text-[8px] font-black uppercase tracking-tighter ${admissionStep === step.s ? 'text-red-600' : 'text-slate-400'}`}>
+                            {step.label}
+                        </span>
+                    </button>
                 ))}
             </div>
 
@@ -307,6 +324,7 @@ const Clients: React.FC = () => {
                                 </select>
                             </div>
                         </div>
+                        {/* Fix: Replaced handleInputChange with setNewClient to resolve 'Cannot find name' error */}
                         <div><label className={labelClasses}>{t('clients.form.primary_condition')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="e.g. Early-stage Dementia, Post-hip replacement..." value={newClient.primaryCondition} onChange={e => setNewClient({...newClient, primaryCondition: e.target.value})} /></div>
                         <div><label className={labelClasses}>{t('clients.form.access_instr')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="Parking details, pet info, or security gate codes..." value={newClient.accessInstructions} onChange={e => setNewClient({...newClient, accessInstructions: e.target.value})} /></div>
                         <div className="flex items-center justify-between p-4 bg-red-50 border border-red-100 rounded-2xl">
@@ -356,20 +374,31 @@ const Clients: React.FC = () => {
                 )}
             </div>
 
-            {/* Modal Footer Controls */}
+            {/* Modal Footer Controls - Corrected Back button logic */}
             <div className="pt-6 mt-6 border-t border-slate-100 flex justify-between items-center bg-white z-10 shrink-0">
                 {admissionStep > 1 ? (
-                    <button type="button" onClick={() => setAdmissionStep(prev => prev + 1)} className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors">
+                    <button 
+                        type="button" 
+                        onClick={() => setAdmissionStep(prev => prev - 1)} 
+                        className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors"
+                    >
                         <ChevronLeft size={16} className="mr-1" /> {t('common.back')}
                     </button>
                 ) : <div />}
 
                 {admissionStep < 4 ? (
-                    <button type="button" onClick={() => setAdmissionStep(prev => prev + 1)} className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center">
+                    <button 
+                        type="button" 
+                        onClick={() => setAdmissionStep(prev => prev + 1)} 
+                        className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center"
+                    >
                         {t('common.continue')} <ChevronRight size={16} className="ml-2" />
                     </button>
                 ) : (
-                    <button type="submit" className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center">
+                    <button 
+                        type="submit" 
+                        className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center"
+                    >
                         <Save size={16} className="mr-2" /> {t('common.finalize')}
                     </button>
                 )}

@@ -19,39 +19,19 @@ const RegionCostaCalida: React.FC = () => {
     window.addEventListener("scroll", handleScroll);
     
     api.settings.get().then(setVisuals);
-
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const coverageZones = [
-    { 
-      id: 'Murcia', 
-      name: 'Murcia City', 
-      areas: 'Urban Center, Molina, Alcantarilla', 
-      details: 'City nursing services with strong links to regional healthcare facilities for coordinated home patient monitoring.',
-      coords: { x: 300, y: 150 }, 
-      radius: 60
-    },
-    { 
-      id: 'Cartagena', 
-      name: 'Cartagena & Coast', 
-      areas: 'Cartagena, La Manga, Mazarrón', 
-      details: 'Specialized clinical support for the southern coastline and historic port city communities.',
-      coords: { x: 500, y: 400 }, 
-      radius: 70
-    },
-    { 
-      id: 'MarMenor', 
-      name: 'Mar Menor Cluster', 
-      areas: 'San Javier, Los Alcázares, San Pedro', 
-      details: 'Established home visit routes for senior residents and post-operative recovery in the Mar Menor basin.',
-      coords: { x: 750, y: 300 }, 
-      radius: 65
-    }
+    { id: 'Murcia', name: 'Murcia City', areas: 'Urban Center, Molina, Alcantarilla', details: 'City nursing services with strong links to regional healthcare facilities.', coords: { x: 300, y: 150 }, radius: 60 },
+    { id: 'Cartagena', name: 'Cartagena & Coast', areas: 'Cartagena, La Manga, Mazarrón', details: 'Specialized clinical support for the southern coastline and historic port city communities.', coords: { x: 500, y: 400 }, radius: 70 },
+    { id: 'MarMenor', name: 'Mar Menor Cluster', areas: 'San Javier, Los Alcázares, San Pedro', details: 'Established home visit routes for senior residents and recovery in the Mar Menor basin.', coords: { x: 750, y: 300 }, radius: 65 }
   ];
 
   const heroBg = visuals?.region_calida_bg || visuals?.site_hero_bg || "https://images.unsplash.com/photo-1544435201-945761a29959?auto=format&fit=crop&q=80&w=1200";
-  const portraitImg = visuals?.region_calida_portrait || visuals?.site_hero_secondary || "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000";
+  const heroBgOpacity = (visuals?.region_calida_bg_opacity ?? 50) / 100;
+  const heroCard = visuals?.region_calida_card || visuals?.site_hero_secondary || "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1000";
+  const portraitImg = visuals?.region_calida_portrait || "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000";
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-950 selection:bg-rose-100">
@@ -59,15 +39,9 @@ const RegionCostaCalida: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-3 group shrink-0 relative z-[510]">
-              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <HeartHandshake className="text-white w-7 h-7" />
-              </div>
-              <div className="flex flex-col text-left">
-                <span className={`text-xl font-bold tracking-tight leading-none ${scrolled ? "text-slate-900" : "text-white"}`}>Angels</span>
-                <span className={`text-xl font-light leading-none ${scrolled ? "text-red-600" : "text-red-200"}`}>Nursing</span>
-              </div>
+              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform"><HeartHandshake className="text-white w-7 h-7" /></div>
+              <div className="flex flex-col text-left"><span className={`text-xl font-bold tracking-tight leading-none ${scrolled ? "text-slate-900" : "text-white"}`}>Angels</span><span className={`text-xl font-light leading-none ${scrolled ? "text-red-600" : "text-red-200"}`}>Nursing</span></div>
             </Link>
-
             <div className="hidden md:flex items-center gap-8">
               <Link to="/" className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Main Portal</Link>
               <div className={`flex p-0.5 rounded-lg border transition-colors ${scrolled ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'}`}>
@@ -83,27 +57,20 @@ const RegionCostaCalida: React.FC = () => {
 
       <section className="relative min-h-screen flex items-center overflow-hidden bg-slate-950">
         <div className="absolute inset-0 z-0">
-          <img src={heroBg} className="w-full h-full object-cover opacity-40 transition-opacity duration-1000" alt="Costa Calida" />
+          <img src={heroBg} className="w-full h-full object-cover transition-opacity duration-1000" style={{ opacity: heroBgOpacity }} alt="Costa Calida" />
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-950/40 to-teal-900/20" />
         </div>
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="text-center lg:text-left space-y-8 animate-in fade-in slide-in-from-left duration-700">
-              <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-teal-200 text-[10px] font-bold uppercase tracking-[0.3em]">
-                <Sun className="w-4 h-4 text-amber-400" /> Murcia Region Operations
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-white leading-[0.95] tracking-tight">
-                Elite Care, <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300 italic font-serif font-normal">Costa Cálida.</span>
-              </h1>
-              <p className="text-xl text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">Licensed community nursing serving the Mar Menor and Murcia metropolitan areas with high clinical integrity.</p>
-              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start">
-                <a href="tel:+34968000000" className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-red-600 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all active:scale-95">Contact Local Team <Phone size={20} /></a>
-              </div>
+              <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-teal-200 text-[10px] font-bold uppercase tracking-[0.3em]"><Sun className="w-4 h-4 text-amber-400" /> Murcia Region Operations</div>
+              <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-white leading-[0.95] tracking-tight">Elite Care, <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300 italic font-serif font-normal">Costa Cálida.</span></h1>
+              <p className="text-xl text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">Licensed community nursing serving the Mar Menor and Murcia areas with high clinical integrity.</p>
+              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start"><a href="tel:+34968000000" className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-red-600 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all active:scale-95">Contact Local Team <Phone size={20} /></a></div>
             </div>
-            <div className="hidden lg:block animate-in zoom-in duration-1000">
+            <div className="hidden lg:block animate-in zoom-in duration-1000 relative">
               <div className="relative rounded-[4rem] overflow-hidden shadow-3xl border-[12px] border-white/10 ring-1 ring-slate-100/10 bg-slate-900 backdrop-blur-2xl">
-                <img src={heroBg} className="w-full h-[600px] object-cover object-center opacity-80" alt="Mar Menor" />
+                <img src={heroCard} className="w-full h-[600px] object-cover object-center opacity-80" alt="Mar Menor" />
                 <div className="absolute bottom-10 left-10 right-10 bg-white/10 backdrop-blur-2xl border border-white/20 p-8 rounded-[3rem] shadow-2xl animate-float pointer-events-none z-20">
                   <div className="flex items-center gap-6 text-white">
                     <div className="w-16 h-16 rounded-3xl bg-teal-600 flex items-center justify-center shadow-xl shrink-0"><MapIcon size={32} /></div>
@@ -116,7 +83,30 @@ const RegionCostaCalida: React.FC = () => {
         </div>
       </section>
 
-      {/* GEOGRAPHIC COVERAGE */}
+      {/* Service Model, Coverage, Leadership etc. */}
+      <section className="py-32 bg-white relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+           <div className="text-center mb-20">
+              <span className="inline-block px-4 py-1.5 bg-red-100 text-red-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">The Angels Model</span>
+              <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-4 tracking-tight">At-Home Clinical Standard</h2>
+              <p className="text-slate-500 font-medium max-w-2xl mx-auto">How we deliver registered nursing support across the Costa Cálida communities.</p>
+           </div>
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[
+                { icon: Home, title: 'Home Visit Care', color: 'bg-rose-50 text-rose-600', desc: 'No travel needed. Our clinical team visits you at your villa or apartment with full medical equipment.' },
+                { icon: Bed, title: 'Hospital Discharge', color: 'bg-blue-50 text-blue-600', desc: 'Liaison with Murcia hospitals for a safe transition to home-based recovery.' },
+                { icon: Stethoscope, title: 'Registered Pros', color: 'bg-emerald-50 text-emerald-600', desc: 'Staffed by RGNs registered with the local College of Nursing.' }
+              ].map((item, i) => (
+                <div key={i} className="group text-left bg-slate-50 rounded-[3rem] p-12 border border-slate-100 hover:shadow-2xl hover:bg-white hover:-translate-y-2 transition-all duration-500">
+                   <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center mb-8 shadow-sm group-hover:scale-110 transition-transform`}><item.icon size={32} /></div>
+                   <h4 className="font-bold text-2xl text-slate-900 mb-4 tracking-tight">{item.title}</h4>
+                   <p className="text-slate-500 text-sm leading-relaxed font-medium">{item.desc}</p>
+                </div>
+              ))}
+           </div>
+        </div>
+      </section>
+
       <section className="py-24 lg:py-40 bg-slate-950 rounded-[4rem] lg:rounded-[6rem] mx-4 lg:mx-10 overflow-hidden relative text-white shadow-3xl">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)`, backgroundSize: '80px 80px' }}></div>
         <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -154,7 +144,6 @@ const RegionCostaCalida: React.FC = () => {
                     <div className="absolute bottom-10 right-10 left-10 lg:left-auto lg:w-80 bg-white rounded-[3rem] p-10 text-slate-950 shadow-3xl animate-in slide-in-from-bottom-5 duration-500">
                        <div className="flex items-center gap-3 mb-4"><div className="w-12 h-12 bg-teal-100 rounded-2xl flex items-center justify-center text-teal-600"><MapIcon size={20} /></div><h4 className="font-bold text-2xl tracking-tighter text-slate-900">Zone Log</h4></div>
                        <p className="text-slate-500 text-sm leading-relaxed mb-6 font-medium italic">"{coverageZones.find(t => t.id === activeZone)?.details}"</p>
-                       <div className="flex items-center gap-2 py-4 border-t border-slate-100"><ShieldCheck size={16} className="text-emerald-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-700">Team Available</span></div>
                     </div>
                  )}
               </div>
@@ -162,13 +151,12 @@ const RegionCostaCalida: React.FC = () => {
         </div>
       </section>
 
-      {/* LEADERSHIP PORTRAIT */}
       <section className="py-32 lg:py-48 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
            <div className="space-y-10 order-2 lg:order-1 animate-in fade-in slide-in-from-left duration-700">
               <span className="text-teal-600 font-bold text-[10px] uppercase tracking-[0.4em]">Regional Direction</span>
               <h3 className="font-serif text-6xl lg:text-8xl text-slate-950 leading-[0.95] tracking-tight">Meet <br/> <span className="italic text-slate-400 font-serif font-normal text-5xl lg:text-7xl">Carlos Mendez.</span></h3>
-              <p className="text-lg text-slate-500 leading-relaxed font-medium max-w-lg">Carlos directs our Murcia operations with clinical precision, focusing on post-operative care and diabetic management for the local international community.</p>
+              <p className="text-lg text-slate-500 leading-relaxed font-medium max-w-lg">Carlos directs our Murcia operations with clinical precision, focusing on post-operative care and diabetic management.</p>
               <div className="space-y-4">
                 {['Murcia College of Nursing Registered', 'Diabetes Care Specialist', 'Strategic Clinical Lead'].map((txt, i) => (
                   <div key={i} className="flex items-center gap-3 text-slate-800 text-sm font-bold uppercase tracking-wide"><div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><Check size={12} strokeWidth={4}/></div>{txt}</div>

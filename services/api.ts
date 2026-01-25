@@ -55,18 +55,26 @@ const DEFAULT_SETTINGS = {
     
     // Costa del Sol
     region_sol_bg: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
+    region_sol_bg_opacity: 50,
+    region_sol_card: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1000",
     region_sol_portrait: "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000",
     
     // Costa Blanca
     region_blanca_bg: "https://images.unsplash.com/photo-1544910403-1a48c48a7b68?auto=format&fit=crop&q=80&w=1200",
+    region_blanca_bg_opacity: 50,
+    region_blanca_card: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1000",
     region_blanca_portrait: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=1000",
     
     // Costa Almeria
     region_almeria_bg: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=1200",
+    region_almeria_bg_opacity: 50,
+    region_almeria_card: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1000",
     region_almeria_portrait: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=1000",
     
     // Costa Calida
     region_calida_bg: "https://images.unsplash.com/photo-1544435201-945761a29959?auto=format&fit=crop&q=80&w=1200",
+    region_calida_bg_opacity: 50,
+    region_calida_card: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1000",
     region_calida_portrait: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000",
 
     agency_name: "Angels Nursing Care S.L.",

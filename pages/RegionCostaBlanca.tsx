@@ -19,64 +19,30 @@ const RegionCostaBlanca: React.FC = () => {
     window.addEventListener("scroll", handleScroll);
     
     api.settings.get().then(setVisuals);
-
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const coverageZones = [
-    { 
-      id: 'Alicante', 
-      name: 'Alicante Metro', 
-      areas: 'City Center, San Juan, El Campello', 
-      details: 'Our central Alicante team provides urban nursing support and coordination with General Hospital of Alicante.',
-      coords: { x: 500, y: 350 }, 
-      radius: 70
-    },
-    { 
-      id: 'Benidorm', 
-      name: 'Marina Baixa', 
-      areas: 'Benidorm, Altea, Villajoyosa', 
-      details: 'Specialized in post-operative recovery and international holiday dialysis support for visitors and residents.',
-      coords: { x: 650, y: 200 }, 
-      radius: 60
-    },
-    { 
-      id: 'Torrevieja', 
-      name: 'Vega Baja Coast', 
-      areas: 'Torrevieja, Orihuela Costa, Guardamar', 
-      details: 'High-density coverage for expat communities. Specialized in long-term senior care and mobility assistance.',
-      coords: { x: 350, y: 450 }, 
-      radius: 65
-    },
-    { 
-      id: 'Javea', 
-      name: 'Marina Alta', 
-      areas: 'Jávea, Dénia, Moraira', 
-      details: 'Premium home nursing services for private villas and secluded coastal residences in the northern province.',
-      coords: { x: 800, y: 100 }, 
-      radius: 55
-    }
+    { id: 'Alicante', name: 'Alicante Metro', areas: 'City Center, San Juan, El Campello', details: 'Our central Alicante team provides urban nursing support and coordination with local hospitals.', coords: { x: 500, y: 350 }, radius: 70 },
+    { id: 'Benidorm', name: 'Marina Baixa', areas: 'Benidorm, Altea, Villajoyosa', details: 'Specialized in post-operative recovery and international holiday dialysis support.', coords: { x: 650, y: 200 }, radius: 60 },
+    { id: 'Torrevieja', name: 'Vega Baja Coast', areas: 'Torrevieja, Orihuela Costa, Guardamar', details: 'High-density coverage for expat communities. Specialized in long-term senior care.', coords: { x: 350, y: 450 }, radius: 65 },
+    { id: 'Javea', name: 'Marina Alta', areas: 'Jávea, Dénia, Moraira', details: 'Premium home nursing services for private villas and secluded coastal residences.', coords: { x: 800, y: 100 }, radius: 55 }
   ];
 
   const heroBg = visuals?.region_blanca_bg || visuals?.site_hero_bg || "https://images.unsplash.com/photo-1544910403-1a48c48a7b68?auto=format&fit=crop&q=80&w=1200";
-  const portraitImg = visuals?.region_blanca_portrait || visuals?.site_hero_secondary || "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=1000";
+  const heroBgOpacity = (visuals?.region_blanca_bg_opacity ?? 50) / 100;
+  const heroCard = visuals?.region_blanca_card || visuals?.site_hero_secondary || "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1000";
+  const portraitImg = visuals?.region_blanca_portrait || "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=1000";
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-950 selection:bg-rose-100">
-      {/* BRAND NAV */}
       <nav className={`fixed top-0 left-0 right-0 z-[500] transition-all duration-500 ease-in-out ${scrolled ? "bg-white/95 backdrop-blur-md shadow-xl py-3" : "bg-transparent py-6"}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-3 group shrink-0 relative z-[510]">
-              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
-                <HeartHandshake className="w-7 h-7 text-white" />
-              </div>
-              <div className="flex flex-col text-left">
-                <span className={`text-xl font-bold tracking-tight leading-none ${scrolled ? "text-slate-900" : "text-white"}`}>Angels</span>
-                <span className={`text-xl font-light leading-none ${scrolled ? "text-red-600" : "text-red-200"}`}>Nursing</span>
-              </div>
+              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform"><HeartHandshake className="w-7 h-7 text-white" /></div>
+              <div className="flex flex-col text-left"><span className={`text-xl font-bold tracking-tight leading-none ${scrolled ? "text-slate-900" : "text-white"}`}>Angels</span><span className={`text-xl font-light leading-none ${scrolled ? "text-red-600" : "text-red-200"}`}>Nursing</span></div>
             </Link>
-
             <div className="hidden md:flex items-center gap-8">
               <Link to="/" className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Main Portal</Link>
               <div className={`flex p-0.5 rounded-lg border transition-colors ${scrolled ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'}`}>
@@ -90,30 +56,22 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </nav>
 
-      {/* REGIONAL HERO */}
       <section className="relative min-h-screen flex items-center overflow-hidden bg-slate-950">
         <div className="absolute inset-0 z-0">
-          <img src={heroBg} className="w-full h-full object-cover opacity-40 transition-opacity duration-1000" alt="Costa Blanca" />
+          <img src={heroBg} className="w-full h-full object-cover transition-opacity duration-1000" style={{ opacity: heroBgOpacity }} alt="Costa Blanca" />
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-950/40 to-blue-900/20" />
         </div>
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="text-center lg:text-left space-y-8 animate-in fade-in slide-in-from-left duration-700">
-              <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-blue-200 text-[10px] font-bold uppercase tracking-[0.3em]">
-                <Sun className="w-4 h-4 text-amber-400" /> Alicante Province Regional Operations
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-white leading-[0.95] tracking-tight">
-                Elite Care, <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300 italic font-serif font-normal">Costa Blanca.</span>
-              </h1>
+              <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-blue-200 text-[10px] font-bold uppercase tracking-[0.3em]"><Sun className="w-4 h-4 text-amber-400" /> Alicante Province Regional Operations</div>
+              <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-white leading-[0.95] tracking-tight">Elite Care, <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-300 italic font-serif font-normal">Costa Blanca.</span></h1>
               <p className="text-xl text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">Licensed clinical nursing for international residents across the northern and southern Costa Blanca regions.</p>
-              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start">
-                <a href="tel:+34965000000" className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-red-600 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all active:scale-95">Contact Local Team <Phone size={20} /></a>
-              </div>
+              <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start"><a href="tel:+34965000000" className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-red-600 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all active:scale-95">Contact Local Team <Phone size={20} /></a></div>
             </div>
             <div className="hidden lg:block animate-in zoom-in duration-1000 relative">
               <div className="relative rounded-[4rem] overflow-hidden shadow-3xl border-[12px] border-white/10 ring-1 ring-slate-100/10 bg-slate-900 backdrop-blur-2xl">
-                <img src={heroBg} className="w-full h-[600px] object-cover object-center opacity-80" alt="Alicante Coastline" />
+                <img src={heroCard} className="w-full h-[600px] object-cover object-center opacity-80" alt="Alicante" />
                 <div className="absolute bottom-10 left-10 right-10 bg-white/10 backdrop-blur-2xl border border-white/20 p-8 rounded-[3rem] shadow-2xl animate-float pointer-events-none z-20">
                   <div className="flex items-center gap-6 text-white">
                     <div className="w-16 h-16 rounded-3xl bg-blue-600 flex items-center justify-center shadow-xl shrink-0"><MapIcon size={32} /></div>
@@ -126,7 +84,7 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </section>
 
-      {/* CLINICAL SERVICE MODEL */}
+      {/* Service Model, Coverage, Leadership etc. */}
       <section className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-20">
@@ -150,7 +108,6 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </section>
 
-      {/* GEOGRAPHIC COVERAGE */}
       <section className="py-24 lg:py-40 bg-slate-950 rounded-[4rem] lg:rounded-[6rem] mx-4 lg:mx-10 overflow-hidden relative text-white shadow-3xl">
         <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: `linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)`, backgroundSize: '80px 80px' }}></div>
         <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -188,7 +145,6 @@ const RegionCostaBlanca: React.FC = () => {
                     <div className="absolute bottom-10 right-10 left-10 lg:left-auto lg:w-80 bg-white rounded-[3rem] p-10 text-slate-950 shadow-3xl animate-in slide-in-from-bottom-5 duration-500">
                        <div className="flex items-center gap-3 mb-4"><div className="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600"><MapIcon size={20} /></div><h4 className="font-bold text-2xl tracking-tighter text-slate-900">Zone Log</h4></div>
                        <p className="text-slate-500 text-sm leading-relaxed mb-6 font-medium italic">"{coverageZones.find(t => t.id === activeZone)?.details}"</p>
-                       <div className="flex items-center gap-2 py-4 border-t border-slate-100"><ShieldCheck size={16} className="text-emerald-500" /><span className="text-[10px] font-black uppercase tracking-widest text-slate-700">Daily Routes Active</span></div>
                     </div>
                  )}
               </div>
@@ -196,13 +152,12 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </section>
 
-      {/* LEADERSHIP PORTRAIT */}
       <section className="py-32 lg:py-48 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
            <div className="space-y-10 order-2 lg:order-1 animate-in fade-in slide-in-from-left duration-700">
               <span className="text-blue-600 font-bold text-[10px] uppercase tracking-[0.4em]">Regional Direction</span>
               <h3 className="font-serif text-6xl lg:text-8xl text-slate-950 leading-[0.95] tracking-tight">Meet <br/> <span className="italic text-slate-400 font-serif font-normal text-5xl lg:text-7xl">Nicola Wakeman.</span></h3>
-              <p className="text-lg text-slate-500 leading-relaxed font-medium max-w-lg">Managing our Costa Blanca operations, Nicola brings a decade of leadership in Spanish community nursing, ensuring every patient receives elite clinical advocacy.</p>
+              <p className="text-lg text-slate-500 leading-relaxed font-medium max-w-lg">Managing our Costa Blanca operations, Nicola brings leadership in clinical advocacy for every patient.</p>
               <div className="space-y-4">
                 {['Alicante College of Nursing Member', 'Critical Care Background', 'Expert in Cross-Border Clinical Liaison'].map((txt, i) => (
                   <div key={i} className="flex items-center gap-3 text-slate-800 text-sm font-bold uppercase tracking-wide"><div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><Check size={12} strokeWidth={4}/></div>{txt}</div>
@@ -220,7 +175,6 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </section>
 
-      {/* FOOTER */}
       <footer className="bg-white py-24 border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-10">
           <div className="flex items-center gap-4"><div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center shadow-lg"><HeartHandshake className="text-white w-7 h-7" /></div><div className="text-left"><span className="text-2xl font-bold text-slate-900 block leading-none">Angels Nursing</span><span className="text-xs font-bold text-red-600 uppercase tracking-widest">Agency SL</span></div></div>

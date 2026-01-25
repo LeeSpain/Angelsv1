@@ -71,12 +71,15 @@ export default function LandingPage() {
   const loadVisualSettings = async () => {
       try {
         const settings = await api.settings.get();
-        setHeroBackgroundUrl(settings.site_hero_bg);
-        setHeroBgOpacity(settings.site_hero_bg_opacity);
-        setHeroSecondaryUrl(settings.site_hero_secondary);
-        setCareersImgUrl(settings.site_careers_img);
+        // Bind to exactly what's defined in Settings.tsx
+        if (settings) {
+            setHeroBackgroundUrl(settings.site_hero_bg || "");
+            setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
+            setHeroSecondaryUrl(settings.site_hero_secondary || "");
+            setCareersImgUrl(settings.site_careers_img || "");
+        }
       } catch (e) {
-        console.warn("Could not load visual settings from backend, using defaults.");
+        console.warn("Could not load visual settings from backend.");
       }
   };
 

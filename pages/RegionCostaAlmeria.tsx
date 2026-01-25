@@ -18,7 +18,11 @@ const RegionCostaAlmeria: React.FC = () => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    api.settings.get().then(setVisuals);
+    const loadVisuals = async () => {
+        const settings = await api.settings.get();
+        setVisuals(settings);
+    };
+    loadVisuals();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 

@@ -21,14 +21,18 @@ const RegionCostaDelSol: React.FC = () => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    api.settings.get().then(setVisuals);
+    const loadVisuals = async () => {
+        const settings = await api.settings.get();
+        setVisuals(settings);
+    };
+    loadVisuals();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const coverageZones = [
     { id: 'Estepona', name: 'Western Coastline', areas: 'Estepona, Casares, Sotogrande', details: 'Serving the luxurious residential complexes and private villas on the western edge of Málaga province.', coords: { x: 150, y: 400 }, radius: 50 },
     { id: 'Marbella', name: 'Central Marbella', areas: 'Puerto Banús, Sierra Blanca, Elviria', details: 'Full clinical coverage for the central coast. Specialized in complex home nursing and recovery support.', coords: { x: 380, y: 320 }, radius: 80 },
-    { id: 'Fuengirola', name: 'Mijas & Fuengirola', areas: 'Calahonda, Mijas Costa, Benalmádena', details: 'Established home visit routes for long-term senior support and palliative care management.', coords: { x: 620, y: 220 }, radius: 60 },
+    { id: 'Fuengirola', name: 'Mijas & Fuengirola', areas: 'Calahonda, Mijas Costa, Benilmádena', details: 'Established home visit routes for long-term senior support and palliative care management.', coords: { x: 620, y: 220 }, radius: 60 },
     { id: 'Malaga', name: 'Málaga Metro', areas: 'City Center, El Limonar, Guadalmar', details: 'Urban nursing support for clients in Málaga city. Coordination with local hospitals for seamless discharge.', coords: { x: 880, y: 120 }, radius: 70 }
   ];
 
@@ -87,7 +91,6 @@ const RegionCostaDelSol: React.FC = () => {
         </div>
       </section>
 
-      {/* REMAINDER OF PAGE (Service Model, Coverage, Leadership) */}
       <section className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-20">

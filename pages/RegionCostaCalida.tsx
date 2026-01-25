@@ -18,7 +18,11 @@ const RegionCostaCalida: React.FC = () => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    api.settings.get().then(setVisuals);
+    const loadVisuals = async () => {
+        const settings = await api.settings.get();
+        setVisuals(settings);
+    };
+    loadVisuals();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -39,7 +43,7 @@ const RegionCostaCalida: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/" className="flex items-center gap-3 group shrink-0 relative z-[510]">
-              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform"><HeartHandshake className="text-white w-7 h-7" /></div>
+              <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform"><HeartHandshake className="w-7 h-7 text-white" /></div>
               <div className="flex flex-col text-left"><span className={`text-xl font-bold tracking-tight leading-none ${scrolled ? "text-slate-900" : "text-white"}`}>Angels</span><span className={`text-xl font-light leading-none ${scrolled ? "text-red-600" : "text-red-200"}`}>Nursing</span></div>
             </Link>
             <div className="hidden md:flex items-center gap-8">

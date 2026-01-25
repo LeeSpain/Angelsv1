@@ -7,7 +7,6 @@ type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 /**
  * request
  * Core networking function with intelligent fallback for Dev Mode.
- * If the token is 'dev-session-bypass', it mimics network latency and returns local mocks.
  */
 async function request<T = any>(path: string, method: HttpMethod = "GET", body?: any): Promise<T> {
   const token = localStorage.getItem("token");
@@ -37,7 +36,18 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
         if (id && mockMessages[id]) return { messages: mockMessages[id] } as any;
         return [] as any;
     }
-    if (path === '/settings') return (JSON.parse(localStorage.getItem('angels_site_settings') || '{}')) as any;
+
+    // PERSISTENCE FOR SETTINGS IN BYPASS MODE
+    if (path === '/settings') {
+        if (method === 'GET') {
+            return (JSON.parse(localStorage.getItem('angels_site_settings') || '{}')) as any;
+        }
+        if (method === 'POST') {
+            localStorage.setItem('angels_site_settings', JSON.stringify(body));
+            return body as any;
+        }
+    }
+
     if (path.startsWith('/documents')) return mockCompanyDocs as any;
     if (path === '/ai/query') return { answer: "I am currently in Dev Mode using offline logic. To use real AI, please ensure the backend is connected with a valid Gemini API key.", sources: [] } as any;
 
@@ -64,7 +74,6 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
     return res.json();
   } catch (error) {
     // Silent fallback to mocks even if not in explicit bypass mode to prevent app crashes
-    // This resolves "Failed to fetch" errors by returning mock data when the network is down
     if (path.startsWith('/staff')) return mockStaff as any;
     if (path.startsWith('/clients')) return mockClients as any;
     if (path === '/shifts') return mockShifts as any;
@@ -78,10 +87,12 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
         return [] as any;
     }
     if (path.startsWith('/documents')) return mockCompanyDocs as any;
-    if (path === '/settings') return {} as any;
+    
+    // RETRIEVE SETTINGS FROM LOCALSTORAGE ON NETWORK ERROR
+    if (path === '/settings') return (JSON.parse(localStorage.getItem('angels_site_settings') || '{}')) as any;
+
     if (path === '/ai/query') return { answer: "Offline Fallback: The intelligence engine is currently using pre-set logic because the clinical server could not be reached.", sources: [] } as any;
     
-    // For unknown paths, return an empty array or object instead of throwing
     return [] as any;
   }
 }

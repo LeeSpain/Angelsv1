@@ -18,7 +18,11 @@ const RegionCostaBlanca: React.FC = () => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    api.settings.get().then(setVisuals);
+    const loadVisuals = async () => {
+        const settings = await api.settings.get();
+        setVisuals(settings);
+    };
+    loadVisuals();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -84,7 +88,6 @@ const RegionCostaBlanca: React.FC = () => {
         </div>
       </section>
 
-      {/* Service Model, Coverage, Leadership etc. */}
       <section className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-20">

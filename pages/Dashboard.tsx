@@ -7,7 +7,7 @@ import {
   Bot, Sparkles, Send, X, MessageSquare, Search, Command, ChevronLeft, ChevronRight, Plus, Check,
   Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink,
   Trash2, RotateCcw, Layers, ShieldCheck, Link2, Loader2, ClipboardList, UserPlus, BrainCircuit, Wand2,
-  TableProperties, LayoutList, History
+  TableProperties, LayoutList, History, Globe
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -31,7 +31,10 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [aiAvatar, setAiAvatar] = useState<string>('');
   const [aiName, setAiName] = useState<string>('Daisy');
+  
+  // ROSTER MODAL STATE
   const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
+  const [modalRegion, setModalRegion] = useState<Region | 'All'>('All');
 
   const isAdmin = user.role === 'super_admin' || user.role === 'admin';
 
@@ -108,7 +111,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         case 'Costa Blanca': return 'bg-blue-500';
         case 'Costa Almeria': return 'bg-orange-500';
         case 'Costa Calida': return 'bg-emerald-500';
-        default: return 'bg-slate-500';
+        default: return 'bg-slate-400';
     }
   };
 
@@ -161,7 +164,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
             <>
               {/* QUICK ACCESS ROSTER BUTTON */}
               <button 
-                onClick={() => setIsRosterModalOpen(true)}
+                onClick={() => { setModalRegion('All'); setIsRosterModalOpen(true); }}
                 className="flex items-center gap-3 bg-white p-2 pr-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-red-200 transition-all group active:scale-95"
               >
                 <div className="h-12 w-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-600 shadow-inner group-hover:bg-red-600 group-hover:text-white transition-all">
@@ -263,69 +266,112 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
       </div>
 
-      {/* QUICK ROSTER MODAL */}
+      {/* QUICK ROSTER MODAL - UPGRADED WITH REGIONAL TABS */}
       {isAdmin && (
-          <Modal isOpen={isRosterModalOpen} onClose={() => setIsRosterModalOpen(false)} title="Operational Oversight: Weekly Roster" size="2xl">
-              <div className="flex flex-col h-[750px] -m-6 bg-slate-50">
-                  <div className="p-8 bg-white border-b border-slate-200 flex justify-between items-end shrink-0">
+          <Modal isOpen={isRosterModalOpen} onClose={() => setIsRosterModalOpen(false)} title="Operational Oversight: Weekly Roster" size="full">
+              <div className="flex flex-col h-[85vh] -m-6 bg-slate-100/50">
+                  
+                  {/* MODAL NAVIGATION & REGION SWITCHER */}
+                  <div className="p-8 bg-white border-b border-slate-200 flex flex-col md:flex-row justify-between items-end gap-6 shrink-0 shadow-sm relative z-10">
                       <div>
-                          <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Week at a Glance</h3>
-                          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Consolidated Schedule: All Areas (Spain)</p>
+                          <div className="flex items-center gap-3">
+                              <h3 className="text-3xl font-black text-slate-900 uppercase tracking-tighter">Week at a Glance</h3>
+                              <div className="px-3 py-1 bg-slate-900 text-white rounded-full text-[9px] font-black uppercase tracking-widest animate-pulse">Live Feed</div>
+                          </div>
+                          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Consolidated Schedule: Operating Coastlines (Spain)</p>
                       </div>
-                      <div className="flex gap-4">
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
-                            <div className="w-2 h-2 rounded-full bg-red-500"></div> Sol
-                        </div>
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
-                            <div className="w-2 h-2 rounded-full bg-blue-500"></div> Blanca
-                        </div>
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
-                            <div className="w-2 h-2 rounded-full bg-orange-500"></div> Almeria
-                        </div>
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
-                            <div className="w-2 h-2 rounded-full bg-emerald-500"></div> Calida
-                        </div>
+
+                      <div className="flex p-1.5 bg-slate-100 rounded-2xl border border-slate-200">
+                          {[
+                              { id: 'All', label: 'Global', icon: Globe },
+                              { id: 'Costa del Sol', label: 'Sol', color: 'text-red-500' },
+                              { id: 'Costa Blanca', label: 'Blanca', color: 'text-blue-500' },
+                              { id: 'Costa Almeria', label: 'Almeria', color: 'text-orange-500' },
+                              { id: 'Costa Calida', label: 'Calida', color: 'text-emerald-500' }
+                          ].map(r => (
+                              <button
+                                  key={r.id}
+                                  onClick={() => setModalRegion(r.id as any)}
+                                  className={`px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+                                      modalRegion === r.id 
+                                      ? 'bg-white text-slate-950 shadow-xl scale-105 ring-1 ring-black/5' 
+                                      : 'text-slate-400 hover:text-slate-600 hover:bg-white/50'
+                                  }`}
+                              >
+                                  {r.icon && <r.icon size={14} className={modalRegion === r.id ? 'text-red-500' : ''} />}
+                                  {!r.icon && <div className={`w-2 h-2 rounded-full ${r.color?.replace('text-', 'bg-')}`}></div>}
+                                  {r.label}
+                              </button>
+                          ))}
                       </div>
                   </div>
 
-                  <div className="flex-1 overflow-x-auto overflow-y-hidden p-8 custom-scrollbar">
-                      <div className="grid grid-cols-7 gap-4 h-full min-w-[1400px]">
+                  {/* GRID AREA */}
+                  <div className="flex-1 overflow-x-auto p-10 custom-scrollbar">
+                      <div className="grid grid-cols-7 gap-6 min-w-[1600px] h-full">
                           {weekDays.map((day, idx) => {
                               const dateStr = day.toISOString().split('T')[0];
-                              const dayShifts = shifts.filter(s => s.date === dateStr && (s.status === 'Scheduled' || s.status === 'Confirmed'));
+                              const dayShifts = shifts.filter(s => {
+                                  if (s.date !== dateStr) return false;
+                                  if (s.status === 'Cancelled' || s.status === 'Draft') return false;
+                                  if (modalRegion !== 'All') {
+                                      const c = clients.find(cl => cl.id === s.clientId);
+                                      return c?.region === modalRegion;
+                                  }
+                                  return true;
+                              });
                               
+                              const isToday = new Date().toDateString() === day.toDateString();
+
                               return (
-                                  <div key={idx} className="flex flex-col gap-3 h-full">
-                                      <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm text-center">
-                                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{day.toLocaleDateString('en-GB', { weekday: 'short' })}</p>
-                                          <p className="text-xl font-black text-slate-900 leading-none">{day.getDate()}</p>
+                                  <div key={idx} className="flex flex-col gap-4 h-full">
+                                      <div className={`p-5 rounded-[2rem] border-2 text-center transition-all ${isToday ? 'bg-slate-900 text-white border-slate-900 shadow-2xl scale-105' : 'bg-white border-slate-200 text-slate-400 shadow-sm'}`}>
+                                          <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${isToday ? 'text-red-400' : 'text-slate-400'}`}>
+                                              {day.toLocaleDateString('en-GB', { weekday: 'short' })}
+                                          </p>
+                                          <p className="text-3xl font-black leading-none">{day.getDate()}</p>
                                       </div>
                                       
-                                      <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                                      <div className="flex-1 overflow-y-auto space-y-3 pr-2 custom-scrollbar bg-white/30 rounded-[2.5rem] p-4 border border-white/50 shadow-inner">
                                           {dayShifts.sort((a,b) => a.startTime.localeCompare(b.startTime)).map(shift => {
                                               const client = clients.find(c => c.id === shift.clientId);
                                               const professional = staff.find(s => s.id === shift.staffId);
                                               return (
-                                                  <div key={shift.id} className="p-3 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
-                                                      <div className={`absolute top-0 left-0 bottom-0 w-1 ${getRegionColor(client?.region || '')}`}></div>
-                                                      <div className="flex justify-between items-start mb-1">
-                                                          <span className="text-[9px] font-black text-slate-900 font-mono">{shift.startTime}</span>
-                                                          <span className="text-[8px] bg-slate-50 text-slate-400 px-1 py-0.5 rounded font-bold uppercase">{shift.type.charAt(0)}</span>
-                                                      </div>
-                                                      <p className="text-xs font-black text-slate-800 truncate uppercase tracking-tighter">{client?.firstName} {client?.lastName[0]}.</p>
-                                                      <div className="mt-2 flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                                                          <div className="w-4 h-4 rounded bg-slate-100 flex items-center justify-center text-[8px] font-black text-slate-500 border border-slate-200">
-                                                              {professional?.firstName[0]}
+                                                  <div key={shift.id} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-xl hover:border-red-200 hover:-translate-y-1 transition-all relative overflow-hidden group">
+                                                      <div className={`absolute top-0 left-0 bottom-0 w-1.5 ${getRegionColor(client?.region || '')}`}></div>
+                                                      
+                                                      <div className="flex justify-between items-start mb-3">
+                                                          <div className="flex items-center gap-2">
+                                                              <Clock size={12} className="text-slate-300" />
+                                                              <span className="text-xs font-black text-slate-900 font-mono tracking-tighter">{shift.startTime} - {shift.endTime}</span>
                                                           </div>
-                                                          <span className="text-[9px] font-bold text-slate-500 truncate">{professional?.firstName}</span>
+                                                          <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-widest border ${shift.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+                                                              {shift.status === 'Scheduled' ? 'Pending' : shift.status}
+                                                          </span>
+                                                      </div>
+
+                                                      <h4 className="text-sm font-black text-slate-800 uppercase tracking-tighter truncate mb-4">
+                                                          {client?.firstName} {client?.lastName[0]}.
+                                                      </h4>
+
+                                                      <div className="flex items-center justify-between border-t border-slate-50 pt-3">
+                                                          <div className="flex items-center gap-2">
+                                                              <div className="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center text-[10px] font-black text-white shadow-sm">
+                                                                  {professional?.firstName[0]}
+                                                              </div>
+                                                              <span className="text-[10px] font-bold text-slate-500">{professional?.firstName}</span>
+                                                          </div>
+                                                          <span className="text-[9px] font-black text-slate-300 uppercase">{shift.type}</span>
                                                       </div>
                                                   </div>
                                               );
                                           })}
                                           {dayShifts.length === 0 && (
-                                              <div className="py-10 text-center opacity-20 flex flex-col items-center">
-                                                  <History size={24} strokeWidth={1} />
-                                                  <span className="text-[8px] font-bold uppercase mt-2">No Care</span>
+                                              <div className="h-full py-20 text-center opacity-20 flex flex-col items-center justify-center">
+                                                  <div className="w-16 h-16 bg-slate-200 rounded-[2rem] flex items-center justify-center mb-4">
+                                                      <History size={32} strokeWidth={1} />
+                                                  </div>
+                                                  <span className="text-[10px] font-black uppercase tracking-widest">No Care Active</span>
                                               </div>
                                           )}
                                       </div>
@@ -335,23 +381,42 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                       </div>
                   </div>
 
-                  <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <div className="flex gap-10">
+                  {/* MODAL FOOTER */}
+                  <div className="p-8 bg-slate-950 text-white flex flex-col md:flex-row justify-between items-center shrink-0 border-t border-white/5 relative overflow-hidden">
+                      <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+                      
+                      <div className="flex flex-wrap gap-12 relative z-10">
                           <div>
-                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Clinical Coverage</p>
-                              <p className="text-lg font-black">{shifts.filter(s => s.status === 'Confirmed').length} Visits Confirmed</p>
+                              <p className="text-[9px] font-black text-red-500 uppercase tracking-[0.3em] mb-2">Operational Load</p>
+                              <div className="flex items-baseline gap-2">
+                                <p className="text-3xl font-black">{shifts.filter(s => s.status !== 'Cancelled').length}</p>
+                                <p className="text-xs font-bold text-slate-400">Total Weekly Visits</p>
+                              </div>
                           </div>
-                          <div className="border-l border-white/10 pl-10">
-                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Active Area Hubs</p>
-                              <p className="text-lg font-black">4 Zones Active</p>
+                          <div className="border-l border-white/10 pl-12">
+                              <p className="text-[9px] font-black text-blue-400 uppercase tracking-[0.3em] mb-2">Personnel Utilization</p>
+                              <div className="flex items-baseline gap-2">
+                                <p className="text-3xl font-black">{new Set(shifts.map(s => s.staffId).filter(Boolean)).size}</p>
+                                <p className="text-xs font-bold text-slate-400">Active Professionals</p>
+                              </div>
+                          </div>
+                          <div className="border-l border-white/10 pl-12 hidden lg:block">
+                              <p className="text-[9px] font-black text-emerald-400 uppercase tracking-[0.3em] mb-2">Clinical Completion</p>
+                              <div className="flex items-baseline gap-2">
+                                <p className="text-3xl font-black">{shifts.filter(s => s.status === 'Completed').length}</p>
+                                <p className="text-xs font-bold text-slate-400">Visits Signed Off</p>
+                              </div>
                           </div>
                       </div>
-                      <button 
-                        onClick={() => { setIsRosterModalOpen(false); navigate('/schedule'); }}
-                        className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-xl transition-all flex items-center gap-2"
-                      >
-                          Go to Full Planner <ArrowRight size={14} />
-                      </button>
+
+                      <div className="flex gap-4 mt-6 md:mt-0 relative z-10">
+                          <button 
+                            onClick={() => { setIsRosterModalOpen(false); navigate('/schedule'); }}
+                            className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-10 py-4 rounded-2xl font-black uppercase text-xs tracking-widest shadow-3xl transition-all flex items-center gap-3 group active:scale-95"
+                          >
+                              Access Rota Planner <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
+                          </button>
+                      </div>
                   </div>
               </div>
           </Modal>

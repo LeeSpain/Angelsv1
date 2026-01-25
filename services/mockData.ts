@@ -1,5 +1,5 @@
 
-import { Client, Staff, Shift, Region, StaffAvailability, AIAuditLog, Conversation, Message, CentralDocument, Invoice, Expense, CareSlot } from '../types';
+import { Client, Staff, Shift, Region, StaffAvailability, AIAuditLog, Conversation, Message, CentralDocument, Invoice, Expense, CareSlot, HRCase, Training, StaffAuditEntry } from '../types';
 
 const defaultWeeklyPattern: CareSlot[] = [
     { day: 'Monday', startTime: '09:00', endTime: '13:00', isActive: true },
@@ -94,12 +94,30 @@ export const mockStaff: Staff[] = [
         region: 'Costa del Sol',
         status: 'Active',
         complianceStatus: 'Compliant',
+        employmentType: 'Employee',
         phone: '+34 600 000 001',
+        nif: 'X1234567A',
+        socialSecurityNumber: '291234567890',
+        startDate: '2024-01-10',
+        city: 'Marbella',
         availability: defaultAvailability,
         hourlyRate: 22,
+        maxWeeklyHours: 40,
         assignedClientIds: ['c1'],
-        documents: [],
-        contracts: []
+        documents: [
+            { id: 'd1', name: 'NIE_Elena.pdf', type: 'PDF', date: '2024-01-01', category: 'ID (DNI/NIE)', status: 'Verified', visibility: 'Internal' },
+            { id: 'd2', name: 'Nursing_Degree.pdf', type: 'PDF', date: '2024-01-01', category: 'Nursing Degree', status: 'Verified', visibility: 'Internal' }
+        ],
+        contracts: [
+            { id: 'con1', staffId: 's1', createdAt: '2024-01-05', status: 'Active', type: 'Employee', startDate: '2024-01-10', meta: { contractType: 'Indefinido', startDate: '2024-01-10', grossSalaryYearly: 28000 } }
+        ],
+        training: [
+            { id: 't1', name: 'BLS & CPR Refresh', completionDate: '2024-05-15', expiryDate: '2025-05-15', status: 'Completed' }
+        ],
+        cases: [],
+        auditTrail: [
+            { id: 'au1', timestamp: '2024-01-01', user: 'Nicola Wakeman', action: 'Account Created', details: 'Initial onboarding via recruitment hub.' }
+        ]
     },
     {
         id: 's2',
@@ -110,12 +128,23 @@ export const mockStaff: Staff[] = [
         region: 'Costa Blanca',
         status: 'Active',
         complianceStatus: 'Non-Compliant',
+        employmentType: 'Autónomo',
         phone: '+34 600 000 002',
+        nif: 'Y9876543B',
+        socialSecurityNumber: '031234567890',
+        startDate: '2024-03-20',
+        city: 'Alicante',
         availability: defaultAvailability,
         hourlyRate: 15,
+        maxWeeklyHours: 20,
         assignedClientIds: ['c2'],
         documents: [],
-        contracts: []
+        contracts: [],
+        training: [],
+        cases: [
+            { id: 'case1', type: 'Absence', title: 'Unplanned Absence', description: 'Failed to attend shift for Maria Garcia without prior notice.', status: 'Open', date: '2025-02-10', owner: 'Nicola Wakeman', attachments: [], notes: ['Investigating transport issues.'] }
+        ],
+        auditTrail: []
     }
 ];
 

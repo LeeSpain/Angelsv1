@@ -39,8 +39,9 @@ const Staff: React.FC = () => {
   const [auditTarget, setAuditTarget] = useState<'all' | 'one'>('all');
   const [auditRunning, setAuditRunning] = useState(false);
   
+  // Fix: Removed invalid 'contractType' property to fix TypeScript error as it's not present in Staff interface
   const [staffData, setStaffData] = useState<Partial<StaffType>>({
-      firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol' as Region, phone: '', nif: '', socialSecurityNumber: '', address: '', city: '', contractType: 'Indefinido', startDate: new Date().toISOString().split('T')[0], hourlyRate: 15, status: 'Active', uniformSize: 'M', bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' }, emergencyContact: { name: '', relationship: '', phone: '' }
+      firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol' as Region, phone: '', nif: '', socialSecurityNumber: '', address: '', city: '', startDate: new Date().toISOString().split('T')[0], hourlyRate: 15, status: 'Active', uniformSize: 'M', bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' }, emergencyContact: { name: '', relationship: '', phone: '' }
   });
 
   const [staffConversation, setStaffConversation] = useState<Conversation | null>(null);
@@ -94,7 +95,8 @@ const Staff: React.FC = () => {
 
   const resetForm = () => {
       setAdmissionStep(1);
-      setStaffData({ firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol', phone: '', nif: '', socialSecurityNumber: '', address: '', city: '', contractType: 'Indefinido', startDate: new Date().toISOString().split('T')[0], hourlyRate: 15, status: 'Active', uniformSize: 'M', bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' }, emergencyContact: { name: '', relationship: '', phone: '' } });
+      // Fix: Removed invalid 'contractType' property to fix TypeScript error as it's not present in Staff interface
+      setStaffData({ firstName: '', lastName: '', email: '', role: 'Care Assistant', region: 'Costa del Sol', phone: '', nif: '', socialSecurityNumber: '', address: '', city: '', startDate: new Date().toISOString().split('T')[0], hourlyRate: 15, status: 'Active', uniformSize: 'M', bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' }, emergencyContact: { name: '', relationship: '', phone: '' } });
   };
 
   const filteredStaffList = staffList.filter(s => {

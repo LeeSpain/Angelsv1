@@ -99,7 +99,8 @@ const StaffOnboarding: React.FC = () => {
                     type: 'PDF',
                     date: new Date().toISOString().split('T')[0],
                     category: cat,
-                    status: 'Pending Review',
+                    // Fix: Changed 'Pending Review' to 'Pending' to match valid StaffDocument['status'] types
+                    status: 'Pending',
                     visibility: 'Internal'
                 };
             });

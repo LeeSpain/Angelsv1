@@ -4,7 +4,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, HeartHandshake, TrendingUp, UserCheck, MessageSquare
+  Menu, X, HeartHandshake, TrendingUp, UserCheck, MessageSquare,
+  ShieldCheck, Gavel, BadgeEuro
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -21,30 +22,29 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const { t, language, setLanguage } = useLanguage();
 
   const isAdmin = user.role === 'super_admin' || user.role === 'admin';
+  const isHR = user.role === 'hr_finance' || isAdmin;
 
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
+    { path: '/hr-management', label: 'HR Command', icon: ShieldCheck, hrOnly: true },
+    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/staff', label: t('nav.staff'), icon: UserCog },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
-    { path: '/billing', label: t('nav.billing'), icon: Receipt },
     { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },
   ].filter(item => {
-    // Strict Role-Based Navigation Filtering
     if (item.adminOnly && !isAdmin) return false;
-    
-    // Hide specific operational pages for the external Accountant view
+    // @ts-ignore
+    if (item.hrOnly && !isHR) return false;
     if (user.role === 'accountant' && (item.path === '/staff' || item.path === '/schedule')) return false;
-    
     return true;
   });
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
-      {/* Mobile Backdrop */}
       {isMobileMenuOpen && (
         <div 
           className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 md:hidden transition-opacity"
@@ -52,12 +52,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         />
       )}
 
-      {/* Sidebar */}
       <aside className={`
         fixed inset-y-0 left-0 z-50 w-72 bg-slate-900 text-white transition-transform duration-300 ease-in-out shadow-2xl
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 flex flex-col md:w-60
       `}>
-        {/* Logo */}
         <div className="p-4 flex items-center justify-between border-b border-slate-800">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-red-900/50">
@@ -70,7 +68,6 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           </button>
         </div>
 
-        {/* Language Switcher */}
         <div className="px-3 py-3 border-b border-slate-800">
             <div className="flex bg-slate-800 p-0.5 rounded-lg">
                 <button 
@@ -88,7 +85,6 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             </div>
         </div>
 
-        {/* Nav */}
         <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto custom-scrollbar">
           {navItems.map((item) => {
             const isActive = location.pathname === item.path;
@@ -110,27 +106,14 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             );
           })}
 
-          {/* ACCESS SECTION - RESTRICTED TO ADMINS */}
-          {isAdmin && (
+          {(isAdmin || isHR || user.role === 'accountant') && (
             <div className="pt-4 mt-4 border-t border-slate-800 space-y-2 px-1">
                <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('nav.access')}</div>
                
                 <Link 
-                  to="/hr-finance"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
-                >
-                    <span className="flex items-center">
-                      <TrendingUp size={14} className="mr-2 text-blue-400" /> 
-                      {t('nav.hr_dashboard')}
-                    </span>
-                    <ChevronRight size={12} className="text-slate-400 group-hover:text-white transition-colors" />
-                </Link>
-
-                <Link 
                   to="/accountant"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-2`}
+                  className={`flex items-center justify-between px-3 py-2 text-[11px] font-bold text-white bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600 group mb-1`}
                 >
                     <span className="flex items-center">
                       <Calculator size={14} className="mr-2 text-emerald-400" /> 
@@ -154,7 +137,6 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           )}
         </nav>
 
-        {/* User Profile */}
         <div className="p-3 border-t border-slate-800 bg-slate-900/50">
           <div className="flex items-center gap-2.5 mb-3">
             <div className="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-slate-300 text-xs font-bold border border-slate-600 overflow-hidden">
@@ -174,9 +156,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col h-full overflow-hidden relative bg-slate-50">
-        {/* Mobile Header */}
         <header className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between shrink-0 z-20 shadow-sm">
           <Link to="/" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center text-white shadow-sm">
@@ -184,12 +164,11 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
             </div>
             <span className="font-bold text-slate-800 text-lg">Angels Nursing</span>
           </Link>
-          <button onClick={() => setIsMobileMenuOpen(true)} className="text-slate-600 p-2 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-95 transition-all">
+          <button onClick={() => setIsMobileMenuOpen(true)} className="text-slate-600 p-2 bg-slate-100 rounded-lg hover:bg-slate-200 active:scale-90 transition-all">
             <Menu size={24} />
           </button>
         </header>
 
-        {/* Page Content */}
         <main className="flex-1 overflow-auto p-4 md:p-8 relative scroll-smooth w-full">
           <div className="max-w-[1600px] mx-auto h-full">
             {children}

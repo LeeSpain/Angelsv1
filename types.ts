@@ -205,7 +205,34 @@ export interface Client {
     invoices: Invoice[];
 }
 
-// --- STAFF ---
+// --- STAFF & HR ---
+export type ComplianceStatus = 'Compliant' | 'Docs Expiring' | 'Non-Compliant' | 'Missing Docs';
+export type EmploymentType = 'Employee' | 'Autónomo';
+export type ContractStatus = 'Draft' | 'Signed' | 'Active' | 'Ended';
+export type CaseStatus = 'Open' | 'Resolved';
+export type CaseType = 'Absence' | 'Performance' | 'Complaint' | 'Safeguarding' | 'Rota Issue' | 'Disciplinary';
+
+export interface Training {
+    id: string;
+    name: string;
+    completionDate: string;
+    expiryDate?: string;
+    status: 'Completed' | 'Overdue' | 'Expiring Soon';
+    certificateUrl?: string;
+}
+
+export interface HRCase {
+    id: string;
+    type: CaseType;
+    title: string;
+    description: string;
+    status: CaseStatus;
+    date: string;
+    owner: string;
+    attachments: Document[];
+    notes: string[];
+}
+
 export interface StaffAvailability {
     day: string;
     isAvailable: boolean;
@@ -219,7 +246,8 @@ export interface StaffDocument {
     type: string;
     date: string;
     category: string;
-    status: string;
+    status: 'Pending' | 'Verified' | 'Rejected';
+    expiryDate?: string;
     visibility: string;
 }
 
@@ -227,7 +255,10 @@ export interface Contract {
     id: string;
     staffId: string;
     createdAt: string;
-    status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED';
+    status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED' | ContractStatus;
+    type: EmploymentType;
+    startDate: string;
+    endDate?: string;
     meta: {
         contractType: string;
         startDate: string;
@@ -235,7 +266,16 @@ export interface Contract {
         category?: string;
         hoursPerWeek?: number;
     };
-    signature?: any;
+    signedFileUrl?: string;
+    notes?: string;
+}
+
+export interface StaffAuditEntry {
+    id: string;
+    timestamp: string;
+    user: string;
+    action: string;
+    details: string;
 }
 
 export interface Staff {
@@ -245,18 +285,19 @@ export interface Staff {
     email: string;
     role: string;
     region: Region;
-    status: 'Active' | 'Suspended' | 'On Leave';
-    complianceStatus: 'Compliant' | 'Non-Compliant' | 'Docs Expiring';
+    status: 'Active' | 'Suspended' | 'On Leave' | 'Inactive';
+    complianceStatus: ComplianceStatus;
+    employmentType: EmploymentType;
     phone: string;
     nif?: string;
     socialSecurityNumber?: string;
     address?: string;
     city?: string;
+    startDate: string;
     availability: StaffAvailability[];
     hourlyRate?: number;
+    maxWeeklyHours?: number;
     assignedClientIds: string[];
-    contractType?: string;
-    startDate?: string;
     uniformSize?: string;
     bankDetails?: {
         bankName: string;
@@ -276,6 +317,9 @@ export interface Staff {
     };
     documents: StaffDocument[];
     contracts: Contract[];
+    training: Training[];
+    cases: HRCase[];
+    auditTrail: StaffAuditEntry[];
 }
 
 export interface AIAuditLog {

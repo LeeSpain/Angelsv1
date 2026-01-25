@@ -269,7 +269,8 @@ const Clients: React.FC = () => {
                             <div><label className={labelClasses}>{t('clients.form.nie')}</label><input className={inputClasses} placeholder="X1234567Z" value={newClient.nie} onChange={e => setNewClient({...newClient, nie: e.target.value})} /></div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>{t('clients.form.gender')}</label><select className={inputClasses} value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value})}><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
+                            {/* FIX: Cast string to gender union type to resolve TypeScript error */}
+                            <div><label className={labelClasses}>{t('clients.form.gender')}</label><select className={inputClasses} value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value as any})}><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
                             <div><label className={labelClasses}>{t('clients.form.nationality')}</label><input className={inputClasses} placeholder="e.g. British" value={newClient.nationality} onChange={e => setNewClient({...newClient, nationality: e.target.value})} /></div>
                         </div>
                     </div>

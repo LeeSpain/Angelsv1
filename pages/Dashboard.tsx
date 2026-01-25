@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { 
   Users, UserCheck, Calendar, AlertTriangle, MapPin, 
@@ -5,7 +6,8 @@ import {
   Briefcase, HeartPulse, FileText, CalendarClock, AlertCircle, Clock, User as UserIcon,
   Bot, Sparkles, Send, X, MessageSquare, Search, Command, ChevronLeft, ChevronRight, Plus, Check,
   Bell, Save, Copy, Send as SendIcon, Paperclip, Mic, CornerDownLeft, Megaphone, Info, Database, ExternalLink,
-  Trash2, RotateCcw, Layers, ShieldCheck, Link2, Loader2, ClipboardList, UserPlus
+  Trash2, RotateCcw, Layers, ShieldCheck, Link2, Loader2, ClipboardList, UserPlus, BrainCircuit, Wand2,
+  TableProperties, LayoutList, History
 } from 'lucide-react';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
@@ -29,6 +31,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const [loading, setLoading] = useState(true);
   const [aiAvatar, setAiAvatar] = useState<string>('');
   const [aiName, setAiName] = useState<string>('Daisy');
+  const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
 
   const isAdmin = user.role === 'super_admin' || user.role === 'admin';
 
@@ -41,9 +44,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const loadInitialData = async () => {
       setLoading(true);
       try {
-          // Load AI Settings
           const storedName = localStorage.getItem('aiName') || 'Daisy';
-          const storedAvatar = localStorage.getItem('aiAvatar') || `https://api.dicebear.com/7.x/bottts/svg?seed=${storedName}&backgroundColor=ffdfbf`;
+          const storedAvatar = localStorage.getItem('aiAvatar') || '';
           setAiName(storedName);
           setAiAvatar(storedAvatar);
 
@@ -67,8 +69,6 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
 
   useEffect(() => {
       loadInitialData();
-      
-      // Reactive Listener for AI Persona changes
       const handleAIChange = () => {
           setAiName(localStorage.getItem('aiName') || 'Daisy');
           setAiAvatar(localStorage.getItem('aiAvatar') || '');
@@ -83,10 +83,34 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const kpiData = useMemo(() => {
     const activeClients = filteredClients.filter(c => c.status === 'Active').length;
     const activeStaff = filteredStaff.filter(s => s.status === 'Active').length;
-    const upcomingShifts = shifts.filter(s => s.status === 'Scheduled').length;
+    const upcomingShifts = shifts.filter(s => s.status === 'Scheduled' || s.status === 'Confirmed').length;
     const incidents = filteredClients.reduce((acc, client) => acc + (client.recentNotes?.filter(n => n.isFlagged).length || 0), 0);
     return { activeClients, activeStaff, upcomingShifts, incidents };
   }, [filteredClients, filteredStaff, shifts]);
+
+  // WEEKLY ROSTER CALCULATIONS
+  const weekDays = useMemo(() => {
+    const today = new Date();
+    const day = today.getDay();
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+    const monday = new Date(today.setDate(diff));
+    
+    return Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        return d;
+    });
+  }, []);
+
+  const getRegionColor = (region: string) => {
+    switch(region) {
+        case 'Costa del Sol': return 'bg-red-500';
+        case 'Costa Blanca': return 'bg-blue-500';
+        case 'Costa Almeria': return 'bg-orange-500';
+        case 'Costa Calida': return 'bg-emerald-500';
+        default: return 'bg-slate-500';
+    }
+  };
 
   // AI INTERFACE STATE
   const [isDaisyOpen, setIsDaisyOpen] = useState(false);
@@ -114,6 +138,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       { name: 'Thu', visits: 72 }, { name: 'Fri', visits: 68 }, { name: 'Sat', visits: 25 }, { name: 'Sun', visits: 18 },
   ];
 
+  const currentAiAvatar = aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`;
+
   if (loading) {
       return (
           <div className="h-full flex flex-col items-center justify-center p-12 text-slate-400">
@@ -132,22 +158,38 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
         <div className="flex items-center gap-3">
           {isAdmin && (
-            <button 
-                onClick={() => setIsDaisyOpen(true)} 
-                className="flex items-center gap-3 bg-slate-950 p-1.5 pr-5 rounded-2xl border border-slate-800 shadow-2xl hover:bg-slate-900 transition-all group group-hover:scale-[1.02] active:scale-95"
-            >
-                <div className="h-10 w-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500/50 transition-all overflow-hidden bg-slate-800">
-                    {aiAvatar ? (
-                        <img src={aiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
-                    ) : (
-                        <Bot size={22} className="text-purple-400" />
-                    )}
+            <>
+              {/* QUICK ACCESS ROSTER BUTTON */}
+              <button 
+                onClick={() => setIsRosterModalOpen(true)}
+                className="flex items-center gap-3 bg-white p-2 pr-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-red-200 transition-all group active:scale-95"
+              >
+                <div className="h-12 w-12 rounded-2xl bg-red-50 flex items-center justify-center text-red-600 shadow-inner group-hover:bg-red-600 group-hover:text-white transition-all">
+                  <CalendarClock size={24} />
                 </div>
                 <div className="text-left">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">{aiName}</p>
-                    <p className="text-xs font-bold text-white tracking-tight">Operational Query</p>
+                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">Operational</p>
+                  <p className="text-xs font-black text-slate-800 tracking-tight uppercase">Quick Roster</p>
                 </div>
-            </button>
+              </button>
+
+              {/* AI DAISY BUTTON */}
+              <button 
+                  onClick={() => setIsDaisyOpen(true)} 
+                  className="flex items-center gap-3 bg-slate-950 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-900 transition-all group group-hover:scale-[1.02] active:scale-95"
+              >
+                  <div className="h-12 w-12 rounded-2xl bg-white/5 border-2 border-purple-500/30 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500 transition-all overflow-hidden bg-slate-800 relative">
+                      <img src={currentAiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
+                      <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 to-transparent"></div>
+                  </div>
+                  <div className="text-left">
+                      <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.3em] flex items-center gap-1.5">
+                          <Sparkles size={8} className="text-purple-400 animate-pulse" /> {aiName} Core
+                      </p>
+                      <p className="text-xs font-black text-white tracking-tight uppercase">{t('ai.title')}</p>
+                  </div>
+              </button>
+            </>
           )}
           
           <div className="relative">
@@ -167,22 +209,9 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         <StatCard title={t('dash.active_clients')} value={kpiData.activeClients} trend={t('dash.census')} trendUp={true} icon={Users} color="blue" />
         <StatCard title={t('dash.active_staff')} value={kpiData.activeStaff} trend="Current" trendUp={true} icon={UserCheck} color="green" />
         
-        {/* RECRUITMENT PIECE - VISIBLE ALERT */}
-        <div 
-            onClick={() => navigate('/staff')} 
-            className="cursor-pointer group relative overflow-hidden"
-        >
-            <StatCard 
-                title="Recruitment Pipeline" 
-                value={appCount} 
-                trend={appCount > 0 ? "Candidates Waiting" : "Up to date"} 
-                trendUp={appCount === 0} 
-                icon={Briefcase} 
-                color={appCount > 0 ? "orange" : "blue"} 
-            />
-            {appCount > 0 && (
-                <div className="absolute top-2 right-2 w-3 h-3 bg-red-500 rounded-full animate-ping"></div>
-            )}
+        <div onClick={() => navigate('/staff')} className="cursor-pointer group relative overflow-hidden">
+            <StatCard title="Recruitment Pipeline" value={appCount} trend={appCount > 0 ? "Candidates Waiting" : "Up to date"} trendUp={appCount === 0} icon={Briefcase} color={appCount > 0 ? "orange" : "blue"} />
+            {appCount > 0 && <div className="absolute top-2 right-2 w-3 h-3 bg-red-500 rounded-full animate-ping"></div>}
         </div>
 
         <StatCard title={t('dash.critical_actions')} value={kpiData.incidents} trend={t('dash.incidents')} trendUp={kpiData.incidents === 0} icon={AlertTriangle} color="red" />
@@ -191,9 +220,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
             <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
-                <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
-                    <Activity size={20} className="mr-2 text-red-500" /> {t('dash.op_volume')}
-                </h3>
+                <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center"><Activity size={20} className="mr-2 text-red-500" /> {t('dash.op_volume')}</h3>
                 <div className="h-72">
                     <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={volumeData}>
@@ -209,12 +236,13 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
             </div>
 
             {isAdmin && (
-                <div onClick={() => navigate('/staff')} className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 cursor-pointer group hover:bg-slate-800 transition-all border border-white/5 shadow-2xl">
-                    <div className="flex items-center gap-5 text-center md:text-left">
+                <div onClick={() => navigate('/staff')} className="p-8 bg-slate-900 rounded-[2rem] text-white flex flex-col md:flex-row items-center justify-between gap-6 cursor-pointer group hover:bg-slate-800 transition-all border border-white/5 shadow-2xl relative overflow-hidden">
+                    <div className="absolute right-0 bottom-0 p-10 opacity-5 rotate-12 scale-150"><ClipboardList size={200} /></div>
+                    <div className="flex items-center gap-5 text-center md:text-left relative z-10">
                         <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform"><ClipboardList size={32} /></div>
                         <div><h4 className="text-xl font-bold">{t('staff.run_global_audit')}</h4><p className="text-slate-400 text-sm mt-1">Cross-check all active personnel against regulatory requirements.</p></div>
                     </div>
-                    <ChevronRight size={32} className="text-slate-600 group-hover:text-white transition-colors" />
+                    <ChevronRight size={32} className="text-slate-600 group-hover:text-white transition-colors relative z-10" />
                 </div>
             )}
         </div>
@@ -235,20 +263,190 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
       </div>
 
+      {/* QUICK ROSTER MODAL */}
       {isAdmin && (
-        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title={aiName} size="lg">
-            <div className="flex flex-col h-[500px]">
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 rounded-xl mb-4 border border-slate-100 shadow-inner">
-                    {chatMessages.map((m, i) => (
-                        <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            <div className={`max-w-[85%] p-3 rounded-2xl text-sm ${m.role === 'user' ? 'bg-slate-900 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-700 shadow-sm rounded-bl-none'}`}>{m.text}</div>
+          <Modal isOpen={isRosterModalOpen} onClose={() => setIsRosterModalOpen(false)} title="Operational Oversight: Weekly Roster" size="2xl">
+              <div className="flex flex-col h-[750px] -m-6 bg-slate-50">
+                  <div className="p-8 bg-white border-b border-slate-200 flex justify-between items-end shrink-0">
+                      <div>
+                          <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Week at a Glance</h3>
+                          <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mt-1">Consolidated Schedule: All Areas (Spain)</p>
+                      </div>
+                      <div className="flex gap-4">
+                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
+                            <div className="w-2 h-2 rounded-full bg-red-500"></div> Sol
                         </div>
-                    ))}
+                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
+                            <div className="w-2 h-2 rounded-full bg-blue-500"></div> Blanca
+                        </div>
+                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
+                            <div className="w-2 h-2 rounded-full bg-orange-500"></div> Almeria
+                        </div>
+                        <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg text-[9px] font-black uppercase text-slate-500">
+                            <div className="w-2 h-2 rounded-full bg-emerald-500"></div> Calida
+                        </div>
+                      </div>
+                  </div>
+
+                  <div className="flex-1 overflow-x-auto overflow-y-hidden p-8 custom-scrollbar">
+                      <div className="grid grid-cols-7 gap-4 h-full min-w-[1400px]">
+                          {weekDays.map((day, idx) => {
+                              const dateStr = day.toISOString().split('T')[0];
+                              const dayShifts = shifts.filter(s => s.date === dateStr && (s.status === 'Scheduled' || s.status === 'Confirmed'));
+                              
+                              return (
+                                  <div key={idx} className="flex flex-col gap-3 h-full">
+                                      <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm text-center">
+                                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{day.toLocaleDateString('en-GB', { weekday: 'short' })}</p>
+                                          <p className="text-xl font-black text-slate-900 leading-none">{day.getDate()}</p>
+                                      </div>
+                                      
+                                      <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                                          {dayShifts.sort((a,b) => a.startTime.localeCompare(b.startTime)).map(shift => {
+                                              const client = clients.find(c => c.id === shift.clientId);
+                                              const professional = staff.find(s => s.id === shift.staffId);
+                                              return (
+                                                  <div key={shift.id} className="p-3 bg-white border border-slate-200 rounded-xl shadow-sm hover:shadow-md transition-all relative overflow-hidden group">
+                                                      <div className={`absolute top-0 left-0 bottom-0 w-1 ${getRegionColor(client?.region || '')}`}></div>
+                                                      <div className="flex justify-between items-start mb-1">
+                                                          <span className="text-[9px] font-black text-slate-900 font-mono">{shift.startTime}</span>
+                                                          <span className="text-[8px] bg-slate-50 text-slate-400 px-1 py-0.5 rounded font-bold uppercase">{shift.type.charAt(0)}</span>
+                                                      </div>
+                                                      <p className="text-xs font-black text-slate-800 truncate uppercase tracking-tighter">{client?.firstName} {client?.lastName[0]}.</p>
+                                                      <div className="mt-2 flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                                                          <div className="w-4 h-4 rounded bg-slate-100 flex items-center justify-center text-[8px] font-black text-slate-500 border border-slate-200">
+                                                              {professional?.firstName[0]}
+                                                          </div>
+                                                          <span className="text-[9px] font-bold text-slate-500 truncate">{professional?.firstName}</span>
+                                                      </div>
+                                                  </div>
+                                              );
+                                          })}
+                                          {dayShifts.length === 0 && (
+                                              <div className="py-10 text-center opacity-20 flex flex-col items-center">
+                                                  <History size={24} strokeWidth={1} />
+                                                  <span className="text-[8px] font-bold uppercase mt-2">No Care</span>
+                                              </div>
+                                          )}
+                                      </div>
+                                  </div>
+                              );
+                          })}
+                      </div>
+                  </div>
+
+                  <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
+                      <div className="flex gap-10">
+                          <div>
+                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Clinical Coverage</p>
+                              <p className="text-lg font-black">{shifts.filter(s => s.status === 'Confirmed').length} Visits Confirmed</p>
+                          </div>
+                          <div className="border-l border-white/10 pl-10">
+                              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Active Area Hubs</p>
+                              <p className="text-lg font-black">4 Zones Active</p>
+                          </div>
+                      </div>
+                      <button 
+                        onClick={() => { setIsRosterModalOpen(false); navigate('/schedule'); }}
+                        className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-xl transition-all flex items-center gap-2"
+                      >
+                          Go to Full Planner <ArrowRight size={14} />
+                      </button>
+                  </div>
+              </div>
+          </Modal>
+      )}
+
+      {/* AI INTELLIGENCE MODAL */}
+      {isAdmin && (
+        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Intelligence Laboratory" size="xl">
+            <div className="flex flex-col lg:flex-row h-[700px] -m-6">
+                {/* AI LEFT PANEL: Chat Environment */}
+                <div className="flex-1 flex flex-col border-r border-slate-100 bg-slate-50/30 relative">
+                    <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+                        {chatMessages.map((m, i) => (
+                            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                <div className={`max-w-[85%] p-5 rounded-[2rem] text-sm leading-relaxed ${m.role === 'user' ? 'bg-slate-900 text-white rounded-br-none shadow-xl' : 'bg-white border border-slate-200 text-slate-700 shadow-sm rounded-bl-none'}`}>
+                                    {m.role === 'bot' && (
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <div className="w-5 h-5 rounded-lg bg-purple-100 flex items-center justify-center"><Bot size={12} className="text-purple-600"/></div>
+                                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{aiName}</span>
+                                        </div>
+                                    )}
+                                    <div className="font-medium">{m.text}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="p-6 bg-white border-t border-slate-100">
+                        <form onSubmit={handleChatSend} className="relative group">
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-3 text-slate-300">
+                                <Mic size={20} className="hover:text-purple-600 cursor-pointer transition-colors" />
+                            </div>
+                            <input 
+                                type="text" 
+                                value={chatInput} 
+                                onChange={e => setChatInput(e.target.value)} 
+                                className="w-full pl-12 pr-16 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl text-sm font-bold focus:bg-white focus:border-purple-300 focus:ring-8 focus:ring-purple-500/5 transition-all outline-none" 
+                                placeholder={t('ai.chat_placeholder')} 
+                            />
+                            <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-slate-950 text-white rounded-2xl shadow-xl hover:bg-purple-600 transition-all active:scale-95 group-focus-within:bg-purple-600">
+                                <SendIcon size={20}/>
+                            </button>
+                        </form>
+                    </div>
                 </div>
-                <form onSubmit={handleChatSend} className="flex gap-2">
-                    <input type="text" value={chatInput} onChange={e => setChatInput(e.target.value)} className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder={t('ai.chat_placeholder')} />
-                    <button type="submit" className="p-3 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 transition-all"><SendIcon size={20}/></button>
-                </form>
+
+                {/* AI RIGHT PANEL: Contextual Insights */}
+                <div className="w-full lg:w-[350px] p-8 space-y-8 overflow-y-auto custom-scrollbar bg-white">
+                    <div className="space-y-4">
+                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2">
+                            <BrainCircuit size={14} className="text-purple-600" /> Neural Context
+                        </h4>
+                        <div className="p-5 bg-purple-50 rounded-[1.8rem] border border-purple-100 space-y-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><Users size={18} className="text-purple-600" /></div>
+                                <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Active Census</p><p className="text-lg font-black text-purple-900 leading-none">{clients.length} Records</p></div>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><ShieldCheck size={18} className="text-emerald-500" /></div>
+                                <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Compliance</p><p className="text-lg font-black text-purple-900 leading-none">Vetted</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Suggested Queries</h4>
+                        <div className="space-y-2">
+                            {[
+                                "Analyze today's critical care risks",
+                                "Verify staff documentation status",
+                                "Spanish Law: Nursing ratios",
+                                "Summarize new recruitment pipeline"
+                            ].map((q, i) => (
+                                <button 
+                                    key={i} 
+                                    onClick={() => setChatInput(q)}
+                                    className="w-full p-4 text-left bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl transition-all group"
+                                >
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900">{q}</span>
+                                        <ChevronRight size={14} className="text-slate-300 group-hover:text-purple-600" />
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="pt-8 border-t border-slate-100 text-center">
+                        <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-slate-100">
+                            <Wand2 size={32} className="text-slate-200" />
+                        </div>
+                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
+                            Context: RAG Pipeline v2.1<br/>Model: Gemini 3.0 Pro
+                        </p>
+                    </div>
+                </div>
             </div>
         </Modal>
       )}

@@ -1,6 +1,6 @@
 
-import { Shift } from '../types';
-import { mockShifts } from './mockData';
+import { Shift, ShiftStatus, Region, Client, Staff, User } from '../types';
+import { mockShifts, mockClients, mockStaff } from './mockData';
 
 type Listener = (shifts: Shift[]) => void;
 
@@ -9,112 +9,193 @@ class ShiftService {
     private listeners: Set<Listener>;
 
     constructor() {
-        // Initialize with default mock data
         this.shifts = [...mockShifts];
         this.listeners = new Set();
     }
 
-    // --- READ OPERATIONS ---
     getAllShifts(): Shift[] {
         return [...this.shifts];
-    }
-
-    getShiftsForClient(clientId: string): Shift[] {
-        return this.shifts.filter(s => s.clientId === clientId);
     }
 
     getShiftsForStaff(staffId: string): Shift[] {
         return this.shifts.filter(s => s.staffId === staffId);
     }
 
-    getShiftById(id: string): Shift | undefined {
-        return this.shifts.find(s => s.id === id);
+    getShiftsForClient(clientId: string): Shift[] {
+        return this.shifts.filter(s => s.clientId === clientId);
     }
 
-    // New: Helper to get all completed shifts for revenue calculation
-    getCompletedShifts(): Shift[] {
-        return this.shifts.filter(s => s.status === 'Completed');
-    }
+    // --- ROTA DRAFTING ENGINE ---
 
-    // New: Helper to check specific staff availability
-    checkStaffAvailability(staffId: string, date: string, startTime: string, endTime: string, excludeShiftId?: string): boolean {
-        const staffShifts = this.shifts.filter(s => 
-            s.staffId === staffId && 
-            s.date === date && 
-            s.id !== excludeShiftId &&
-            s.status !== 'Cancelled'
+    /**
+     * Generates unplaced draft slots for a region based on active client care requirements.
+     */
+    generateDraftRota(weekStart: string, region: Region, user: User): number {
+        const targetClients = mockClients.filter(c => 
+            (region === 'All' || c.region === region) && 
+            c.status === 'Active' && 
+            c.careRequirement
         );
 
-        const targetStart = this.timeToDecimal(startTime);
-        const targetEnd = this.timeToDecimal(endTime);
-
-        for (const shift of staffShifts) {
-            const currentStart = this.timeToDecimal(shift.startTime);
-            const currentEnd = this.timeToDecimal(shift.endTime);
-
-            // Check overlap
-            if (targetStart < currentEnd && targetEnd > currentStart) {
-                return false; // Conflict found
-            }
-        }
-        return true;
-    }
-
-    private timeToDecimal(time: string): number {
-        const [h, m] = time.split(':').map(Number);
-        return h + (m || 0) / 60;
-    }
-
-    // --- WRITE OPERATIONS ---
-    
-    // Add or overwrite a single shift
-    upsertShift(shift: Shift) {
-        const index = this.shifts.findIndex(s => s.id === shift.id);
-        if (index !== -1) {
-            this.shifts[index] = shift;
-        } else {
-            this.shifts.push(shift);
-        }
-        this.notify();
-    }
-
-    deleteShift(id: string) {
-        this.shifts = this.shifts.filter(s => s.id !== id);
-        this.notify();
-    }
-
-    // Commit a whole roster (e.g. from the Planning Console)
-    publishRoster(draftShifts: Shift[]) {
-        // In a real app, this would likely be an API call to save specific date ranges
-        // Here we merge the draft state into the main state
-        draftShifts.forEach(draft => {
-            const index = this.shifts.findIndex(s => s.id === draft.id);
-            if (index !== -1) {
-                this.shifts[index] = draft;
-            } else {
-                this.shifts.push(draft);
+        let createdCount = 0;
+        targetClients.forEach(client => {
+            const req = client.careRequirement!;
+            // Check if we already have drafts for this client this week
+            const existing = this.shifts.filter(s => s.clientId === client.id && s.date >= weekStart);
+            
+            if (existing.length < req.visitsPerWeek) {
+                const slotsToCreate = req.visitsPerWeek - existing.length;
+                for (let i = 0; i < slotsToCreate; i++) {
+                    const newShift: Shift = {
+                        id: `draft_${Date.now()}_${client.id}_${i}`,
+                        date: weekStart, // Default to Mon
+                        startTime: req.preferredTimeSlots?.[0] || '09:00',
+                        endTime: '11:00', // Default 2hr
+                        type: req.serviceType,
+                        status: 'Draft',
+                        clientId: client.id,
+                        auditLog: [{
+                            action: 'System Draft Created',
+                            userId: user.id,
+                            userName: user.name,
+                            timestamp: new Date().toISOString()
+                        }]
+                    };
+                    this.shifts.push(newShift);
+                    createdCount++;
+                }
             }
         });
+
+        this.notify();
+        return createdCount;
+    }
+
+    // --- VALIDATION ENGINE ---
+
+    validateAssignment(shift: Partial<Shift>, staffId: string): { blocks: string[], warnings: string[] } {
+        const staff = mockStaff.find(s => s.id === staffId);
+        const blocks: string[] = [];
+        const warnings: string[] = [];
+
+        if (!staff) return { blocks: ['Staff not found'], warnings: [] };
+
+        // 1. Compliance (Hard Block)
+        if (staff.complianceStatus !== 'Compliant') {
+            blocks.push(`Staff non-compliant: ${staff.complianceStatus}`);
+        }
+
+        // 2. Role Check (Hard Block)
+        if (shift.type === 'Nursing Procedure' && staff.role !== 'Registered Nurse' && staff.role !== 'Lead Nurse') {
+            blocks.push('Role Mismatch: Specialist procedure requires RN');
+        }
+
+        // 3. Overlap (Hard Block)
+        const overlaps = this.shifts.find(s => 
+            s.staffId === staffId && 
+            s.date === shift.date && 
+            s.id !== shift.id &&
+            s.status !== 'Cancelled' &&
+            ((shift.startTime! >= s.startTime && shift.startTime! < s.endTime) ||
+             (shift.endTime! > s.startTime && shift.endTime! <= s.endTime))
+        );
+        if (overlaps) {
+            blocks.push(`Time Conflict: Overlaps with shift for ${mockClients.find(c => c.id === overlaps.clientId)?.firstName}`);
+        }
+
+        // 4. Availability (Soft Warning)
+        const dayName = new Date(shift.date!).toLocaleDateString('en-US', { weekday: 'long' });
+        const avail = staff.availability.find(a => a.day === dayName);
+        if (!avail || !avail.isAvailable) {
+            warnings.push(`Staff is marked unavailable on ${dayName}`);
+        } else if (shift.startTime! < avail.startTime || shift.endTime! > avail.endTime) {
+            warnings.push(`Shift falls outside staff availability window (${avail.startTime}-${avail.endTime})`);
+        }
+
+        return { blocks, warnings };
+    }
+
+    // --- WORKFLOW ACTIONS ---
+
+    upsertShift(shift: Shift, user: User, note?: string) {
+        const index = this.shifts.findIndex(s => s.id === shift.id);
+        const prevStatus = index !== -1 ? this.shifts[index].status : undefined;
         
-        console.log(`[ShiftService] Published ${draftShifts.length} shifts. Total shifts: ${this.shifts.length}`);
+        const auditEntry = {
+            action: index !== -1 ? 'Updated' : 'Created',
+            userId: user.id,
+            userName: user.name,
+            timestamp: new Date().toISOString(),
+            previousStatus: prevStatus,
+            newStatus: shift.status,
+            notes: note
+        };
+
+        const updatedShift = {
+            ...shift,
+            auditLog: [...(shift.auditLog || []), auditEntry]
+        };
+
+        if (index !== -1) {
+            this.shifts[index] = updatedShift;
+        } else {
+            this.shifts.push(updatedShift);
+        }
         this.notify();
     }
 
-    // --- SUBSCRIPTION ---
+    publishRota(weekStart: string, region: Region, user: User) {
+        this.shifts = this.shifts.map(s => {
+            const client = mockClients.find(c => c.id === s.clientId);
+            if (s.status === 'Draft' && s.staffId && s.date >= weekStart && (region === 'All' || client?.region === region)) {
+                return {
+                    ...s,
+                    status: 'Sent' as ShiftStatus,
+                    auditLog: [...s.auditLog, {
+                        action: 'Published to Staff',
+                        userId: user.id,
+                        userName: user.name,
+                        timestamp: new Date().toISOString(),
+                        previousStatus: 'Draft',
+                        newStatus: 'Sent'
+                    }]
+                };
+            }
+            return s;
+        });
+        this.notify();
+    }
+
+    updateStatus(id: string, newStatus: ShiftStatus, user: User, reason?: string) {
+        const idx = this.shifts.findIndex(s => s.id === id);
+        if (idx === -1) return;
+
+        const prev = this.shifts[idx].status;
+        this.shifts[idx] = {
+            ...this.shifts[idx],
+            status: newStatus,
+            changeReason: reason,
+            auditLog: [...this.shifts[idx].auditLog, {
+                action: `Status Change: ${newStatus}`,
+                userId: user.id,
+                userName: user.name,
+                timestamp: new Date().toISOString(),
+                previousStatus: prev,
+                newStatus: newStatus,
+                notes: reason
+            }]
+        };
+        this.notify();
+    }
+
     subscribe(listener: Listener): () => void {
         this.listeners.add(listener);
-        // Immediately trigger with current state to sync new subscriber
         listener(this.getAllShifts());
         return () => this.listeners.delete(listener);
     }
 
     private notify() {
-        const currentShifts = this.getAllShifts();
-        this.listeners.forEach(listener => listener(currentShifts));
-        
-        // Sync back to mockData for legacy components accessing it directly
-        mockShifts.length = 0;
-        mockShifts.push(...currentShifts);
+        this.listeners.forEach(l => l([...this.shifts]));
     }
 }
 

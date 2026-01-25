@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { 
   X, Phone, MapPin, Calendar, Shield, Activity, 
@@ -150,7 +149,8 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
           name: newFamilyMember.name || '',
           email: newFamilyMember.email || '',
           relationship: newFamilyMember.relationship || 'Relative',
-          accessLevel: newFamilyMember.accessLevel || 'View Only'
+          /* FIX: Cast the accessLevel string to satisfy the strictly typed union required by FamilyMemberAccess */
+          accessLevel: (newFamilyMember.accessLevel || 'View Only') as any
       };
       
       const updatedClient = {

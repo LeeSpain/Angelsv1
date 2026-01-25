@@ -1,5 +1,6 @@
 
 import { mockStaff, mockClients, mockShifts, mockExpenses, ALL_INVOICES, mockConversations, mockMessages, mockCompanyDocs } from './mockData';
+import { PlatformNotification } from '../types';
 
 const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://localhost:3001/api";
 
@@ -113,6 +114,38 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
         }
     }
 
+    // --- NOTIFICATIONS AGGREGATOR ---
+    if (path === '/notifications') {
+        const apps = getLocalData('applications', []);
+        const clients = getLocalData('clients', mockClients);
+        const leads = clients.filter((c: any) => c.status === 'Assessment');
+        
+        const notifications: PlatformNotification[] = [
+            ...apps.map((app: any) => ({
+                id: app.id,
+                type: 'RECRUITMENT' as const,
+                title: 'New Clinical Applicant',
+                description: `${app.firstName} ${app.lastName} applied for ${app.role} in ${app.region}.`,
+                date: app.date || new Date().toISOString(),
+                isRead: false,
+                priority: 'Medium' as const,
+                meta: app
+            })),
+            ...leads.map((lead: any) => ({
+                id: `lead_${lead.id}`,
+                type: 'LEAD' as const,
+                title: 'New Patient Assessment',
+                description: `Inquiry received for ${lead.firstName} ${lead.lastName} in ${lead.region}.`,
+                date: new Date().toISOString(), // Mock date
+                isRead: false,
+                priority: 'High' as const,
+                meta: lead
+            }))
+        ];
+
+        return notifications.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()) as any;
+    }
+
     if (path === '/shifts') return mockShifts as any;
     if (path === '/expenses') return getLocalData('expenses', mockExpenses) as any;
     
@@ -192,6 +225,10 @@ export const api = {
     apply: (data: any) => request("/recruitment/apply", "POST", data),
     list: () => request("/recruitment", "GET"),
     onboard: (id: string) => request(`/recruitment/${id}/onboard`, "POST"),
+  },
+  notifications: {
+      list: () => request("/notifications", "GET"),
+      markRead: (id: string) => request(`/notifications/${id}/read`, "POST")
   },
   clients: {
     list: () => request("/clients", "GET"),

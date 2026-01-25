@@ -1,3 +1,4 @@
+
 // --- USER ROLES & AUTH ---
 export type UserRole = 
   | 'super_admin' 
@@ -21,9 +22,9 @@ export interface User {
 
 export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
 
-// --- MESSAGING (NEW) ---
+// --- MESSAGING ---
 export type ConversationType = 'DM' | 'GROUP' | 'CLIENT';
-export type Sensitivity = 'GENERAL' | 'HR' | 'FINANCE' | 'MEDICAL';
+export type Sensitivity = 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'MEDICAL' | 'LEGAL';
 export type MessageType = 'USER' | 'SYSTEM';
 
 export interface Conversation {
@@ -53,8 +54,8 @@ export interface Conversation {
 export interface Message {
     id: string;
     conversationId: string;
-    senderUserId?: string; // Null if system
-    senderName?: string; // Computed or joined
+    senderUserId?: string;
+    senderName?: string;
     type: MessageType;
     body: string;
     isUrgent: boolean;
@@ -67,103 +68,74 @@ export interface Message {
     }[];
 }
 
-// --- ANNOUNCEMENTS ---
-export interface Announcement {
+// --- ROTA & SCHEDULING ---
+// Added 'Scheduled' to fix comparison errors in Dashboard.tsx
+export type ShiftStatus = 'Draft' | 'Sent' | 'Confirmed' | 'ChangeRequested' | 'Cancelled' | 'In Progress' | 'Completed' | 'Scheduled';
+
+export interface ShiftAuditEntry {
+    action: string;
+    userId: string;
+    userName: string;
+    timestamp: string;
+    previousStatus?: ShiftStatus;
+    newStatus?: ShiftStatus;
+    notes?: string;
+}
+
+export interface Shift {
+    id: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    type: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
+    status: ShiftStatus;
+    staffId?: string;
+    clientId: string;
+    warnings?: string[];
+    changeReason?: string;
+    auditLog: ShiftAuditEntry[];
+}
+
+export interface ClientCareRequirement {
+    serviceType: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
+    visitsPerWeek: number;
+    durationHours: number;
+    preferredTimeSlots?: string[]; // e.g. ["09:00", "17:00"]
+}
+
+// --- CLIENT ---
+// Added missing interfaces used in ClientProfile and ClientOnboarding
+export interface CareNote {
+    id: string;
+    date: string;
+    category: string;
+    content: string;
+    isFlagged: boolean;
+    createdBy: string;
+}
+
+export interface CareTask {
     id: string;
     title: string;
-    content: string;
-    date: string;
-    author: string;
-    priority: 'Low' | 'Medium' | 'High';
-    type: 'General' | 'Opportunity'; // Opportunity = Shift cover / New Client
-    region: Region | 'All';
-    linkedClientId?: string; // If specific to a client
-    locationLabel?: string; // e.g. "Marbella (Golden Mile)"
-    status: 'Open' | 'Filled' | 'Archived';
-    acceptedByStaffId?: string; // Who took the shift
+    status: 'Pending' | 'Completed';
 }
 
-// --- CONTRACT LIFECYCLE TYPES ---
-export type ContractStatus = 
-  | 'REQUESTED' 
-  | 'IN_PREPARATION' 
-  | 'UPLOADED_PARSED' 
-  | 'AWAITING_HR_CONFIRMATION' 
-  | 'READY_TO_SIGN' 
-  | 'SIGNED_PENDING_APPROVAL' 
-  | 'AWAITING_ACCOUNTANT_CONFIRMATION' 
-  | 'FILED_COMPLETED' 
-  | 'ARCHIVED';
-
-export interface SignatureEvidence {
-    signedAt: string;
-    signerIp: string;
-    otpVerified: boolean;
-    otpMethod: 'SMS' | 'Email';
-    consentText: string;
-    originalHash: string;
-    signedHash: string;
-    auditLogId: string;
-    evidencePackUrl?: string;
-}
-
-export interface Contract {
+export interface FamilyMemberAccess {
     id: string;
-    staffId: string;
-    status: ContractStatus;
-    version: number;
-    createdAt: string;
-    
-    // Files
-    originalPdfUrl: string;
-    signedPdfUrl?: string;
-    evidencePackUrl?: string; // ZIP containing audit logs + signed PDF
-
-    // Extracted Meta (Spanish Labor)
-    meta: {
-        contractType: 'Indefinido' | 'Temporal' | 'Prácticas';
-        startDate: string;
-        endDate?: string;
-        grossSalaryYearly: number;
-        category: string; // Job Title in Spanish
-        hoursPerWeek: number;
-    };
-
-    // Digital Signature Data
-    signature?: SignatureEvidence;
+    userId: string;
+    name: string;
+    email: string;
+    relationship: string;
+    accessLevel: 'View Only' | 'Clinical Access' | 'Full Access';
 }
 
-// --- DOCUMENTS ---
 export interface Document {
     id: string;
     name: string;
-    title?: string; // Alias for name for compatibility
     type: string;
-    category: string;
-    categoryKey?: string; // New: For folder structure mapping (e.g., 'payslips')
-    sensitivity?: 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'MEDICAL' | 'LEGAL'; // New: For RBAC
-    date: string;
-    uploadDate?: string; // Alias for date
-    status: string;
-    visibility: 'Internal' | 'Staff' | 'Family' | 'Public';
-    department?: 'Admin' | 'Clinical' | 'HR' | 'Finance' | 'Operations' | 'Legal';
-    expiryDate?: string;
-    version?: number;
-    description?: string;
-    language?: string;
-    linkedEntityType?: 'Staff' | 'Client' | 'Company' | 'Invoice' | 'None';
-    linkedEntityId?: string;
-    linkedEntityName?: string;
-    region?: Region;
-    size?: number;
-    mimeType?: string;
-    createdAt?: string; // Backend date
+    url?: string;
 }
 
-export type CentralDocument = Document;
-export type StaffDocument = Document;
-
-// --- FINANCE ---
 export interface InvoiceLineItem {
     id: string;
     description: string;
@@ -178,66 +150,17 @@ export interface Invoice {
     clientId: string;
     clientName?: string;
     clientRegion?: Region;
-    recipientNif?: string;
     date: string;
     dueDate: string;
-    status: 'Draft' | 'Sent' | 'Paid' | 'Overdue' | 'Void';
-    type: 'Standard' | 'Credit Note';
-    lineItems: InvoiceLineItem[];
-    subtotal: number;
+    status: 'Draft' | 'Sent' | 'Paid' | 'Overdue';
+    type: string;
     taxRate: number;
+    subtotal: number;
     taxAmount: number;
     total: number;
+    lineItems: InvoiceLineItem[];
     notes?: string;
     terms?: string;
-}
-
-export interface Expense {
-    id: string;
-    category: 'Payroll' | 'Rent' | 'Supplies' | 'Software' | 'Travel' | 'Utilities' | 'Marketing' | 'Legal/Professional';
-    description: string;
-    amount: number;
-    taxRate: number;
-    irpfDeduction?: number;
-    socialSecurity?: number;
-    date: string;
-    status: 'Pending' | 'Paid';
-    region: Region;
-    receiptImage?: string;
-}
-
-export interface PayrollRun {
-    id: string;
-    month: string;
-    status: 'DRAFT' | 'SUBMITTED' | 'PAID';
-    totalAmount: number;
-    staffCount: number;
-}
-
-// --- CLINICAL & CLIENT ---
-export interface CareNote {
-    id: string;
-    date: string;
-    author: string;
-    content: string;
-    category: string;
-    isFlagged: boolean;
-}
-
-export interface CareTask {
-    id: string;
-    description: string;
-    frequency: string;
-    mandatory: boolean;
-}
-
-export interface FamilyMemberAccess {
-    id: string;
-    userId: string;
-    name: string;
-    email: string;
-    relationship: string;
-    accessLevel: string;
 }
 
 export interface Client {
@@ -246,75 +169,67 @@ export interface Client {
     lastName: string;
     email?: string;
     phone?: string;
+    dob?: string;
+    gender?: 'Male' | 'Female' | 'Other';
+    nationality?: string;
+    nie?: string;
     region: Region;
     city: string;
     status: 'Active' | 'Assessment' | 'Hospitalized' | 'Inactive';
-    nie?: string;
-    dob: string;
-    gender: string;
-    nationality: string;
-    address: string;
-    postalCode: string;
     careLevel: string;
     primaryCondition: string;
-    medicalConditions: { name: string, diagnosedDate?: string, status: string, severity?: string }[];
-    medications: { name: string, dosage: string, frequency: string, route?: string, active?: boolean }[];
+    careRequirement?: ClientCareRequirement;
+    medicalConditions: { name: string, status: string, severity?: string }[];
+    medications: { name: string, dosage: string, frequency: string, active: boolean }[];
     allergies: string[];
     dnrStatus: boolean;
-    emergencyContacts: { name: string, relationship: string, phone: string }[];
-    familyAccess: FamilyMemberAccess[];
-    recentNotes: CareNote[];
-    documents: Document[];
-    careTasks: CareTask[];
-    billingType: 'Private' | 'Insurance' | 'Subsidized';
-    invoices: Invoice[];
+    address: string;
+    postalCode?: string;
     keySafeCode?: string;
     accessInstructions?: string;
     gpName?: string;
     gpClinic?: string;
     gpPhone?: string;
-    preferredName?: string;
+    billingType?: 'Private' | 'Insurance' | 'Subsidized';
+    familyAccess: FamilyMemberAccess[];
+    recentNotes: CareNote[];
+    documents: Document[];
+    careTasks: CareTask[];
+    invoices: Invoice[];
 }
 
 // --- STAFF ---
-export interface StaffQualification {
+export interface StaffAvailability {
+    day: string;
+    isAvailable: boolean;
+    startTime: string;
+    endTime: string;
+}
+
+// Added StaffDocument and Contract interfaces used in Staff and ContractManager
+export interface StaffDocument {
     id: string;
     name: string;
-    status: string;
-    issuer: string;
-    expiryDate: string;
-}
-
-export interface StaffLeave {
-    id: string;
     type: string;
-    startDate: string;
-    endDate: string;
-    reason: string;
-    status: 'Pending' | 'Approved' | 'Rejected';
-}
-
-export interface StaffPerformanceReview {
-    id: string;
-    date: string;
-    reviewer: string;
-    rating: number;
-    comments: string;
-    nextReviewDate: string;
-}
-
-export interface StaffNote {
-    id: string;
     date: string;
     category: string;
-    content: string;
+    status: string;
+    visibility: string;
 }
 
-export interface StaffAvailability {
-    day: string; // 'Monday', 'Tuesday', etc.
-    isAvailable: boolean;
-    startTime: string; // '09:00'
-    endTime: string;   // '17:00'
+export interface Contract {
+    id: string;
+    staffId: string;
+    createdAt: string;
+    status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED';
+    meta: {
+        contractType: string;
+        startDate: string;
+        grossSalaryYearly?: number;
+        category?: string;
+        hoursPerWeek?: number;
+    };
+    signature?: any;
 }
 
 export interface Staff {
@@ -324,50 +239,39 @@ export interface Staff {
     email: string;
     role: string;
     region: Region;
-    status: 'Active' | 'Suspended' | 'On Leave' | 'Terminated';
+    status: 'Active' | 'Suspended' | 'On Leave';
     complianceStatus: 'Compliant' | 'Non-Compliant' | 'Docs Expiring';
     phone: string;
     nif?: string;
     socialSecurityNumber?: string;
     address?: string;
     city?: string;
-    contractType: string;
-    startDate: string;
-    qualifications: StaffQualification[];
-    leaveRequests: StaffLeave[];
-    assignedClientIds: string[];
-    documents: Document[];
     availability: StaffAvailability[];
     hourlyRate?: number;
-    vaccinations?: { covid: boolean, flu: boolean, hepB: boolean };
-    contracts?: Contract[]; // Linked contracts
-    bankDetails?: { bankName: string, accountHolder: string, iban: string, swift: string };
+    assignedClientIds: string[];
+    contractType?: string;
+    startDate?: string;
     uniformSize?: string;
-    performanceReviews?: StaffPerformanceReview[];
-    notes?: StaffNote[];
-    emergencyContact?: { name: string, relationship: string, phone: string };
-}
-
-// --- SCHEDULE ---
-export interface Shift {
-    id: string;
-    date: string;
-    startTime: string;
-    endTime: string;
-    type: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
-    status: 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled';
-    staffId?: string;
-    clientId: string;
-    // New fields for advanced planner
-    resources?: { label: string, url: string }[];
-    notifyOnComplete?: {
-        family: boolean;
-        admin: boolean;
-        manager: boolean;
+    bankDetails?: {
+        bankName: string;
+        accountHolder: string;
+        iban: string;
+        swift: string;
     };
+    emergencyContact?: {
+        name: string;
+        relationship: string;
+        phone: string;
+    };
+    vaccinations?: {
+        covid: boolean;
+        flu: boolean;
+        hepB: boolean;
+    };
+    documents: StaffDocument[];
+    contracts: Contract[];
 }
 
-// --- AI & SYSTEM ---
 export interface AIAuditLog {
     id: string;
     timestamp: string;
@@ -378,18 +282,60 @@ export interface AIAuditLog {
     model: string;
 }
 
+export interface PlatformNotification {
+    id: string;
+    type: 'LEAD' | 'RECRUITMENT' | 'SHIFT_PENDING' | 'SYSTEM_ALERT';
+    title: string;
+    description: string;
+    date: string;
+    isRead: boolean;
+    priority: 'Low' | 'Medium' | 'High';
+    meta: any;
+}
+
+// Added missing members to fix Documents and Billing dashboard errors
+export interface CentralDocument {
+    id: string;
+    name: string;
+    title?: string;
+    type: string;
+    size: number;
+    date: string;
+    categoryKey?: string;
+    category: string;
+    sensitivity?: Sensitivity;
+    status: string;
+    visibility: string;
+    region: Region;
+}
+
+export interface Expense {
+    id: string;
+    category: string;
+    description: string;
+    amount: number;
+    taxRate: number;
+    date: string;
+    status: 'Paid' | 'Pending';
+    region: Region;
+}
+
+export interface Announcement {
+    id: string;
+    title: string;
+    content: string;
+    date: string;
+    priority: 'Low' | 'Medium' | 'High';
+}
+
 export interface AITrainingExample {
     id: string;
-    category: 'Tone' | 'Medical' | 'Policy' | 'Billing';
-    input: string;
-    output: string;
+    userInput: string;
+    idealResponse: string;
 }
 
 export interface AIAccessControl {
-    clients: boolean;
-    staff: boolean;
-    finance: boolean;
-    policies: boolean;
-    internet: boolean;
-    legal?: boolean;
+    role: UserRole;
+    canAccessMedical: boolean;
+    canAccessFinance: boolean;
 }

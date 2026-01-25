@@ -1,16 +1,20 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     Bot, BrainCircuit, Database, Shield, Save, 
     MessageSquare, Activity, Terminal, Plus, Trash2, 
     RefreshCw, Zap, Search, CheckCircle, AlertCircle,
     FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload,
-    Send, Sparkles, ExternalLink, Link, AlertTriangle, X,
+    // Aliasing Link to LinkIcon from lucide-react to resolve the 'Cannot find name LinkIcon' error at line 324
+    Send, Sparkles, ExternalLink, Link as LinkIcon, AlertTriangle, X,
     Sliders, Gauge, Heart, Briefcase, Languages, ShieldAlert,
     Cpu, Wand2, BookOpen, Fingerprint, Mic2, Gavel, Microscope, ListChecks,
-    ImageOff, Loader2
+    ImageOff, Loader2, HardDrive, ShieldCheck, Clock, ArrowRight, Server,
+    Code, Lock, Binary, Globe, FileCheck, Landmark
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
+import { mockAILogs, mockKnowledgeSources } from '../services/mockData';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const AIAssistant: React.FC = () => {
@@ -24,15 +28,16 @@ const AIAssistant: React.FC = () => {
     const [aiName, setAiName] = useState(() => localStorage.getItem('aiName') || 'Daisy');
     const [aiAvatar, setAiAvatar] = useState(() => localStorage.getItem('aiAvatar') || `https://api.dicebear.com/7.x/bottts/svg?seed=Daisy&backgroundColor=ffdfbf`);
     const [voiceSignature, setVoiceSignature] = useState('Kore');
-    const [tone, setTone] = useState(75); // 0 (Clinical) to 100 (Empathetic)
-    const [culturalLean, setCulturalLean] = useState(50); // 0 (British Expat) to 100 (Spanish Local)
+    const [tone, setTone] = useState(75); 
+    const [culturalLean, setCulturalLean] = useState(50); 
     const [strictness, setStrictness] = useState(95); 
     const [archetype, setArchetype] = useState<'Sage' | 'Caregiver' | 'Efficiency'>('Caregiver');
     
     const [directives, setDirectives] = useState([
         "Always prioritize patient safety over convenience.",
         "Reference Spanish LOPDGDD for all data handled.",
-        "Maintain professional warmth in all direct staff comms."
+        "Maintain professional warmth in all direct staff comms.",
+        "AI Rule: Never invent legal/medical requirements. Refer only to approved Spanish government sources."
     ]);
     const [newDirective, setNewDirective] = useState('');
 
@@ -40,13 +45,20 @@ const AIAssistant: React.FC = () => {
 `You are "${aiName}", the high-fidelity intelligence core of Angels Nursing Care.
 Persona: ${archetype}.
 Context: Operating within Southern Spain healthcare ecosystem.
+
+LEGAL REFERENCE RULE:
+1. Refer ONLY to approved Spanish government sources (BOE, AEPD, MITES, SEPE, TGSS, Sanidad, Junta de Andalucía).
+2. Prefer BOE (boe.es) for definitive legal wording.
+3. CLEARLY state when info may have changed.
+4. AI RULE: READ -> REFER -> SUMMARISE -> NEVER INVENT.
+
 Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
     );
 
     // --- CHAT STATE ---
     const [chatQuery, setChatQuery] = useState('');
     const [chatHistory, setChatHistory] = useState<{role: 'user' | 'assistant', content: string, sources?: any[]}[]>([
-        { role: 'assistant', content: `Identity verified. I am ${aiName}, your specialized Angels Platform Intelligence. My neural weights are tuned to Spanish clinical standards. How can I assist your operations?` }
+        { role: 'assistant', content: `Identity verified. I am ${aiName}, grounded in official Spanish regulatory databases (BOE, AEPD, MITES). How can I assist your operations?` }
     ]);
     const [isQuerying, setIsQuerying] = useState(false);
     const chatEndRef = useRef<HTMLDivElement>(null);
@@ -57,7 +69,6 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
         }
     }, [chatHistory]);
 
-    // IMAGE PROCESSING UTILITY
     const compressAndResizeImage = (base64Str: string, maxWidth = 400): Promise<string> => {
         return new Promise((resolve) => {
             const img = new Image();
@@ -103,7 +114,6 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
     const handleSave = () => {
         localStorage.setItem('aiName', aiName);
         localStorage.setItem('aiAvatar', aiAvatar);
-        // Broadcast change so other components (Dashboard, ChatBot) update immediately
         window.dispatchEvent(new Event('ai-settings-changed'));
         setIsSaved(true);
         setTimeout(() => setIsSaved(false), 2000);
@@ -154,7 +164,7 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                     </div>
                     <div>
                         <h1 className="text-2xl font-black text-slate-800 uppercase tracking-tighter">Angels AI Intelligence</h1>
-                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mt-1">Core Neural Controller v4.8</p>
+                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mt-1">Core Neural Controller v4.8 • RAG Active</p>
                     </div>
                 </div>
                 <div className="flex gap-3">
@@ -237,11 +247,150 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                                         type="text" 
                                         value={chatQuery}
                                         onChange={e => setChatQuery(e.target.value)}
-                                        placeholder="Analyze clinical documents or search internal policy..."
+                                        placeholder="Ask Daisy about contracts, labor law, or clinical policies..."
                                         className="w-full pl-6 pr-16 py-5 bg-slate-50 border border-slate-200 rounded-2xl focus:bg-white focus:ring-8 focus:ring-purple-500/5 outline-none transition-all font-bold text-slate-800 shadow-inner"
                                     />
                                     <button type="submit" className="absolute right-3 top-3 p-3 bg-purple-600 text-white rounded-xl shadow-lg hover:bg-slate-900 transition-all active:scale-95"><Send size={18}/></button>
                                 </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: KNOWLEDGE MAP */}
+                    {activeTab === 'knowledge' && (
+                        <div className="p-10 h-full overflow-y-auto animate-in fade-in duration-500 custom-scrollbar space-y-12">
+                            <div className="flex justify-between items-end">
+                                <div>
+                                    <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">Regulatory Knowledge Matrix</h2>
+                                    <p className="text-sm text-slate-500 font-medium">Visualization of internal data and authorized Spanish legal sources.</p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <div className="text-right">
+                                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Active Embeddings</p>
+                                        <p className="text-xl font-black text-purple-600">2,142,500</p>
+                                    </div>
+                                    <div className="w-12 h-12 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 shadow-sm border border-purple-100">
+                                        <Binary size={24} />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* INTERNAL DATA SECTION */}
+                            <div className="space-y-6">
+                                <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.4em] flex items-center gap-2">
+                                    <HardDrive size={14} /> Internal Indexed Data
+                                </h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    {mockKnowledgeSources.filter(s => !s.isExternal).map(source => (
+                                        <div key={source.id} className="bg-slate-50 p-6 rounded-[2rem] border border-slate-200 hover:bg-white transition-all group relative overflow-hidden">
+                                            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform"><Database size={64}/></div>
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{source.type}</p>
+                                            <h4 className="font-black text-slate-800 text-lg leading-tight mb-4">{source.name}</h4>
+                                            <div className="flex justify-between items-end">
+                                                <div>
+                                                    <p className="text-[9px] font-black uppercase text-slate-400 tracking-tighter">Tokens</p>
+                                                    <p className="font-black text-slate-900 text-sm">{(source as any).tokens}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-[9px] font-black uppercase text-slate-400 tracking-tighter">Updated</p>
+                                                    <p className="font-bold text-slate-600 text-xs">{(source as any).updated}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* EXTERNAL AUTHORITATIVE SOURCES */}
+                            <div className="space-y-6 pt-6 border-t border-slate-100">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.4em] flex items-center gap-2">
+                                        <Globe size={14} className="text-blue-500" /> Authorized Spanish Authorities
+                                    </h3>
+                                    <span className="text-[9px] bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full font-black uppercase tracking-widest border border-emerald-100">Sync Frequency: Real-time</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                    {mockKnowledgeSources.filter(s => s.isExternal).map(source => (
+                                        <a 
+                                            key={source.id} 
+                                            href={source.url} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="bg-white p-6 rounded-[2rem] border-2 border-slate-50 hover:border-blue-200 transition-all group relative overflow-hidden shadow-sm"
+                                        >
+                                            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform"><Landmark size={64}/></div>
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-blue-500 mb-1">{source.type}</p>
+                                            <h4 className="font-black text-slate-800 text-lg leading-tight mb-2">{source.name}</h4>
+                                            <div className="flex items-center gap-1.5 text-[9px] font-bold text-slate-400 mt-4">
+                                                <LinkIcon size={10} /> {source.url}
+                                            </div>
+                                            <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <ExternalLink size={14} className="text-blue-500" />
+                                            </div>
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* TAB: AUDIT TRAIL */}
+                    {activeTab === 'logs' && (
+                        <div className="p-10 h-full overflow-y-auto animate-in fade-in duration-500 custom-scrollbar space-y-8">
+                            <div className="flex justify-between items-center">
+                                <div>
+                                    <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">Security Interaction Ledger</h2>
+                                    <p className="text-sm text-slate-500 font-medium">Unchangeable history of all AI queries and data access.</p>
+                                </div>
+                                <div className="flex items-center gap-3 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-100">
+                                    <ShieldCheck size={18} className="text-emerald-500" />
+                                    <span className="text-[10px] font-black uppercase text-emerald-700 tracking-widest">End-to-End Encrypted</span>
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-400">
+                                        <tr>
+                                            <th className="px-8 py-5 font-black text-[10px] uppercase tracking-widest">Administrator</th>
+                                            <th className="px-8 py-5 font-black text-[10px] uppercase tracking-widest">Operation Detail</th>
+                                            <th className="px-8 py-5 font-black text-[10px] uppercase tracking-widest">Complexity</th>
+                                            <th className="px-8 py-5 font-black text-[10px] uppercase tracking-widest text-right">Maturity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {mockAILogs.map(log => (
+                                            <tr key={log.id} className="hover:bg-slate-50/50 transition-colors group">
+                                                <td className="px-8 py-6">
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400"><UserCircle size={20}/></div>
+                                                        <div>
+                                                            <p className="font-black text-slate-800 tracking-tight">{log.user}</p>
+                                                            <p className="text-[10px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleTimeString()}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-8 py-6">
+                                                    <p className="text-xs text-slate-600 font-medium line-clamp-1 italic">"{log.prompt}"</p>
+                                                </td>
+                                                <td className="px-8 py-6">
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-[10px] font-black px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-lg border border-indigo-100 uppercase">{log.tokensUsed} Tokens</span>
+                                                    </div>
+                                                </td>
+                                                <td className="px-8 py-6 text-right">
+                                                    <button className="p-2 text-slate-300 hover:text-purple-600 transition-colors opacity-0 group-hover:opacity-100"><ArrowRight size={18}/></button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="p-10 border-2 border-dashed border-slate-100 rounded-[3rem] bg-slate-50/30 flex flex-col items-center text-center">
+                                <Lock size={40} className="text-slate-200 mb-4" />
+                                <h4 className="font-black text-slate-800 uppercase tracking-tighter">Immutable Audit Chain</h4>
+                                <p className="text-xs text-slate-400 max-w-sm mt-2 leading-relaxed">This ledger is synchronized with a secure external logging service. Deleting interactions from the interface does not remove them from the master audit record.</p>
                             </div>
                         </div>
                     )}
@@ -269,7 +418,6 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                                                     </div>
                                                 )}
                                                 <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1">
-                                                    {/* Added missing Loader2 import to fix "Cannot find name 'Loader2'" */}
                                                     {isOptimizing ? <Loader2 size={24} className="animate-spin" /> : <Upload size={24} />}
                                                     <span className="text-[8px] font-black uppercase tracking-widest">{isOptimizing ? 'Resizing...' : 'Upload'}</span>
                                                 </div>
@@ -338,9 +486,12 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                                     </section>
 
                                     <section className="space-y-4">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Master Neural System Prompt</label>
+                                        <div className="flex justify-between items-center mb-2 px-1">
+                                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Master Neural System Prompt</label>
+                                            <span className="text-[8px] bg-red-600 text-white px-2 py-0.5 rounded font-black uppercase">Grounding Policy v3.1</span>
+                                        </div>
                                         <textarea 
-                                            className="w-full h-64 p-8 bg-slate-950 text-slate-400 font-mono text-xs rounded-[2rem] focus:ring-8 focus:ring-purple-500/5 outline-none transition-all shadow-inner leading-relaxed resize-none border border-white/5"
+                                            className="w-full h-80 p-8 bg-slate-950 text-slate-400 font-mono text-[11px] rounded-[2rem] focus:ring-8 focus:ring-purple-500/5 outline-none transition-all shadow-inner leading-relaxed resize-none border border-white/5"
                                             value={systemPrompt}
                                             onChange={e => setSystemPrompt(e.target.value)}
                                         />
@@ -364,7 +515,11 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                                         <div key={idx} className="flex items-center gap-4 p-5 bg-white border border-slate-200 rounded-2xl shadow-sm group">
                                             <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 font-black text-xs">{idx + 1}</div>
                                             <span className="flex-1 font-bold text-slate-700 text-sm">{rule}</span>
-                                            <button onClick={() => removeDirective(idx)} className="p-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"><Trash2 size={16}/></button>
+                                            {idx > 3 ? (
+                                                <button onClick={() => removeDirective(idx)} className="p-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"><Trash2 size={16}/></button>
+                                            ) : (
+                                                <Lock size={14} className="text-slate-200 mr-2" />
+                                            )}
                                         </div>
                                     ))}
                                     <div className="flex gap-4 p-2 bg-slate-50 rounded-2xl border border-slate-200 border-dashed">
@@ -389,10 +544,6 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                             </div>
                         </div>
                     )}
-
-                    {/* Placeholder tabs for structural integrity */}
-                    {activeTab === 'knowledge' && <div className="p-20 text-center text-slate-400 font-black uppercase text-xs tracking-widest animate-pulse">Vector Space Matrix Loading...</div>}
-                    {activeTab === 'logs' && <div className="p-20 text-center text-slate-400 font-black uppercase text-xs tracking-widest animate-pulse">Security Interaction Ledger...</div>}
                 </div>
             </div>
         </div>

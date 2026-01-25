@@ -4,12 +4,13 @@ import {
     Calendar, MapPin, Clock, CheckCircle, User, ArrowLeft, 
     LogOut, Bell, ChevronRight, Navigation, Phone, Play, Square,
     Home, Users, FileText, AlertTriangle, ShieldCheck, Search,
-    MessageSquare, Briefcase, File, Menu, X, Edit, RotateCcw, Megaphone
+    MessageSquare, Briefcase, File, Menu, X, Edit, RotateCcw, Megaphone,
+    Check, ArrowUpRight, Send
 } from 'lucide-react';
-import { mockStaff, mockClients, mockCompanyDocs, mockAnnouncements } from '../services/mockData';
+import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { api } from '../services/api';
-import { Shift, Client, StaffAvailability, Conversation } from '../types';
+import { Shift, Client, StaffAvailability, Conversation, ShiftStatus } from '../types';
 import Modal from '../components/Modal';
 import { useLanguage } from '../contexts/LanguageContext';
 import ConversationList from '../components/messages/ConversationList';
@@ -21,24 +22,15 @@ interface StaffPortalProps {
 
 const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
     const { t } = useLanguage();
-    // Simulate logged-in staff (Elena Rodriguez)
     const currentUser = mockStaff.find(s => s.id === 's1') || mockStaff[0];
-    
-    // --- STATE ---
     const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'messages' | 'resources' | 'profile'>('home');
-    const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [myShifts, setMyShifts] = useState<Shift[]>([]);
-    const [announcements, setAnnouncements] = useState(mockAnnouncements);
-    const [isAvailabilityModalOpen, setIsAvailabilityModalOpen] = useState(false);
-    const [availability, setAvailability] = useState<StaffAvailability[]>(currentUser.availability || []);
+    
+    // Workflow State
+    const [isChangeModalOpen, setIsChangeModalOpen] = useState(false);
+    const [changeShiftId, setChangeShiftId] = useState<string | null>(null);
+    const [changeReason, setChangeReason] = useState('');
 
-    // Messaging State
-    const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
-    const [messageFilter, setMessageFilter] = useState<'all' | 'client' | 'direct' | 'teams'>('all');
-    const [messagesLoading, setMessagesLoading] = useState(false);
-
-    // --- SUBSCRIPTION ---
     useEffect(() => {
         const updateMyShifts = () => {
             const shifts = shiftService.getShiftsForStaff(currentUser.id);
@@ -49,200 +41,186 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
         return () => unsubscribe();
     }, [currentUser.id]);
 
-    useEffect(() => {
-        if (activeTab === 'messages') {
-            loadConversations();
+    const pendingShifts = useMemo(() => myShifts.filter(s => s.status === 'Sent'), [myShifts]);
+    const confirmedUpcoming = useMemo(() => myShifts.filter(s => s.status === 'Confirmed' || s.status === 'In Progress'), [myShifts]);
+
+    const handleConfirmShift = (id: string) => {
+        shiftService.updateStatus(id, 'Confirmed', currentUser as any);
+        alert("Shift confirmed. It is now on your clinical calendar.");
+    };
+
+    const handleRequestChangeSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (changeShiftId) {
+            shiftService.updateStatus(changeShiftId, 'ChangeRequested', currentUser as any, changeReason);
+            setIsChangeModalOpen(false);
+            setChangeReason('');
+            setChangeShiftId(null);
+            alert("Change request submitted to the Lead Nurse.");
         }
-    }, [activeTab, messageFilter]);
-
-    const loadConversations = async () => {
-        setMessagesLoading(true);
-        try {
-            const data = await api.messages.listConversations(messageFilter);
-            setConversations(data);
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setMessagesLoading(false);
-        }
-    };
-
-    const handleSelectConversation = async (conv: Conversation) => {
-        setSelectedConversation(conv);
-        // Mark read
-        const updated = conversations.map(c => c.id === conv.id ? { ...c, unreadCount: 0, hasUrgentUnread: false } : c);
-        setConversations(updated);
-        await api.messages.markRead(conv.id);
-    };
-
-    const today = new Date().toISOString().split('T')[0];
-    const upcomingShifts = myShifts.filter(s => new Date(s.date) >= new Date(today) && s.status !== 'Completed');
-    const activeShift = myShifts.find(s => s.status === 'In Progress');
-    const nextShift = upcomingShifts.length > 0 ? upcomingShifts[0] : null;
-    
-    const relevantAnnouncements = useMemo(() => {
-        return announcements.filter(a => (a.region === 'All' || a.region === currentUser.region) && a.status === 'Open');
-    }, [announcements, currentUser.region]);
-
-    const assignedClients = useMemo(() => {
-        const fromRoster = new Set(myShifts.map(s => s.clientId));
-        const directlyAssigned = currentUser.assignedClientIds || [];
-        const allIds = Array.from(new Set([...fromRoster, ...directlyAssigned]));
-        return mockClients.filter(c => allIds.includes(c.id));
-    }, [myShifts, currentUser]);
-
-    const handleStatusChange = (shiftId: string, newStatus: 'In Progress' | 'Completed') => {
-        setMyShifts(prev => prev.map(s => s.id === shiftId ? { ...s, status: newStatus } : s));
-        const shift = shiftService.getShiftById(shiftId);
-        if (shift) shiftService.upsertShift({ ...shift, status: newStatus });
-        alert(newStatus === 'In Progress' ? "Clocked in!" : "Clocked out.");
-    };
-
-    const handleAcceptOpportunity = (announcementId: string) => {
-        const ann = announcements.find(a => a.id === announcementId);
-        if (ann && window.confirm(`Take this shift: ${ann.title}?`)) {
-            if (ann.linkedClientId && !currentUser.assignedClientIds.includes(ann.linkedClientId)) currentUser.assignedClientIds.push(ann.linkedClientId);
-            ann.status = 'Filled'; ann.acceptedByStaffId = currentUser.id;
-            setAnnouncements([...mockAnnouncements]);
-            alert("Shift confirmed!");
-        }
-    };
-
-    const handleCallOffice = () => window.location.href = "tel:+34952000000";
-    const updateAvailability = (day: string, field: keyof StaffAvailability, value: any) => setAvailability(prev => prev.map(a => a.day === day ? { ...a, [field]: value } : a));
-    const saveAvailability = () => { setIsAvailabilityModalOpen(false); alert("Availability updated."); };
-
-    const ShiftCard = ({ shift, isToday }: { shift: Shift, isToday?: boolean }) => {
-        const client = mockClients.find(c => c.id === shift.clientId);
-        return (
-            <div className={`p-4 rounded-xl border mb-3 shadow-sm transition-all ${isToday ? 'bg-white border-red-100 shadow-md ring-1 ring-red-50' : 'bg-white border-slate-100'}`}>
-                <div className="flex justify-between items-start mb-2">
-                    <div><div className="font-bold text-slate-800 text-lg">{client?.firstName} {client?.lastName}</div><div className="text-xs text-slate-500 flex items-center mt-1"><MapPin size={12} className="mr-1" /> {client?.city}</div></div>
-                    <div className="text-right"><div className={`text-sm font-mono font-bold ${isToday ? 'text-red-600' : 'text-slate-700'}`}>{shift.startTime}</div><div className="text-[10px] text-slate-400 uppercase font-medium">{shift.type}</div></div>
-                </div>
-                {isToday && shift.status !== 'Completed' && (
-                    <div className="mt-4 grid grid-cols-2 gap-3">
-                        {shift.status === 'In Progress' ? (
-                            <button onClick={() => handleStatusChange(shift.id, 'Completed')} className="bg-red-600 text-white py-2 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-red-700"><Square size={16} className="mr-2 fill-current" /> {t('portal.stop_shift')}</button>
-                        ) : (
-                            <button onClick={() => handleStatusChange(shift.id, 'In Progress')} className="bg-emerald-600 text-white py-2 rounded-lg text-sm font-bold flex items-center justify-center hover:bg-emerald-700"><Play size={16} className="mr-2 fill-current" /> {t('portal.start_shift')}</button>
-                        )}
-                        <button onClick={() => setSelectedClient(client || null)} className="bg-slate-100 text-slate-700 py-2 rounded-lg text-sm font-bold hover:bg-slate-200">{t('portal.view_care_plan')}</button>
-                    </div>
-                )}
-            </div>
-        );
     };
 
     return (
-        <div className="min-h-screen bg-slate-100 flex justify-center font-sans">
+        <div className="min-h-screen bg-slate-50 flex justify-center font-sans">
             <div className="w-full max-w-md bg-white min-h-screen shadow-2xl relative flex flex-col pb-safe-area">
-                {/* Header - Hide if inside a chat conversation */}
-                {!selectedConversation && (
-                    <div className="bg-slate-900 text-white p-6 pt-8 rounded-b-[2rem] shadow-lg sticky top-0 z-20">
-                        <div className="flex justify-between items-center mb-1">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center text-sm font-bold border-2 border-white/20">{currentUser.firstName[0]}{currentUser.lastName[0]}</div>
-                                <div><h1 className="font-bold text-lg leading-tight">{currentUser.firstName}</h1><p className="text-xs text-slate-400">{currentUser.role}</p></div>
+                
+                {/* PORTAL HEADER */}
+                <div className="bg-slate-900 text-white p-6 pt-10 rounded-b-[2.5rem] shadow-lg sticky top-0 z-20 overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-5 rotate-12"><ShieldCheck size={120}/></div>
+                    <div className="flex justify-between items-center relative z-10">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-2xl bg-red-600 flex items-center justify-center text-lg font-black border-2 border-white/20 shadow-xl">
+                                {currentUser.firstName[0]}
                             </div>
-                            <div className="flex gap-3">
-                                <button onClick={handleCallOffice} className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors"><Phone size={18} /></button>
-                                <button className="p-2 bg-white/10 rounded-full hover:bg-white/20 transition-colors relative"><Bell size={18} /><span className="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border border-slate-900"></span></button>
+                            <div>
+                                <h1 className="font-black text-xl leading-tight uppercase tracking-tighter">{currentUser.firstName}</h1>
+                                <p className="text-[9px] font-black text-red-400 uppercase tracking-[0.3em]">Licensed Clinical Staff</p>
                             </div>
                         </div>
+                        <button className="p-3 bg-white/10 rounded-2xl hover:bg-red-600 transition-all relative">
+                            <Bell size={20} />
+                            {pendingShifts.length > 0 && <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-slate-900 animate-ping"></span>}
+                        </button>
                     </div>
-                )}
+                </div>
 
-                <div className={`flex-1 overflow-y-auto ${!selectedConversation ? 'p-4 space-y-6 pb-24' : ''} scroll-smooth`}>
-                    {activeTab === 'home' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
-                            <div>
-                                <div className="flex justify-between items-end mb-3 px-1"><h2 className="font-bold text-slate-800 text-lg">{t('portal.up_next')}</h2>{nextShift && <span className="text-xs text-slate-500">{new Date(nextShift.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</span>}</div>
-                                {activeShift ? (
-                                    <div className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl shadow-sm relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 p-3 opacity-10"><Clock size={100} /></div>
-                                        <div className="relative z-10"><div className="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-xs uppercase tracking-wide"><span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> {t('portal.shift_progress')}</div><ShiftCard shift={activeShift} isToday={true} /></div>
+                <div className="flex-1 overflow-y-auto p-4 space-y-8 pb-24 scroll-smooth custom-scrollbar">
+                    
+                    {/* ACTIONABLE: PENDING SHIFTS */}
+                    {pendingShifts.length > 0 && activeTab === 'home' && (
+                        <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
+                            <div className="flex justify-between items-end px-2">
+                                <h2 className="font-black text-slate-800 uppercase tracking-tighter text-lg">Awaiting Confirmation</h2>
+                                <span className="text-[10px] font-bold text-red-600 uppercase">{pendingShifts.length} New</span>
+                            </div>
+                            {pendingShifts.map(shift => {
+                                const client = mockClients.find(c => c.id === shift.clientId);
+                                return (
+                                    <div key={shift.id} className="bg-slate-900 p-6 rounded-[2rem] shadow-2xl border border-slate-800 relative overflow-hidden group">
+                                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><Calendar size={80}/></div>
+                                        <div className="relative z-10 space-y-4">
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <h3 className="text-white font-black text-lg uppercase tracking-tight">{client?.firstName} {client?.lastName}</h3>
+                                                    <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5"><MapPin size={10} className="text-red-500"/> {client?.city}</p>
+                                                </div>
+                                                <div className="text-right">
+                                                    <p className="text-red-400 font-mono font-bold text-sm">{shift.startTime}</p>
+                                                    <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest">{new Date(shift.date).toLocaleDateString('en-GB', {day:'numeric', month:'short'})}</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-2 gap-3 pt-2">
+                                                <button 
+                                                    onClick={() => handleConfirmShift(shift.id)}
+                                                    className="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl font-black uppercase tracking-widest text-[10px] shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all"
+                                                >
+                                                    <CheckCircle size={14} /> Confirm
+                                                </button>
+                                                <button 
+                                                    onClick={() => { setChangeShiftId(shift.id); setIsChangeModalOpen(true); }}
+                                                    className="bg-white/10 hover:bg-white/20 text-white py-3 rounded-xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all"
+                                                >
+                                                    <RotateCcw size={14} /> Reschedule
+                                                </button>
+                                            </div>
+                                        </div>
                                     </div>
-                                ) : nextShift ? <ShiftCard shift={nextShift} isToday={nextShift.date === today} /> : <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 text-center text-slate-400"><Briefcase size={32} className="mx-auto mb-2 opacity-50" /><p className="text-sm">No upcoming shifts.</p></div>}
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {/* MAIN FEED: CONFIRMED UPCOMING */}
+                    {activeTab === 'home' && (
+                        <div className="space-y-6 animate-in fade-in duration-700">
+                             <div className="flex justify-between items-end px-2">
+                                <h2 className="font-black text-slate-800 uppercase tracking-tighter text-lg">My Clinical Schedule</h2>
+                                <button onClick={() => setActiveTab('schedule')} className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline">Full Calendar</button>
                             </div>
-                            <div>
-                                <h2 className="font-bold text-slate-800 text-lg mb-3 px-1 flex items-center"><Megaphone size={18} className="mr-2 text-red-500"/> {t('portal.announcements')}</h2>
-                                <div className="space-y-3">{relevantAnnouncements.map(ann => (<div key={ann.id} className={`p-4 rounded-xl border shadow-sm flex flex-col gap-2 ${ann.type === 'Opportunity' ? 'bg-emerald-50 border-emerald-200 ring-1 ring-emerald-100' : 'bg-white border-slate-100'}`}><div className="flex justify-between items-start"><div><h3 className={`font-bold text-sm ${ann.type === 'Opportunity' ? 'text-emerald-900' : 'text-slate-800'}`}>{ann.title}</h3><span className="text-[10px] text-slate-400">{ann.date}</span></div>{ann.type === 'Opportunity' && <span className="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded uppercase">Opportunity</span>}</div><p className={`text-xs mt-1 ${ann.type === 'Opportunity' ? 'text-emerald-800' : 'text-slate-500'}`}>{ann.content}</p>{ann.type === 'Opportunity' && <button onClick={() => handleAcceptOpportunity(ann.id)} className="mt-2 w-full bg-emerald-600 text-white py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 flex items-center justify-center shadow-sm transition-colors"><CheckCircle size={14} className="mr-2" /> I Can Cover This</button>}</div>))}{relevantAnnouncements.length === 0 && <div className="text-center py-6 text-slate-400 text-xs">No new announcements.</div>}</div>
+                            
+                            <div className="space-y-4">
+                                {confirmedUpcoming.length === 0 ? (
+                                    <div className="py-20 text-center bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                                        <Clock size={40} className="mx-auto text-slate-300 mb-4" />
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No confirmed visits</p>
+                                    </div>
+                                ) : confirmedUpcoming.slice(0, 5).map(shift => {
+                                    const client = mockClients.find(c => c.id === shift.clientId);
+                                    return (
+                                        <div key={shift.id} className="p-6 bg-white border border-slate-100 rounded-[2rem] shadow-sm flex items-center gap-5 group hover:border-red-100 transition-all">
+                                            <div className="w-14 h-14 rounded-2xl bg-slate-50 flex flex-col items-center justify-center border border-slate-100 shrink-0 group-hover:bg-red-50 transition-colors">
+                                                <span className="text-[10px] font-black text-slate-400 uppercase leading-none mb-1">{new Date(shift.date).toLocaleDateString('en-GB', {weekday:'short'})}</span>
+                                                <span className="text-xl font-black text-slate-900 leading-none">{new Date(shift.date).getDate()}</span>
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h4 className="font-black text-slate-800 uppercase text-sm truncate">{client?.firstName} {client?.lastName}</h4>
+                                                <div className="flex items-center gap-4 mt-1.5">
+                                                    <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1"><Clock size={10} className="text-red-500" /> {shift.startTime}</span>
+                                                    <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${shift.status === 'In Progress' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>{shift.status}</span>
+                                                </div>
+                                            </div>
+                                            <ChevronRight size={20} className="text-slate-200 group-hover:text-red-600 group-hover:translate-x-1 transition-all" />
+                                        </div>
+                                    );
+                                })}
                             </div>
-                            <div className="grid grid-cols-2 gap-3"><button className="bg-purple-50 p-4 rounded-xl text-center hover:bg-purple-100 transition-colors border border-purple-100"><Calendar className="mx-auto text-purple-600 mb-2" size={24} /><span className="text-xs font-bold text-purple-900 block">{t('portal.request_leave')}</span></button><button className="bg-amber-50 p-4 rounded-xl text-center hover:bg-amber-100 transition-colors border border-amber-100"><AlertTriangle className="mx-auto text-amber-600 mb-2" size={24} /><span className="text-xs font-bold text-amber-900 block">{t('portal.report_incident')}</span></button></div>
                         </div>
-                    )}
-
-                    {activeTab === 'schedule' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2">
-                            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div className="flex justify-between items-center mb-3"><h3 className="font-bold text-slate-800 text-sm flex items-center"><RotateCcw size={16} className="mr-2 text-blue-600"/> {t('portal.my_availability')}</h3><button onClick={() => setIsAvailabilityModalOpen(true)} className="text-blue-600 text-xs font-bold hover:underline">{t('common.edit')}</button></div><div className="space-y-2">{currentUser.availability.map((a, i) => (<div key={i} className="flex justify-between items-center text-xs"><span className="text-slate-500 font-medium w-24">{a.day}</span>{a.isAvailable ? <span className="font-mono font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded">{a.startTime} - {a.endTime}</span> : <span className="text-slate-400 italic">Off</span>}</div>))}</div></div>
-                            <div className="space-y-4">{upcomingShifts.length > 0 ? upcomingShifts.map(shift => (<div key={shift.id}><div className="text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider pl-1">{new Date(shift.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</div><ShiftCard shift={shift} isToday={shift.date === today} /></div>)) : <div className="text-center py-10 text-slate-400"><Calendar size={32} className="mx-auto mb-2 opacity-50" /><p>No upcoming shifts.</p></div>}</div>
-                        </div>
-                    )}
-
-                    {activeTab === 'clients' && (
-                        <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2"><h2 className="font-bold text-slate-800 text-lg px-1">{t('nav.clients')}</h2><div className="space-y-3">{assignedClients.map(client => (<div key={client.id} onClick={() => setSelectedClient(client)} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm flex items-center justify-between active:scale-95 transition-transform"><div className="flex items-center gap-4"><div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg">{client.firstName[0]}{client.lastName[0]}</div><div><div className="font-bold text-slate-800">{client.firstName} {client.lastName}</div><div className="text-xs text-slate-500">{client.city}</div></div></div><ChevronRight size={20} className="text-slate-300" /></div>))}{assignedClients.length === 0 && <p className="text-center text-slate-400 text-sm py-8">No assigned clients.</p>}</div></div>
-                    )}
-
-                    {activeTab === 'messages' && (
-                        <div className="h-full flex flex-col animate-in fade-in">
-                            {selectedConversation ? (
-                                <div className="flex-1 h-full">
-                                    <ChatWindow conversation={selectedConversation} onBack={() => setSelectedConversation(null)} />
-                                </div>
-                            ) : (
-                                <ConversationList 
-                                    conversations={conversations}
-                                    onSelect={handleSelectConversation}
-                                    selectedId={selectedConversation?.id}
-                                    filter={messageFilter}
-                                    onFilterChange={setMessageFilter}
-                                    loading={messagesLoading}
-                                />
-                            )}
-                        </div>
-                    )}
-
-                    {activeTab === 'resources' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2"><h2 className="font-bold text-slate-800 text-lg px-1">{t('portal.doc_centre')}</h2><div className="bg-white rounded-xl border border-slate-200 overflow-hidden"><div className="p-4 border-b border-slate-100 bg-slate-50/50 font-bold text-sm text-slate-700">{t('portal.handbook')}</div><div className="divide-y divide-slate-100">{mockCompanyDocs.filter(d => d.visibility === 'Staff' || d.visibility === 'Public').slice(0, 5).map(doc => (<div key={doc.id} className="p-4 flex items-center justify-between"><div className="flex items-center gap-3 overflow-hidden"><FileText size={20} className="text-slate-400 shrink-0" /><div className="truncate"><div className="text-sm font-medium text-slate-800 truncate">{doc.title}</div><div className="text-[10px] text-slate-500">{doc.category}</div></div></div><button className="text-blue-600 font-bold text-xs">{t('common.view')}</button></div>))}</div></div></div>
-                    )}
-
-                    {activeTab === 'profile' && (
-                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2"><div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-center"><div className="w-24 h-24 bg-slate-200 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl font-bold text-slate-500 border-4 border-white shadow-lg">{currentUser.firstName[0]}{currentUser.lastName[0]}</div><h2 className="text-xl font-bold text-slate-800">{currentUser.firstName} {currentUser.lastName}</h2><p className="text-slate-500 text-sm">{currentUser.role}</p></div><div className="bg-white rounded-xl border border-slate-200 overflow-hidden"><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><ShieldCheck size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.compliance')}</span></div><span className={`text-xs font-bold px-2 py-1 rounded uppercase ${currentUser.complianceStatus === 'Compliant' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>{currentUser.complianceStatus}</span></div><div className="p-4 flex items-center justify-between border-b border-slate-100"><div className="flex items-center gap-3"><Clock size={20} className="text-slate-400" /><span className="text-sm font-medium text-slate-700">{t('portal.hours_month')}</span></div><span className="text-sm font-bold text-slate-800">142h</span></div></div><button onClick={onLogout} className="w-full bg-slate-200 text-slate-600 py-3 rounded-xl font-bold text-sm flex items-center justify-center hover:bg-slate-300 transition-colors"><LogOut size={18} className="mr-2" /> {t('nav.logout')}</button></div>
                     )}
                 </div>
 
-                {/* Bottom Nav - Hide when in chat detail to give space for keyboard/input */}
-                {!selectedConversation && (
-                    <div className="bg-white border-t border-slate-200 fixed bottom-0 w-full max-w-md pb-safe-area shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30">
-                        <div className="flex justify-around items-center h-16">
-                            {[
-                                { id: 'home', icon: Home, label: 'Home' }, 
-                                { id: 'schedule', icon: Calendar, label: 'Schedule' }, 
-                                { id: 'clients', icon: Users, label: 'Clients' }, 
-                                { id: 'messages', icon: MessageSquare, label: 'Chat' },
-                                { id: 'resources', icon: FileText, label: 'Docs' }, 
-                                { id: 'profile', icon: User, label: 'Profile' }
-                            ].map(item => (
-                                <button key={item.id} onClick={() => setActiveTab(item.id as any)} className={`flex flex-col items-center justify-center w-full h-full transition-all duration-200 ${activeTab === item.id ? 'text-red-600' : 'text-slate-400 hover:text-slate-600'}`}>
-                                    <item.icon size={20} strokeWidth={activeTab === item.id ? 2.5 : 2} className={`mb-1 transition-transform ${activeTab === item.id ? 'scale-110' : ''}`} />
-                                    <span className="text-[9px] font-medium">{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
+                {/* MOBILE BOTTOM NAV */}
+                <div className="bg-white border-t border-slate-100 fixed bottom-0 w-full max-w-md pb-safe-area shadow-[0_-10px_25px_-5px_rgba(0,0,0,0.05)] z-30">
+                    <div className="flex justify-around items-center h-20 px-4">
+                        {[
+                            { id: 'home', icon: Home, label: 'Feed' }, 
+                            { id: 'schedule', icon: Calendar, label: 'Calendar' }, 
+                            { id: 'messages', icon: MessageSquare, label: 'Chat' },
+                            { id: 'profile', icon: User, label: 'Account' }
+                        ].map(item => (
+                            <button 
+                                key={item.id} 
+                                onClick={() => setActiveTab(item.id as any)} 
+                                className={`flex flex-col items-center justify-center w-full h-full transition-all duration-300 relative ${activeTab === item.id ? 'text-red-600' : 'text-slate-300'}`}
+                            >
+                                {activeTab === item.id && <div className="absolute -top-1 w-8 h-1 bg-red-600 rounded-full animate-in fade-in duration-500"></div>}
+                                <item.icon size={22} strokeWidth={activeTab === item.id ? 2.5 : 2} className={`mb-1 transition-transform ${activeTab === item.id ? 'scale-110' : ''}`} />
+                                <span className="text-[8px] font-black uppercase tracking-widest">{item.label}</span>
+                            </button>
+                        ))}
                     </div>
-                )}
+                </div>
 
-                <Modal isOpen={!!selectedClient} onClose={() => setSelectedClient(null)} title="Care Brief" size="full">
-                    {selectedClient && (
-                        <div className="space-y-6 pb-20">
-                            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm"><h3 className="text-xl font-bold text-slate-800 mb-1">{selectedClient.firstName} {selectedClient.lastName}</h3><p className="text-sm text-slate-500 mb-4">{selectedClient.address}</p><div className="grid grid-cols-2 gap-3 mb-4"><div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><div className="text-xs text-slate-400 uppercase font-bold mb-1">Entry Code</div><div className="font-mono text-lg font-bold text-slate-800 tracking-widest">{selectedClient.keySafeCode || 'N/A'}</div></div><div className="bg-slate-50 p-3 rounded-lg border border-slate-100"><div className="text-xs text-slate-400 uppercase font-bold mb-1">DNR Status</div><div className={`font-bold ${selectedClient.dnrStatus ? 'text-red-600' : 'text-slate-800'}`}>{selectedClient.dnrStatus ? 'YES' : 'No'}</div></div></div></div>
-                            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm"><div className="p-4 border-b border-slate-100 bg-slate-50/50 font-bold text-slate-700">{t('clients.profile.tasks')}</div><div className="divide-y divide-slate-100">{(selectedClient.careTasks || []).map(task => (<div key={task.id} className="p-4 flex items-start gap-3"><div className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center ${task.mandatory ? 'border-red-400 bg-red-50 text-red-600' : 'border-slate-300 text-slate-300'}`}>{task.mandatory && <AlertTriangle size={12} />}</div><div><div className="text-sm font-medium text-slate-800">{task.description}</div><div className="text-xs text-slate-500">{task.frequency}</div></div></div>))}{(selectedClient.careTasks || []).length === 0 && <div className="p-6 text-center text-slate-400 text-sm">No specific tasks listed.</div>}</div></div>
+                {/* RESCHEDULE REQUEST MODAL */}
+                <Modal isOpen={isChangeModalOpen} onClose={() => setIsChangeModalOpen(false)} title="Clinical Change Request">
+                    <form onSubmit={handleRequestChangeSubmit} className="space-y-6">
+                        <div className="bg-amber-50 p-6 rounded-3xl border border-amber-100 flex gap-4">
+                            <AlertTriangle size={24} className="text-amber-600 shrink-0" />
+                            <div className="space-y-1">
+                                <h4 className="text-xs font-black text-amber-900 uppercase">Rescheduling Protocol</h4>
+                                <p className="text-[10px] text-amber-700 leading-relaxed font-medium">Please provide a valid clinical or logistical reason. Your request will be reviewed by the Lead Nurse within 4 hours.</p>
+                            </div>
                         </div>
-                    )}
-                </Modal>
 
-                <Modal isOpen={isAvailabilityModalOpen} onClose={() => setIsAvailabilityModalOpen(false)} title={t('portal.my_availability')}><div className="space-y-4"><div className="space-y-3">{availability.map((slot) => (<div key={slot.day} className="flex items-center justify-between p-3 border rounded-lg bg-slate-50"><div className="flex items-center gap-3"><label className="relative inline-flex items-center cursor-pointer"><input type="checkbox" className="sr-only peer" checked={slot.isAvailable} onChange={(e) => updateAvailability(slot.day, 'isAvailable', e.target.checked)} /><div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div></label><span className={`text-sm font-bold w-20 ${slot.isAvailable ? 'text-slate-800' : 'text-slate-400'}`}>{slot.day}</span></div>{slot.isAvailable ? (<div className="flex gap-2"><input type="time" className="text-xs border rounded p-1" value={slot.startTime} onChange={(e) => updateAvailability(slot.day, 'startTime', e.target.value)} /><span className="text-slate-400">-</span><input type="time" className="text-xs border rounded p-1" value={slot.endTime} onChange={(e) => updateAvailability(slot.day, 'endTime', e.target.value)} /></div>) : (<span className="text-xs text-slate-400 font-medium px-4">Unavailable</span>)}</div>))}</div><div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-100"><button onClick={() => setIsAvailabilityModalOpen(false)} className="px-4 py-2 text-sm text-slate-600 font-bold bg-slate-100 rounded-lg hover:bg-slate-200">{t('common.cancel')}</button><button onClick={saveAvailability} className="px-6 py-2 text-sm text-white font-bold bg-blue-600 rounded-lg hover:bg-blue-700">{t('common.save')}</button></div></div></Modal>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Reason for Adjustment</label>
+                            <textarea 
+                                required
+                                value={changeReason}
+                                onChange={e => setChangeReason(e.target.value)}
+                                className="w-full h-32 p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-sm font-bold focus:bg-white focus:border-red-500 transition-all outline-none resize-none shadow-inner"
+                                placeholder="e.g. Hospital follow-up scheduled same time, transport failure, illness..."
+                            />
+                        </div>
+
+                        <div className="flex gap-4 pt-4">
+                            <button type="button" onClick={() => setIsChangeModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-2xl text-[10px] uppercase tracking-widest">Back</button>
+                            <button type="submit" className="flex-[2] py-4 bg-slate-950 text-white font-black rounded-2xl shadow-xl hover:bg-red-600 transition-all flex items-center justify-center gap-2 active:scale-95 text-[10px] uppercase tracking-widest">
+                                <Send size={16} /> Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </Modal>
             </div>
         </div>
     );

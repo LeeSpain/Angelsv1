@@ -1,3 +1,4 @@
+
 import { GoogleGenAI, Modality, Type } from "@google/genai";
 import { Client, CentralDocument, Staff, Document, Expense } from "../types";
 
@@ -135,7 +136,15 @@ export class GeminiService {
       // Complex text task, use gemini-3-pro-preview
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-pro-preview',
-        contents: `You are 'Angels Assistant', a helpful AI for the Angels Nursing Care platform in Spain. Answer professionally. 
+        contents: `You are 'Daisy', the intelligence core of Angels Nursing Care Spain.
+                   
+                   LEGAL REFERENCE RULE:
+                   When responding to legal, compliance, or regulatory questions:
+                   1. Refer ONLY to approved Spanish government sources (BOE, AEPD, MITES, SEPE, TGSS, Sanidad, Junta de Andalucía).
+                   2. Prefer BOE (boe.es) for definitive legal wording.
+                   3. CLEARLY state when info may have changed.
+                   4. AI RULE: READ -> REFER -> SUMMARISE -> NEVER INVENT.
+                   
                    IMPORTANT: Respond in ${lang === 'es' ? 'Spanish (Español)' : 'English'}.
                    User message: "${message}"`,
       });
@@ -171,6 +180,7 @@ export class GeminiService {
           const prompt = `
             Act as a Legal Compliance Officer for a Nursing Agency in Spain. 
             Review document: "${doc.title}" (${doc.category}).
+            Refer to BOE, AEPD, and MITES standards for compliance check.
             Check compliance with Spanish Regulations (GDPR/LOPDGDD, Estatuto de los Trabajadores).
             Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
           `;
@@ -200,6 +210,7 @@ export class GeminiService {
             - Condition: ${client.primaryCondition}
             
             **Terms**:
+            - Refer to Spanish Civil Code and LOPDGDD for terms.
             - Standard Spanish Law compliance.
             - GDPR clause included.
             

@@ -21,6 +21,9 @@ import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
 import PublicJobApplication from './pages/PublicJobApplication';
 import LandingPage from './pages/LandingPage';
 import RegionCostaDelSol from './pages/RegionCostaDelSol';
+import RegionCostaBlanca from './pages/RegionCostaBlanca';
+import RegionCostaAlmeria from './pages/RegionCostaAlmeria';
+import RegionCostaCalida from './pages/RegionCostaCalida';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 
@@ -118,6 +121,9 @@ function AppContent() {
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
         <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
+        <Route path="/regions/costa-blanca" element={<RegionCostaBlanca />} />
+        <Route path="/regions/costa-almeria" element={<RegionCostaAlmeria />} />
+        <Route path="/regions/costa-calida" element={<RegionCostaCalida />} />
         
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

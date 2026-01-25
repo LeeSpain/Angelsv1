@@ -26,7 +26,8 @@ import {
   Zap,
   ImageOff,
   Globe,
-  Check
+  Check,
+  Briefcase
 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -137,9 +138,9 @@ export default function LandingPage() {
 
   const regions = [
     { name: "Costa del Sol", cities: "Marbella, Málaga, Estepona, Fuengirola", path: "/regions/costa-del-sol" },
-    { name: "Costa Blanca", cities: "Alicante, Benidorm, Torrevieja, Jávea", path: "#" },
-    { name: "Costa Almería", cities: "Almería, Mojácar, Roquetas de Mar", path: "#" },
-    { name: "Costa Cálida", cities: "Murcia, Cartagena, Mar Menor", path: "#" },
+    { name: "Costa Blanca", cities: "Alicante, Benidorm, Torrevieja, Jávea", path: "/regions/costa-blanca" },
+    { name: "Costa Almería", cities: "Almería, Mojácar, Roquetas de Mar", path: "/regions/costa-almeria" },
+    { name: "Costa Cálida", cities: "Murcia, Cartagena, Mar Menor", path: "/regions/costa-calida" },
   ];
 
   const updateContact = (key: keyof typeof contactForm, value: any) => {
@@ -162,6 +163,7 @@ export default function LandingPage() {
 
     setContactSubmitting(true);
     try {
+      // API endpoint for general contact
       const res = await fetch("http://localhost:3001/api/public/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -452,36 +454,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Service Detail Modal */}
-      {selectedService && (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 sm:p-6 md:p-8 animate-in fade-in duration-300">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onClick={() => setSelectedService(null)} />
-          <div className="relative bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-            <button onClick={() => setSelectedService(null)} className="absolute top-6 right-6 p-2 bg-slate-100 text-slate-500 rounded-full hover:bg-red-50 hover:text-red-500 transition-all z-10"><X size={20} /></button>
-            <div className="p-8 sm:p-12">
-              <div className="flex items-center gap-4 mb-8">
-                <div className={`w-14 h-14 ${selectedService.color} rounded-2xl flex items-center justify-center shadow-sm shrink-0`}><selectedService.icon className="w-7 h-7" /></div>
-                <div>
-                  <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{selectedService.title}</h3>
-                  <div className="flex items-center gap-2 mt-1"><ShieldCheck size={14} className="text-emerald-500" /><span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Trusted Clinical Standard</span></div>
-                </div>
-              </div>
-              <div className="space-y-8">
-                <p className="text-slate-600 leading-relaxed font-medium">{selectedService.longDescription}</p>
-                <div className="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-100">
-                  <h4 className="text-[10px] font-bold text-slate-900 uppercase tracking-[0.2em] mb-4 flex items-center gap-2"><Zap size={14} className="text-amber-500" /> Key Benefits</h4>
-                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">{selectedService.benefits.map((benefit, i) => (<li key={i} className="flex items-start gap-2 text-sm text-slate-600 font-medium"><CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" /><span>{benefit}</span></li>))}</ul>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4 pt-2">
-                  <Link to="/appointment-request" className="flex-1 bg-red-600 text-white text-center py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-900 transition-all shadow-xl shadow-red-100">Request this Service</Link>
-                  <button onClick={() => setSelectedService(null)} className="flex-1 bg-white border border-slate-200 text-slate-600 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-50 transition-all">Back</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* AREAS */}
       <section id="areas" className="py-32 bg-gradient-to-br from-slate-950 to-slate-900 text-white rounded-[4rem] lg:rounded-[6rem] mx-4 sm:mx-10 mb-24 overflow-hidden relative shadow-2xl scroll-mt-24">
         <div className="absolute top-0 right-0 p-20 opacity-5 pointer-events-none"><MapPin size={400} /></div>
@@ -495,8 +467,55 @@ export default function LandingPage() {
             <button onClick={() => scrollToSection("contact")} className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-10 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all shadow-2xl active:scale-95">{t('landing.hero.cta_primary')}</button>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {regions.map((region, idx) => (<Link key={idx} to={region.path} className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-10 hover:bg-white/10 hover:border-red-500/50 transition-all duration-500 text-left"><div className="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform"><MapPin className="w-7 h-7 text-white" /></div><h3 className="text-2xl font-bold mb-3 tracking-tight">{region.name}</h3><p className="text-slate-400 text-sm font-medium leading-relaxed">{region.cities}</p></Link>))}
+            {regions.map((region, idx) => (
+              <Link key={idx} to={region.path} className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-10 hover:bg-white/10 hover:border-red-500/50 transition-all duration-500 text-left">
+                <div className="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                  <MapPin className="w-7 h-7 text-white" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3 tracking-tight">{region.name}</h3>
+                <p className="text-slate-400 text-sm font-medium leading-relaxed">{region.cities}</p>
+              </Link>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* CAREERS SECTION */}
+      <section id="careers" className="py-32 bg-white relative overflow-hidden scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div className="space-y-8 text-left">
+                <span className="inline-block px-4 py-1.5 bg-rose-100 text-rose-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">Join Our Clinical Team</span>
+                <h2 className="text-4xl sm:text-6xl font-bold text-slate-900 tracking-tighter leading-none">A Career with <span className="italic text-slate-400 font-serif font-normal">Purpose.</span></h2>
+                <p className="text-lg text-slate-500 font-medium leading-relaxed">
+                    Are you a registered nurse or experienced caregiver looking for a more personalized clinical environment? Join Angels Nursing and deliver hospital-grade care directly in the homes of our international clients.
+                </p>
+                <div className="flex flex-col gap-4">
+                   {['Competitive Spanish Hourly Rates', 'Full Contract Options (Indefinido)', 'International Team Environment', 'Professional Clinical Advocacy'].map((perk, i) => (
+                      <div key={i} className="flex items-center gap-3 text-slate-700 font-bold uppercase text-[10px] tracking-widest">
+                         <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><Check size={12} strokeWidth={4} /></div>
+                         {perk}
+                      </div>
+                   ))}
+                </div>
+                <Link to="/careers/apply" className="inline-flex items-center justify-center gap-3 px-10 py-5 bg-slate-950 text-white rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-rose-600 shadow-2xl transition-all active:scale-95 group">
+                   Apply as Clinical Staff
+                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+            </div>
+            <div className="relative">
+                <div className="aspect-[4/3] rounded-[4rem] overflow-hidden shadow-3xl border-[15px] border-slate-50 relative group">
+                    <img 
+                        src="https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000" 
+                        alt="Team Working" 
+                        className="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                    <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl flex items-center gap-4">
+                        <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shadow-lg"><Briefcase size={20}/></div>
+                        <div><p className="text-white font-bold text-sm leading-none">RGN & Carer Roles</p><p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Province of Málaga & Beyond</p></div>
+                    </div>
+                </div>
+            </div>
         </div>
       </section>
 
@@ -560,6 +579,36 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Service Detail Modal */}
+      {selectedService && (
+        <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 sm:p-6 md:p-8 animate-in fade-in duration-300">
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onClick={() => setSelectedService(null)} />
+          <div className="relative bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <button onClick={() => setSelectedService(null)} className="absolute top-6 right-6 p-2 bg-slate-100 text-slate-500 rounded-full hover:bg-red-50 hover:text-red-500 transition-all z-10"><X size={20} /></button>
+            <div className="p-8 sm:p-12">
+              <div className="flex items-center gap-4 mb-8">
+                <div className={`w-14 h-14 ${selectedService.color} rounded-2xl flex items-center justify-center shadow-sm shrink-0`}><selectedService.icon className="w-7 h-7" /></div>
+                <div>
+                  <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{selectedService.title}</h3>
+                  <div className="flex items-center gap-2 mt-1"><ShieldCheck size={14} className="text-emerald-500" /><span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Trusted Clinical Standard</span></div>
+                </div>
+              </div>
+              <div className="space-y-8">
+                <p className="text-slate-600 leading-relaxed font-medium">{selectedService.longDescription}</p>
+                <div className="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-100">
+                  <h4 className="text-[10px] font-bold text-slate-900 uppercase tracking-[0.2em] mb-4 flex items-center gap-2"><Zap size={14} className="text-amber-500" /> Key Benefits</h4>
+                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">{selectedService.benefits.map((benefit, i) => (<li key={i} className="flex items-start gap-2 text-sm text-slate-600 font-medium"><CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" /><span>{benefit}</span></li>))}</ul>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                  <Link to="/appointment-request" className="flex-1 bg-red-600 text-white text-center py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-900 transition-all shadow-xl shadow-red-100">Request this Service</Link>
+                  <button onClick={() => setSelectedService(null)} className="flex-1 bg-white border border-slate-200 text-slate-600 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-50 transition-all">Back</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

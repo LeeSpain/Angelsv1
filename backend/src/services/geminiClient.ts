@@ -1,3 +1,4 @@
+
 import { GoogleGenAI } from "@google/genai";
 
 const MODEL_EMBED = "text-embedding-004";
@@ -73,15 +74,14 @@ Respond in ${language === 'es' ? 'Spanish' : 'English'}.
 Cite sources using [1], [2] format corresponding to the Source numbers above.
 `;
 
+    // Fix: Using generateContent with simplified string contents and correct config mapping
     const response = await ai.models.generateContent({
       model: MODEL_GENERATE,
+      contents: finalUserMessage,
       config: {
         systemInstruction: systemPrompt,
         temperature: 0.1,
       },
-      contents: [
-        { role: 'user', parts: [{ text: finalUserMessage }] }
-      ]
     });
 
     const outputText = response.text;

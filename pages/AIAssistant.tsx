@@ -6,7 +6,8 @@ import {
     FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload,
     Send, Sparkles, ExternalLink, Link, AlertTriangle, X,
     Sliders, Gauge, Heart, Briefcase, Languages, ShieldAlert,
-    Cpu, Wand2, BookOpen, Fingerprint, Mic2, Gavel, Microscope, ListChecks
+    Cpu, Wand2, BookOpen, Fingerprint, Mic2, Gavel, Microscope, ListChecks,
+    ImageOff, Loader2
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
@@ -16,7 +17,7 @@ const AIAssistant: React.FC = () => {
     const { t, language } = useLanguage();
     const [activeTab, setActiveTab] = useState<'search' | 'persona' | 'directives' | 'knowledge' | 'logs'>('search');
     const [isSaved, setIsSaved] = useState(false);
-    const [uploadError, setUploadError] = useState<string | null>(null);
+    const [isOptimizing, setIsOptimizing] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     // --- PERSONA STATE ---
@@ -28,13 +29,6 @@ const AIAssistant: React.FC = () => {
     const [strictness, setStrictness] = useState(95); 
     const [archetype, setArchetype] = useState<'Sage' | 'Caregiver' | 'Efficiency'>('Caregiver');
     
-    const [specialties, setSpecialties] = useState<Record<string, boolean>>({
-        spanishLaw: true,
-        medicalEthics: true,
-        financeReporting: false,
-        emergencyResponse: true
-    });
-
     const [directives, setDirectives] = useState([
         "Always prioritize patient safety over convenience.",
         "Reference Spanish LOPDGDD for all data handled.",
@@ -63,9 +57,53 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
         }
     }, [chatHistory]);
 
+    // IMAGE PROCESSING UTILITY
+    const compressAndResizeImage = (base64Str: string, maxWidth = 400): Promise<string> => {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.src = base64Str;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = (maxWidth / width) * height;
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx?.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+        });
+    };
+
+    const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setIsOptimizing(true);
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                if (typeof reader.result === 'string') {
+                    try {
+                        const optimized = await compressAndResizeImage(reader.result);
+                        setAiAvatar(optimized);
+                    } catch (err) {
+                        alert("Image processing failed.");
+                    } finally {
+                        setIsOptimizing(false);
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     const handleSave = () => {
         localStorage.setItem('aiName', aiName);
         localStorage.setItem('aiAvatar', aiAvatar);
+        // Broadcast change so other components (Dashboard, ChatBot) update immediately
         window.dispatchEvent(new Event('ai-settings-changed'));
         setIsSaved(true);
         setTimeout(() => setIsSaved(false), 2000);
@@ -122,7 +160,7 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                 <div className="flex gap-3">
                     <button 
                         onClick={handleSave}
-                        className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 flex items-center ${isSaved ? 'bg-emerald-500 text-white' : 'bg-slate-950 text-white hover:bg-purple-600'}`}
+                        className={`px-8 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 flex items-center ${isSaved ? 'bg-emerald-50 text-white' : 'bg-slate-950 text-white hover:bg-purple-600'}`}
                     >
                         {isSaved ? <CheckCircle size={16} className="mr-2" /> : <Save size={16} className="mr-2" />}
                         {isSaved ? 'Synchronized' : 'Lock All Weights'}
@@ -219,12 +257,31 @@ Safety: All medical advice must be flagged as 'Consult Lead Nurse'.`
                                             <Wand2 size={14} className="text-purple-600" /> Digital Avatar & Identity
                                         </h3>
                                         <div className="flex items-center gap-8">
-                                            <div className="w-32 h-32 rounded-[2.5rem] bg-white shadow-2xl border-4 border-white overflow-hidden shrink-0 group relative">
-                                                <img src={aiAvatar} alt="Avatar" className="w-full h-full object-cover" />
-                                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-                                                    <Upload size={24} className="text-white" />
+                                            <div 
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="w-32 h-32 rounded-[2.5rem] bg-white shadow-2xl border-4 border-white overflow-hidden shrink-0 group relative cursor-pointer"
+                                            >
+                                                {aiAvatar ? (
+                                                    <img src={aiAvatar} alt="Avatar" className="w-full h-full object-cover transition-opacity duration-300" />
+                                                ) : (
+                                                    <div className="w-full h-full bg-slate-100 flex items-center justify-center text-slate-300">
+                                                        <ImageOff size={32} />
+                                                    </div>
+                                                )}
+                                                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white gap-1">
+                                                    {/* Added missing Loader2 import to fix "Cannot find name 'Loader2'" */}
+                                                    {isOptimizing ? <Loader2 size={24} className="animate-spin" /> : <Upload size={24} />}
+                                                    <span className="text-[8px] font-black uppercase tracking-widest">{isOptimizing ? 'Resizing...' : 'Upload'}</span>
                                                 </div>
                                             </div>
+                                            <input 
+                                                type="file" 
+                                                ref={fileInputRef} 
+                                                className="hidden" 
+                                                accept="image/*" 
+                                                onChange={handleAvatarUpload} 
+                                            />
+                                            
                                             <div className="flex-1 space-y-4">
                                                 <div><label className={labelClasses}>Assistant Name</label><input className={inputClasses} value={aiName} onChange={e => setAiName(e.target.value)} /></div>
                                                 <div>

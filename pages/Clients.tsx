@@ -142,14 +142,14 @@ const Clients: React.FC = () => {
                 onClick={() => setActiveTab(tab as any)} 
                 className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${activeTab === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
               >
-                {tab}
+                {t(`clients.tab.${tab.toLowerCase()}`)}
               </button>
             ))}
           </div>
 
           <div className="relative">
             <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/10 appearance-none cursor-pointer">
-              <option value="All">All Regions</option>
+              <option value="All">{t('common.all_regions')}</option>
               <option value="Costa del Sol">Costa del Sol</option>
               <option value="Costa Blanca">Costa Blanca</option>
               <option value="Costa Almeria">Costa Almeria</option>
@@ -163,12 +163,12 @@ const Clients: React.FC = () => {
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 text-slate-400 animate-pulse">
                 <Loader2 className="animate-spin mb-2" />
-                <span className="text-[10px] font-bold uppercase tracking-widest">Syncing Census...</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest">{t('clients.syncing')}</span>
             </div>
           ) : filteredClients.length === 0 ? (
             <div className="text-center py-12 text-slate-400 opacity-40">
                 <User size={32} className="mx-auto mb-2" />
-                <p className="text-xs font-bold uppercase tracking-widest">No matching records</p>
+                <p className="text-xs font-bold uppercase tracking-widest">{t('clients.no_clients')}</p>
             </div>
           ) : filteredClients.map(client => (
             <div 
@@ -212,23 +212,23 @@ const Clients: React.FC = () => {
                 <div className="w-24 h-24 bg-white rounded-[2rem] shadow-xl flex items-center justify-center mx-auto mb-8 text-slate-200 border border-slate-100">
                     <User size={48} />
                 </div>
-                <h3 className="text-xl font-bold text-slate-800 mb-2">Select a Patient Record</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">Choose a patient from the directory to view clinical history, care schedules, and real-time medical analysis.</p>
+                <h3 className="text-xl font-bold text-slate-800 mb-2">{t('clients.select_prompt')}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{t('clients.select_desc')}</p>
             </div>
         )}
       </div>
 
       {/* NEW COMPREHENSIVE ADMISSION MODAL */}
-      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="Full Client Admission" size="lg">
+      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('clients.quick_intake')} size="lg">
         <form onSubmit={handleAddClient} className="flex flex-col h-full">
             {/* Progress Header */}
             <div className="flex items-center justify-between mb-8 px-2 relative">
                 <div className="absolute top-1/2 left-0 w-full h-0.5 bg-slate-100 -z-10 -translate-y-1/2"></div>
                 {[
-                    { s: 1, icon: User, label: 'Identity' },
-                    { s: 2, icon: MapPin, label: 'Logistics' },
-                    { s: 3, icon: HeartPulse, label: 'Clinical' },
-                    { s: 4, icon: CreditCard, label: 'Billing' }
+                    { s: 1, icon: User, label: t('admission.step.identity') },
+                    { s: 2, icon: MapPin, label: t('admission.step.logistics') },
+                    { s: 3, icon: HeartPulse, label: t('admission.step.clinical') },
+                    { s: 4, icon: CreditCard, label: t('admission.step.billing') }
                 ].map(step => (
                     <div key={step.s} className="flex flex-col items-center gap-2">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${admissionStep === step.s ? 'bg-red-600 text-white shadow-lg scale-110' : admissionStep > step.s ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-200 text-slate-300'}`}>
@@ -244,16 +244,16 @@ const Clients: React.FC = () => {
                 {admissionStep === 1 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>First Name</label><input required className={inputClasses} value={newClient.firstName} onChange={e => setNewClient({...newClient, firstName: e.target.value})} /></div>
-                            <div><label className={labelClasses}>Last Name</label><input required className={inputClasses} value={newClient.lastName} onChange={e => setNewClient({...newClient, lastName: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.first_name')}</label><input required className={inputClasses} value={newClient.firstName} onChange={e => setNewClient({...newClient, firstName: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.last_name')}</label><input required className={inputClasses} value={newClient.lastName} onChange={e => setNewClient({...newClient, lastName: e.target.value})} /></div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>Date of Birth</label><input type="date" required className={inputClasses} value={newClient.dob} onChange={e => setNewClient({...newClient, dob: e.target.value})} /></div>
-                            <div><label className={labelClasses}>Legal ID (NIE/TIE)</label><input className={inputClasses} placeholder="X1234567Z" value={newClient.nie} onChange={e => setNewClient({...newClient, nie: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.dob')}</label><input type="date" required className={inputClasses} value={newClient.dob} onChange={e => setNewClient({...newClient, dob: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.nie')}</label><input className={inputClasses} placeholder="X1234567Z" value={newClient.nie} onChange={e => setNewClient({...newClient, nie: e.target.value})} /></div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>Gender</label><select className={inputClasses} value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value})}><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
-                            <div><label className={labelClasses}>Nationality</label><input className={inputClasses} placeholder="e.g. British" value={newClient.nationality} onChange={e => setNewClient({...newClient, nationality: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.gender')}</label><select className={inputClasses} value={newClient.gender} onChange={e => setNewClient({...newClient, gender: e.target.value})}><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select></div>
+                            <div><label className={labelClasses}>{t('clients.form.nationality')}</label><input className={inputClasses} placeholder="e.g. British" value={newClient.nationality} onChange={e => setNewClient({...newClient, nationality: e.target.value})} /></div>
                         </div>
                     </div>
                 )}
@@ -262,14 +262,14 @@ const Clients: React.FC = () => {
                 {admissionStep === 2 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>Email Address</label><input required type="email" className={inputClasses} value={newClient.email} onChange={e => setNewClient({...newClient, email: e.target.value})} /></div>
-                            <div><label className={labelClasses}>Phone Number</label><input required type="tel" className={inputClasses} value={newClient.phone} onChange={e => setNewClient({...newClient, phone: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.email')}</label><input required type="email" className={inputClasses} value={newClient.email} onChange={e => setNewClient({...newClient, email: e.target.value})} /></div>
+                            <div><label className={labelClasses}>{t('clients.form.phone')}</label><input required type="tel" className={inputClasses} value={newClient.phone} onChange={e => setNewClient({...newClient, phone: e.target.value})} /></div>
                         </div>
-                        <div><label className={labelClasses}>Residential Address</label><input required className={inputClasses} value={newClient.address} onChange={e => setNewClient({...newClient, address: e.target.value})} /></div>
+                        <div><label className={labelClasses}>{t('clients.form.address')}</label><input required className={inputClasses} value={newClient.address} onChange={e => setNewClient({...newClient, address: e.target.value})} /></div>
                         <div className="grid grid-cols-3 gap-4">
-                            <div className="col-span-1"><label className={labelClasses}>Post Code</label><input className={inputClasses} value={newClient.postalCode} onChange={e => setNewClient({...newClient, postalCode: e.target.value})} /></div>
-                            <div className="col-span-1"><label className={labelClasses}>City</label><input required className={inputClasses} value={newClient.city} onChange={e => setNewClient({...newClient, city: e.target.value})} /></div>
-                            <div className="col-span-1"><label className={labelClasses}>Region</label>
+                            <div className="col-span-1"><label className={labelClasses}>{t('clients.form.postal')}</label><input className={inputClasses} value={newClient.postalCode} onChange={e => setNewClient({...newClient, postalCode: e.target.value})} /></div>
+                            <div className="col-span-1"><label className={labelClasses}>{t('clients.form.city')}</label><input required className={inputClasses} value={newClient.city} onChange={e => setNewClient({...newClient, city: e.target.value})} /></div>
+                            <div className="col-span-1"><label className={labelClasses}>{t('clients.form.region')}</label>
                                 <select className={inputClasses} value={newClient.region} onChange={e => setNewClient({...newClient, region: e.target.value as Region})}>
                                     <option value="Costa del Sol">Costa del Sol</option>
                                     <option value="Costa Blanca">Costa Blanca</option>
@@ -281,7 +281,7 @@ const Clients: React.FC = () => {
                         <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex gap-4">
                             <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-slate-400 shrink-0"><Key size={18} /></div>
                             <div className="flex-1">
-                                <label className={labelClasses}>Key Safe Code</label>
+                                <label className={labelClasses}>{t('clients.form.keysafe')}</label>
                                 <input className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm font-mono tracking-widest font-bold" value={newClient.keySafeCode} onChange={e => setNewClient({...newClient, keySafeCode: e.target.value})} placeholder="XXXX" />
                             </div>
                         </div>
@@ -292,14 +292,14 @@ const Clients: React.FC = () => {
                 {admissionStep === 3 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="grid grid-cols-2 gap-4">
-                            <div><label className={labelClasses}>Care Level</label>
+                            <div><label className={labelClasses}>{t('clients.care_level')}</label>
                                 <select className={inputClasses} value={newClient.careLevel} onChange={e => setNewClient({...newClient, careLevel: e.target.value})}>
                                     <option value="Low">Low (Companionship)</option>
                                     <option value="Medium">Medium (Personal Care)</option>
                                     <option value="High">High (Nursing/Dementia)</option>
                                 </select>
                             </div>
-                            <div><label className={labelClasses}>Case Status</label>
+                            <div><label className={labelClasses}>{t('staff.status')}</label>
                                 <select className={inputClasses} value={newClient.status} onChange={e => setNewClient({...newClient, status: e.target.value as any})}>
                                     <option value="Active">Active Care</option>
                                     <option value="Assessment">Initial Assessment</option>
@@ -307,12 +307,12 @@ const Clients: React.FC = () => {
                                 </select>
                             </div>
                         </div>
-                        <div><label className={labelClasses}>Primary Clinical Condition</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="e.g. Early-stage Dementia, Post-hip replacement..." value={newClient.primaryCondition} onChange={e => setNewClient({...newClient, primaryCondition: e.target.value})} /></div>
-                        <div><label className={labelClasses}>Access & Home instructions</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="Parking details, pet info, or security gate codes..." value={newClient.accessInstructions} onChange={e => setNewClient({...newClient, accessInstructions: e.target.value})} /></div>
+                        <div><label className={labelClasses}>{t('clients.form.primary_condition')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="e.g. Early-stage Dementia, Post-hip replacement..." value={newClient.primaryCondition} onChange={e => setNewClient({...newClient, primaryCondition: e.target.value})} /></div>
+                        <div><label className={labelClasses}>{t('clients.form.access_instr')}</label><textarea className={`${inputClasses} h-20 pt-3`} placeholder="Parking details, pet info, or security gate codes..." value={newClient.accessInstructions} onChange={e => setNewClient({...newClient, accessInstructions: e.target.value})} /></div>
                         <div className="flex items-center justify-between p-4 bg-red-50 border border-red-100 rounded-2xl">
                             <div className="flex items-center gap-3">
                                 <AlertTriangle className="text-red-600" size={20} />
-                                <div><p className="text-xs font-bold text-red-900 uppercase tracking-widest">DNR Status</p><p className="text-[10px] text-red-600">Do Not Resuscitate Order in place?</p></div>
+                                <div><p className="text-xs font-bold text-red-900 uppercase tracking-widest">{t('clients.form.dnr')}</p><p className="text-[10px] text-red-600">{t('clients.form.dnr_desc')}</p></div>
                             </div>
                             <input type="checkbox" className="w-6 h-6 text-red-600 rounded-lg border-red-200 focus:ring-red-500" checked={newClient.dnrStatus} onChange={e => setNewClient({...newClient, dnrStatus: e.target.checked})} />
                         </div>
@@ -323,15 +323,15 @@ const Clients: React.FC = () => {
                 {admissionStep === 4 && (
                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div className="bg-slate-50 p-5 rounded-[2rem] border border-slate-100 space-y-5">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Stethoscope size={14} className="text-red-500" /> General Practitioner (GP)</h4>
+                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Stethoscope size={14} className="text-red-500" /> {t('docs.sub.care_plans')}</h4>
                             <div className="grid grid-cols-2 gap-4">
-                                <div><label className={labelClasses}>Doctor Name</label><input className={inputClasses} value={newClient.gpName} onChange={e => setNewClient({...newClient, gpName: e.target.value})} /></div>
-                                <div><label className={labelClasses}>Clinic/Hospital</label><input className={inputClasses} value={newClient.gpClinic} onChange={e => setNewClient({...newClient, gpClinic: e.target.value})} /></div>
-                                <div className="col-span-2"><label className={labelClasses}>GP Phone Number</label><input type="tel" className={inputClasses} value={newClient.gpPhone} onChange={e => setNewClient({...newClient, gpPhone: e.target.value})} /></div>
+                                <div><label className={labelClasses}>{t('clients.form.gp_name')}</label><input className={inputClasses} value={newClient.gpName} onChange={e => setNewClient({...newClient, gpName: e.target.value})} /></div>
+                                <div><label className={labelClasses}>{t('clients.form.gp_clinic')}</label><input className={inputClasses} value={newClient.gpClinic} onChange={e => setNewClient({...newClient, gpClinic: e.target.value})} /></div>
+                                <div className="col-span-2"><label className={labelClasses}>{t('clients.form.gp_phone')}</label><input type="tel" className={inputClasses} value={newClient.gpPhone} onChange={e => setNewClient({...newClient, gpPhone: e.target.value})} /></div>
                             </div>
                         </div>
 
-                        <div><label className={labelClasses}>Billing Type</label>
+                        <div><label className={labelClasses}>{t('clients.form.billing_type')}</label>
                             <div className="grid grid-cols-3 gap-3">
                                 {['Private', 'Insurance', 'Subsidized'].map(type => (
                                     <button 
@@ -349,7 +349,7 @@ const Clients: React.FC = () => {
                         <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-100 flex gap-3">
                             <Info size={18} className="text-emerald-600 shrink-0" />
                             <p className="text-[10px] text-emerald-800 font-medium leading-relaxed">
-                                Once you finalise this profile, you can send an <strong>onboarding link</strong> to the family to verify these details and upload medical history documents.
+                                {t('clients.onboarding_note')}
                             </p>
                         </div>
                     </div>
@@ -359,18 +359,18 @@ const Clients: React.FC = () => {
             {/* Modal Footer Controls */}
             <div className="pt-6 mt-6 border-t border-slate-100 flex justify-between items-center bg-white z-10 shrink-0">
                 {admissionStep > 1 ? (
-                    <button type="button" onClick={() => setAdmissionStep(prev => prev - 1)} className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors">
-                        <ChevronLeft size={16} className="mr-1" /> Back
+                    <button type="button" onClick={() => setAdmissionStep(prev => prev + 1)} className="px-6 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-800 flex items-center transition-colors">
+                        <ChevronLeft size={16} className="mr-1" /> {t('common.back')}
                     </button>
                 ) : <div />}
 
                 {admissionStep < 4 ? (
                     <button type="button" onClick={() => setAdmissionStep(prev => prev + 1)} className="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center">
-                        Continue <ChevronRight size={16} className="ml-2" />
+                        {t('common.continue')} <ChevronRight size={16} className="ml-2" />
                     </button>
                 ) : (
                     <button type="submit" className="bg-emerald-600 text-white px-12 py-4 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-900 transition-all shadow-2xl active:scale-95 flex items-center">
-                        <Save size={16} className="mr-2" /> Finalise & Admission
+                        <Save size={16} className="mr-2" /> {t('common.finalize')}
                     </button>
                 )}
             </div>

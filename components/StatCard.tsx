@@ -1,5 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface StatCardProps {
   title: string;
@@ -11,6 +12,7 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, trend, trendUp, icon: Icon, color }) => {
+  const { language } = useLanguage();
   const colorClasses = {
     blue: 'bg-red-50 text-red-600', // Remapped Blue to Red for existing props
     red: 'bg-red-50 text-red-600',
@@ -18,6 +20,8 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, trend, trendUp, icon:
     orange: 'bg-orange-50 text-orange-600',
     purple: 'bg-purple-50 text-purple-600',
   };
+
+  const trendLabel = language === 'es' ? 'vs mes anterior' : 'vs last month';
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
@@ -35,7 +39,7 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, trend, trendUp, icon:
           <span className={`font-medium ${trendUp ? 'text-emerald-600' : 'text-red-600'}`}>
             {trendUp ? '↑' : '↓'} {trend}
           </span>
-          <span className="text-gray-400 ml-1">vs last month</span>
+          <span className="text-gray-400 ml-1">{trendLabel}</span>
         </div>
       )}
     </div>

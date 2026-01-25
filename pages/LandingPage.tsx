@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-// Added missing Link import from react-router-dom
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -25,9 +24,12 @@ import {
   Users,
   X,
   Zap,
-  ImageOff
+  ImageOff,
+  Globe,
+  Check
 } from "lucide-react";
 import { api } from "../services/api";
+import { useLanguage } from "../contexts/LanguageContext";
 
 interface ServiceDetail {
   icon: any;
@@ -39,6 +41,7 @@ interface ServiceDetail {
 }
 
 export default function LandingPage() {
+  const { t, language, setLanguage } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceDetail | null>(null);
@@ -63,19 +66,26 @@ export default function LandingPage() {
   const [heroBgOpacity, setHeroBgOpacity] = useState(100);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
 
+  const loadVisualSettings = async () => {
+      const settings = await api.settings.get();
+      setHeroBackgroundUrl(settings.site_hero_bg);
+      setHeroBgOpacity(settings.site_hero_bg_opacity);
+      setHeroSecondaryUrl(settings.site_hero_secondary);
+  };
+
   useEffect(() => {
-    const loadSettings = async () => {
-        const settings = await api.settings.get();
-        setHeroBackgroundUrl(settings.site_hero_bg);
-        setHeroBgOpacity(settings.site_hero_bg_opacity);
-        setHeroSecondaryUrl(settings.site_hero_secondary);
-    };
-    
-    loadSettings();
+    loadVisualSettings();
 
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    
+    // Listen for system setting changes for real-time visual updates
+    window.addEventListener('site-settings-changed', loadVisualSettings);
+    
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener('site-settings-changed', loadVisualSettings);
+    };
   }, []);
 
   const scrollToSection = (id: string) => {
@@ -93,66 +103,34 @@ export default function LandingPage() {
   const services: ServiceDetail[] = [
     {
       icon: Home,
-      title: "Home Care Visits",
-      description:
-        "Regular visits from qualified carers to support daily routines, personal care, and companionship.",
-      longDescription:
-        "Our Home Care Visits support independence while providing the practical help needed for a safe and comfortable life at home. Care plans are tailored, respectful, and designed to fit your routine — not disrupt it.",
-      benefits: [
-        "Personal hygiene and dressing assistance",
-        "Meal preparation and hydration support",
-        "Light domestic duties and organisation",
-        "Companionship and wellbeing checks",
-        "Medication reminders and prompts",
-      ],
+      title: language === 'es' ? "Visitas a Domicilio" : "Home Care Visits",
+      description: language === 'es' ? "Visitas regulares de cuidadores cualificados para apoyar las rutinas diarias." : "Regular visits from qualified carers to support daily routines, personal care, and companionship.",
+      longDescription: language === 'es' ? "Nuestras visitas de cuidado en el hogar apoyan la independencia al tiempo que brindan la ayuda práctica necesaria para una vida segura y cómoda." : "Our Home Care Visits support independence while providing the practical help needed for a safe and comfortable life at home.",
+      benefits: language === 'es' ? ["Asistencia en higiene personal", "Preparación de comidas", "Tareas domésticas ligeras", "Acompañamiento", "Recordatorios de medicación"] : ["Personal hygiene and dressing assistance", "Meal preparation and hydration support", "Light domestic duties and organisation", "Companionship and wellbeing checks", "Medication reminders and prompts"],
       color: "bg-rose-50 text-rose-600",
     },
     {
       icon: Stethoscope,
-      title: "Nursing Care",
-      description:
-        "Professional nursing services including medication support, wound care, and health monitoring.",
-      longDescription:
-        "Clinical support delivered at home. Our nursing care focuses on safety, continuity, and collaboration with your GP or specialist — helping reduce hospital readmissions and ensuring professional oversight where needed.",
-      benefits: [
-        "Post-operative recovery support",
-        "Complex wound dressing and care",
-        "Catheter and stoma management",
-        "Vital signs monitoring and reporting",
-        "Palliative and comfort-focused support",
-      ],
+      title: language === 'es' ? "Cuidados de Enfermería" : "Nursing Care",
+      description: language === 'es' ? "Servicios profesionales de enfermería incluyendo curas, medicación y monitorización." : "Professional nursing services including medication support, wound care, and health monitoring.",
+      longDescription: language === 'es' ? "Soporte clínico entregado en casa. Nuestra enfermería se centra en la seguridad y la colaboración con su médico." : "Clinical support delivered at home. Our nursing care focuses on safety, continuity, and collaboration with your GP or specialist.",
+      benefits: language === 'es' ? ["Soporte post-operatorio", "Curas de heridas complejas", "Gestión de catéteres y estomas", "Monitorización de constantes", "Soporte paliativo"] : ["Post-operative recovery support", "Complex wound dressing and care", "Catheter and stoma management", "Vital signs monitoring and reporting", "Palliative and comfort-focused support"],
       color: "bg-emerald-50 text-emerald-600",
     },
     {
       icon: Shield,
-      title: "Night Care",
-      description:
-        "Overnight support for safety, reassurance, mobility assistance, and peace of mind for families.",
-      longDescription:
-        "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support) depending on needs — ensuring safety, comfort, and restful mornings.",
-      benefits: [
-        "Evening and morning routines",
-        "Toileting and continence support",
-        "Safety monitoring for dementia/wandering",
-        "Reassurance and comfort through the night",
-        "Respite for family caregivers",
-      ],
+      title: language === 'es' ? "Cuidado Nocturno" : "Night Care",
+      description: language === 'es' ? "Soporte nocturno para seguridad, movilidad y tranquilidad de las familias." : "Overnight support for safety, reassurance, mobility assistance, and peace of mind for families.",
+      longDescription: language === 'es' ? "La noche puede ser el periodo más difícil. Ofrecemos tanto noches de acompañamiento como de vigilia activa." : "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support).",
+      benefits: language === 'es' ? ["Rutinas de noche y mañana", "Asistencia para ir al baño", "Monitorización de seguridad", "Tranquilidad nocturna", "Respiro familiar"] : ["Evening and morning routines", "Toileting and continence support", "Safety monitoring for dementia/wandering", "Reassurance and comfort through the night", "Respite for family caregivers"],
       color: "bg-amber-50 text-amber-600",
     },
     {
       icon: Heart,
-      title: "Live-in Care",
-      description:
-        "Dedicated live-in care providing round-the-clock support in the comfort and familiarity of home.",
-      longDescription:
-        "A high-quality alternative to residential care. A dedicated professional lives in the home to support daily life, reduce risk, and build consistent trust — often improving wellbeing and stability significantly.",
-      benefits: [
-        "Consistent one-to-one support",
-        "Flexible daily scheduling",
-        "Stay in familiar surroundings",
-        "Household and lifestyle assistance",
-        "Enhanced safety and fall prevention",
-      ],
+      title: language === 'es' ? "Cuidado Interno" : "Live-in Care",
+      description: language === 'es' ? "Cuidado dedicado las 24 horas en la comodidad y familiaridad de su propio hogar." : "Dedicated live-in care providing round-the-clock support in the comfort and familiarity of home.",
+      longDescription: language === 'es' ? "Una alternativa de alta calidad a las residencias. Un profesional vive en el hogar para apoyar la vida diaria." : "A high-quality alternative to residential care. A dedicated professional lives in the home to support daily life.",
+      benefits: language === 'es' ? ["Soporte uno-a-uno constante", "Horarios diarios flexibles", "Mantenerse en entorno familiar", "Asistencia en el hogar", "Prevención de caídas"] : ["Consistent one-to-one support", "Flexible daily scheduling", "Stay in familiar surroundings", "Household and lifestyle assistance", "Enhanced safety and fall prevention"],
       color: "bg-sky-50 text-sky-600",
     },
   ];
@@ -175,12 +153,12 @@ export default function LandingPage() {
     setContactError(null);
     setContactSent(false);
 
-    if (!contactForm.fullName.trim()) return setContactError("Please enter your full name.");
-    if (!contactForm.email.trim()) return setContactError("Please enter your email.");
+    if (!contactForm.fullName.trim()) return setContactError(language === 'es' ? "Por favor ingrese su nombre completo." : "Please enter your full name.");
+    if (!contactForm.email.trim()) return setContactError(language === 'es' ? "Por favor ingrese su email." : "Please enter your email.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactForm.email.trim()))
-      return setContactError("Please enter a valid email address.");
-    if (!contactForm.message.trim()) return setContactError("Please tell us what you need help with.");
-    if (!contactForm.consent) return setContactError("Please confirm consent so we can contact you.");
+      return setContactError(language === 'es' ? "Por favor ingrese un email válido." : "Please enter a valid email address.");
+    if (!contactForm.message.trim()) return setContactError(language === 'es' ? "Por favor cuéntenos en qué podemos ayudarle." : "Please tell us what you need help with.");
+    if (!contactForm.consent) return setContactError(language === 'es' ? "Por favor confirme el consentimiento para contactarle." : "Please confirm consent so we can contact you.");
 
     setContactSubmitting(true);
     try {
@@ -207,7 +185,7 @@ export default function LandingPage() {
         consent: false,
       });
     } catch {
-      setContactError("We couldn’t send your message. Please try again or call us directly.");
+      setContactError(language === 'es' ? "No pudimos enviar su mensaje. Por favor inténtelo de nuevo." : "We couldn’t send your message. Please try again.");
     } finally {
       setContactSubmitting(false);
     }
@@ -240,19 +218,43 @@ export default function LandingPage() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              <button onClick={() => scrollToSection("services")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Services</button>
-              <button onClick={() => scrollToSection("areas")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Areas</button>
-              <button onClick={() => scrollToSection("careers")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Careers</button>
-              <button onClick={() => scrollToSection("contact")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>Contact</button>
-              <Link to="/auth" className={`px-5 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${scrolled ? "bg-slate-100 text-slate-800 hover:bg-slate-200" : "bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white hover:text-red-600"}`}>Log in</Link>
-              <Link to="/appointment-request" className="px-5 py-2.5 bg-red-600 rounded-lg text-[10px] font-bold uppercase tracking-widest text-white shadow-lg hover:bg-red-700 transition-all active:scale-95" style={{ boxShadow: "0 4px 14px rgba(239, 68, 68, 0.3)" }}>Request Care</Link>
+            <div className="hidden md:flex items-center gap-6 lg:gap-8">
+              <button onClick={() => scrollToSection("services")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>{t('landing.nav.services')}</button>
+              <button onClick={() => scrollToSection("areas")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>{t('landing.nav.areas')}</button>
+              <button onClick={() => scrollToSection("careers")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>{t('landing.nav.careers')}</button>
+              <button onClick={() => scrollToSection("contact")} className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors hover:text-red-500 ${scrolled ? "text-slate-600" : "text-white/90"}`}>{t('landing.nav.contact')}</button>
+              
+              {/* Language Switcher */}
+              <div className={`flex p-0.5 rounded-lg border transition-colors ${scrolled ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'}`}>
+                <button 
+                  onClick={() => setLanguage('en')}
+                  className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'en' ? (scrolled ? 'bg-white text-slate-900 shadow-sm' : 'bg-white/10 text-white shadow-sm') : (scrolled ? 'text-slate-400 hover:text-slate-600' : 'text-white/40 hover:text-white')}`}
+                >
+                  EN
+                </button>
+                <button 
+                  onClick={() => setLanguage('es')}
+                  className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'es' ? (scrolled ? 'bg-white text-slate-900 shadow-sm' : 'bg-white/10 text-white shadow-sm') : (scrolled ? 'text-slate-400 hover:text-slate-600' : 'text-white/40 hover:text-white')}`}
+                >
+                  ES
+                </button>
+              </div>
+
+              <Link to="/auth" className={`px-5 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-all ${scrolled ? "bg-slate-100 text-slate-800 hover:bg-slate-200" : "bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white hover:text-red-600"}`}>{t('landing.nav.login')}</Link>
+              <Link to="/appointment-request" className="px-5 py-2.5 bg-red-600 rounded-lg text-[10px] font-bold uppercase tracking-widest text-white shadow-lg hover:bg-red-700 transition-all active:scale-95" style={{ boxShadow: "0 4px 14px rgba(239, 68, 68, 0.3)" }}>{t('landing.nav.request')}</Link>
             </div>
 
             {/* Mobile menu button */}
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden p-2 rounded-lg relative z-[510] transition-transform active:scale-90">
-              {mobileMenuOpen ? <X className={scrolled || mobileMenuOpen ? "text-slate-900" : "text-white"} size={32} /> : <Menu className={scrolled ? "text-slate-900" : "text-white"} size={32} />}
-            </button>
+            <div className="md:hidden flex items-center gap-4">
+               {/* Mobile Language Switcher */}
+               <div className={`flex p-0.5 rounded-lg border transition-colors ${scrolled ? 'bg-slate-50 border-slate-200' : 'bg-white/5 border-white/10'}`}>
+                <button onClick={() => setLanguage('en')} className={`px-2 py-1 rounded text-[9px] font-black tracking-widest ${language === 'en' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400'}`}>EN</button>
+                <button onClick={() => setLanguage('es')} className={`px-2 py-1 rounded text-[9px] font-black tracking-widest ${language === 'es' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-400'}`}>ES</button>
+              </div>
+              <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="p-2 rounded-lg relative z-[510] transition-transform active:scale-90">
+                {mobileMenuOpen ? <X className={scrolled || mobileMenuOpen ? "text-slate-900" : "text-white"} size={32} /> : <Menu className={scrolled ? "text-slate-900" : "text-white"} size={32} />}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -260,13 +262,13 @@ export default function LandingPage() {
         {mobileMenuOpen && (
           <div className="md:hidden fixed inset-0 w-full h-screen bg-white z-[505] animate-in slide-in-from-top duration-300 overflow-y-auto">
             <div className="flex flex-col h-full px-6 pt-32 pb-10 space-y-8">
-              <button onClick={() => scrollToSection("services")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">Services</button>
-              <button onClick={() => scrollToSection("areas")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">Areas We Cover</button>
-              <button onClick={() => scrollToSection("careers")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">Join Our Team</button>
-              <button onClick={() => scrollToSection("contact")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">Contact</button>
+              <button onClick={() => scrollToSection("services")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">{t('landing.nav.services')}</button>
+              <button onClick={() => scrollToSection("areas")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">{t('landing.nav.areas')}</button>
+              <button onClick={() => scrollToSection("careers")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">{t('landing.nav.careers')}</button>
+              <button onClick={() => scrollToSection("contact")} className="text-left text-slate-800 font-bold uppercase tracking-[0.2em] text-2xl">{t('landing.nav.contact')}</button>
               <div className="pt-8 flex flex-col gap-4 border-t border-slate-100 mt-auto">
-                <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="w-full py-5 text-center border border-slate-200 rounded-2xl font-bold uppercase tracking-widest text-sm text-slate-700 shadow-sm">Log in</Link>
-                <Link to="/appointment-request" onClick={() => setMobileMenuOpen(false)} className="w-full py-5 text-center bg-red-600 rounded-2xl font-bold uppercase tracking-widest text-sm text-white shadow-xl shadow-red-100">Request Care</Link>
+                <Link to="/auth" onClick={() => setMobileMenuOpen(false)} className="w-full py-5 text-center border border-slate-200 rounded-2xl font-bold uppercase tracking-widest text-sm text-slate-700 shadow-sm">{t('landing.nav.login')}</Link>
+                <Link to="/appointment-request" onClick={() => setMobileMenuOpen(false)} className="w-full py-5 text-center bg-red-600 rounded-2xl font-bold uppercase tracking-widest text-sm text-white shadow-xl shadow-red-100">{t('landing.nav.request')}</Link>
               </div>
             </div>
           </div>
@@ -275,7 +277,6 @@ export default function LandingPage() {
 
       {/* HERO SECTION */}
       <section className="relative min-h-screen flex items-center overflow-hidden">
-        {/* Background photo + Refined gradient for better visibility */}
         <div className="absolute inset-0 z-0 bg-slate-950">
           {heroBackgroundUrl ? (
             <img 
@@ -292,8 +293,6 @@ export default function LandingPage() {
              </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-950/70 via-slate-950/40 to-red-950/40" />
-          <div className="absolute top-24 left-10 w-96 h-96 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
-          <div className="absolute bottom-20 right-10 w-[30rem] h-[30rem] bg-rose-500/10 rounded-full blur-[150px] pointer-events-none" />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
@@ -302,19 +301,18 @@ export default function LandingPage() {
             <div className="text-center lg:text-left space-y-8 animate-in fade-in slide-in-from-left duration-700">
               <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 backdrop-blur-md rounded-full border border-white/10 text-red-200 text-[10px] font-bold uppercase tracking-[0.3em]">
                 <Sun className="w-4 h-4 text-amber-400" />
-                Trusted Home Care in Spain
+                {t('landing.hero.tagline')}
               </div>
 
               <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[0.95] tracking-tight">
-                Compassionate Care,{" "}
+                {t('landing.hero.title_part1')}{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-rose-300 italic font-serif font-normal">
-                  Right at Home.
+                  {t('landing.hero.title_part2')}
                 </span>
               </h1>
 
               <p className="text-xl text-slate-100 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                Supporting <span className="text-white">expats</span>, <span className="text-white">families abroad</span> and{" "}
-                <span className="text-white">seniors</span> across Spain’s coastline with professional, respectful care.
+                {t('landing.hero.description')}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-5 justify-center lg:justify-start">
@@ -323,7 +321,7 @@ export default function LandingPage() {
                   className="group inline-flex items-center justify-center gap-3 px-10 py-5 bg-red-600 rounded-2xl text-white font-bold uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all active:scale-95"
                   style={{ boxShadow: "0 20px 40px -10px rgba(225, 29, 72, 0.4)" }}
                 >
-                  Contact Form
+                  {t('landing.hero.cta_primary')}
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
 
@@ -331,22 +329,22 @@ export default function LandingPage() {
                   to="/appointment-request"
                   className="inline-flex items-center justify-center gap-3 px-10 py-5 bg-white/5 backdrop-blur-sm border border-white/20 rounded-2xl text-white font-bold uppercase tracking-widest text-sm hover:bg-white/10 transition-all"
                 >
-                  Request Assessment
+                  {t('landing.hero.cta_secondary')}
                 </Link>
               </div>
 
               <div className="pt-8 flex flex-wrap items-center justify-center lg:justify-start gap-10 text-white/70 border-t border-white/10">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Licensed & Vetted</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">{t('landing.hero.badge.licensed')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Users className="w-5 h-5 text-emerald-400" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Family Updates</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">{t('landing.hero.badge.updates')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Star className="w-5 h-5 text-amber-400" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Premium Standard</span>
+                  <span className="text-[10px] font-bold uppercase tracking-widest">{t('landing.hero.badge.premium')}</span>
                 </div>
               </div>
             </div>
@@ -404,30 +402,30 @@ export default function LandingPage() {
             <div className="bg-slate-50 border border-slate-100 rounded-3xl p-8">
               <div className="flex items-center gap-3 mb-3">
                 <ShieldCheck className="text-emerald-600" />
-                <p className="text-slate-900 font-bold text-sm">Professional Standards</p>
+                <p className="text-slate-900 font-bold text-sm">{t('landing.trust.pro.title')}</p>
               </div>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed">Reliable, respectful care with clear routines and documentation.</p>
+              <p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.trust.pro.desc')}</p>
             </div>
             <div className="bg-slate-50 border border-slate-100 rounded-3xl p-8">
               <div className="flex items-center gap-3 mb-3">
                 <Users className="text-emerald-600" />
-                <p className="text-slate-900 font-bold text-sm">Family Reassurance</p>
+                <p className="text-slate-900 font-bold text-sm">{t('landing.trust.family.title')}</p>
               </div>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed">Ideal for families abroad — clarity, updates, and a trusted contact point.</p>
+              <p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.trust.family.desc')}</p>
             </div>
             <div className="bg-slate-50 border border-slate-100 rounded-3xl p-8">
               <div className="flex items-center gap-3 mb-3">
                 <Zap className="text-amber-500" />
-                <p className="text-slate-900 font-bold text-sm">Fast Response</p>
+                <p className="text-slate-900 font-bold text-sm">{t('landing.trust.response.title')}</p>
               </div>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed">Situations change quickly — we keep communication simple and prompt.</p>
+              <p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.trust.response.desc')}</p>
             </div>
             <div className="bg-slate-50 border border-slate-100 rounded-3xl p-8">
               <div className="flex items-center gap-3 mb-3">
                 <HeartHandshake className="text-red-600" />
-                <p className="text-slate-900 font-bold text-sm">Human-First Care</p>
+                <p className="text-slate-900 font-bold text-sm">{t('landing.trust.human.title')}</p>
               </div>
-              <p className="text-slate-500 text-sm font-medium leading-relaxed">Dignity, calm, patience — care you’d choose for your own family.</p>
+              <p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.trust.human.desc')}</p>
             </div>
           </div>
         </div>
@@ -437,9 +435,9 @@ export default function LandingPage() {
       <section id="services" className="py-32 bg-slate-50 relative scroll-mt-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <span className="inline-block px-4 py-1.5 bg-red-100 text-red-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Our Services</span>
-            <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-4 tracking-tight">Clinical Excellence & Care</h2>
-            <p className="text-slate-500 font-medium">Tap any service to view details and benefits.</p>
+            <span className="inline-block px-4 py-1.5 bg-red-100 text-red-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">{t('landing.services.tag')}</span>
+            <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-4 tracking-tight">{t('landing.services.title')}</h2>
+            <p className="text-slate-500 font-medium">{t('landing.services.desc')}</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {services.map((service, idx) => (
@@ -490,11 +488,11 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-8 sm:px-12 lg:px-16 py-10 relative z-10">
           <div className="flex flex-col lg:flex-row justify-between items-end mb-16 gap-8 text-left">
             <div className="max-w-2xl">
-              <span className="inline-block px-4 py-1.5 bg-white/10 text-red-300 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Coverage</span>
-              <h2 className="text-5xl sm:text-6xl font-bold tracking-tighter mb-4">Spanish Coastal Presence.</h2>
-              <p className="text-xl text-slate-400 font-medium">Professional home care across Spain’s coastline — ideal for expats and families abroad.</p>
+              <span className="inline-block px-4 py-1.5 bg-white/10 text-red-300 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">{t('landing.areas.tag')}</span>
+              <h2 className="text-5xl sm:text-6xl font-bold tracking-tighter mb-4">{t('landing.areas.title')}</h2>
+              <p className="text-xl text-slate-400 font-medium">{t('landing.areas.desc')}</p>
             </div>
-            <button onClick={() => scrollToSection("contact")} className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-10 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all shadow-2xl active:scale-95">Contact Form</button>
+            <button onClick={() => scrollToSection("contact")} className="bg-red-600 hover:bg-white hover:text-red-600 text-white px-10 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs transition-all shadow-2xl active:scale-95">{t('landing.hero.cta_primary')}</button>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {regions.map((region, idx) => (<Link key={idx} to={region.path} className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-10 hover:bg-white/10 hover:border-red-500/50 transition-all duration-500 text-left"><div className="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform"><MapPin className="w-7 h-7 text-white" /></div><h3 className="text-2xl font-bold mb-3 tracking-tight">{region.name}</h3><p className="text-slate-400 text-sm font-medium leading-relaxed">{region.cities}</p></Link>))}
@@ -508,32 +506,32 @@ export default function LandingPage() {
           <div className="grid lg:grid-cols-2 gap-16 items-start">
             <div className="space-y-8 text-left">
               <div>
-                <span className="inline-block px-4 py-1.5 bg-red-100 text-red-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">Contact</span>
-                <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">Let’s make care <span className="text-red-600 italic font-serif font-normal">simple.</span></h2>
-                <p className="text-slate-500 font-medium leading-relaxed mt-4 max-w-xl">Tell us what you need and we’ll guide you calmly and clearly — ideal for expats, families abroad, and seniors living in Spain.</p>
+                <span className="inline-block px-4 py-1.5 bg-red-100 text-red-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] mb-4">{t('landing.contact.tag')}</span>
+                <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">{t('landing.contact.title')}</h2>
+                <p className="text-slate-500 font-medium leading-relaxed mt-4 max-w-xl">{t('landing.contact.desc')}</p>
               </div>
               <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-sm space-y-6">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 border border-red-100 shrink-0"><Phone size={22} /></div>
-                  <div><p className="text-slate-900 font-bold tracking-tight">Prefer to talk?</p><p className="text-slate-500 text-sm font-medium leading-relaxed">Include a phone number and the best time to call. We’ll take it from there.</p><p className="text-slate-900 font-bold mt-2">+34 951 123 456</p></div>
+                  <div><p className="text-slate-900 font-bold tracking-tight">{t('landing.contact.talk.title')}</p><p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.contact.talk.desc')}</p><p className="text-slate-900 font-bold mt-2">+34 951 123 456</p></div>
                 </div>
               </div>
             </div>
             {/* Form Card with light red background */}
             <div className="bg-red-50/50 rounded-[3rem] p-10 md:p-14 shadow-xl border border-red-100/50 text-left">
               <div className="mb-8">
-                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">Send a message</h3>
-                <p className="text-slate-500 text-sm font-medium mt-2">Tell us what you need — we’ll respond as soon as possible.</p>
+                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{t('landing.contact.form.title')}</h3>
+                <p className="text-slate-500 text-sm font-medium mt-2">{t('landing.contact.form.subtitle')}</p>
               </div>
               {contactSent && <div className="mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-semibold flex items-center gap-3"><CheckCircle2 size={18} className="text-emerald-600" />Message received. We’ll contact you shortly.</div>}
               {contactError && <div className="mb-8 p-5 rounded-2xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold">{contactError}</div>}
               <form onSubmit={submitContact} className="space-y-6">
                 <div className="grid sm:grid-cols-2 gap-5">
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Full Name</label><input value={contactForm.fullName} onChange={(e) => updateContact("fullName", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Your name" /></div>
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Email</label><input value={contactForm.email} onChange={(e) => updateContact("email", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="you@example.com" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.name')}</label><input value={contactForm.fullName} onChange={(e) => updateContact("fullName", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Your name" /></div>
+                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.email')}</label><input value={contactForm.email} onChange={(e) => updateContact("email", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="you@example.com" /></div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Region</label>
+                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.region')}</label>
                   <select value={contactForm.region} onChange={(e) => updateContact("region", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium">
                     <option value="Costa del Sol">Costa del Sol</option>
                     <option value="Costa Blanca">Costa Blanca</option>
@@ -541,8 +539,8 @@ export default function LandingPage() {
                     <option value="Costa Calida">Costa Calida</option>
                   </select>
                 </div>
-                <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">Message</label><textarea value={contactForm.message} onChange={(e) => updateContact("message", e.target.value)} rows={5} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Tell us how we can help..." /></div>
-                <button type="submit" disabled={contactSubmitting} className="w-full bg-red-600 text-white py-5 rounded-2xl font-bold uppercase tracking-widest text-xs shadow-2xl active:scale-95 disabled:opacity-60">{contactSubmitting ? "Sending..." : "Send Message"}</button>
+                <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.message')}</label><textarea value={contactForm.message} onChange={(e) => updateContact("message", e.target.value)} rows={5} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Tell us how we can help..." /></div>
+                <button type="submit" disabled={contactSubmitting} className="w-full bg-red-600 text-white py-5 rounded-2xl font-bold uppercase tracking-widest text-xs shadow-2xl active:scale-95 disabled:opacity-60">{contactSubmitting ? t('landing.contact.form.sending') : t('landing.contact.form.submit')}</button>
               </form>
             </div>
           </div>
@@ -551,14 +549,14 @@ export default function LandingPage() {
 
       {/* FOOTER */}
       <footer className="bg-white py-24 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-10">
+        <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col md:flex-row justify-between items-center gap-10">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-100"><HeartHandshake className="text-white w-7 h-7" /></div>
             <div className="text-left"><span className="text-2xl font-bold text-slate-900 block leading-none">Angels Nursing</span><span className="text-xs font-bold text-red-600 uppercase tracking-widest">Agency SL</span></div>
           </div>
           <div className="flex flex-col md:items-end gap-2 text-center md:text-right">
             <p className="text-slate-400 text-[10px] tracking-[0.2em] uppercase">© 2026 Angels Nursing Agency SL. Marbella. Spain.</p>
-            <p className="text-slate-300 text-[9px] tracking-widest uppercase">Registered Health Provider: Junta de Andalucía</p>
+            <p className="text-slate-300 text-[9px] tracking-widest uppercase">{t('landing.footer.reg')}</p>
           </div>
         </div>
       </footer>

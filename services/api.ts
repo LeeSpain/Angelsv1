@@ -46,6 +46,20 @@ class LiveStore {
 const store = new LiveStore();
 const delay = (ms = 400) => new Promise(resolve => setTimeout(resolve, ms));
 
+// Default system visual settings
+const DEFAULT_SETTINGS = {
+    site_hero_bg: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
+    site_hero_bg_opacity: 70,
+    site_hero_secondary: "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000",
+    agency_name: "Angels Nursing Care S.L.",
+    agency_nif: "B-12345678",
+    agency_address: "Nueva Andalucia, Marbella",
+    agency_email: "office@angelsnursing.es",
+    default_iva: 21,
+    invoice_prefix: "ANC-2025-",
+    fiscal_year_start: "2025-01-01"
+};
+
 export const api = {
   auth: {
     login: async (email: string, password: string) => {
@@ -217,22 +231,26 @@ export const api = {
 
   settings: {
     get: async () => {
-      return {
-        site_hero_bg: localStorage.getItem('site_hero_bg') || "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
-        site_hero_bg_opacity: parseInt(localStorage.getItem('site_hero_bg_opacity') || "70"),
-        site_hero_secondary: localStorage.getItem('site_hero_secondary') || "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000"
-      };
+      const stored = localStorage.getItem('angels_site_config');
+      if (stored) {
+          try {
+              return JSON.parse(stored);
+          } catch (e) {
+              return DEFAULT_SETTINGS;
+          }
+      }
+      return DEFAULT_SETTINGS;
     },
     save: async (data: any) => {
-      if (data.site_hero_bg !== undefined) localStorage.setItem('site_hero_bg', data.site_hero_bg);
-      if (data.site_hero_bg_opacity !== undefined) localStorage.setItem('site_hero_bg_opacity', data.site_hero_bg_opacity.toString());
-      if (data.site_hero_secondary !== undefined) localStorage.setItem('site_hero_secondary', data.site_hero_secondary);
+      // Unified storage to ensure all visual and agency connections persist together
+      localStorage.setItem('angels_site_config', JSON.stringify(data));
+      // Notify components like LandingPage that visual identity has changed
+      window.dispatchEvent(new Event('site-settings-changed'));
       return { success: true };
     },
     reset: async () => {
-        localStorage.removeItem('site_hero_bg');
-        localStorage.removeItem('site_hero_bg_opacity');
-        localStorage.removeItem('site_hero_secondary');
+        localStorage.removeItem('angels_site_config');
+        window.dispatchEvent(new Event('site-settings-changed'));
         return { success: true };
     }
   },

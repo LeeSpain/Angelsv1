@@ -169,7 +169,7 @@ const Staff: React.FC = () => {
               {can('staff:create') && (
                 <button 
                   onClick={() => { resetForm(); setIsAddModalOpen(true); }} 
-                  title="Manual Entry"
+                  title={t('staff.manual_entry')}
                   className="bg-red-600 hover:bg-red-700 text-white p-2.5 rounded-xl transition-all shadow-lg shadow-red-200 active:scale-95"
                 >
                   <UserPlus size={20} />
@@ -177,8 +177,8 @@ const Staff: React.FC = () => {
               )}
               <button 
                 onClick={() => { setActiveTab('recruitment'); setSelectedStaff(null); }} 
-                title="Pipeline"
-                className="bg-slate-900 hover:bg-slate-800 text-white p-2.5 rounded-xl transition-all shadow-lg shadow-slate-200 active:scale-95"
+                title={t('staff.tab.recruitment')}
+                className="bg-slate-950 hover:bg-slate-800 text-white p-2.5 rounded-xl transition-all shadow-lg shadow-slate-200 active:scale-95"
               >
                 <Briefcase size={20} />
               </button>
@@ -197,7 +197,7 @@ const Staff: React.FC = () => {
           
           <div className="relative">
             <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/10 appearance-none cursor-pointer">
-              <option value="All">All Regions</option>
+              <option value="All">{t('common.all_regions')}</option>
               <option value="Costa del Sol">Costa del Sol</option>
               <option value="Costa Blanca">Costa Blanca</option>
               <option value="Costa Almeria">Costa Almeria</option>
@@ -211,12 +211,12 @@ const Staff: React.FC = () => {
           {loading ? (
             <div className="flex flex-col items-center justify-center p-12 text-slate-400 animate-pulse">
                 <Loader2 className="animate-spin mb-2" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-center">Syncing Personnel...</span>
+                <span className="text-[10px] font-bold uppercase tracking-widest text-center">{t('staff.syncing')}</span>
             </div>
           ) : filteredStaff.length === 0 ? (
             <div className="text-center py-12 text-slate-400 opacity-40">
                 <User size={32} className="mx-auto mb-2" />
-                <p className="text-xs font-bold uppercase tracking-widest">No matching staff</p>
+                <p className="text-xs font-bold uppercase tracking-widest">{t('staff.no_staff')}</p>
             </div>
           ) : filteredStaff.map((staff) => (
             <div 
@@ -251,11 +251,11 @@ const Staff: React.FC = () => {
             <div className="bg-white border-b border-slate-200 p-10 shrink-0">
                 <div className="flex justify-between items-end mb-8">
                     <div>
-                        <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Recruitment Pipeline</h2>
-                        <p className="text-slate-500 text-sm mt-1">Vetting incoming candidates and clinical applications.</p>
+                        <h2 className="text-3xl font-bold text-slate-900 tracking-tight">{t('staff.pipeline')}</h2>
+                        <p className="text-slate-500 text-sm mt-1">{t('staff.pipeline_desc')}</p>
                     </div>
                     <button onClick={() => {setActiveTab('overview'); setSelectedStaff(null);}} className="text-sm font-bold text-slate-400 hover:text-red-600 flex items-center gap-2 transition-colors">
-                        <ArrowLeft size={16}/> Back to Directory
+                        <ArrowLeft size={16}/> {t('common.back')}
                     </button>
                 </div>
             </div>
@@ -335,7 +335,7 @@ const Staff: React.FC = () => {
                   {[
                     { id: 'overview', label: t('staff.tab.overview'), icon: User },
                     { id: 'employment', label: t('staff.tab.employment'), icon: Briefcase },
-                    { id: 'messages', label: 'Comms', icon: MessageSquare },
+                    { id: 'messages', label: t('staff.tab.messages'), icon: MessageSquare },
                     { id: 'schedule', label: t('staff.tab.schedule'), icon: Calendar },
                     { id: 'documents', label: t('staff.tab.documents'), icon: FileText }
                   ].map((tab) => (
@@ -360,13 +360,13 @@ const Staff: React.FC = () => {
                     <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 animate-in slide-in-from-bottom-2 duration-500">
                         <div className="space-y-8 xl:col-span-1">
                             <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-                                <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><User size={16} className="mr-2 text-red-500" /> Identity & Contact</h3>
+                                <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><User size={16} className="mr-2 text-red-500" /> {t('staff.personal_details')}</h3>
                                 <div className="space-y-6">
-                                    <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Mobile Phone</label><p className="text-sm font-bold text-slate-800">{selectedStaff.phone}</p></div>
-                                    <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Email Address</label><p className="text-sm font-medium text-slate-600 truncate">{selectedStaff.email}</p></div>
+                                    <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('common.phone')}</label><p className="text-sm font-bold text-slate-800">{selectedStaff.phone}</p></div>
+                                    <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('common.email')}</label><p className="text-sm font-medium text-slate-600 truncate">{selectedStaff.email}</p></div>
                                     <div className="pt-4 border-t border-slate-50">
-                                        <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Emergency Contact</label>
-                                        <p className="text-sm font-bold text-slate-800">{selectedStaff.emergencyContact?.name || 'Not Listed'}</p>
+                                        <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{t('staff.emergency_contact')}</label>
+                                        <p className="text-sm font-bold text-slate-800">{selectedStaff.emergencyContact?.name || t('common.none')}</p>
                                         <p className="text-xs text-slate-500 mt-0.5">{selectedStaff.emergencyContact?.relationship} • {selectedStaff.emergencyContact?.phone}</p>
                                     </div>
                                 </div>
@@ -375,9 +375,9 @@ const Staff: React.FC = () => {
                             <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
                                 <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><ShieldCheck size={16} className="mr-2 text-emerald-500" /> Professional Status</h3>
                                 <div className="space-y-4">
-                                    <div className="flex justify-between items-center text-sm"><span className="text-slate-500">Contract Type</span><span className="font-bold text-slate-800">{selectedStaff.contractType}</span></div>
+                                    <div className="flex justify-between items-center text-sm"><span className="text-slate-500">{t('staff.contract_type')}</span><span className="font-bold text-slate-800">{selectedStaff.contractType}</span></div>
                                     <div className="flex justify-between items-center text-sm"><span className="text-slate-500">Start Date</span><span className="font-bold text-slate-800">{selectedStaff.startDate}</span></div>
-                                    <div className="flex justify-between items-center text-sm"><span className="text-slate-500">Hourly Rate</span><span className="font-bold text-emerald-600">€{(selectedStaff.hourlyRate || 0).toFixed(2)}/hr</span></div>
+                                    <div className="flex justify-between items-center text-sm"><span className="text-slate-500">{t('staff.hourly_rate')}</span><span className="font-bold text-emerald-600">€{(selectedStaff.hourlyRate || 0).toFixed(2)}/hr</span></div>
                                 </div>
                             </div>
                         </div>
@@ -392,7 +392,7 @@ const Staff: React.FC = () => {
                                     <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
                                         <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-slate-400 shadow-sm"><CheckCircle2 size={20} /></div>
                                         <div><p className="text-sm font-bold text-slate-800">Shift Completed</p><p className="text-xs text-slate-500">Client: Arthur Thompson • 4h Duration</p></div>
-                                        <div className="ml-auto text-[10px] font-bold text-slate-300">TODAY</div>
+                                        <div className="ml-auto text-[10px] font-bold text-slate-300">{t('common.today').toUpperCase()}</div>
                                     </div>
                                     <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
                                         <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center text-slate-400 shadow-sm"><FileText size={20} /></div>
@@ -407,11 +407,11 @@ const Staff: React.FC = () => {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-4">
                                         <div className="text-emerald-600"><Star size={24} fill="currentColor" /></div>
-                                        <div><div className="text-2xl font-bold text-emerald-700">4.9</div><div className="text-[10px] font-bold text-emerald-600 uppercase">Avg Rating</div></div>
+                                        <div><div className="text-2xl font-bold text-emerald-700">4.9</div><div className="text-[10px] font-bold text-emerald-600 uppercase">{t('staff.performance.avg_rating')}</div></div>
                                     </div>
                                     <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl flex items-center gap-4">
                                         <div className="text-blue-600"><Clock size={24} /></div>
-                                        <div><div className="text-2xl font-bold text-blue-700">98%</div><div className="text-[10px] font-bold text-blue-600 uppercase">Punctuality</div></div>
+                                        <div><div className="text-2xl font-bold text-blue-700">98%</div><div className="text-[10px] font-bold text-blue-600 uppercase">{t('staff.performance.punctuality')}</div></div>
                                     </div>
                                 </div>
                             </div>
@@ -479,19 +479,19 @@ const Staff: React.FC = () => {
                 <div className="w-24 h-24 bg-white rounded-[2.5rem] shadow-2xl flex items-center justify-center mx-auto mb-10 text-slate-200 border border-slate-100">
                     <User size={52} strokeWidth={1} />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">Select a Team Member</h3>
-                <p className="text-slate-500 text-sm leading-relaxed font-medium">Browse the personnel directory on the left to review professional profiles, check compliance documents, and manage employment contracts.</p>
+                <h3 className="text-2xl font-bold text-slate-900 mb-3 tracking-tight">{t('staff.select_prompt')}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed font-medium">{t('staff.select_desc')}</p>
               </div>
           </div>
         )}
       </div>
 
       {/* ADD STAFF MODAL */}
-      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="New Staff Admission">
+      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={t('staff.add_new')}>
           <form onSubmit={handleAddStaff} className="space-y-6 p-2">
               <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className={labelClasses}>First Name</label>
+                      <label className={labelClasses}>{t('clients.form.first_name')}</label>
                       <input 
                         required 
                         className={inputClasses} 
@@ -500,7 +500,7 @@ const Staff: React.FC = () => {
                       />
                   </div>
                   <div>
-                      <label className={labelClasses}>Last Name</label>
+                      <label className={labelClasses}>{t('clients.form.last_name')}</label>
                       <input 
                         required 
                         className={inputClasses} 
@@ -511,7 +511,7 @@ const Staff: React.FC = () => {
               </div>
 
               <div>
-                  <label className={labelClasses}>Professional Email</label>
+                  <label className={labelClasses}>{t('staff.form.pro_email')}</label>
                   <input 
                     required 
                     type="email" 
@@ -523,7 +523,7 @@ const Staff: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className={labelClasses}>Clinical Role</label>
+                      <label className={labelClasses}>{t('staff.role')}</label>
                       <select 
                         className={inputClasses} 
                         value={staffData.role} 
@@ -536,7 +536,7 @@ const Staff: React.FC = () => {
                       </select>
                   </div>
                   <div>
-                      <label className={labelClasses}>Operating Region</label>
+                      <label className={labelClasses}>{t('staff.region')}</label>
                       <select 
                         className={inputClasses} 
                         value={staffData.region} 
@@ -551,7 +551,7 @@ const Staff: React.FC = () => {
               </div>
 
               <div>
-                  <label className={labelClasses}>Agreed Hourly Rate (€)</label>
+                  <label className={labelClasses}>{t('staff.form.agreed_rate')}</label>
                   <div className="relative">
                     <input 
                       type="number" 
@@ -567,22 +567,22 @@ const Staff: React.FC = () => {
                   <button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                    className="w-full bg-slate-950 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
                   >
                       {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <UserCheck size={20} />} 
-                      Finalise Recruitment & Onboard
+                      {t('staff.form.save_btn')}
                   </button>
-                  <p className="text-center text-[10px] text-slate-400 mt-4 uppercase font-bold tracking-widest">A secure onboarding link will be sent to the email provided.</p>
+                  <p className="text-center text-[10px] text-slate-400 mt-4 uppercase font-bold tracking-widest">{t('staff.form.onboard_msg')}</p>
               </div>
           </form>
       </Modal>
 
       {/* EDIT STAFF MODAL */}
-      <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Modify Staff Profile">
+      <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title={t('staff.edit')}>
           <form onSubmit={handleUpdateStaff} className="space-y-6 p-2">
               <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className={labelClasses}>First Name</label>
+                      <label className={labelClasses}>{t('clients.form.first_name')}</label>
                       <input 
                         required 
                         className={inputClasses} 
@@ -591,7 +591,7 @@ const Staff: React.FC = () => {
                       />
                   </div>
                   <div>
-                      <label className={labelClasses}>Last Name</label>
+                      <label className={labelClasses}>{t('clients.form.last_name')}</label>
                       <input 
                         required 
                         className={inputClasses} 
@@ -602,7 +602,7 @@ const Staff: React.FC = () => {
               </div>
 
               <div>
-                  <label className={labelClasses}>Mobile Phone</label>
+                  <label className={labelClasses}>{t('clients.form.phone')}</label>
                   <input 
                     required 
                     type="tel"
@@ -614,7 +614,7 @@ const Staff: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className={labelClasses}>Clinical Role</label>
+                      <label className={labelClasses}>{t('staff.role')}</label>
                       <select 
                         className={inputClasses} 
                         value={staffData.role} 
@@ -627,7 +627,7 @@ const Staff: React.FC = () => {
                       </select>
                   </div>
                   <div>
-                      <label className={labelClasses}>Employment Status</label>
+                      <label className={labelClasses}>{t('staff.status')}</label>
                       <select 
                         className={inputClasses} 
                         value={staffData.status} 
@@ -643,7 +643,7 @@ const Staff: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                   <div>
-                      <label className={labelClasses}>Operating Region</label>
+                      <label className={labelClasses}>{t('staff.region')}</label>
                       <select 
                         className={inputClasses} 
                         value={staffData.region} 
@@ -656,7 +656,7 @@ const Staff: React.FC = () => {
                       </select>
                   </div>
                   <div>
-                      <label className={labelClasses}>Hourly Rate (€)</label>
+                      <label className={labelClasses}>{t('staff.hourly_rate')}</label>
                       <input 
                         type="number" 
                         step="0.01"
@@ -671,10 +671,10 @@ const Staff: React.FC = () => {
                   <button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="w-full bg-slate-900 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
+                    className="w-full bg-slate-950 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl shadow-slate-200 flex items-center justify-center gap-2 active:scale-95 disabled:opacity-50"
                   >
                       {isSubmitting ? <Loader2 className="animate-spin" size={20} /> : <Save size={20} />} 
-                      Save Changes
+                      {t('common.save')}
                   </button>
               </div>
           </form>

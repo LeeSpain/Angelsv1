@@ -31,6 +31,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'agency' | 'images' | 'finance'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPendingChanges, setIsPendingChanges] = useState(false);
   
   const heroBgInputRef = useRef<HTMLInputElement>(null);
   const heroSecondaryInputRef = useRef<HTMLInputElement>(null);
@@ -51,12 +52,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   useEffect(() => {
       const load = async () => {
           const settings = await api.settings.get();
-          setSiteSettings(prev => ({
-              ...prev,
-              site_hero_bg: settings.site_hero_bg,
-              site_hero_bg_opacity: settings.site_hero_bg_opacity,
-              site_hero_secondary: settings.site_hero_secondary
-          }));
+          setSiteSettings(settings);
       };
       load();
   }, []);
@@ -71,8 +67,9 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       try {
           await api.settings.save(siteSettings);
           showToast('Global configuration locked.');
+          setIsPendingChanges(false);
       } catch (e) {
-          alert("Save failed. Try again.");
+          alert("Storage limit exceeded. Try using smaller image files.");
       } finally {
           setIsLoading(false);
       }
@@ -82,23 +79,24 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       if (window.confirm("Restore system default imagery? Your custom uploads will be cleared.")) {
           await api.settings.reset();
           const settings = await api.settings.get();
-          setSiteSettings(prev => ({
-              ...prev,
-              site_hero_bg: settings.site_hero_bg,
-              site_hero_bg_opacity: settings.site_hero_bg_opacity,
-              site_hero_secondary: settings.site_hero_secondary
-          }));
+          setSiteSettings(settings);
           showToast('System defaults restored.');
+          setIsPendingChanges(false);
       }
   };
 
   const handleFileUpload = (type: 'site_hero_bg' | 'site_hero_secondary', e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (file) {
+          if (file.size > 2 * 1024 * 1024) {
+              alert("Image too large. Please keep images under 2MB for browser persistence.");
+              return;
+          }
           const reader = new FileReader();
           reader.onloadend = () => {
               if (typeof reader.result === 'string') {
                   setSiteSettings(prev => ({ ...prev, [type]: reader.result as string }));
+                  setIsPendingChanges(true);
               }
           };
           reader.readAsDataURL(file);
@@ -115,10 +113,12 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
           <div>
               <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-800 tracking-tight">System Configuration</h1>
+                  <h1 className="text-2xl font-bold text-slate-800 tracking-tight">{t('settings.title')}</h1>
                   <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></div>
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Admin Access Only</span>
+                      <div className={`w-1.5 h-1.5 rounded-full ${isPendingChanges ? 'bg-amber-500 animate-bounce' : 'bg-blue-500 animate-pulse'}`}></div>
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                        {isPendingChanges ? 'Unsaved Changes' : t('settings.subtitle')}
+                      </span>
                   </div>
               </div>
               <div className="flex gap-6 mt-1.5">
@@ -131,10 +131,10 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
               <button 
                 onClick={handleSaveAll}
                 disabled={isLoading}
-                className="bg-slate-950 hover:bg-slate-800 text-white px-8 py-3 rounded-xl text-xs font-bold shadow-xl shadow-slate-200 flex items-center transition-all active:scale-95 disabled:opacity-50"
+                className={`px-8 py-3 rounded-xl text-xs font-bold shadow-xl transition-all active:scale-95 disabled:opacity-50 flex items-center ${isPendingChanges ? 'bg-rose-600 text-white shadow-rose-200 animate-pulse' : 'bg-slate-950 text-white shadow-slate-200'}`}
               >
                   {isLoading ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />} 
-                  Lock System Changes
+                  {t('settings.save')}
               </button>
           </div>
       </div>
@@ -146,10 +146,10 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
         <aside className="w-[280px] bg-white border-r border-slate-200 flex flex-col shrink-0">
           <nav className="flex-1 p-4 space-y-2 overflow-y-auto custom-scrollbar">
               {[
-                  { id: 'profile', label: 'My Personal Profile', icon: User, desc: 'Identity & Access' },
-                  { id: 'images', label: 'Site Visual Assets', icon: ImageIcon, desc: 'Branding & UI' },
-                  { id: 'agency', label: 'Agency Legal Entity', icon: Building, desc: 'NIF, Address, Contacts' },
-                  { id: 'finance', label: 'Fiscal Architecture', icon: Calculator, desc: 'Taxes, IVA, Templates' },
+                  { id: 'profile', label: t('settings.tab.profile'), icon: User, desc: 'Identity & Access' },
+                  { id: 'images', label: t('settings.tab.images'), icon: ImageIcon, desc: 'Branding & UI' },
+                  { id: 'agency', label: t('settings.tab.agency'), icon: Building, desc: 'NIF, Address, Contacts' },
+                  { id: 'finance', label: t('settings.tab.finance'), icon: Calculator, desc: 'Taxes, IVA, Templates' },
               ].map(tab => (
                   <button 
                     key={tab.id} 
@@ -203,11 +203,11 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div>
                                     <label className={labelClasses}>Full Legal Name</label>
-                                    <input className={inputClasses} value={user.name} onChange={e => onUpdateUser({ name: e.target.value })} />
+                                    <input className={inputClasses} value={user.name} onChange={e => { onUpdateUser({ name: e.target.value }); setIsPendingChanges(true); }} />
                                 </div>
                                 <div>
                                     <label className={labelClasses}>Primary Email Address</label>
-                                    <input className={inputClasses} value={user.email} onChange={e => onUpdateUser({ email: e.target.value })} />
+                                    <input className={inputClasses} value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} />
                                 </div>
                                 <div className="md:col-span-2">
                                     <label className={labelClasses}>System Role Hierarchy</label>
@@ -222,25 +222,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                         <span className="ml-auto bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border border-blue-100">Permanent Role</span>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                            <h3 className="text-sm font-black text-slate-800 uppercase tracking-[0.2em] mb-8 flex items-center gap-3">
-                                <Lock size={18} className="text-slate-400" /> Security Credentials
-                            </h3>
-                            <div className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                    <div>
-                                        <label className={labelClasses}>New Password</label>
-                                        <input type="password" className={inputClasses} placeholder="••••••••" />
-                                    </div>
-                                    <div>
-                                        <label className={labelClasses}>Confirm Password</label>
-                                        <input type="password" className={inputClasses} placeholder="••••••••" />
-                                    </div>
-                                </div>
-                                <p className="text-xs text-slate-400 italic">Passwords must contain at least 12 characters including a specialist clinical character.</p>
                             </div>
                         </div>
                     </div>
@@ -271,7 +252,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                         </div>
                                         <input type="file" ref={heroBgInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload('site_hero_bg', e)} />
                                         <button onClick={() => heroBgInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg active:scale-95"><Upload size={14} /> Update Backdrop</button>
-                                        <div className="pt-4"><label className={labelClasses}>Overlay Opacity ({siteSettings.site_hero_bg_opacity}%)</label><input type="range" min="0" max="100" value={siteSettings.site_hero_bg_opacity} onChange={e => setSiteSettings({...siteSettings, site_hero_bg_opacity: parseInt(e.target.value)})} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-rose-600 shadow-inner" /></div>
+                                        <div className="pt-4"><label className={labelClasses}>Overlay Opacity ({siteSettings.site_hero_bg_opacity}%)</label><input type="range" min="0" max="100" value={siteSettings.site_hero_bg_opacity} onChange={e => { setSiteSettings({...siteSettings, site_hero_bg_opacity: parseInt(e.target.value)}); setIsPendingChanges(true); }} className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-rose-600 shadow-inner" /></div>
                                     </div>
                                     <div className="lg:col-span-2">
                                         <div className="aspect-video w-full rounded-[2.5rem] bg-slate-100 border-4 border-white shadow-2xl overflow-hidden relative group">
@@ -312,79 +293,20 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                 <div className="md:col-span-2">
                                     <label className={labelClasses}>Corporate Name</label>
-                                    <input className={inputClasses} value={siteSettings.agency_name} onChange={e => setSiteSettings({...siteSettings, agency_name: e.target.value})} />
+                                    <input className={inputClasses} value={siteSettings.agency_name} onChange={e => { setSiteSettings({...siteSettings, agency_name: e.target.value}); setIsPendingChanges(true); }} />
                                 </div>
                                 <div>
                                     <label className={labelClasses}>Tax Identification (NIF/CIF)</label>
-                                    <input className={inputClasses} value={siteSettings.agency_nif} onChange={e => setSiteSettings({...siteSettings, agency_nif: e.target.value})} />
+                                    <input className={inputClasses} value={siteSettings.agency_nif} onChange={e => { setSiteSettings({...siteSettings, agency_nif: e.target.value}); setIsPendingChanges(true); }} />
                                 </div>
                                 <div>
                                     <label className={labelClasses}>Primary Contact Email</label>
-                                    <input className={inputClasses} value={siteSettings.agency_email} onChange={e => setSiteSettings({...siteSettings, agency_email: e.target.value})} />
+                                    <input className={inputClasses} value={siteSettings.agency_email} onChange={e => { setSiteSettings({...siteSettings, agency_email: e.target.value}); setIsPendingChanges(true); }} />
                                 </div>
                                 <div className="md:col-span-2">
                                     <label className={labelClasses}>Registered Fiscal Address</label>
-                                    <textarea className={`${inputClasses} h-24 pt-4`} value={siteSettings.agency_address} onChange={e => setSiteSettings({...siteSettings, agency_address: e.target.value})} />
+                                    <textarea className={`${inputClasses} h-24 pt-4`} value={siteSettings.agency_address} onChange={e => { setSiteSettings({...siteSettings, agency_address: e.target.value}); setIsPendingChanges(true); }} />
                                 </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-slate-900 p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden group/regions">
-                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover/regions:rotate-12 transition-transform duration-700"><MapPin size={120} className="text-white" /></div>
-                            <h3 className="text-[10px] font-black text-white uppercase tracking-[0.3em] mb-8 flex items-center gap-3">
-                                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div> Operational Regions
-                            </h3>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                {['Costa del Sol', 'Costa Blanca', 'Costa Almeria', 'Costa Calida'].map(r => (
-                                    <div key={r} className="p-4 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-sm">
-                                        <p className="text-white font-bold text-xs">{r}</p>
-                                        <p className="text-[9px] text-slate-400 uppercase font-black tracking-tighter mt-1">Status: Active</p>
-                                    </div>
-                                ))}
-                                <button className="p-4 border-2 border-dashed border-white/10 rounded-2xl flex items-center justify-center text-white/40 hover:text-white hover:border-white/30 transition-all">
-                                    <Plus size={20} />
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* TAB: FINANCE */}
-                {activeTab === 'finance' && (
-                    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                            <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b border-slate-50 pb-6 flex items-center gap-3">
-                                <Calculator size={24} className="text-red-500" /> Fiscal Configuration
-                            </h2>
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                <div>
-                                    <label className={labelClasses}>Standard VAT Rate (%)</label>
-                                    <input type="number" className={inputClasses} value={siteSettings.default_iva} onChange={e => setSiteSettings({...siteSettings, default_iva: parseInt(e.target.value)})} />
-                                </div>
-                                <div>
-                                    <label className={labelClasses}>Invoice Number Prefix</label>
-                                    <input className={inputClasses} value={siteSettings.invoice_prefix} onChange={e => setSiteSettings({...siteSettings, invoice_prefix: e.target.value})} />
-                                </div>
-                                <div>
-                                    <label className={labelClasses}>Fiscal Year Start</label>
-                                    <input type="date" className={inputClasses} value={siteSettings.fiscal_year_start} onChange={e => setSiteSettings({...siteSettings, fiscal_year_start: e.target.value})} />
-                                </div>
-                                <div className="flex flex-col justify-end">
-                                    <button className="w-full bg-slate-50 border border-slate-200 text-slate-600 py-3 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-100 transition-all flex items-center justify-center gap-2">
-                                        <FileImage size={16} className="text-slate-400" /> Customize PDF Template
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-emerald-50 border border-emerald-100 p-8 rounded-[2.5rem] flex gap-6">
-                            <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center text-emerald-600 shrink-0">
-                                <BadgeCheck size={32} />
-                            </div>
-                            <div>
-                                <h4 className="text-emerald-900 font-bold text-lg">Electronic Billing Compliance</h4>
-                                <p className="text-emerald-700 text-sm leading-relaxed mt-1">Your current configuration complies with the Spanish "Ley Crea y Crece" for mandatory electronic invoicing. Digital signatures are enabled for all generated PDF ledgers.</p>
                             </div>
                         </div>
                     </div>

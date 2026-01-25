@@ -23,7 +23,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
 
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
-    { path: '/messages', label: 'Messages', icon: MessageSquare },
+    { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/staff', label: t('nav.staff'), icon: UserCog },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
@@ -112,7 +112,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           {/* ACCESS SECTION - RESTRICTED TO ADMINS */}
           {isAdmin && (
             <div className="pt-4 mt-4 border-t border-slate-800 space-y-2 px-1">
-               <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Access Control</div>
+               <div className="px-3 mb-1 text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('nav.access')}</div>
                
                 <Link 
                   to="/hr-finance"

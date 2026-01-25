@@ -107,7 +107,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       return (
           <div className="h-full flex flex-col items-center justify-center p-12 text-slate-400">
               <Loader2 size={48} className="animate-spin mb-4" />
-              <p className="font-bold text-slate-800">Synchronizing Operational Context...</p>
+              <p className="font-bold text-slate-800">{t('dash.sync_context')}</p>
           </div>
       );
   }
@@ -118,19 +118,19 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-200 pb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">{t('dash.welcome')}, {firstName}</h1>
-          <p className="text-slate-500 text-sm mt-1">{t('dash.location')} • {selectedRegion}</p>
+          <p className="text-slate-500 text-sm mt-1">{t('dash.location')} • {selectedRegion === 'All' ? t('common.all_regions') : selectedRegion}</p>
         </div>
         <div className="flex items-center gap-3">
           {isAdmin && (
             <button onClick={() => setIsDaisyOpen(true)} className="flex items-center gap-3 bg-white p-2 pr-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all group">
                 <div className="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform"><Bot size={20}/></div>
-                <div className="text-left"><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Angels Assistant</p><p className="text-xs font-bold text-slate-800">Operational Query</p></div>
+                <div className="text-left"><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('ai.title')}</p><p className="text-xs font-bold text-slate-800">Operational Query</p></div>
             </button>
           )}
           
           <div className="relative">
             <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm cursor-pointer">
-              <option value="All">All Regions</option>
+              <option value="All">{t('common.all_regions')}</option>
               <option value="Costa del Sol">Costa del Sol</option>
               <option value="Costa Blanca">Costa Blanca</option>
               <option value="Costa Almeria">Costa Almeria</option>
@@ -141,19 +141,19 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         </div>
       </div>
 
-      {/* KPI GRID - Standardized StatCard Usage */}
+      {/* KPI GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title={t('dash.active_clients')} value={kpiData.activeClients} trend="Live Census" trendUp={true} icon={Users} color="blue" />
-        <StatCard title={t('dash.active_staff')} value={kpiData.activeStaff} trend={`Ratio ${kpiData.staffClientRatio}`} trendUp={true} icon={UserCheck} color="green" />
-        <StatCard title={t('dash.scheduled_visits')} value={kpiData.upcomingShifts} trend="Next 7d" trendUp={true} icon={Calendar} color="purple" />
-        <StatCard title={t('dash.critical_actions')} value={kpiData.incidents} trend="Incidents" trendUp={kpiData.incidents === 0} icon={AlertTriangle} color="red" />
+        <StatCard title={t('dash.active_clients')} value={kpiData.activeClients} trend={t('dash.census')} trendUp={true} icon={Users} color="blue" />
+        <StatCard title={t('dash.active_staff')} value={kpiData.activeStaff} trend={`${t('dash.ratio')} ${kpiData.staffClientRatio}`} trendUp={true} icon={UserCheck} color="green" />
+        <StatCard title={t('dash.scheduled_visits')} value={kpiData.upcomingShifts} trend={t('dash.next_7d')} trendUp={true} icon={Calendar} color="purple" />
+        <StatCard title={t('dash.critical_actions')} value={kpiData.incidents} trend={t('dash.incidents')} trendUp={kpiData.incidents === 0} icon={AlertTriangle} color="red" />
       </div>
 
-      {/* CHARTS & LISTS - Standardized Card Style */}
+      {/* CHARTS & LISTS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
           <h3 className="text-lg font-bold text-slate-800 mb-6 flex items-center">
-            <Activity size={20} className="mr-2 text-red-500" /> Operational Volume
+            <Activity size={20} className="mr-2 text-red-500" /> {t('dash.op_volume')}
           </h3>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -188,7 +188,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       </div>
 
       {isAdmin && (
-        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Angels AI Assistant" size="lg">
+        <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title={t('ai.title')} size="lg">
             <div className="flex flex-col h-[500px]">
                 <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 rounded-xl mb-4 border border-slate-100 shadow-inner">
                     {chatMessages.map((m, i) => (
@@ -200,7 +200,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                     ))}
                 </div>
                 <form onSubmit={handleChatSend} className="flex gap-2">
-                    <input type="text" value={chatInput} onChange={e => setChatInput(e.target.value)} className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder="Analyze roster or ask about clinical data..." />
+                    <input type="text" value={chatInput} onChange={e => setChatInput(e.target.value)} className="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400" placeholder={t('ai.chat_placeholder')} />
                     <button type="submit" className="p-3 bg-indigo-600 text-white rounded-xl shadow-lg hover:bg-indigo-700 transition-all"><SendIcon size={20}/></button>
                 </form>
             </div>

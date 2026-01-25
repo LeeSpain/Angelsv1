@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { 
   X, Phone, MapPin, Calendar, Shield, Activity, 
@@ -62,11 +63,41 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   const [clientConversation, setClientConversation] = useState<Conversation | null>(null);
   const [copying, setCopying] = useState(false);
 
-  // Family Modal State
+  // Fix: Added missing state for family member authorization modal and form data
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
-  const [newFamilyMember, setNewFamilyMember] = useState<Partial<FamilyMemberAccess>>({
-      name: '', email: '', relationship: 'Spouse', accessLevel: 'View Only'
+  const [newFamilyMember, setNewFamilyMember] = useState({
+      name: '',
+      email: '',
+      relationship: 'Spouse',
+      accessLevel: 'View Only'
   });
+
+  // Labels for localization
+  const L = {
+      age_yrs: language === 'es' ? 'AÑOS' : 'YRS',
+      care_upper: language === 'es' ? 'CUIDADO' : 'CARE',
+      onboarding_link: language === 'es' ? 'Enlace Alta' : 'Onboarding Link',
+      link_copied: language === 'es' ? 'Enlace Copiado' : 'Link Copied',
+      contact_details: language === 'es' ? 'Detalles de Contacto' : 'Contact Details',
+      phone: language === 'es' ? 'Teléfono' : 'Phone Number',
+      address: language === 'es' ? 'Dirección Residencial' : 'Residential Address',
+      loc_analysis: language === 'es' ? 'Análisis de Ubicación' : 'Location Analysis',
+      clinical_intel: language === 'es' ? 'Inteligencia Clínica' : 'Clinical Intelligence',
+      real_time: language === 'es' ? 'Síntesis médica en tiempo real' : 'Real-time medical synthesis & safety analysis',
+      refresh_brief: language === 'es' ? 'Actualizar Resumen' : 'Refresh Brief',
+      synthesize: language === 'es' ? 'Sintetizar Contexto de Cuidado' : 'Synthesize Care Context',
+      authorized_family: language === 'es' ? 'Acceso Familiar Autorizado' : 'Authorized Family Portal Access',
+      add_member: language === 'es' ? 'Añadir Miembro Autorizado' : 'Add Authorized Member',
+      no_family: language === 'es' ? 'Sin familiares autorizados' : 'No family members authorized',
+      member_desc: language === 'es' ? 'Los miembros autorizados pueden ver actualizaciones y el calendario.' : 'Authorized members can log in to view clinical updates and schedule changes.',
+      diagnosed: language === 'es' ? 'Condiciones Diagnosticadas' : 'Diagnosed Conditions',
+      meds: language === 'es' ? 'Medicación Activa' : 'Active Medications',
+      view_cal: language === 'es' ? 'Ver Calendario' : 'View Calendar',
+      assigned: language === 'es' ? 'Asignado' : 'Assigned',
+      new_auth: language === 'es' ? 'Nueva Autorización Familiar' : 'New Family Authorization',
+      access_ctrl: language === 'es' ? 'Control de Acceso' : 'Access Control',
+      access_desc: language === 'es' ? 'Recibirán una invitación para crear sus propias credenciales seguras.' : 'Authorized family members will receive an invite to create their own secure dashboard credentials linked to this patient.'
+  };
 
   useEffect(() => {
       const updateShifts = () => {
@@ -152,10 +183,10 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
 
   const tabs = [
       { id: 'overview', label: t('staff.tab.overview'), icon: User },
-      { id: 'clinical', label: 'Clinical', icon: Stethoscope },
+      { id: 'clinical', label: t('admission.step.clinical'), icon: Stethoscope },
       { id: 'care_plan', label: t('clients.tab.care_plan'), icon: ClipboardList },
       { id: 'schedule', label: t('staff.tab.schedule'), icon: Calendar },
-      { id: 'messages', label: 'Messages', icon: MessageSquare },
+      { id: 'messages', label: t('nav.messages'), icon: MessageSquare },
       { id: 'notes', label: t('clients.tab.notes'), icon: StickyNote },
       { id: 'billing', label: t('nav.billing'), icon: CreditCard },
       { id: 'documents', label: t('nav.documents'), icon: FileText },
@@ -171,7 +202,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         <div className="h-20 w-20 rounded-[2rem] bg-red-100 flex items-center justify-center text-red-600 text-3xl font-bold border-4 border-white shadow-xl shadow-red-100/50">
                             {client.firstName?.[0] || ''}{client.lastName?.[0] || ''}
                         </div>
-                        <div className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm ${client.status === 'Active' ? 'bg-emerald-500 text-white border-emerald-400' : 'bg-purple-600 text-white border-purple-500'}`}>
+                        <div className={`absolute -bottom-1 -right-1 px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border shadow-sm ${client.status === 'Active' ? 'bg-emerald-50 text-white border-emerald-400' : 'bg-purple-600 text-white border-purple-500'}`}>
                             {client.status}
                         </div>
                     </div>
@@ -179,8 +210,8 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         <h2 className="text-3xl font-bold text-slate-900 tracking-tight leading-tight">{client.firstName} {client.lastName}</h2>
                         <div className="flex flex-wrap items-center text-slate-400 text-xs font-bold gap-x-4 gap-y-1 mt-2 uppercase tracking-widest">
                             <span className="flex items-center"><MapPin size={12} className="mr-1.5 text-red-500" /> {client.city}</span>
-                            {client.dob && <span className="flex items-center"><Calendar size={12} className="mr-1.5 text-blue-500" /> {calculateAge(client.dob)} YRS</span>}
-                            <span className="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{client.careLevel} CARE</span>
+                            {client.dob && <span className="flex items-center"><Calendar size={12} className="mr-1.5 text-blue-500" /> {calculateAge(client.dob)} {L.age_yrs}</span>}
+                            <span className="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{client.careLevel} {L.care_upper}</span>
                         </div>
                     </div>
                 </div>
@@ -191,7 +222,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         className={`flex items-center px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 ${copying ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white hover:bg-slate-800'}`}
                     >
                         {copying ? <CheckCircle2 size={14} className="mr-2" /> : <Link2 size={14} className="mr-2" />}
-                        {copying ? 'Link Copied' : 'Onboarding Link'}
+                        {copying ? L.link_copied : L.onboarding_link}
                     </button>
                     <button onClick={() => setIsEditModalOpen(true)} className="flex items-center px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm active:scale-95">
                         <Edit size={14} className="mr-2" /> {t('common.edit')}
@@ -204,7 +235,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                 <div className="flex items-center gap-3 bg-red-50/50 border border-red-100 p-4 rounded-2xl mb-8">
                     <AlertOctagon className="text-red-600 shrink-0" size={20} />
                     <div className="flex flex-wrap gap-x-6 gap-y-1">
-                        {client.dnrStatus && <span className="text-[10px] font-bold text-red-700 uppercase tracking-widest bg-red-100 px-2 py-0.5 rounded">Critical: DO NOT RESUSCITATE</span>}
+                        {client.dnrStatus && <span className="text-[10px] font-bold text-red-700 uppercase tracking-widest bg-red-100 px-2 py-0.5 rounded">Critical: {t('clients.form.dnr').toUpperCase()}</span>}
                         {client.allergies?.length > 0 && (
                             <span className="text-xs text-red-800 font-medium">
                                 <strong className="text-red-900 uppercase tracking-tighter mr-2">Allergies:</strong> {client.allergies.join(', ')}
@@ -239,11 +270,11 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
                             <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><User size={16} className="mr-2 text-red-500" /> {t('clients.contact')}</h3>
                             <div className="space-y-6">
-                                <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Phone Number</label><p className="text-sm font-bold text-slate-800">{client.phone || 'Not Configured'}</p></div>
-                                <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Residential Address</label><p className="text-sm font-medium text-slate-600 leading-relaxed">{client.address || 'Address Required'}, {client.city}</p></div>
+                                <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{L.phone}</label><p className="text-sm font-bold text-slate-800">{client.phone || t('common.none')}</p></div>
+                                <div><label className="text-[10px] font-bold text-slate-400 uppercase block mb-1">{L.address}</label><p className="text-sm font-medium text-slate-600 leading-relaxed">{client.address || t('common.none')}, {client.city}</p></div>
                                 <div className="pt-4 border-t border-slate-50">
                                     <button onClick={handleMapsCheck} disabled={isMapsLoading} className="w-full bg-slate-900 text-white px-4 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center transition-all hover:bg-red-600 active:scale-95 shadow-lg shadow-slate-200">
-                                        {isMapsLoading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Map size={14} className="mr-2" />} Location Analysis
+                                        {isMapsLoading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Map size={14} className="mr-2" />} {L.loc_analysis}
                                     </button>
                                     {nearbyPlaces && <div className="mt-4 bg-slate-50 p-4 rounded-xl text-xs text-slate-600 border border-slate-200 whitespace-pre-wrap leading-relaxed shadow-inner">{nearbyPlaces}</div>}
                                 </div>
@@ -256,10 +287,10 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                             <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:scale-110 transition-transform"><BrainCircuit size={120} className="text-purple-600" /></div>
                             <div className="relative z-10">
                                 <div className="flex justify-between items-center mb-8 border-b border-slate-50 pb-6">
-                                    <div><h3 className="font-bold text-xl text-slate-800 flex items-center"><Sparkles size={20} className="mr-2 text-purple-600" /> Clinical Intelligence</h3><p className="text-xs text-slate-500 mt-1">Real-time medical synthesis & safety analysis</p></div>
+                                    <div><h3 className="font-bold text-xl text-slate-800 flex items-center"><Sparkles size={20} className="mr-2 text-purple-600" /> {L.clinical_intel}</h3><p className="text-xs text-slate-500 mt-1">{L.real_time}</p></div>
                                     {aiSummary && (
                                         <button onClick={handleAiAnalysis} disabled={isAiLoading} className="text-[10px] font-bold uppercase tracking-widest text-slate-400 hover:text-purple-600 flex items-center gap-2 transition-colors">
-                                            <RefreshCw size={12} className={isAiLoading ? 'animate-spin' : ''} /> Refresh Brief
+                                            <RefreshCw size={12} className={isAiLoading ? 'animate-spin' : ''} /> {L.refresh_brief}
                                         </button>
                                     )}
                                 </div>
@@ -270,7 +301,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                         <p className="text-sm font-medium text-slate-500 mb-6 max-w-md">Generate a secure clinical synthesis based on recent notes, active medications, and localized medical history.</p>
                                         <button onClick={handleAiAnalysis} disabled={isAiLoading} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-purple-100 flex items-center group active:scale-95">
                                             {isAiLoading ? <Loader2 className="animate-spin mr-3 h-4 w-4" /> : <BrainCircuit className="mr-3 h-4 w-4 group-hover:rotate-12 transition-transform" />}
-                                            Synthesize Care Context
+                                            {L.synthesize}
                                         </button>
                                     </div>
                                 ) : (
@@ -288,14 +319,14 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                 <div className="space-y-8 animate-in slide-in-from-bottom-2 duration-500 max-w-5xl mx-auto">
                     <div className="flex justify-between items-end">
                         <div>
-                            <h3 className="text-xl font-bold text-slate-800">Authorized Family Portal Access</h3>
+                            <h3 className="text-xl font-bold text-slate-800">{L.authorized_family}</h3>
                             <p className="text-sm text-slate-500 mt-1">Manage family members and their level of visibility into the clinical profile.</p>
                         </div>
                         <button 
                             onClick={() => setIsFamilyModalOpen(true)}
                             className="bg-slate-900 text-white px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-lg shadow-slate-200 active:scale-95 flex items-center"
                         >
-                            <UserPlus size={16} className="mr-2" /> Add Authorized Member
+                            <UserPlus size={16} className="mr-2" /> {L.add_member}
                         </button>
                     </div>
 
@@ -329,8 +360,8 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         )) : (
                             <div className="md:col-span-2 py-20 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 flex flex-col items-center justify-center text-center">
                                 <Users size={48} className="text-slate-200 mb-4" />
-                                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">No family members authorized</p>
-                                <p className="text-slate-300 text-xs mt-1 max-w-xs leading-relaxed">Authorized members can log in to view clinical updates and schedule changes.</p>
+                                <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">{L.no_family}</p>
+                                <p className="text-slate-300 text-xs mt-1 max-w-xs leading-relaxed">{L.member_desc}</p>
                             </div>
                         )}
                     </div>
@@ -340,7 +371,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
             {activeTab === 'clinical' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in slide-in-from-bottom-2 duration-500">
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><Activity size={18} className="mr-2 text-red-500" /> Diagnosed Conditions</h4>
+                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><Activity size={18} className="mr-2 text-red-500" /> {L.diagnosed}</h4>
                         <div className="space-y-4">
                             {client.medicalConditions?.map((cond, i) => (
                                 <div key={i} className="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
@@ -351,7 +382,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         </div>
                     </div>
                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><Pill size={18} className="mr-2 text-blue-500" /> Active Medications</h4>
+                        <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6 flex items-center"><Pill size={18} className="mr-2 text-blue-500" /> {L.meds}</h4>
                         <div className="space-y-4">
                             {client.medications?.map((med, i) => (
                                 <div key={i} className="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
@@ -381,18 +412,18 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom-2">
                     <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                         <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{t('dash.scheduled_visits')}</h4>
-                        <button className="text-[10px] font-bold uppercase tracking-widest text-red-600 hover:underline">View Calendar</button>
+                        <button className="text-[10px] font-bold uppercase tracking-widest text-red-600 hover:underline">{L.view_cal}</button>
                     </div>
                     <div className="divide-y divide-slate-50">
                         {clientShifts.map(shift => (
                             <div key={shift.id} className="p-6 flex items-center hover:bg-slate-50 transition-colors">
                                 <div className="w-20 text-center mr-8 border-r border-slate-100">
-                                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter mb-1">{new Date(shift.date).toLocaleDateString('en-GB', {weekday:'short'})}</div>
+                                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter mb-1">{new Date(shift.date).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-GB', {weekday:'short'})}</div>
                                     <div className="text-2xl font-bold text-slate-800">{new Date(shift.date).getDate()}</div>
                                 </div>
                                 <div className="flex-1">
                                     <div className="flex items-center mb-1.5"><Clock size={14} className="mr-2 text-slate-300" /><span className="font-bold text-slate-800 text-sm">{shift.startTime} - {shift.endTime}</span></div>
-                                    <div className="flex items-center gap-3"><span className="text-[10px] font-bold uppercase text-slate-400 bg-slate-100 px-2 py-0.5 rounded">{shift.type}</span> <span className="text-xs text-slate-500 font-medium">Assigned: {mockStaff.find(s => s.id === shift.staffId)?.firstName || 'Pending'}</span></div>
+                                    <div className="flex items-center gap-3"><span className="text-[10px] font-bold uppercase text-slate-400 bg-slate-100 px-2 py-0.5 rounded">{shift.type}</span> <span className="text-xs text-slate-500 font-medium">{L.assigned}: {mockStaff.find(s => s.id === shift.staffId)?.firstName || t('schedule.pending')}</span></div>
                                 </div>
                                 <ChevronRight size={18} className="text-slate-200" />
                             </div>
@@ -403,13 +434,13 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
         </div>
 
         {/* FAMILY AUTHORIZATION MODAL */}
-        <Modal isOpen={isFamilyModalOpen} onClose={() => setIsFamilyModalOpen(false)} title="New Family Authorization">
+        <Modal isOpen={isFamilyModalOpen} onClose={() => setIsFamilyModalOpen(false)} title={L.new_auth}>
             <form onSubmit={handleAddFamilyMember} className="space-y-6 p-2">
                 <div className="bg-slate-50 border border-slate-200 p-5 rounded-2xl flex gap-4">
                     <Shield size={24} className="text-slate-400 shrink-0" />
                     <div>
-                        <p className="text-xs font-bold text-slate-800 uppercase tracking-widest">Access Control</p>
-                        <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">Authorized family members will receive an invite to create their own secure dashboard credentials linked to this patient.</p>
+                        <p className="text-xs font-bold text-slate-800 uppercase tracking-widest">{L.access_ctrl}</p>
+                        <p className="text-[10px] text-slate-500 mt-1 leading-relaxed">{L.access_desc}</p>
                     </div>
                 </div>
 
@@ -421,7 +452,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                             className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-red-500/20 outline-none transition-all" 
                             value={newFamilyMember.name} 
                             onChange={e => setNewFamilyMember({...newFamilyMember, name: e.target.value})} 
-                            placeholder="e.g. Sarah Thompson"
+                            placeholder="Sarah Thompson"
                         />
                     </div>
                     <div>

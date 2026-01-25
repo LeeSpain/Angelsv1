@@ -1,10 +1,11 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     Bot, BrainCircuit, Database, Shield, Save, 
     MessageSquare, Activity, Terminal, Plus, Trash2, 
     RefreshCw, Zap, Search, CheckCircle, AlertCircle,
     FileText, Users, CreditCard, Scale, UserCircle, ImageIcon, Upload,
-    Send, Sparkles, ExternalLink, Link, AlertTriangle
+    Send, Sparkles, ExternalLink, Link, AlertTriangle, X
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
@@ -22,7 +23,7 @@ const MOCK_TRAINING: AITrainingExample[] = [
 ];
 
 const AIAssistant: React.FC = () => {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [activeTab, setActiveTab] = useState<'search' | 'overview' | 'instructions' | 'knowledge' | 'training' | 'logs'>('search');
     const [isSaved, setIsSaved] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -60,6 +61,17 @@ Your core responsibilities are:
     const [showMobileSources, setShowMobileSources] = useState(false);
     const chatEndRef = useRef<HTMLDivElement>(null);
 
+    // Labels for translation
+    const L = {
+        token_usage: language === 'es' ? 'Uso de Tokens' : 'Token Usage',
+        used_month: language === 'es' ? 'Usado este mes' : 'Used this month',
+        system_online: language === 'es' ? 'Sistema Online' : 'System Online',
+        source_context: language === 'es' ? 'Contexto de Origen' : 'Source Context',
+        back_to_chat: language === 'es' ? 'Volver al Chat' : 'Back to Chat',
+        view_sources: language === 'es' ? 'Ver Fuentes' : 'View Sources',
+        open_source: language === 'es' ? 'Abrir Fuente' : 'Open Source'
+    };
+
     useEffect(() => {
         if(chatEndRef.current) {
             chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -77,7 +89,7 @@ Your core responsibilities are:
         } catch (e: any) {
             console.error("Storage failed:", e);
             if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
-                alert("Storage Full: The image is too large to save. Please use a smaller image (under 500KB).");
+                alert("Storage Full: The image is too large to save.");
                 setUploadError("Image too large for browser storage.");
             } else {
                 alert("Failed to save settings. Please try again.");
@@ -95,11 +107,11 @@ Your core responsibilities are:
         const file = e.target.files?.[0];
         if (file) {
             if (file.size > 1 * 1024 * 1024) {
-                setUploadError("File is too large. Max size is 1MB for browser storage.");
+                setUploadError("File is too large. Max size is 1MB.");
                 return;
             }
             if (!file.type.startsWith('image/')) {
-                setUploadError("Invalid file type. Please upload an image (JPG, PNG, GIF).");
+                setUploadError("Invalid file type.");
                 return;
             }
             const reader = new FileReader();
@@ -107,9 +119,6 @@ Your core responsibilities are:
                 if (typeof reader.result === 'string') {
                     setAiAvatar(reader.result);
                 }
-            };
-            reader.onerror = () => {
-                setUploadError("Failed to read file. Please try again.");
             };
             reader.readAsDataURL(file);
         }
@@ -144,6 +153,7 @@ Your core responsibilities are:
             const res = await api.ai.query({
                 query: userMsg,
                 history: chatHistory.map(m => ({ role: m.role, content: m.content })),
+                language
             });
             setChatHistory(prev => [...prev, { role: 'assistant', content: res.answer, sources: res.sources }]);
             setCurrentSources(res.sources || []);
@@ -152,7 +162,7 @@ Your core responsibilities are:
             }
         } catch (err) {
             console.error(err);
-            setChatHistory(prev => [...prev, { role: 'assistant', content: "I'm sorry, I encountered an error connecting to the knowledge base." }]);
+            setChatHistory(prev => [...prev, { role: 'assistant', content: language === 'es' ? "Lo siento, hubo un error al conectar con la base de datos." : "I'm sorry, I encountered an error connecting to the knowledge base." }]);
         } finally {
             setIsQuerying(false);
         }
@@ -219,7 +229,7 @@ Your core responsibilities are:
                 </div>
                 <div className="flex gap-3">
                     <div className="bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center border border-green-200">
-                        <Activity size={12} className="mr-1.5" /> System Online
+                        <Activity size={12} className="mr-1.5" /> {L.system_online}
                     </div>
                     <div className="bg-blue-50 text-blue-700 px-3 py-1.5 rounded-full text-xs font-bold flex items-center border border-blue-200">
                         <Zap size={12} className="mr-1.5" /> gemini-2.5-flash
@@ -252,9 +262,9 @@ Your core responsibilities are:
                     ))}
 
                     <div className="mt-6 p-4 bg-slate-900 rounded-xl text-white">
-                        <h4 className="font-bold text-sm mb-2">Token Usage</h4>
+                        <h4 className="font-bold text-sm mb-2">{L.token_usage}</h4>
                         <div className="flex justify-between text-xs mb-1 text-slate-400">
-                            <span>Used this month</span>
+                            <span>{L.used_month}</span>
                             <span>1.2M / 5M</span>
                         </div>
                         <div className="w-full bg-slate-700 rounded-full h-1.5 mb-4">
@@ -326,7 +336,7 @@ Your core responsibilities are:
                                             onClick={() => setShowMobileSources(!showMobileSources)}
                                             className="lg:hidden text-xs font-bold text-purple-600 hover:underline"
                                         >
-                                            {showMobileSources ? 'Back to Chat' : 'View Sources'}
+                                            {showMobileSources ? L.back_to_chat : L.view_sources}
                                         </button>
                                     </div>
                                 </div>
@@ -338,11 +348,11 @@ Your core responsibilities are:
                             `}>
                                 <div className="p-4 border-b border-slate-200 bg-white/50 backdrop-blur-sm sticky top-0 flex justify-between items-center">
                                     <h3 className="font-bold text-slate-800 flex items-center">
-                                        <Database size={16} className="mr-2 text-purple-500" /> Source Context
+                                        <Database size={16} className="mr-2 text-purple-500" /> {L.source_context}
                                     </h3>
                                     {showMobileSources && (
                                         <button onClick={() => setShowMobileSources(false)} className="lg:hidden p-1 bg-slate-200 rounded-full">
-                                            <Trash2 size={14} /> 
+                                            <X size={14} /> 
                                         </button>
                                     )}
                                 </div>
@@ -379,7 +389,7 @@ Your core responsibilities are:
                                                     rel="noopener noreferrer"
                                                     className="text-[10px] font-bold text-purple-600 hover:text-purple-800 flex items-center bg-purple-50 px-2 py-1 rounded hover:bg-purple-100 transition-colors"
                                                 >
-                                                    Open Source <ExternalLink size={10} className="ml-1" />
+                                                    {L.open_source} <ExternalLink size={10} className="ml-1" />
                                                 </a>
                                             </div>
                                         </div>
@@ -547,9 +557,9 @@ Your core responsibilities are:
                             <h2 className="text-lg font-bold text-slate-800 mb-6">{t('ai.data_access')}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {[
-                                    { key: 'clients', label: 'Client Records', icon: Users, desc: 'Medical history, care plans, notes.' },
-                                    { key: 'staff', label: 'Staff Profiles', icon: Shield, desc: 'Qualifications, contact info, rosters.' },
-                                    { key: 'finance', label: 'Finance & Billing', icon: CreditCard, desc: 'Invoices, expenses, rates.' },
+                                    { key: 'clients', label: t('nav.clients'), icon: Users, desc: 'Medical history, care plans, notes.' },
+                                    { key: 'staff', label: t('nav.staff'), icon: Shield, desc: 'Qualifications, contact info, rosters.' },
+                                    { key: 'finance', label: t('nav.billing'), icon: CreditCard, desc: 'Invoices, expenses, rates.' },
                                     { key: 'policies', label: 'Company Policies', icon: FileText, desc: 'Handbooks, SOPs, Templates.' },
                                     { key: 'internet', label: 'Google Search', icon: Search, desc: 'Allow real-time web grounding.' },
                                     { key: 'legal', label: 'Legal Documents', icon: Scale, desc: 'Contracts and compliance files.' },

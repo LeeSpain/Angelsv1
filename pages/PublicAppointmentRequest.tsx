@@ -4,12 +4,14 @@ import {
     User, Phone, Mail, CheckCircle, ArrowLeft, HeartHandshake,
     Users, ChevronRight, MapPin, Activity, 
     Stethoscope, ShieldCheck, ChevronLeft, Heart, Home, Moon, Sun, 
-    ClipboardList, Lock, Loader2, Check
+    ClipboardList, Lock, Loader2, Check, Globe
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Region } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const PublicAppointmentRequest: React.FC = () => {
+    const { t, language, setLanguage } = useLanguage();
     const [step, setStep] = useState(1);
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,7 +47,6 @@ const PublicAppointmentRequest: React.FC = () => {
         e.preventDefault();
         e.stopPropagation();
         
-        // CRITICAL: HARD GATE
         if (step !== 3 || isSubmitting) return;
         
         setIsSubmitting(true);
@@ -84,13 +85,50 @@ const PublicAppointmentRequest: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans">
-            <header className="fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b py-4 px-6">
-                <div className="max-w-7xl mx-auto flex justify-between items-center">
-                    <Link to="/" className="flex items-center gap-3"><div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg"><HeartHandshake size={24} className="text-white" /></div><span className="font-serif font-bold text-lg">Angels Assessment</span></Link>
-                </div>
-            </header>
+            {/* MATCHED HOMEPAGE HEADER */}
+            <nav className="fixed top-0 left-0 right-0 z-[500] bg-white/95 backdrop-blur-md border-b border-slate-100 py-3 shadow-sm">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex items-center justify-between h-16">
+                        <Link to="/" className="flex items-center gap-3 group shrink-0">
+                            <div className="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                                <HeartHandshake className="w-7 h-7 text-white" />
+                            </div>
+                            <div className="flex flex-col text-left">
+                                <span className="text-xl font-bold tracking-tight leading-none text-slate-900">
+                                    Angels
+                                </span>
+                                <span className="text-xl font-light leading-none text-red-600">
+                                    Nursing
+                                </span>
+                            </div>
+                        </Link>
 
-            <main className="pt-36 pb-24 px-6 max-w-4xl mx-auto">
+                        <div className="hidden md:flex items-center gap-8">
+                            <Link to="/" className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 hover:text-red-500 transition-colors">Main Portal</Link>
+                            
+                            {/* Unified Language Switcher */}
+                            <div className="flex p-0.5 rounded-lg border bg-slate-50 border-slate-200">
+                                <button 
+                                    onClick={() => setLanguage('en')}
+                                    className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                                >
+                                    EN
+                                </button>
+                                <button 
+                                    onClick={() => setLanguage('es')}
+                                    className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                                >
+                                    ES
+                                </button>
+                            </div>
+
+                            <Link to="/auth" className="px-5 py-2.5 rounded-lg text-[10px] font-bold uppercase tracking-widest bg-slate-100 text-slate-800 hover:bg-slate-200 transition-all">{t('landing.nav.login')}</Link>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main className="pt-40 pb-24 px-6 max-w-4xl mx-auto">
                 <div className="max-w-md mx-auto mb-16 px-4">
                     <div className="flex justify-between items-center relative">
                         <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -translate-y-1/2 rounded-full"></div>

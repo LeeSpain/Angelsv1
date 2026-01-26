@@ -6,12 +6,16 @@ const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://localhos
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
-// --- DEFAULT SITE SETTINGS (FALLBACKS) ---
-const DEFAULT_SETTINGS = {
+// --- PERMANENT DEFAULTS (Only used if DB is totally empty) ---
+const INITIAL_SYSTEM_DEFAULTS = {
     site_hero_bg: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200",
     site_hero_bg_opacity: 70,
     site_hero_secondary: "https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000",
     site_careers_img: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000",
+    region_sol_bg: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
+    region_sol_bg_opacity: 50,
+    region_sol_card: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1000",
+    region_sol_portrait: "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000",
     agency_name: "Angels Nursing Care S.L.",
     agency_nif: "B-12345678",
     agency_address: "Nueva Andalucia, Marbella",
@@ -36,13 +40,14 @@ const saveLocalData = (key: string, data: any) => {
     localStorage.setItem(`angels_db_${key}`, JSON.stringify(data));
 };
 
-// Initialize persistent mock storage
+// --- INITIALIZATION ---
+// Only seed if NOT present in localStorage. This prevents user changes being wiped on refresh.
 if (!localStorage.getItem('angels_db_clients')) saveLocalData('clients', mockClients);
 if (!localStorage.getItem('angels_db_staff')) saveLocalData('staff', mockStaff);
 if (!localStorage.getItem('angels_db_invoices')) saveLocalData('invoices', ALL_INVOICES);
 if (!localStorage.getItem('angels_db_expenses')) saveLocalData('expenses', mockExpenses);
 if (!localStorage.getItem('angels_db_notifications')) saveLocalData('notifications', []);
-if (!localStorage.getItem('angels_db_settings')) saveLocalData('settings', DEFAULT_SETTINGS);
+if (!localStorage.getItem('angels_db_settings')) saveLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
 
 async function request<T = any>(path: string, method: HttpMethod = "GET", body?: any): Promise<T> {
   const token = localStorage.getItem("token");
@@ -50,21 +55,22 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
 
   // --- DEV MODE BYPASS LOGIC (PREVENTS WHITE SCREENS & ENSURES PERSISTENCE) ---
   if (isBypass) {
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => setTimeout(resolve, 50)); // Lower latency for snappier feel
     
     // SITE SETTINGS (VISUAL IDENTITY)
     if (path.startsWith('/settings')) {
         if (path === '/settings/reset') {
-            saveLocalData('settings', DEFAULT_SETTINGS);
-            window.dispatchEvent(new Event('site-settings-changed'));
-            return DEFAULT_SETTINGS as any;
+            saveLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
+            window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: INITIAL_SYSTEM_DEFAULTS }));
+            return INITIAL_SYSTEM_DEFAULTS as any;
         }
-        const local = getLocalData('settings', DEFAULT_SETTINGS);
+        const local = getLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
         if (method === 'GET') return local as any;
         if (method === 'POST') {
+            // Force save to local storage
             saveLocalData('settings', body);
-            // Trigger update event for landing pages to react without refresh
-            window.dispatchEvent(new Event('site-settings-changed'));
+            // Broadcast the new settings globally
+            window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: body }));
             return body as any;
         }
     }
@@ -169,7 +175,7 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
   } catch (error) {
-    if (path.startsWith('/settings')) return getLocalData('settings', DEFAULT_SETTINGS) as any;
+    if (path.startsWith('/settings')) return getLocalData('settings', INITIAL_SYSTEM_DEFAULTS) as any;
     if (path.startsWith('/clients')) return getLocalData('clients', mockClients) as any;
     if (path.startsWith('/staff')) return getLocalData('staff', mockStaff) as any;
     if (path.startsWith('/invoices')) return getLocalData('invoices', ALL_INVOICES) as any;

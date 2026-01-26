@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -64,22 +65,25 @@ export default function LandingPage() {
 
   // SITE IMAGE STATE
   const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("");
-  const [heroBgOpacity, setHeroBgOpacity] = useState(100);
+  const [heroBgOpacity, setHeroBgOpacity] = useState(70);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
   const [careersImgUrl, setCareersImgUrl] = useState("");
+
+  const applySettings = (settings: any) => {
+    if (settings) {
+        setHeroBackgroundUrl(settings.site_hero_bg || "");
+        setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
+        setHeroSecondaryUrl(settings.site_hero_secondary || "");
+        setCareersImgUrl(settings.site_careers_img || "");
+    }
+  };
 
   const loadVisualSettings = async () => {
       try {
         const settings = await api.settings.get();
-        // Bind to exactly what's defined in Settings.tsx
-        if (settings) {
-            setHeroBackgroundUrl(settings.site_hero_bg || "");
-            setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
-            setHeroSecondaryUrl(settings.site_hero_secondary || "");
-            setCareersImgUrl(settings.site_careers_img || "");
-        }
+        applySettings(settings);
       } catch (e) {
-        console.warn("Could not load visual settings from backend.");
+        console.warn("Could not load visual settings.");
       }
   };
 
@@ -89,12 +93,16 @@ export default function LandingPage() {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    // Listen for system setting changes for real-time visual updates
-    window.addEventListener('site-settings-changed', loadVisualSettings);
+    // Listen for custom event with data detail
+    const handleSettingsEvent = (e: any) => {
+        if (e.detail) applySettings(e.detail);
+        else loadVisualSettings();
+    };
+    window.addEventListener('site-settings-changed', handleSettingsEvent);
     
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener('site-settings-changed', loadVisualSettings);
+      window.removeEventListener('site-settings-changed', handleSettingsEvent);
     };
   }, []);
 

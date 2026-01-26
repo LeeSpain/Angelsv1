@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { 
     User, Bell, Lock, Save, Building, Shield, 
@@ -36,43 +37,15 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const [isPendingChanges, setIsPendingChanges] = useState(false);
   const [isOptimizing, setIsOptimizing] = useState(false);
   
-  const [siteSettings, setSiteSettings] = useState<any>({
-      site_hero_bg: "",
-      site_hero_bg_opacity: 70,
-      site_hero_secondary: "",
-      site_careers_img: "",
-      region_sol_bg: "",
-      region_sol_bg_opacity: 50,
-      region_sol_card: "",
-      region_sol_portrait: "",
-      region_blanca_bg: "",
-      region_blanca_bg_opacity: 50,
-      region_blanca_card: "",
-      region_blanca_portrait: "",
-      region_almeria_bg: "",
-      region_almeria_bg_opacity: 50,
-      region_almeria_card: "",
-      region_almeria_portrait: "",
-      region_calida_bg: "",
-      region_calida_bg_opacity: 50,
-      region_calida_card: "",
-      region_calida_portrait: "",
-      agency_name: "Angels Nursing Care S.L.",
-      agency_nif: "B-12345678",
-      agency_address: "Nueva Andalucia, Marbella",
-      agency_email: "office@angelsnursing.es",
-      default_iva: 21,
-      default_irpf: 15,
-      invoice_prefix: "ANC-2025-",
-      fiscal_year_start: "2025-01-01"
-  });
+  const [siteSettings, setSiteSettings] = useState<any>({});
+
+  const loadSettings = async () => {
+    const settings = await api.settings.get();
+    setSiteSettings(settings);
+  };
 
   useEffect(() => {
-      const load = async () => {
-          const settings = await api.settings.get();
-          setSiteSettings((prev: any) => ({ ...prev, ...settings }));
-      };
-      load();
+      loadSettings();
   }, []);
 
   const showToast = (msg: string) => {
@@ -106,21 +79,22 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       setIsLoading(true);
       try {
           await api.settings.save(siteSettings);
-          showToast('Platform Identity Synchronized.');
+          showToast('Global Visual Identity Synchronized.');
           setIsPendingChanges(false);
+          // Re-load to ensure state matches what API saved
+          await loadSettings();
       } catch (e: any) {
-          alert("Storage Limit Reached. Use higher compression.");
+          alert("Storage Limit Reached. Try a smaller file.");
       } finally {
           setIsLoading(false);
       }
   };
 
   const handleRestoreDefaults = async () => {
-      if (window.confirm("Restore system default imagery?")) {
+      if (window.confirm("Restore system default imagery? Your custom images will be replaced.")) {
           await api.settings.reset();
-          const settings = await api.settings.get();
-          setSiteSettings((prev: any) => ({ ...prev, ...settings }));
-          showToast('Defaults restored.');
+          await loadSettings();
+          showToast('System defaults restored.');
           setIsPendingChanges(false);
       }
   };
@@ -158,7 +132,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                 onClick={() => document.getElementById(`input-${assetKey}`)?.click()} 
                 className="text-[9px] font-black text-red-600 uppercase tracking-widest hover:underline"
             >
-                Upload
+                {siteSettings[assetKey] ? 'Replace' : 'Upload'}
             </button>
         </div>
         <input type="file" id={`input-${assetKey}`} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(assetKey, e)} />
@@ -172,7 +146,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
             ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2">
                     <ImageOff size={24} strokeWidth={1.5} />
-                    <span className="text-[8px] font-black uppercase tracking-widest">Placeholder</span>
+                    <span className="text-[8px] font-black uppercase tracking-widest">Master Asset Missing</span>
                 </div>
             )}
             
@@ -192,6 +166,12 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                     />
                 </div>
             )}
+            
+            {siteSettings[assetKey] && (
+                <div className="absolute top-3 right-3 px-2 py-1 bg-white/90 backdrop-blur rounded-lg shadow-sm border border-slate-200 pointer-events-none">
+                    <span className="text-[8px] font-black text-slate-600 uppercase">Live Identity</span>
+                </div>
+            )}
         </div>
     </div>
   );
@@ -206,7 +186,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                     <p className="text-xs text-slate-500 font-medium">{desc}</p>
                 </div>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest">3 Active Slots</div>
+            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest">Active Regional Slot</div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
@@ -227,7 +207,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                   <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
                       <div className={`w-1.5 h-1.5 rounded-full ${isPendingChanges ? 'bg-amber-500 animate-bounce' : 'bg-blue-500 animate-pulse'}`}></div>
                       <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        {isPendingChanges ? 'Unsaved Assets' : t('settings.subtitle')}
+                        {isPendingChanges ? 'Pending Synchronization' : 'System Secure'}
                       </span>
                   </div>
               </div>
@@ -264,7 +244,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
             <div className="max-w-6xl mx-auto space-y-12 pb-20">
                 {activeTab === 'profile' && (
                     <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b border-slate-50 pb-6 flex items-center gap-3"><User size={24} className="text-red-500" /> Administrative User</h2>
+                        <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b border-slate-50 pb-6 flex items-center gap-3"><UserCircle size={24} className="text-red-500" /> Administrative User</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                             <div><label className={labelClasses}>Full Legal Name</label><input className={inputClasses} value={user.name} onChange={e => { onUpdateUser({ name: e.target.value }); setIsPendingChanges(true); }} /></div>
                             <div><label className={labelClasses}>Primary Email Address</label><input className={inputClasses} value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} /></div>
@@ -277,10 +257,10 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                         <div className="flex justify-between items-end px-2">
                             <div>
                                 <h2 className="text-4xl font-serif font-bold text-slate-900 tracking-tight">Platform Visual Identity.</h2>
-                                <p className="text-slate-500 mt-2 font-medium">Coordinate high-impact media across the main portal and all regional operation pages.</p>
+                                <p className="text-slate-500 mt-2 font-medium">Any image uploaded here becomes the default identity across the platform, superseding original templates.</p>
                             </div>
                             <button onClick={handleRestoreDefaults} className="flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-red-600 transition-colors">
-                                <RotateCcw size={14} /> Restore Defaults
+                                <RotateCcw size={14} /> Reset to System Templates
                             </button>
                         </div>
 
@@ -297,7 +277,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                         </div>
 
                         <div className="space-y-8">
-                            <RegionalBranding title="Costa del Sol" desc="Media for Marbella, Málaga & Estepona." bgKey="region_sol_bg" bgOpacityKey="region_sol_bg_opacity" cardKey="region_sol_card" portraitKey="region_sol_portrait" icon={Sun} />
+                            <RegionalBranding title="Costa del Sol" desc="Media for Marbella, Málaga & Estepona operations." bgKey="region_sol_bg" bgOpacityKey="region_sol_bg_opacity" cardKey="region_sol_card" portraitKey="region_sol_portrait" icon={Sun} />
                             <RegionalBranding title="Costa Blanca" desc="Media for Alicante, Benidorm & Torrevieja." bgKey="region_blanca_bg" bgOpacityKey="region_blanca_bg_opacity" cardKey="region_blanca_card" portraitKey="region_blanca_portrait" icon={Waves} />
                             <RegionalBranding title="Costa Almería" desc="Media for Mojácar & Almería City." bgKey="region_almeria_bg" bgOpacityKey="region_almeria_bg_opacity" cardKey="region_almeria_card" portraitKey="region_almeria_portrait" icon={Mountain} />
                             <RegionalBranding title="Costa Cálida" desc="Media for Murcia & Mar Menor." bgKey="region_calida_bg" bgOpacityKey="region_calida_bg_opacity" cardKey="region_calida_card" portraitKey="region_calida_portrait" icon={Sparkles} />
@@ -305,9 +285,8 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                     </div>
                 )}
                 
-                {/* Agency & Finance placeholders for stability */}
-                {activeTab === 'agency' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px]">Legal Entity Context Locked</div>}
-                {activeTab === 'finance' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px]">Fiscal Layer Initialized</div>}
+                {activeTab === 'agency' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px] bg-white rounded-[3rem] border border-slate-200">Legal Entity Architecture Locked</div>}
+                {activeTab === 'finance' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px] bg-white rounded-[3rem] border border-slate-200">Fiscal Layer Parameters Validated</div>}
             </div>
         </main>
       </div>

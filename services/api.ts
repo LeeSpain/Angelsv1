@@ -6,6 +6,22 @@ const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://localhos
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
+// --- DEFAULT SITE SETTINGS (FALLBACKS) ---
+const DEFAULT_SETTINGS = {
+    site_hero_bg: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200",
+    site_hero_bg_opacity: 70,
+    site_hero_secondary: "https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000",
+    site_careers_img: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000",
+    agency_name: "Angels Nursing Care S.L.",
+    agency_nif: "B-12345678",
+    agency_address: "Nueva Andalucia, Marbella",
+    agency_email: "office@angelsnursing.es",
+    default_iva: 21,
+    default_irpf: 15,
+    invoice_prefix: "ANC-2025-",
+    fiscal_year_start: "2025-01-01"
+};
+
 // --- PERSISTENCE ENGINE ---
 const getLocalData = <T>(key: string, defaultValue: T): T => {
     try {
@@ -26,15 +42,33 @@ if (!localStorage.getItem('angels_db_staff')) saveLocalData('staff', mockStaff);
 if (!localStorage.getItem('angels_db_invoices')) saveLocalData('invoices', ALL_INVOICES);
 if (!localStorage.getItem('angels_db_expenses')) saveLocalData('expenses', mockExpenses);
 if (!localStorage.getItem('angels_db_notifications')) saveLocalData('notifications', []);
+if (!localStorage.getItem('angels_db_settings')) saveLocalData('settings', DEFAULT_SETTINGS);
 
 async function request<T = any>(path: string, method: HttpMethod = "GET", body?: any): Promise<T> {
   const token = localStorage.getItem("token");
   const isBypass = token === "dev-session-bypass";
 
-  // --- DEV MODE BYPASS LOGIC (PREVENTS WHITE SCREENS) ---
+  // --- DEV MODE BYPASS LOGIC (PREVENTS WHITE SCREENS & ENSURES PERSISTENCE) ---
   if (isBypass) {
-    await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, 100));
     
+    // SITE SETTINGS (VISUAL IDENTITY)
+    if (path.startsWith('/settings')) {
+        if (path === '/settings/reset') {
+            saveLocalData('settings', DEFAULT_SETTINGS);
+            window.dispatchEvent(new Event('site-settings-changed'));
+            return DEFAULT_SETTINGS as any;
+        }
+        const local = getLocalData('settings', DEFAULT_SETTINGS);
+        if (method === 'GET') return local as any;
+        if (method === 'POST') {
+            saveLocalData('settings', body);
+            // Trigger update event for landing pages to react without refresh
+            window.dispatchEvent(new Event('site-settings-changed'));
+            return body as any;
+        }
+    }
+
     // STAFF & RECRUITMENT
     if (path.startsWith('/staff')) {
         const local = getLocalData('staff', mockStaff);
@@ -119,7 +153,6 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
     if (path === '/recruitment') return [] as any;
     if (path === '/ai/query') return { answer: "Neural fiscal analyzer synchronized.", sources: [] } as any;
 
-    // Fix for line 119: Using unknown as intermediate step to satisfy strict generic return types
     return [] as unknown as T;
   }
 
@@ -136,7 +169,7 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
     if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
   } catch (error) {
-    // If production fails, fallback to local persistent cache instead of throwing
+    if (path.startsWith('/settings')) return getLocalData('settings', DEFAULT_SETTINGS) as any;
     if (path.startsWith('/clients')) return getLocalData('clients', mockClients) as any;
     if (path.startsWith('/staff')) return getLocalData('staff', mockStaff) as any;
     if (path.startsWith('/invoices')) return getLocalData('invoices', ALL_INVOICES) as any;
@@ -153,7 +186,6 @@ export const api = {
   staff: {
     list: () => request("/staff", "GET"),
     create: (data: any) => request("/staff", "POST", data),
-    // Fix: line 155, imported missing Staff type from types.ts
     update: (id: string, data: Partial<Staff>) => request(`/staff/${id}`, "PATCH", data),
   },
   recruitment: {
@@ -168,7 +200,6 @@ export const api = {
   clients: {
     list: () => request("/clients", "GET"),
     create: (data: any) => request("/clients", "POST", data),
-    // Fix: line 169, imported missing Client type from types.ts
     update: (id: string, data: Partial<Client>) => request(`/clients/${id}`, "PATCH", data),
   },
   shifts: {
@@ -204,12 +235,10 @@ export const api = {
   appointment: {
     create: (data: any) => request("/public/appointment-request", "POST", data),
   },
-  // Added missing documents methods for Pages/Documents.tsx
   documents: {
     list: (folder: string) => request(`/documents?folder=${folder}`, "GET"),
     download: (id: string, name: string) => request(`/documents/${id}/download`, "GET"),
   },
-  // Added missing contracts methods for Components/ContractManager.tsx and signatureService.ts
   contracts: {
     upload: (staffId: string, file: File) => {
         const formData = new FormData();
@@ -223,11 +252,9 @@ export const api = {
     verifyOtp: (id: string, otp: string) => request(`/contracts/${id}/verify`, "POST", { otp }),
     completeSign: (id: string, signature: string, name: string) => request(`/contracts/${id}/sign`, "POST", { signature, name }),
   },
-  // Added missing exports methods for Pages/AccountantDashboard.tsx
   exports: {
     inspection: (start: string, end: string) => request("/exports/inspection", "POST", { start, end }),
   },
-  // Added missing public methods for Pages/LandingPage.tsx
   public: {
     contact: (data: any) => request("/public/contact", "POST", data),
   }

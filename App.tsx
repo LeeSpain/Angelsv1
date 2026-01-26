@@ -8,6 +8,7 @@ import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
 import HRManagement from './pages/HRManagement';
+import HRFinanceDashboard from './pages/HRFinanceDashboard';
 import Schedule from './pages/Schedule';
 import Messages from './pages/Messages';
 import Login from './pages/Login';
@@ -63,12 +64,16 @@ function AppContent() {
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><Billing /></Layout> : <Navigate to="/auth" replace />} />
+        
+        {/* HR & FINANCE - SEPARATED FOR DISTINCT WORKFLOWS */}
+        <Route path="/hr-management" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><HRFinanceDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        
         <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/hr-management" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
+        
         <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
 

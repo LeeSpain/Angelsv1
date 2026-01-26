@@ -1,11 +1,12 @@
-
 import React, { useMemo, useState, useEffect } from 'react';
 import { 
     PieChart, Wallet, Users, AlertTriangle, Calendar, 
     TrendingUp, TrendingDown, ArrowUpRight, ArrowDownRight, FileText, Briefcase,
     ShieldCheck, UserCheck, MapPin, Activity, DollarSign, BarChart3,
     Layers, Clock, Loader2, Sparkles, Target, Zap, Bot, Mic, Send as SendIcon,
-    ChevronRight, BrainCircuit, Wand2
+    ChevronRight, BrainCircuit, Wand2, HelpCircle, Info, BookOpen, CheckCircle2,
+    // Added LayoutList to imports to fix line 303 error
+    Microscope, Gavel, Landmark, ClipboardCheck, Layout, Lightbulb, Compass, LayoutList
 } from 'lucide-react';
 import { 
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, 
@@ -24,19 +25,22 @@ const HRFinanceDashboard: React.FC = () => {
     const [aiAvatar, setAiAvatar] = useState<string>('');
     const [aiName, setAiName] = useState<string>('Daisy');
     
-    // AI INTERFACE STATE
+    // UI MODAL STATES
     const [isDaisyOpen, setIsDaisyOpen] = useState(false);
-    const [chatInput, setChatInput] = useState('');
-    const [chatMessages, setChatMessages] = useState<{role: 'user'|'bot', text: string, timestamp: Date}[]>([
-        { role: 'bot', text: t('ai.greeting'), timestamp: new Date() }
-    ]);
+    const [isGuideOpen, setIsGuideOpen] = useState(false);
     
-    // LIVE DATA STATE
+    // DATA STATE
     const [staff, setStaff] = useState<Staff[]>([]);
     const [clients, setClients] = useState<Client[]>([]);
     const [expenses, setExpenses] = useState<Expense[]>([]);
     const [shifts, setShifts] = useState<Shift[]>([]);
     const [invoices, setInvoices] = useState<Invoice[]>([]);
+
+    // CHAT STATE
+    const [chatInput, setChatInput] = useState('');
+    const [chatMessages, setChatMessages] = useState<{role: 'user'|'bot', text: string, timestamp: Date}[]>([
+        { role: 'bot', text: "Finance Core active. Regional yield looks stable. How can I help?", timestamp: new Date() }
+    ]);
 
     useEffect(() => {
         const loadAllData = async () => {
@@ -66,17 +70,8 @@ const HRFinanceDashboard: React.FC = () => {
             }
         };
         loadAllData();
-
-        const handleAIChange = () => {
-            setAiName(localStorage.getItem('aiName') || 'Daisy');
-            setAiAvatar(localStorage.getItem('aiAvatar') || '');
-        };
-        window.addEventListener('ai-settings-changed', handleAIChange);
-        return () => window.removeEventListener('ai-settings-changed', handleAIChange);
     }, []);
 
-    const filteredStaff = useMemo(() => selectedRegion === 'All' ? staff : staff.filter(s => s.region === selectedRegion), [selectedRegion, staff]);
-    
     const regionalPerformance = useMemo(() => {
         const regions: Region[] = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria', 'Costa Calida'];
         return regions.map(r => {
@@ -97,44 +92,6 @@ const HRFinanceDashboard: React.FC = () => {
         }).sort((a,b) => b.Revenue - a.Revenue);
     }, [invoices, expenses]);
 
-    const pipelineData = useMemo(() => {
-        const regionInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => i.clientRegion === selectedRegion);
-        let draft = 0, sent = 0, overdue = 0, paid = 0;
-        
-        regionInvoices.forEach(inv => {
-            if (inv.status === 'Draft') draft += inv.total;
-            if (inv.status === 'Sent') sent += inv.total;
-            if (inv.status === 'Overdue') overdue += inv.total;
-            if (inv.status === 'Paid') paid += inv.total;
-        });
-
-        const unbilledValue = shifts
-            .filter(s => s.status === 'Completed') 
-            .length * 100;
-
-        return [
-            { stage: 'Unbilled Work', value: unbilledValue, color: '#94a3b8' },
-            { stage: 'Draft Invoices', value: draft, color: '#60a5fa' },
-            { stage: 'Outstanding', value: sent, color: '#f59e0b' },
-            { stage: 'Overdue', value: overdue, color: '#ef4444' },
-            { stage: 'Collected', value: paid, color: '#10b981' }
-        ];
-    }, [selectedRegion, invoices, shifts]);
-
-    const staffEfficiency = useMemo(() => {
-        return filteredStaff.slice(0, 10).map(s => {
-            const hoursWorked = shifts.filter(sh => sh.staffId === s.id && sh.status === 'Completed').length * 4;
-            const cost = hoursWorked * (s.hourlyRate || 15);
-            const revenue = hoursWorked * 35;
-            return {
-                name: `${s.firstName} ${(s.lastName || '').charAt(0)}`,
-                Efficiency: cost > 0 ? Math.round((revenue / cost) * 100) : 0,
-                Revenue: revenue,
-                Cost: cost
-            };
-        }).sort((a,b) => b.Efficiency - a.Efficiency);
-    }, [filteredStaff, shifts]);
-
     const kpiTotals = useMemo(() => {
         const net = regionalPerformance.reduce((a,b) => a + b.Profit, 0);
         const rev = regionalPerformance.reduce((a,b) => a + b.Revenue, 0);
@@ -151,7 +108,7 @@ const HRFinanceDashboard: React.FC = () => {
             const response = await api.ai.query({ query: userMsg, language });
             setChatMessages(prev => [...prev, { role: 'bot', text: response.answer, timestamp: new Date() }]);
         } catch (e) {
-            setChatMessages(prev => [...prev, { role: 'bot', text: "Neural synchronization error. Using local backup.", timestamp: new Date() }]);
+            setChatMessages(prev => [...prev, { role: 'bot', text: "Neural synchronization error.", timestamp: new Date() }]);
         }
     };
 
@@ -159,40 +116,62 @@ const HRFinanceDashboard: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="h-full flex flex-col items-center justify-center -m-8 bg-slate-50 text-slate-400">
+            <div className="h-full flex flex-col items-center justify-center p-20 bg-slate-50 text-slate-400">
                 <Loader2 size={48} className="animate-spin mb-4" />
-                <p className="text-[10px] font-bold uppercase tracking-[0.3em]">Processing Strategic Matrix...</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.3em]">Calibrating Financial Matrix...</p>
             </div>
         );
     }
 
     return (
-        <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden">
-            {/* PREMIUM HEADER - MATCHED TO ADMIN DASHBOARD */}
+        <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden font-sans">
+            {/* --- PREMIUM DASHBOARD HEADER --- */}
             <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase">HR & Strategic Finance</h1>
-                    <div className="flex gap-6 mt-1.5">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><Target size={12} className="mr-1.5 text-red-500" /> Operational ROI</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><MapPin size={12} className="mr-1.5 text-blue-500" /> Census Context: {selectedRegion}</span>
+                <div className="flex flex-col">
+                    <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">Welcome back, HR</h1>
+                    <div className="flex items-center gap-6 mt-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center">
+                            <Compass size={12} className="mr-1.5 text-red-500" /> 
+                            Global Command Center • {selectedRegion === 'All' ? 'All Regions' : selectedRegion}
+                        </span>
+                        <button 
+                            onClick={() => setIsGuideOpen(true)}
+                            className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline flex items-center gap-1.5 transition-all group"
+                        >
+                            <Info size={12} className="group-hover:rotate-12 transition-transform" />
+                            Complete Overview
+                        </button>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                    {/* HIGH-FIDELITY AI DAISY BUTTON - RESTORED DESIGN */}
+                <div className="flex flex-wrap items-center gap-4">
+                    {/* QUICK START / GUIDE BUTTON */}
                     <button 
-                        onClick={() => setIsDaisyOpen(true)} 
-                        className="flex items-center gap-3 bg-slate-950 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-900 transition-all group group-hover:scale-[1.02] active:scale-95"
+                        onClick={() => setIsGuideOpen(true)}
+                        className="flex items-center gap-3 bg-white border-2 border-slate-100 hover:border-red-200 p-2.5 pr-5 rounded-2xl shadow-sm transition-all active:scale-95 group"
                     >
-                        <div className="h-12 w-12 rounded-2xl bg-white/5 border-2 border-purple-500/30 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500 transition-all overflow-hidden bg-slate-800 relative">
-                            <img src={currentAiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
-                            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 to-transparent"></div>
+                        <div className="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-all">
+                            <BookOpen size={18} />
                         </div>
                         <div className="text-left">
-                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.3em] flex items-center gap-1.5">
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none">Intelligence</p>
+                            <p className="text-xs font-black text-slate-900 uppercase">System Guide</p>
+                        </div>
+                    </button>
+
+                    {/* AI ASSISTANT BUTTON */}
+                    <button 
+                        onClick={() => setIsDaisyOpen(true)} 
+                        className="flex items-center gap-3 bg-slate-900 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-800 transition-all group group-hover:scale-[1.02] active:scale-95"
+                    >
+                        <div className="h-10 w-10 rounded-2xl bg-white/5 border border-purple-500/30 flex items-center justify-center overflow-hidden">
+                            <img src={currentAiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
+                        </div>
+                        <div className="text-left">
+                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-1.5">
                                 <Sparkles size={8} className="text-purple-400 animate-pulse" /> {aiName} Core
                             </p>
-                            <p className="text-xs font-black text-white tracking-tight uppercase">{t('ai.title')}</p>
+                            <p className="text-xs font-black text-white tracking-tight uppercase">Neural Analysis</p>
                         </div>
                     </button>
 
@@ -200,64 +179,63 @@ const HRFinanceDashboard: React.FC = () => {
                         <select 
                             value={selectedRegion}
                             onChange={(e) => setSelectedRegion(e.target.value as any)}
-                            className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm cursor-pointer"
+                            className="appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-3.5 pl-10 pr-10 rounded-2xl text-xs font-black uppercase tracking-widest focus:outline-none focus:ring-4 focus:ring-red-500/5 cursor-pointer shadow-inner"
                         >
-                            <option value="All">All Regions (HQ)</option>
+                            <option value="All">Global HQ</option>
                             <option value="Costa del Sol">Costa del Sol</option>
                             <option value="Costa Blanca">Costa Blanca</option>
                             <option value="Costa Almeria">Costa Almeria</option>
                             <option value="Costa Calida">Costa Calida</option>
                         </select>
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-red-500" size={18} />
+                        <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-500" size={14} />
                     </div>
-                    
-                    <button className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-red-600 transition-all shadow-lg active:scale-95">
-                        Export Projections
-                    </button>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-8 md:p-10 space-y-8 bg-slate-50/50 custom-scrollbar">
-                {/* KPI GRID */}
+            {/* DASHBOARD CONTENT */}
+            <div className="flex-1 overflow-y-auto p-8 md:p-10 space-y-10 bg-slate-50/50 custom-scrollbar">
+                {/* KPI STRIP */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <StatCard title="Net Regional Income" value={`€${kpiTotals.net.toLocaleString()}`} trend={`${kpiTotals.margin.toFixed(1)}% Margin`} trendUp={true} icon={TrendingUp} color="green" />
-                    <StatCard title="Personnel Strength" value={filteredStaff.length} trend="Active Contracts" trendUp={true} icon={Users} color="blue" />
-                    <StatCard title="Gross Pipeline" value={`€${kpiTotals.rev.toLocaleString()}`} trend="Realized Rev" trendUp={true} icon={Zap} color="purple" />
-                    <StatCard title="Unbilled Backlog" value={`€${pipelineData[0].value.toLocaleString()}`} trend="WIP" trendUp={false} icon={Clock} color="orange" />
+                    <StatCard title="Personnel Strength" value={staff.length} trend="Active Registry" trendUp={true} icon={Users} color="blue" />
+                    <StatCard title="Gross Pipeline" value={`€${kpiTotals.rev.toLocaleString()}`} trend="Realized Revenue" trendUp={true} icon={Zap} color="purple" />
+                    <StatCard title="Direct OpEx" value={`€${expenses.reduce((a,b)=>a+b.amount,0).toLocaleString()}`} trend="Burn Rate" trendUp={false} icon={Clock} color="orange" />
                 </div>
 
-                {/* CHARTS */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    <div className="lg:col-span-2 bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
-                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.2em] mb-8 flex items-center"><Activity size={20} className="mr-2 text-red-500" /> Revenue vs. Direct OpEx</h3>
-                        <div className="h-[350px]">
+                {/* VISUAL DATA */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-10">
+                    <div className="lg:col-span-2 bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm relative">
+                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.3em] mb-10 flex items-center gap-3">
+                            <Activity size={18} className="text-red-500" /> Revenue vs. Operational Expenditure
+                        </h3>
+                        <div className="h-[400px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={regionalPerformance}>
                                     <CartesianGrid vertical={false} stroke="#f1f5f9" />
                                     <XAxis dataKey="region" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
                                     <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
-                                    <Tooltip contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'}} />
-                                    <Bar dataKey="Revenue" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                                    <Bar dataKey="Expenses" fill="#cbd5e1" radius={[4, 4, 0, 0]} />
+                                    <Tooltip contentStyle={{borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)'}} />
+                                    <Bar dataKey="Revenue" fill="#ef4444" radius={[6, 6, 0, 0]} />
+                                    <Bar dataKey="Expenses" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
                     </div>
-                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.2em] mb-8">Personnel Yield (ROI)</h3>
-                        <div className="space-y-4 overflow-y-auto max-h-[350px] pr-2 custom-scrollbar">
-                            {staffEfficiency.map((s, i) => (
-                                <div key={i} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-red-100 transition-colors">
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-800">{s.name}</p>
-                                        <div className="flex gap-3 mt-1">
-                                            <span className="text-[9px] font-bold text-slate-400 uppercase">Rev: €{s.Revenue}</span>
-                                            <span className="text-[9px] font-bold text-slate-400 uppercase">Cost: €{s.Cost}</span>
+
+                    <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm flex flex-col h-full">
+                        <h3 className="font-black text-slate-800 text-[10px] uppercase tracking-[0.3em] mb-8">Personnel Yield & Performance</h3>
+                        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-4">
+                            {staff.slice(0, 8).map((member, i) => (
+                                <div key={i} className="p-5 bg-slate-50 rounded-[1.8rem] border border-slate-100 flex justify-between items-center group hover:bg-white hover:border-red-100 transition-all cursor-default">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center font-black text-slate-500 uppercase">{member.firstName[0]}</div>
+                                        <div>
+                                            <p className="text-sm font-black text-slate-800 uppercase tracking-tighter truncate w-32">{member.firstName} {member.lastName}</p>
+                                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{member.role}</p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <div className={`text-sm font-black ${s.Efficiency > 200 ? 'text-emerald-600' : 'text-blue-600'}`}>{s.Efficiency}%</div>
-                                        <div className="text-[8px] font-bold text-slate-400 uppercase">Return</div>
+                                        <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full ${member.complianceStatus === 'Compliant' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>{member.complianceStatus}</span>
                                     </div>
                                 </div>
                             ))}
@@ -266,7 +244,7 @@ const HRFinanceDashboard: React.FC = () => {
                 </div>
             </div>
 
-            {/* AI INTELLIGENCE MODAL */}
+            {/* AI INTERFACE MODAL */}
             <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Intelligence Laboratory" size="xl">
                 <div className="flex flex-col lg:flex-row h-[700px] -m-6">
                     <div className="flex-1 flex flex-col border-r border-slate-100 bg-slate-50/30 relative">
@@ -295,7 +273,7 @@ const HRFinanceDashboard: React.FC = () => {
                                     value={chatInput} 
                                     onChange={e => setChatInput(e.target.value)} 
                                     className="w-full pl-12 pr-16 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl text-sm font-bold focus:bg-white focus:border-purple-300 focus:ring-8 focus:ring-purple-500/5 transition-all outline-none" 
-                                    placeholder={t('ai.chat_placeholder')} 
+                                    placeholder="Analyze margins or compliance status..." 
                                 />
                                 <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-slate-950 text-white rounded-2xl shadow-xl hover:bg-purple-600 transition-all active:scale-95 group-focus-within:bg-purple-600">
                                     <SendIcon size={20}/>
@@ -303,55 +281,92 @@ const HRFinanceDashboard: React.FC = () => {
                             </form>
                         </div>
                     </div>
+                </div>
+            </Modal>
 
-                    <div className="w-full lg:w-[350px] p-8 space-y-8 overflow-y-auto custom-scrollbar bg-white">
-                        <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2">
-                                <BrainCircuit size={14} className="text-purple-600" /> Neural Context
-                            </h4>
-                            <div className="p-5 bg-purple-50 rounded-[1.8rem] border border-purple-100 space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><Users size={18} className="text-purple-600" /></div>
-                                    <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Active Census</p><p className="text-lg font-black text-purple-900 leading-none">{clients.length} Records</p></div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><ShieldCheck size={18} className="text-emerald-500" /></div>
-                                    <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Compliance</p><p className="text-lg font-black text-purple-900 leading-none">Vetted</p></div>
-                                </div>
-                            </div>
+            {/* --- COMPLETE OVERVIEW & STEP-BY-STEP GUIDE MODAL --- */}
+            <Modal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} title="HR & Strategic Finance Overview" size="lg">
+                <div className="space-y-10 py-6">
+                    {/* Mission Header */}
+                    <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform duration-700"><Target size={120} /></div>
+                        <div className="relative z-10">
+                            <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-4">Strategic Mission</h3>
+                            <h4 className="text-3xl font-black tracking-tighter uppercase mb-6 leading-none">Global Personnel <br/><span className="text-red-600 italic font-serif lowercase">and</span> Yield Command.</h4>
+                            <p className="text-sm text-slate-400 leading-relaxed font-medium">This dashboard is the centralized intelligence hub for managing the clinical human resources and regional fiscal health of Angels Nursing Care. It is built to balance high-standard care with operational ROI.</p>
                         </div>
+                    </div>
 
+                    {/* Step-by-Step Guide */}
+                    <div className="space-y-8">
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 px-2">
+                            <LayoutList size={14} className="text-red-500" /> Professional Workflow Guide
+                        </h3>
+                        
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Suggested Queries</h4>
-                            <div className="space-y-2">
-                                {[
-                                    "Project next month's payroll",
-                                    "Audit Costa del Sol margins",
-                                    "Verify staff Social Security status",
-                                    "Export annual P&L summary"
-                                ].map((q, i) => (
-                                    <button 
-                                        key={i} 
-                                        onClick={() => setChatInput(q)}
-                                        className="w-full p-4 text-left bg-slate-50 hover:bg-slate-100 border border-slate-100 rounded-2xl transition-all group"
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900">{q}</span>
-                                            <ChevronRight size={14} className="text-slate-300 group-hover:text-purple-600" />
+                            {[
+                                { 
+                                    step: "01", 
+                                    title: "Analyze Regional Performance", 
+                                    desc: "Start with 'Revenue vs. Direct OpEx'. Ensure each coastline maintains a healthy margin above 25% to support elite care delivery.",
+                                    icon: TrendingUp,
+                                    color: "text-blue-600 bg-blue-50"
+                                },
+                                { 
+                                    step: "02", 
+                                    title: "Audit Personnel Strength", 
+                                    desc: "Verify that 'Personnel Strength' matches the clinical demand of the active census. Cross-check compliance status in the detailed staff view.",
+                                    icon: ShieldCheck,
+                                    color: "text-emerald-600 bg-emerald-50"
+                                },
+                                { 
+                                    step: "03", 
+                                    title: "Review Fiscal Pipeline", 
+                                    desc: "Audit the 'Gross Pipeline' and 'Regional EBITDA' to project next-month cash flows and payroll obligations.",
+                                    icon: Landmark,
+                                    color: "text-purple-600 bg-purple-50"
+                                },
+                                { 
+                                    step: "04", 
+                                    title: "Coordinate with AI Core", 
+                                    desc: "Use Daisy (Neural Agent) to run instant compliance audits on employment contracts or to summarize regional labor cost trends in natural language.",
+                                    icon: BrainCircuit,
+                                    color: "text-red-600 bg-red-50"
+                                }
+                            ].map((item, idx) => (
+                                <div key={idx} className="flex gap-6 items-start group">
+                                    <div className="flex flex-col items-center shrink-0">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm shadow-sm transition-all group-hover:scale-110 ${item.color}`}>
+                                            <item.icon size={20} />
                                         </div>
-                                    </button>
-                                ))}
-                            </div>
+                                        {idx < 3 && <div className="w-0.5 h-12 bg-slate-100 my-2" />}
+                                    </div>
+                                    <div className="pt-1">
+                                        <div className="flex items-center gap-3 mb-1.5">
+                                            <span className="text-[10px] font-black text-slate-300 font-mono tracking-tighter">PHASE_{item.step}</span>
+                                            <h5 className="font-black text-slate-900 uppercase tracking-tight text-base">{item.title}</h5>
+                                        </div>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
+                    </div>
 
-                        <div className="pt-8 border-t border-slate-100 text-center">
-                            <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-4 border border-slate-100">
-                                <Wand2 size={32} className="text-slate-200" />
+                    {/* Branding Footer */}
+                    <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
+                                <Lightbulb size={20} />
                             </div>
-                            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
-                                Context: RAG Pipeline v2.1<br/>Model: Gemini 3.0 Pro
-                            </p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest max-w-[220px]">Real-time synchronization with Spanish fiscal and clinical registers.</p>
                         </div>
+                        <button 
+                            onClick={() => setIsGuideOpen(false)}
+                            className="bg-slate-950 text-white px-10 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-2xl hover:bg-red-600 transition-all active:scale-95"
+                        >
+                            Understood • Close Guide
+                        </button>
                     </div>
                 </div>
             </Modal>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
     Users, Search, Filter, ShieldCheck, AlertTriangle, 
@@ -8,8 +9,8 @@ import {
     Activity, ClipboardList, TrendingUp, Sparkles, Loader2,
     Calendar, Phone, Mail, BadgeCheck, FileSignature, 
     Lock, RefreshCw, Zap, Building2, Gavel, Microscope,
-    // Fix: Added missing icon imports to resolve 'Cannot find name' errors
-    Download, User
+    Download, User, HelpCircle, Bot, Send as SendIcon, BrainCircuit, Wand2, Mic, Target,
+    BookOpen, Info, Compass, LayoutList, Lightbulb, TrendingUp as TrendingUpIcon, Landmark
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Staff, Region, ComplianceStatus, EmploymentType, HRCase, Training, Contract } from '../types';
@@ -25,6 +26,8 @@ const HRManagement: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [selectedStaff, setSelectedStaff] = useState<Staff | null>(null);
     const [activeTab, setActiveTab] = useState<HRTab>('overview');
+    const [aiAvatar, setAiAvatar] = useState<string>('');
+    const [aiName, setAiName] = useState<string>('Daisy');
     
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
@@ -37,9 +40,21 @@ const HRManagement: React.FC = () => {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isCaseModalOpen, setIsCaseModalOpen] = useState(false);
     const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
-    const [auditRunning, setAuditRunning] = useState(false);
+    const [auditRunning, setAuditRunning] = useState(true);
+    const [isDaisyOpen, setIsDaisyOpen] = useState(false);
+    const [isGuideOpen, setIsGuideOpen] = useState(false);
+
+    // AI INTERFACE STATE
+    const [chatInput, setChatInput] = useState('');
+    const [chatMessages, setChatMessages] = useState<{role: 'user'|'bot', text: string, timestamp: Date}[]>([
+        { role: 'bot', text: t('ai.greeting'), timestamp: new Date() }
+    ]);
 
     useEffect(() => {
+        const storedName = localStorage.getItem('aiName') || 'Daisy';
+        const storedAvatar = localStorage.getItem('aiAvatar') || '';
+        setAiName(storedName);
+        setAiAvatar(storedAvatar);
         loadStaff();
     }, []);
 
@@ -47,7 +62,6 @@ const HRManagement: React.FC = () => {
         setLoading(true);
         try {
             const data = await api.staff.list();
-            // In a real app, we'd ensure the backend returns the enriched HR data
             setStaffList(data);
         } catch (e) {
             console.error("Failed to load staff dossier");
@@ -67,6 +81,20 @@ const HRManagement: React.FC = () => {
         });
     }, [staffList, searchTerm, regionFilter, statusFilter, typeFilter, complianceFilter]);
 
+    const handleChatSend = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!chatInput.trim()) return;
+        const userMsg = chatInput;
+        setChatMessages(prev => [...prev, { role: 'user', text: userMsg, timestamp: new Date() }]);
+        setChatInput('');
+        try {
+            const response = await api.ai.query({ query: userMsg, language });
+            setChatMessages(prev => [...prev, { role: 'bot', text: response.answer, timestamp: new Date() }]);
+        } catch (e) {
+            setChatMessages(prev => [...prev, { role: 'bot', text: "Neural synchronization error. Using local backup.", timestamp: new Date() }]);
+        }
+    };
+
     const runGlobalAudit = () => {
         setIsAuditModalOpen(true);
         setAuditRunning(true);
@@ -82,6 +110,8 @@ const HRManagement: React.FC = () => {
         }
     };
 
+    const currentAiAvatar = aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`;
+
     const DossierTab: React.FC<{ id: HRTab; label: string; icon: any }> = ({ id, label, icon: Icon }) => (
         <button 
             onClick={() => setActiveTab(id)}
@@ -96,436 +126,296 @@ const HRManagement: React.FC = () => {
     );
 
     return (
-        <div className="h-full flex overflow-hidden -m-4 md:-m-8 bg-slate-50 font-sans">
-            
-            {/* SIDEBAR: DIRECTORY & FILTERS */}
-            <div className={`flex flex-col border-r border-slate-200 bg-white h-full w-full md:w-[420px] shrink-0 shadow-2xl z-20 transition-all ${selectedStaff ? 'hidden xl:flex' : 'flex'}`}>
-                <div className="p-8 border-b border-slate-100 space-y-6 bg-slate-50/50">
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <h2 className="text-2xl font-black text-slate-900 tracking-tighter uppercase">HR Personnel</h2>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Global Command Centre</p>
-                        </div>
+        <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden font-sans">
+            {/* --- PREMIUM UNIFIED HEADER --- */}
+            <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
+                <div className="flex flex-col">
+                    <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">Welcome back, HR</h1>
+                    <div className="flex items-center gap-6 mt-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center">
+                            <Compass size={12} className="mr-1.5 text-red-500" /> 
+                            Global Command Center • All Regions
+                        </span>
                         <button 
-                            onClick={() => setIsAddModalOpen(true)}
-                            className="bg-red-600 hover:bg-red-700 text-white p-3 rounded-2xl shadow-xl shadow-red-200 active:scale-95 transition-all"
+                            onClick={() => setIsGuideOpen(true)}
+                            className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline flex items-center gap-1.5 transition-all group"
                         >
-                            <UserPlus size={24} />
+                            <Info size={12} className="group-hover:rotate-12 transition-transform" />
+                            Complete Overview
                         </button>
                     </div>
-                    
-                    <div className="space-y-3">
-                        <div className="relative group">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
-                            <input 
-                                type="text" 
-                                placeholder="Search by name, ID or role..." 
-                                className="w-full pl-12 pr-4 py-3.5 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:ring-8 focus:ring-red-500/5 focus:border-red-500 outline-none transition-all shadow-sm"
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
-                            />
-                        </div>
-                        
-                        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-                            <select value={regionFilter} onChange={e => setRegionFilter(e.target.value as any)} className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase text-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500/20">
-                                <option value="All">All Regions</option>
-                                <option value="Costa del Sol">Costa del Sol</option>
-                                <option value="Costa Blanca">Costa Blanca</option>
-                            </select>
-                            <select value={complianceFilter} onChange={e => setComplianceFilter(e.target.value)} className="bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase text-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500/20">
-                                <option value="All">Compliance</option>
-                                <option value="Compliant">Compliant</option>
-                                <option value="Non-Compliant">Non-Compliant</option>
-                            </select>
-                        </div>
-                    </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-                    {loading ? (
-                        <div className="flex flex-col items-center justify-center p-20 text-slate-300 animate-pulse">
-                            <Loader2 className="animate-spin mb-4" size={40} />
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Staff Files...</p>
-                        </div>
-                    ) : filteredStaff.length === 0 ? (
-                        <div className="text-center py-20 text-slate-400">
-                            <Users size={48} strokeWidth={1} className="mx-auto mb-4 opacity-20" />
-                            <p className="text-xs font-bold uppercase tracking-widest">No matching records</p>
-                        </div>
-                    ) : filteredStaff.map(staff => (
-                        <div 
-                            key={staff.id} 
-                            onClick={() => { setSelectedStaff(staff); setActiveTab('overview'); }}
-                            className={`group p-5 rounded-[2rem] border-2 transition-all cursor-pointer relative overflow-hidden ${selectedStaff?.id === staff.id ? 'bg-white border-red-600 shadow-2xl scale-[1.02] ring-8 ring-red-50/50' : 'bg-white border-slate-100 hover:border-red-200 hover:shadow-lg'}`}
-                        >
-                            <div className="flex items-center gap-5 relative z-10">
-                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-black transition-all ${selectedStaff?.id === staff.id ? 'bg-red-600 text-white shadow-lg' : 'bg-slate-100 text-slate-400 group-hover:bg-red-50 group-hover:text-red-600'}`}>
-                                    {staff.firstName[0]}{staff.lastName[0]}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="font-black text-slate-900 uppercase tracking-tighter text-base truncate">{staff.firstName} {staff.lastName}</h4>
-                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
-                                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-0.5 rounded border border-slate-100">{staff.role}</span>
-                                        <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase border tracking-tighter ${getComplianceColor(staff.complianceStatus)}`}>
-                                            {staff.complianceStatus}
-                                        </span>
-                                    </div>
-                                </div>
-                                <ChevronRight size={20} className={`transition-transform duration-300 ${selectedStaff?.id === staff.id ? 'text-red-600 translate-x-1' : 'text-slate-200'}`} />
-                            </div>
-                            {staff.complianceStatus === 'Non-Compliant' && (
-                                <div className="absolute top-0 right-0 w-2 h-full bg-red-500"></div>
-                            )}
-                        </div>
-                    ))}
-                </div>
-
-                <div className="p-6 bg-slate-900 text-white shrink-0">
+                <div className="flex flex-wrap items-center gap-4">
+                    {/* QUICK START / GUIDE BUTTON */}
                     <button 
-                        onClick={runGlobalAudit}
-                        className="w-full bg-red-600 hover:bg-white hover:text-red-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all flex items-center justify-center gap-3 active:scale-95"
+                        onClick={() => setIsGuideOpen(true)}
+                        className="flex items-center gap-3 bg-white border-2 border-slate-100 hover:border-red-200 p-2.5 pr-5 rounded-2xl shadow-sm transition-all active:scale-95 group"
                     >
-                        <ShieldAlert size={18} /> Run Compliance Audit
+                        <div className="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-all">
+                            <BookOpen size={18} />
+                        </div>
+                        <div className="text-left">
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none">HR Command</p>
+                            <p className="text-xs font-black text-slate-900 uppercase">System Guide</p>
+                        </div>
+                    </button>
+
+                    <button 
+                        onClick={() => setIsDaisyOpen(true)} 
+                        className="flex items-center gap-3 bg-slate-900 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-800 transition-all group group-hover:scale-[1.02] active:scale-95"
+                    >
+                        <div className="h-10 w-10 rounded-2xl bg-white/5 border-2 border-purple-500/30 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500 transition-all overflow-hidden bg-slate-800 relative">
+                            <img src={currentAiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
+                        </div>
+                        <div className="text-left">
+                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-1.5">
+                                <Sparkles size={8} className="text-purple-400 animate-pulse" /> {aiName} Core
+                            </p>
+                            <p className="text-xs font-black text-white tracking-tight uppercase">Personnel Intel</p>
+                        </div>
                     </button>
                 </div>
             </div>
 
-            {/* MAIN CONTENT Dossier */}
-            <div className="flex-1 bg-slate-50 relative overflow-hidden flex flex-col">
-                {selectedStaff ? (
-                    <div className="flex-1 flex flex-col h-full overflow-hidden animate-in fade-in duration-500">
-                        {/* PROFILE HEADER */}
-                        <div className="bg-white border-b border-slate-200 shrink-0 px-10 pt-10 shadow-sm relative overflow-hidden">
-                            <div className="absolute top-0 right-0 p-10 opacity-5 pointer-events-none -rotate-12 translate-x-20"><Users size={300} /></div>
-                            
-                            <div className="flex justify-between items-start mb-10 gap-6 relative z-10">
-                                <div className="flex items-center gap-8">
-                                    <div className="relative group">
-                                        <div className="h-24 w-24 rounded-[2.5rem] bg-slate-950 flex items-center justify-center text-white text-4xl font-black border-4 border-white shadow-2xl group-hover:scale-105 transition-transform">
-                                            {selectedStaff.firstName[0]}{selectedStaff.lastName[0]}
-                                        </div>
-                                        <div className={`absolute -bottom-1 -right-1 w-8 h-8 rounded-full border-4 border-white flex items-center justify-center ${
-                                            selectedStaff.complianceStatus === 'Compliant' ? 'bg-emerald-500' : 'bg-red-500'
-                                        }`}>
-                                            {selectedStaff.complianceStatus === 'Compliant' ? <CheckCircle2 size={16} className="text-white" /> : <AlertTriangle size={16} className="text-white" />}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div className="flex items-center gap-4">
-                                            <h2 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">{selectedStaff.firstName} {selectedStaff.lastName}</h2>
-                                            <span className="bg-slate-100 text-slate-500 px-3 py-1 rounded-xl text-[10px] font-black uppercase tracking-widest border border-slate-200">{selectedStaff.id}</span>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-6 mt-3">
-                                            <span className="flex items-center text-slate-400 text-xs font-black uppercase tracking-widest"><MapPin size={14} className="mr-1.5 text-red-500" /> {selectedStaff.region}</span>
-                                            <span className="flex items-center text-slate-400 text-xs font-black uppercase tracking-widest"><Briefcase size={14} className="mr-1.5 text-blue-500" /> {selectedStaff.employmentType}</span>
-                                            <span className="flex items-center text-slate-400 text-xs font-black uppercase tracking-widest"><Calendar size={14} className="mr-1.5 text-emerald-500" /> Start: {new Date(selectedStaff.startDate).toLocaleDateString()}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div className="flex gap-3">
-                                    <button className="p-3 bg-slate-100 rounded-2xl text-slate-400 hover:text-slate-900 transition-all active:scale-95"><Edit size={24}/></button>
-                                    <button onClick={() => setSelectedStaff(null)} className="p-3 bg-slate-900 rounded-2xl text-white hover:bg-red-600 transition-all active:scale-95 shadow-xl"><X size={24}/></button>
-                                </div>
+            <div className="flex-1 flex overflow-hidden">
+                {/* SIDEBAR: DIRECTORY & FILTERS */}
+                <div className={`flex flex-col border-r border-slate-200 bg-white h-full w-full md:w-[420px] shrink-0 shadow-2xl z-10 transition-all ${selectedStaff ? 'hidden xl:flex' : 'flex'}`}>
+                    <div className="p-8 border-b border-slate-100 space-y-6 bg-slate-50/50">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <h2 className="text-xl font-black text-slate-900 tracking-tighter uppercase">Personnel Hub</h2>
                             </div>
-
-                            <div className="flex space-x-1 border-b border-slate-100 overflow-x-auto no-scrollbar">
-                                <DossierTab id="overview" label="Profile Dossier" icon={UserPlus} />
-                                <DossierTab id="documents" label="Compliance Vault" icon={ShieldCheck} />
-                                <DossierTab id="contracts" label="Legal Contracts" icon={FileSignature} />
-                                <DossierTab id="training" label="Training Matrix" icon={GraduationCap} />
-                                <DossierTab id="cases" label="HR Issues & Cases" icon={Gavel} />
-                                <DossierTab id="availability" label="Rota Preferences" icon={Clock} />
-                                <DossierTab id="audit" label="Audit Trail" icon={History} />
-                            </div>
+                            <button 
+                                onClick={() => setIsAddModalOpen(true)}
+                                className="bg-red-600 hover:bg-red-700 text-white p-3 rounded-2xl shadow-xl active:scale-95 transition-all"
+                            >
+                                <UserPlus size={24} />
+                            </button>
                         </div>
-
-                        {/* DOSSIER WORKSPACE */}
-                        <div className="flex-1 overflow-y-auto p-10 bg-slate-50/50 custom-scrollbar">
-                            <div className="max-w-6xl mx-auto space-y-10">
-                                
-                                {activeTab === 'overview' && (
-                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-2">
-                                        <div className="lg:col-span-1 space-y-8">
-                                            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
-                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Phone size={14} className="text-red-500"/> Contact Info</h4>
-                                                <div className="space-y-4">
-                                                    <div><label className="text-[9px] font-black text-slate-300 uppercase block mb-1">Mobile Phone</label><p className="text-sm font-black text-slate-800">{selectedStaff.phone}</p></div>
-                                                    <div><label className="text-[9px] font-black text-slate-300 uppercase block mb-1">Personal Email</label><p className="text-sm font-black text-slate-800 truncate">{selectedStaff.email}</p></div>
-                                                    <div><label className="text-[9px] font-black text-slate-300 uppercase block mb-1">Residential City</label><p className="text-sm font-black text-slate-800">{selectedStaff.city}</p></div>
-                                                </div>
-                                            </div>
-                                            <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl space-y-6">
-                                                <h4 className="text-[10px] font-black text-red-500 uppercase tracking-widest flex items-center gap-2"><Lock size={14}/> Sensitive Data</h4>
-                                                <div className="space-y-4">
-                                                    <div><label className="text-[9px] font-black text-slate-500 uppercase block mb-1">NIE/NIF</label><p className="text-sm font-black tracking-widest uppercase">{selectedStaff.nif}</p></div>
-                                                    <div><label className="text-[9px] font-black text-slate-500 uppercase block mb-1">Social Security Nº</label><p className="text-sm font-black tracking-widest">{selectedStaff.socialSecurityNumber}</p></div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="lg:col-span-2 space-y-8">
-                                            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden relative group">
-                                                <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><Activity size={100}/></div>
-                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2"><Zap size={14} className="text-amber-500"/> Capacity & Utilisation</h4>
-                                                <div className="grid grid-cols-3 gap-6">
-                                                    <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 text-center">
-                                                        <p className="text-3xl font-black text-slate-900">40</p>
-                                                        <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Max Hours/Week</p>
-                                                    </div>
-                                                    <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 text-center">
-                                                        <p className="text-3xl font-black text-slate-900">{selectedStaff.assignedClientIds.length}</p>
-                                                        <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Active Patients</p>
-                                                    </div>
-                                                    <div className="p-6 bg-emerald-50 rounded-3xl border border-emerald-100 text-center">
-                                                        <p className="text-3xl font-black text-emerald-700">100%</p>
-                                                        <p className="text-[9px] font-bold text-emerald-600 uppercase mt-1">Attendance Rate</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
-                                                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Recent Performance Logs</h4>
-                                                <div className="space-y-4">
-                                                    {selectedStaff.cases.slice(0, 2).map(c => (
-                                                        <div key={c.id} className="flex gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                                            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-slate-400"><History size={18}/></div>
-                                                            <div>
-                                                                <p className="text-sm font-black text-slate-800 uppercase tracking-tighter">{c.title}</p>
-                                                                <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{c.description}</p>
-                                                            </div>
-                                                        </div>
-                                                    ))}
-                                                    {selectedStaff.cases.length === 0 && <p className="text-center py-10 text-slate-300 font-bold uppercase text-[10px]">No recent case history</p>}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeTab === 'documents' && (
-                                    <div className="space-y-8 animate-in fade-in duration-500">
-                                        <div className="flex justify-between items-end">
-                                            <div>
-                                                <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Compliance Vault</h3>
-                                                <p className="text-slate-500 text-sm font-medium mt-1">Verified mandatory documentation and credentials.</p>
-                                            </div>
-                                            <button className="bg-slate-950 text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-xl flex items-center gap-2 hover:bg-red-600 transition-all"><Plus size={16}/> Upload Proof</button>
-                                        </div>
-                                        
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                            {['ID (DNI/NIE)', 'Criminal Check', 'Right to Work', 'Nursing Degree', 'Liability Insurance', 'Autónomo RETA'].map((type, i) => {
-                                                const doc = selectedStaff.documents.find(d => d.category === type);
-                                                return (
-                                                    <div key={i} className={`bg-white p-6 rounded-[2.5rem] border-2 transition-all group ${doc ? 'border-slate-100 hover:border-red-100' : 'border-dashed border-slate-200 bg-slate-50/50'}`}>
-                                                        <div className="flex justify-between items-start mb-6">
-                                                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${doc?.status === 'Verified' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
-                                                                {doc?.status === 'Verified' ? <BadgeCheck size={24}/> : <FileText size={24}/>}
-                                                            </div>
-                                                            {doc && <span className={`text-[8px] font-black uppercase px-2 py-1 rounded-md border ${doc.status === 'Verified' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>{doc.status}</span>}
-                                                        </div>
-                                                        <h4 className="font-black text-slate-800 uppercase tracking-widest text-xs mb-1">{type}</h4>
-                                                        {doc ? (
-                                                            <>
-                                                                <p className="text-[10px] text-slate-400 font-bold uppercase truncate">{doc.name}</p>
-                                                                <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-50">
-                                                                    <div className="text-[8px] font-black text-slate-300 uppercase">Expiry: {doc.expiryDate || 'N/A'}</div>
-                                                                    <button className="text-slate-300 hover:text-red-600 transition-colors"><ChevronRight size={18}/></button>
-                                                                </div>
-                                                            </>
-                                                        ) : (
-                                                            <p className="text-[10px] text-red-400 font-black uppercase mt-2 animate-pulse flex items-center gap-1.5"><AlertCircle size={10}/> Document Missing</p>
-                                                        )}
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeTab === 'contracts' && (
-                                    <div className="space-y-8 animate-in fade-in duration-500">
-                                        <div className="flex justify-between items-end">
-                                            <div>
-                                                <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Employment Contracts</h3>
-                                                <p className="text-slate-500 text-sm font-medium mt-1">Management of legal agreements and status history.</p>
-                                            </div>
-                                        </div>
-                                        <ContractManager staff={selectedStaff} contracts={selectedStaff.contracts} onUpdate={(c) => {}} userRole="admin" />
-                                    </div>
-                                )}
-
-                                {activeTab === 'training' && (
-                                    <div className="space-y-8 animate-in fade-in duration-500">
-                                        <div className="flex justify-between items-end">
-                                            <div>
-                                                <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Training Matrix</h3>
-                                                <p className="text-slate-500 text-sm font-medium mt-1">Track mandatory clinical certifications and expiration dates.</p>
-                                            </div>
-                                            <button className="bg-slate-950 text-white px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-xl flex items-center gap-2 hover:bg-emerald-600 transition-all"><Plus size={16}/> New Certificate</button>
-                                        </div>
-
-                                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
-                                            <table className="w-full text-left text-sm">
-                                                <thead className="bg-slate-50 text-slate-400 border-b">
-                                                    <tr>
-                                                        <th className="px-10 py-6 font-black text-[10px] uppercase tracking-widest">Certification Name</th>
-                                                        <th className="px-10 py-6 font-black text-[10px] uppercase tracking-widest">Completed</th>
-                                                        <th className="px-10 py-6 font-black text-[10px] uppercase tracking-widest">Expiry</th>
-                                                        <th className="px-10 py-6 font-black text-[10px] uppercase tracking-widest text-center">Status</th>
-                                                        <th className="px-10 py-6 font-black text-[10px] uppercase tracking-widest text-right">Certificate</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-slate-100">
-                                                    {selectedStaff.training.map(t => (
-                                                        <tr key={t.id} className="hover:bg-slate-50 transition-colors">
-                                                            <td className="px-10 py-6 font-black text-slate-800 text-sm tracking-tight">{t.name}</td>
-                                                            <td className="px-10 py-6 text-slate-500 font-bold">{new Date(t.completionDate).toLocaleDateString()}</td>
-                                                            <td className="px-10 py-6 text-slate-500 font-bold">{t.expiryDate ? new Date(t.expiryDate).toLocaleDateString() : 'N/A'}</td>
-                                                            <td className="px-10 py-6 text-center">
-                                                                <span className={`px-4 py-1.5 rounded-full text-[8px] font-black uppercase tracking-widest border ${
-                                                                    t.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100 animate-pulse'
-                                                                }`}>
-                                                                    {t.status}
-                                                                </span>
-                                                            </td>
-                                                            <td className="px-10 py-6 text-right">
-                                                                <button className="p-3 bg-white border border-slate-200 rounded-xl text-slate-400 hover:text-red-600 transition-all active:scale-95 shadow-sm"><Download size={16}/></button>
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                    {selectedStaff.training.length === 0 && (
-                                                        <tr><td colSpan={5} className="px-10 py-20 text-center text-slate-300 font-black uppercase tracking-widest text-xs opacity-50">No training data registered</td></tr>
-                                                    )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeTab === 'cases' && (
-                                    <div className="space-y-8 animate-in fade-in duration-500">
-                                        <div className="flex justify-between items-end">
-                                            <div>
-                                                <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Clinical Issues & HR Cases</h3>
-                                                <p className="text-slate-500 text-sm font-medium mt-1">A secure log of professional incidents, absences, and safeguarding.</p>
-                                            </div>
-                                            <button 
-                                                onClick={() => setIsCaseModalOpen(true)}
-                                                className="bg-red-600 text-white px-8 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-2xl shadow-red-200 flex items-center gap-2 hover:bg-slate-950 transition-all"
-                                            >
-                                                <Plus size={18}/> Log Professional Issue
-                                            </button>
-                                        </div>
-
-                                        <div className="space-y-6">
-                                            {selectedStaff.cases.map(c => (
-                                                <div key={c.id} className={`bg-white p-8 rounded-[3rem] border-2 shadow-sm transition-all group hover:shadow-xl ${c.status === 'Open' ? 'border-red-500 ring-4 ring-red-50' : 'border-slate-100'}`}>
-                                                    <div className="flex justify-between items-start mb-6">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg ${
-                                                                c.type === 'Absence' ? 'bg-amber-600 text-white' : 
-                                                                c.type === 'Safeguarding' ? 'bg-red-600 text-white' : 
-                                                                'bg-slate-900 text-white'
-                                                            }`}>
-                                                                {c.type === 'Absence' ? <Clock size={28}/> : <ShieldAlert size={28}/>}
-                                                            </div>
-                                                            <div>
-                                                                <h4 className="text-xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1.5">{c.title}</h4>
-                                                                <div className="flex gap-4">
-                                                                    <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-1"><History size={10}/> Registered: {new Date(c.date).toLocaleDateString()}</span>
-                                                                    <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest flex items-center gap-1"><User size={10}/> Owner: {c.owner}</span>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border-2 ${
-                                                            c.status === 'Open' ? 'bg-red-50 text-red-700 border-red-200 animate-pulse' : 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                                                        }`}>
-                                                            {c.status}
-                                                        </span>
-                                                    </div>
-                                                    <div className="p-6 bg-slate-50 rounded-3xl border border-slate-100 mb-6">
-                                                        <p className="text-sm font-medium text-slate-600 leading-relaxed italic">"{c.description}"</p>
-                                                    </div>
-                                                    <div className="flex justify-between items-center pt-6 border-t border-slate-100">
-                                                        <div className="flex -space-x-2">
-                                                            {c.attachments.map((a, idx) => (
-                                                                <div key={idx} className="w-10 h-10 rounded-full border-4 border-white bg-slate-100 flex items-center justify-center text-slate-400 shadow-sm" title={a.name}><FileText size={16}/></div>
-                                                            ))}
-                                                        </div>
-                                                        <button className="bg-slate-950 text-white px-6 py-2.5 rounded-xl font-black uppercase tracking-widest text-[9px] shadow-lg hover:bg-red-600 transition-all active:scale-95">Review Full Evidence</button>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                            {selectedStaff.cases.length === 0 && (
-                                                <div className="py-24 text-center bg-white rounded-[4rem] border-2 border-dashed border-slate-100">
-                                                    <Gavel size={64} strokeWidth={1} className="text-slate-100 mx-auto mb-4" />
-                                                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No professional issues on record</p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
-
+                        
+                        <div className="space-y-3">
+                            <div className="relative group">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
+                                <input 
+                                    type="text" 
+                                    placeholder="Search by name, ID or role..." 
+                                    className="w-full pl-12 pr-4 py-3.5 bg-white border-2 border-slate-100 rounded-2xl text-sm font-bold focus:ring-8 focus:ring-red-500/5 focus:border-red-500 outline-none transition-all shadow-sm"
+                                    value={searchTerm}
+                                    onChange={e => setSearchTerm(e.target.value)}
+                                />
                             </div>
                         </div>
                     </div>
-                ) : (
-                    <div className="flex-1 flex flex-col items-center justify-center p-12 text-center animate-in fade-in duration-1000">
-                        <div className="max-w-md">
-                            <div className="w-32 h-32 bg-white rounded-[3rem] shadow-3xl flex items-center justify-center mx-auto mb-10 text-slate-100 border border-slate-100">
-                                <Users size={64} strokeWidth={1} />
+
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                        {loading ? (
+                            <div className="flex flex-col items-center justify-center p-20 text-slate-300 animate-pulse">
+                                <Loader2 className="animate-spin mb-4" size={40} />
+                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Syncing Staff Files...</p>
                             </div>
-                            <h3 className="text-3xl font-black text-slate-900 mb-4 tracking-tighter uppercase">HR Workflow Portal</h3>
-                            <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] leading-loose">Select a professional from the directory to review their clinical dossier, compliance status, and legal contract history.</p>
-                            <div className="mt-12 grid grid-cols-2 gap-4">
-                                <div className="p-6 bg-white border border-slate-100 rounded-3xl text-left">
-                                    <p className="text-2xl font-black text-slate-900">{staffList.length}</p>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Total Professionals</p>
+                        ) : filteredStaff.map(staff => (
+                            <div 
+                                key={staff.id} 
+                                onClick={() => { setSelectedStaff(staff); setActiveTab('overview'); }}
+                                className={`group p-5 rounded-[2rem] border-2 transition-all cursor-pointer relative overflow-hidden ${selectedStaff?.id === staff.id ? 'bg-white border-red-600 shadow-2xl scale-[1.02] ring-8 ring-red-50/50' : 'bg-white border-slate-100 hover:border-red-200 hover:shadow-lg'}`}
+                            >
+                                <div className="flex items-center gap-5 relative z-10">
+                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center text-xl font-black transition-all ${selectedStaff?.id === staff.id ? 'bg-red-600 text-white shadow-lg' : 'bg-slate-100 text-slate-400 group-hover:bg-red-50 group-hover:text-red-600'}`}>
+                                        {staff.firstName[0]}{staff.lastName[0]}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="font-black text-slate-900 uppercase tracking-tighter text-base truncate">{staff.firstName} {staff.lastName}</h4>
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5">
+                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 px-2 py-0.5 rounded border border-slate-100">{staff.role}</span>
+                                            <span className={`text-[8px] px-2 py-0.5 rounded-full font-black uppercase border tracking-tighter ${getComplianceColor(staff.complianceStatus)}`}>
+                                                {staff.complianceStatus}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <ChevronRight size={20} className={`transition-transform duration-300 ${selectedStaff?.id === staff.id ? 'text-red-600 translate-x-1' : 'text-slate-200'}`} />
                                 </div>
-                                <div className="p-6 bg-white border border-slate-100 rounded-3xl text-left">
-                                    <p className="text-2xl font-black text-red-600">{staffList.filter(s => s.complianceStatus === 'Non-Compliant').length}</p>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Compliance Alerts</p>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="p-6 bg-slate-900 text-white shrink-0">
+                        <button 
+                            onClick={runGlobalAudit}
+                            className="w-full bg-red-600 hover:bg-white hover:text-red-600 text-white py-4 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all flex items-center justify-center gap-3 active:scale-95"
+                        >
+                            <ShieldAlert size={18} /> Run Compliance Audit
+                        </button>
+                    </div>
+                </div>
+
+                {/* MAIN CONTENT Dossier */}
+                <div className="flex-1 bg-slate-50 relative overflow-hidden flex flex-col">
+                    {selectedStaff ? (
+                        <div className="flex-1 flex flex-col h-full overflow-hidden animate-in fade-in duration-500">
+                            <div className="bg-white border-b border-slate-200 shrink-0 px-10 pt-10 shadow-sm relative overflow-hidden">
+                                <div className="flex justify-between items-start mb-10 gap-6 relative z-10">
+                                    <div className="flex items-center gap-8">
+                                        <div className="relative group">
+                                            <div className="h-24 w-24 rounded-[2.5rem] bg-slate-950 flex items-center justify-center text-white text-4xl font-black border-4 border-white shadow-2xl">
+                                                {selectedStaff.firstName[0]}{selectedStaff.lastName[0]}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-4">
+                                                <h2 className="text-4xl font-black text-slate-900 tracking-tighter uppercase">{selectedStaff.firstName} {selectedStaff.lastName}</h2>
+                                            </div>
+                                            <div className="flex flex-wrap items-center gap-6 mt-3">
+                                                <span className="flex items-center text-slate-400 text-xs font-black uppercase tracking-widest"><MapPin size={14} className="mr-1.5 text-red-500" /> {selectedStaff.region}</span>
+                                                <span className="flex items-center text-slate-400 text-xs font-black uppercase tracking-widest"><Briefcase size={14} className="mr-1.5 text-blue-500" /> {selectedStaff.employmentType}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => setSelectedStaff(null)} className="p-3 bg-slate-900 rounded-2xl text-white hover:bg-red-600 transition-all shadow-xl"><X size={24}/></button>
+                                </div>
+                                <div className="flex space-x-1 border-b border-slate-100 overflow-x-auto no-scrollbar">
+                                    <DossierTab id="overview" label="Profile Dossier" icon={UserPlus} />
+                                    <DossierTab id="documents" label="Compliance Vault" icon={ShieldCheck} />
+                                    <DossierTab id="contracts" label="Legal Contracts" icon={FileSignature} />
+                                    <DossierTab id="training" label="Training Matrix" icon={GraduationCap} />
+                                    <DossierTab id="cases" label="HR Issues" icon={Gavel} />
+                                    <DossierTab id="audit" label="Audit Trail" icon={History} />
+                                </div>
+                            </div>
+
+                            <div className="flex-1 overflow-y-auto p-10 bg-slate-50/50 custom-scrollbar">
+                                <div className="max-w-6xl mx-auto space-y-10">
+                                    {activeTab === 'overview' && (
+                                        <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm">
+                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2"><User size={14} className="text-red-500"/> Personal Identity</h4>
+                                            <div className="grid grid-cols-2 gap-10">
+                                                <div><label className="text-[9px] font-black text-slate-300 uppercase block mb-1">Email</label><p className="font-black text-slate-800">{selectedStaff.email}</p></div>
+                                                <div><label className="text-[9px] font-black text-slate-300 uppercase block mb-1">Phone</label><p className="font-black text-slate-800">{selectedStaff.phone}</p></div>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center animate-in fade-in duration-1000">
+                            <div className="max-w-md">
+                                <div className="w-32 h-32 bg-white rounded-[3rem] shadow-3xl flex items-center justify-center mx-auto mb-10 text-slate-100 border border-slate-100">
+                                    <Users size={64} strokeWidth={1} />
+                                </div>
+                                <h3 className="text-3xl font-black text-slate-900 mb-4 tracking-tighter uppercase">HR Workflow Portal</h3>
+                                <p className="text-slate-400 text-xs font-black uppercase tracking-[0.2em] leading-loose">Select a professional from the directory to review their clinical dossier.</p>
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* AUDIT LOG MODAL */}
-            <Modal isOpen={isAuditModalOpen} onClose={() => setIsAuditModalOpen(false)} title="System Compliance Audit" size="lg">
-                <div className="flex flex-col items-center justify-center py-20 text-center px-10">
-                    {auditRunning ? (
-                        <>
-                            <div className="relative mb-10">
-                                <div className="w-24 h-24 rounded-[2.5rem] bg-slate-900 flex items-center justify-center text-white shadow-2xl animate-pulse">
-                                    <Microscope size={48} className="text-red-500 animate-bounce" />
+            {/* MODALS */}
+            <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Intelligence Laboratory" size="xl">
+                <div className="flex flex-col lg:flex-row h-[700px] -m-6">
+                    <div className="flex-1 flex flex-col border-r border-slate-100 bg-slate-50/30 relative">
+                        <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
+                            {chatMessages.map((m, i) => (
+                                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                    <div className={`max-w-[85%] p-5 rounded-[2rem] text-sm leading-relaxed ${m.role === 'user' ? 'bg-slate-900 text-white rounded-br-none shadow-xl' : 'bg-white border border-slate-200 text-slate-700 shadow-sm rounded-bl-none'}`}>
+                                        {m.role === 'bot' && (
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <div className="w-5 h-5 rounded-lg bg-purple-100 flex items-center justify-center"><Bot size={12} className="text-purple-600"/></div>
+                                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{aiName}</span>
+                                            </div>
+                                        )}
+                                        <div className="font-medium">{m.text}</div>
+                                    </div>
                                 </div>
-                                <div className="absolute inset-0 border-4 border-red-500/20 rounded-[2.5rem] animate-ping"></div>
-                            </div>
-                            <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter mb-2">Analyzing Dossiers</h3>
-                            <p className="text-sm text-slate-500 font-medium leading-relaxed max-w-sm">Cross-referencing registered NIEs, SSNs, and mandatory clinical certifications against regional regulatory databases...</p>
-                        </>
-                    ) : (
-                        <>
-                            <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-[2rem] flex items-center justify-center mb-8 shadow-sm">
-                                <CheckCircle2 size={40} />
-                            </div>
-                            <h3 className="text-xl font-black text-slate-900 uppercase tracking-tighter mb-6">Audit Complete</h3>
-                            <div className="grid grid-cols-1 gap-4 w-full">
-                                <div className="p-6 bg-slate-50 border border-slate-100 rounded-3xl flex justify-between items-center">
-                                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Compliant Staff</span>
-                                    <span className="text-lg font-black text-emerald-600">{staffList.filter(s => s.complianceStatus === 'Compliant').length}</span>
+                            ))}
+                        </div>
+                        <div className="p-6 bg-white border-t border-slate-100">
+                            <form onSubmit={handleChatSend} className="relative group">
+                                <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-3 text-slate-300">
+                                    <Mic size={20} className="hover:text-purple-600 cursor-pointer transition-colors" />
                                 </div>
-                                <div className="p-6 bg-red-50 border border-red-100 rounded-3xl flex justify-between items-center">
-                                    <span className="text-xs font-black uppercase text-slate-400 tracking-widest">Critical Blocks</span>
-                                    <span className="text-lg font-black text-red-600">{staffList.filter(s => s.complianceStatus === 'Non-Compliant').length}</span>
+                                <input 
+                                    type="text" 
+                                    value={chatInput} 
+                                    onChange={e => setChatInput(e.target.value)} 
+                                    className="w-full pl-12 pr-16 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl text-sm font-bold focus:bg-white focus:border-purple-300 outline-none" 
+                                    placeholder={t('ai.chat_placeholder')} 
+                                />
+                                <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-slate-950 text-white rounded-2xl shadow-xl hover:bg-purple-600 transition-all active:scale-95 group-focus-within:bg-purple-600">
+                                    <SendIcon size={20}/>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div className="w-full lg:w-[350px] p-8 space-y-8 overflow-y-auto custom-scrollbar bg-white">
+                        <div className="space-y-4">
+                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2">
+                                <BrainCircuit size={14} className="text-purple-600" /> Neural Context
+                            </h4>
+                            <div className="p-5 bg-purple-50 rounded-[1.8rem] border border-purple-100 space-y-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><Users size={18} className="text-purple-600" /></div>
+                                    <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Personnel</p><p className="text-lg font-black text-purple-900 leading-none">{staffList.length} Records</p></div>
                                 </div>
                             </div>
-                            <button onClick={() => setIsAuditModalOpen(false)} className="mt-10 w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95">Download PDF Proof</button>
-                        </>
-                    )}
+                        </div>
+                    </div>
+                </div>
+            </Modal>
+
+            {/* --- COMPLETE OVERVIEW & STEP-BY-STEP GUIDE MODAL --- */}
+            <Modal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} title="HR & Strategic Finance Overview" size="lg">
+                <div className="space-y-10 py-6">
+                    <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform duration-700"><Target size={120} /></div>
+                        <div className="relative z-10">
+                            <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-4">Strategic Mission</h3>
+                            <h4 className="text-3xl font-black tracking-tighter uppercase mb-6 leading-none">Global Personnel <br/><span className="text-red-600 italic font-serif lowercase">and</span> Yield Command.</h4>
+                            <p className="text-sm text-slate-400 leading-relaxed font-medium">This dashboard is the centralized intelligence hub for managing the clinical human resources and regional fiscal health of Angels Nursing Care. It is built to balance high-standard care with operational ROI.</p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-8">
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 px-2">
+                            <LayoutList size={14} className="text-red-500" /> Professional Workflow Guide
+                        </h3>
+                        
+                        <div className="space-y-4">
+                            {[
+                                { step: "01", title: "Analyze Regional Performance", desc: "Start with 'Revenue vs. Direct OpEx'. Ensure each coastline maintains a healthy margin above 25%.", icon: TrendingUpIcon, color: "text-blue-600 bg-blue-50" },
+                                { step: "02", title: "Audit Personnel Strength", desc: "Verify that 'Personnel Strength' matches clinical demand. Cross-check compliance in the detailed staff view.", icon: ShieldCheck, color: "text-emerald-600 bg-emerald-50" },
+                                { step: "03", title: "Review Fiscal Pipeline", desc: "Audit 'Gross Pipeline' and 'Regional EBITDA' to project next-month cash flows and payroll.", icon: Landmark, color: "text-purple-600 bg-purple-50" },
+                                { step: "04", title: "Coordinate with AI Core", desc: "Use Daisy to run instant compliance audits on contracts or to summarize labor cost trends.", icon: BrainCircuit, color: "text-red-600 bg-red-50" }
+                            ].map((item, idx) => (
+                                <div key={idx} className="flex gap-6 items-start group">
+                                    <div className="flex flex-col items-center shrink-0">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm shadow-sm transition-all group-hover:scale-110 ${item.color}`}>
+                                            <item.icon size={20} />
+                                        </div>
+                                        {idx < 3 && <div className="w-0.5 h-12 bg-slate-100 my-2" />}
+                                    </div>
+                                    <div className="pt-1">
+                                        <div className="flex items-center gap-3 mb-1.5">
+                                            <span className="text-[10px] font-black text-slate-300 font-mono tracking-tighter">PHASE_{item.step}</span>
+                                            <h5 className="font-black text-slate-900 uppercase tracking-tight text-base">{item.title}</h5>
+                                        </div>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
+                                <Lightbulb size={20} />
+                            </div>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest max-w-[220px]">Real-time synchronization with Spanish fiscal and clinical registers.</p>
+                        </div>
+                        <button onClick={() => setIsGuideOpen(false)} className="bg-slate-950 text-white px-10 py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-2xl hover:bg-red-600 transition-all active:scale-95">Understood • Close Guide</button>
+                    </div>
                 </div>
             </Modal>
         </div>

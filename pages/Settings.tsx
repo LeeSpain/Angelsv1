@@ -4,11 +4,12 @@ import {
     User, Bell, Lock, Save, Building, Shield, 
     CreditCard, Users, Sliders, Smartphone,
     History, LogOut, CheckCircle2, Plus, Trash2, Upload, AlertCircle, Camera,
-    Image as ImageIcon, Link as LinkIcon, X, FileImage, Globe, SlidersHorizontal,
+    ImageIcon, Link as LinkIcon, X, FileImage, Globe, SlidersHorizontal,
     ImageOff, RotateCcw, MapPin, BadgeCheck, ShieldCheck, Mail, Phone, Hash,
     Briefcase, Calendar, Calculator, Sparkles, Database, HeartHandshake, ChevronRight,
     Loader2, Landmark, Receipt, Percent, FileText, Scale, Eye, Gavel, Sun, Waves, Mountain,
-    UserCircle
+    Compass,
+    UserCircle, Landmark as BankIcon
 } from 'lucide-react';
 import { api } from '../services/api';
 import { User as UserType, Region } from '../types';
@@ -31,262 +32,144 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'profile' | 'agency' | 'images' | 'finance'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'agency' | 'branding' | 'finance'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isPendingChanges, setIsPendingChanges] = useState(false);
-  const [isOptimizing, setIsOptimizing] = useState(false);
   
   const [siteSettings, setSiteSettings] = useState<any>({});
+
+  useEffect(() => { loadSettings(); }, []);
 
   const loadSettings = async () => {
     const settings = await api.settings.get();
     setSiteSettings(settings);
   };
 
-  useEffect(() => {
-      loadSettings();
-  }, []);
-
-  const showToast = (msg: string) => {
-      setToastMessage(msg);
-      setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const compressAndResizeImage = (base64Str: string, maxWidth = 1200): Promise<string> => {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.src = base64Str;
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        if (width > maxWidth) {
-          height = (maxWidth / width) * height;
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7); 
-        resolve(compressedBase64);
-      };
-    });
-  };
-
   const handleSaveAll = async () => {
       setIsLoading(true);
       try {
           await api.settings.save(siteSettings);
-          showToast('Global Visual Identity Synchronized.');
+          setToastMessage('Global Architecture Synchronized.');
           setIsPendingChanges(false);
-          // Re-load to ensure state matches what API saved
-          await loadSettings();
+          setTimeout(() => setToastMessage(null), 3000);
       } catch (e: any) {
-          alert("Storage Limit Reached. Try a smaller file.");
+          alert("Synchronization Error.");
       } finally {
           setIsLoading(false);
       }
   };
 
-  const handleRestoreDefaults = async () => {
-      if (window.confirm("Restore system default imagery? Your custom images will be replaced.")) {
-          await api.settings.reset();
-          await loadSettings();
-          showToast('System defaults restored.');
-          setIsPendingChanges(false);
-      }
-  };
+  const inputClasses = "w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-black text-slate-800 focus:ring-8 focus:ring-red-500/5 focus:border-red-500 outline-none transition-all shadow-inner";
+  const labelClasses = "block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1";
 
-  const handleFileUpload = async (key: string, e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) {
-          setIsOptimizing(true);
-          const reader = new FileReader();
-          reader.onloadend = async () => {
-              if (typeof reader.result === 'string') {
-                  try {
-                      const optimizedImage = await compressAndResizeImage(reader.result);
-                      setSiteSettings((prev: any) => ({ ...prev, [key]: optimizedImage }));
-                      setIsPendingChanges(true);
-                  } catch (err) {
-                      alert("Could not process image.");
-                  } finally {
-                      setIsOptimizing(false);
-                  }
-              }
-          };
-          reader.readAsDataURL(file);
-      }
-  };
-
-  const inputClasses = "w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-bold text-slate-800 focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none transition-all shadow-inner";
-  const labelClasses = "block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2 ml-1";
-
-  const ImageSlot = ({ label, assetKey, aspectRatio, opacityKey }: { label: string, assetKey: string, aspectRatio: string, opacityKey?: string }) => (
+  const ImageSlot = ({ label, assetKey, aspectRatio }: any) => (
     <div className="space-y-4">
-        <div className="flex justify-between items-end">
+        <div className="flex justify-between items-end px-1">
             <label className={labelClasses}>{label}</label>
-            <button 
-                onClick={() => document.getElementById(`input-${assetKey}`)?.click()} 
-                className="text-[9px] font-black text-red-600 uppercase tracking-widest hover:underline"
-            >
-                {siteSettings[assetKey] ? 'Replace' : 'Upload'}
-            </button>
+            <button className="text-[9px] font-black text-red-600 uppercase tracking-widest hover:underline">Replace Vector</button>
         </div>
-        <input type="file" id={`input-${assetKey}`} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(assetKey, e)} />
-        <div className={`${aspectRatio} w-full bg-slate-100 rounded-2xl border-2 border-slate-100 overflow-hidden relative shadow-inner group-hover:border-slate-200 transition-all`}>
+        <div className={`${aspectRatio} w-full bg-slate-100 rounded-3xl border-2 border-slate-100 overflow-hidden relative shadow-inner group cursor-pointer`}>
             {siteSettings[assetKey] ? (
-                <img 
-                    src={siteSettings[assetKey]} 
-                    className="w-full h-full object-cover transition-opacity duration-300" 
-                    style={{ opacity: opacityKey ? (siteSettings[opacityKey] || 100) / 100 : 1 }}
-                />
+                <img src={siteSettings[assetKey]} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
             ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2">
-                    <ImageOff size={24} strokeWidth={1.5} />
-                    <span className="text-[8px] font-black uppercase tracking-widest">Master Asset Missing</span>
-                </div>
+                <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2"><ImageOff size={24} /><span className="text-[8px] font-black uppercase">Asset Missing</span></div>
             )}
-            
-            {opacityKey && siteSettings[assetKey] && (
-                <div className="absolute inset-x-0 bottom-0 p-4 bg-slate-900/40 backdrop-blur-md border-t border-white/10 flex flex-col gap-2">
-                    <div className="flex justify-between items-center text-[8px] font-black uppercase tracking-widest text-white/70">
-                        <span>Transparency</span>
-                        <span>{siteSettings[opacityKey]}%</span>
-                    </div>
-                    <input 
-                        type="range" 
-                        min="0" 
-                        max="100" 
-                        value={siteSettings[opacityKey] || 100} 
-                        onChange={e => { setSiteSettings((prev: any) => ({ ...prev, [opacityKey]: parseInt(e.target.value) })); setIsPendingChanges(true); }}
-                        className="w-full h-1 bg-white/20 rounded-full appearance-none cursor-pointer accent-white" 
-                    />
-                </div>
-            )}
-            
-            {siteSettings[assetKey] && (
-                <div className="absolute top-3 right-3 px-2 py-1 bg-white/90 backdrop-blur rounded-lg shadow-sm border border-slate-200 pointer-events-none">
-                    <span className="text-[8px] font-black text-slate-600 uppercase">Live Identity</span>
-                </div>
-            )}
-        </div>
-    </div>
-  );
-
-  const RegionalBranding = ({ title, bgKey, bgOpacityKey, cardKey, portraitKey, icon: Icon, desc }: any) => (
-    <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm space-y-10 group hover:shadow-md transition-shadow">
-        <div className="flex justify-between items-start border-b border-slate-50 pb-6">
-            <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 shadow-sm"><Icon size={28} /></div>
-                <div>
-                    <h3 className="text-xl font-bold text-slate-900 tracking-tight">{title} Assets</h3>
-                    <p className="text-xs text-slate-500 font-medium">{desc}</p>
-                </div>
+            <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <Camera className="text-white" size={32} />
             </div>
-            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest">Active Regional Slot</div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            <ImageSlot label="01. Hero Backdrop" assetKey={bgKey} aspectRatio="aspect-[16/9]" opacityKey={bgOpacityKey} />
-            <ImageSlot label="02. Floating Hero Card" assetKey={cardKey} aspectRatio="aspect-[4/5]" />
-            <ImageSlot label="03. Lead Nurse Portrait" assetKey={portraitKey} aspectRatio="aspect-[4/5]" />
         </div>
     </div>
   );
 
   return (
     <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden font-sans">
-      
-      <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
+      <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-30 shadow-sm">
           <div>
-              <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-800 tracking-tight">{t('settings.title')}</h1>
-                  <div className="flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200">
-                      <div className={`w-1.5 h-1.5 rounded-full ${isPendingChanges ? 'bg-amber-500 animate-bounce' : 'bg-blue-500 animate-pulse'}`}></div>
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        {isPendingChanges ? 'Pending Synchronization' : 'System Secure'}
-                      </span>
-                  </div>
+              <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">System Logistics</h1>
+              <div className="flex items-center gap-6 mt-2">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center">
+                      <Compass size={12} className="mr-1.5 text-red-500" /> 
+                      Global Command Center • Admin Parameters
+                  </span>
               </div>
           </div>
-          <div className="flex items-center gap-3">
-              <button onClick={handleSaveAll} disabled={isLoading || isOptimizing} className={`px-8 py-3 rounded-xl text-xs font-bold shadow-xl transition-all active:scale-95 disabled:opacity-50 flex items-center ${isPendingChanges ? 'bg-rose-600 text-white shadow-rose-200 animate-pulse' : 'bg-slate-950 text-white shadow-slate-200'}`}>
-                  {isLoading ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />} 
-                  Sync Global Branding
-              </button>
-          </div>
+          <button onClick={handleSaveAll} disabled={isLoading} className={`px-10 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all active:scale-95 disabled:opacity-50 flex items-center ${isPendingChanges ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-950 text-white'}`}>
+              {isLoading ? <Loader2 size={16} className="animate-spin mr-2" /> : <Save size={16} className="mr-2" />} 
+              Commit Changes
+          </button>
       </div>
 
       <div className="flex-1 flex overflow-hidden">
-        <aside className="w-[280px] bg-white border-r border-slate-200 flex flex-col shrink-0">
+        <aside className="w-[300px] bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-xl z-10">
           <nav className="flex-1 p-4 space-y-2 overflow-y-auto custom-scrollbar">
               {[
-                  { id: 'profile', label: 'My Identity', icon: User, desc: 'Access & Profile' },
-                  { id: 'images', label: 'Platform Visuals', icon: ImageIcon, desc: 'Site-wide Media Control' },
+                  { id: 'profile', label: 'Identity', icon: User, desc: 'Personal Access' },
+                  { id: 'branding', label: 'Branding', icon: ImageIcon, desc: 'Visual Identity' },
                   { id: 'agency', label: 'Legal Entity', icon: Building, desc: 'Corporate Records' },
-                  { id: 'finance', label: 'Fiscal Setup', icon: Calculator, desc: 'Taxes & IVA' },
+                  { id: 'finance', label: 'Fiscal Setup', icon: Calculator, desc: 'IVA & Banking' },
               ].map(tab => (
-                  <button key={tab.id} onClick={() => setActiveTab(tab.id as any)} className={`w-full group flex flex-col p-4 rounded-2xl text-left transition-all ${activeTab === tab.id ? 'bg-slate-900 text-white shadow-2xl' : 'text-slate-600 hover:bg-slate-50'}`}>
+                  <button key={tab.id} onClick={() => setActiveTab(tab.id as any)} className={`w-full group flex flex-col p-5 rounded-[2rem] text-left transition-all border-2 ${activeTab === tab.id ? 'bg-slate-900 border-slate-900 text-white shadow-2xl' : 'bg-white text-slate-600 border-white hover:bg-slate-50 hover:border-slate-100'}`}>
                       <div className="flex items-center gap-3 mb-1">
-                          <tab.icon size={18} className={activeTab === tab.id ? 'text-red-500' : 'text-slate-400 group-hover:text-slate-600'} />
-                          <span className="text-sm font-bold">{tab.label}</span>
+                          <tab.icon size={18} className={activeTab === tab.id ? 'text-red-500' : 'text-slate-400'} />
+                          <span className="text-sm font-black uppercase tracking-widest">{tab.label}</span>
                       </div>
-                      <span className={`text-[9px] font-bold uppercase tracking-widest ${activeTab === tab.id ? 'text-slate-400' : 'text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity'}`}>{tab.desc}</span>
+                      <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400">{tab.desc}</span>
                   </button>
               ))}
           </nav>
         </aside>
 
-        <main className="flex-1 overflow-y-auto p-8 md:p-12 bg-slate-50/50 custom-scrollbar">
-            <div className="max-w-6xl mx-auto space-y-12 pb-20">
+        <main className="flex-1 overflow-y-auto p-12 bg-slate-50/50 custom-scrollbar">
+            <div className="max-w-5xl mx-auto space-y-12 pb-24">
                 {activeTab === 'profile' && (
-                    <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <h2 className="text-2xl font-bold text-slate-900 mb-8 border-b border-slate-50 pb-6 flex items-center gap-3"><UserCircle size={24} className="text-red-500" /> Administrative User</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
-                            <div><label className={labelClasses}>Full Legal Name</label><input className={inputClasses} value={user.name} onChange={e => { onUpdateUser({ name: e.target.value }); setIsPendingChanges(true); }} /></div>
-                            <div><label className={labelClasses}>Primary Email Address</label><input className={inputClasses} value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} /></div>
+                    <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+                        <h2 className="text-2xl font-black text-slate-900 mb-10 border-b border-slate-50 pb-6 uppercase tracking-tighter">Personal Administrative Profile</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div><label className={labelClasses}>Legal Name</label><input className={inputClasses} value={user.name} onChange={e => { onUpdateUser({ name: e.target.value }); setIsPendingChanges(true); }} /></div>
+                            <div><label className={labelClasses}>Primary Contact Email</label><input className={inputClasses} value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} /></div>
                         </div>
                     </div>
                 )}
 
-                {activeTab === 'images' && (
-                    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                        <div className="flex justify-between items-end px-2">
-                            <div>
-                                <h2 className="text-4xl font-serif font-bold text-slate-900 tracking-tight">Platform Visual Identity.</h2>
-                                <p className="text-slate-500 mt-2 font-medium">Any image uploaded here becomes the default identity across the platform, superseding original templates.</p>
-                            </div>
-                            <button onClick={handleRestoreDefaults} className="flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-red-600 transition-colors">
-                                <RotateCcw size={14} /> Reset to System Templates
-                            </button>
-                        </div>
+                {activeTab === 'branding' && (
+                    <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm animate-in fade-in slide-in-from-bottom-2">
+                         <h2 className="text-2xl font-black text-slate-900 mb-10 border-b border-slate-50 pb-6 uppercase tracking-tighter">Visual Identity Assets</h2>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <ImageSlot label="Main Site Hero" assetKey="site_hero_bg" aspectRatio="aspect-video" />
+                            <ImageSlot label="Portal Logo Vector" assetKey="site_hero_secondary" aspectRatio="aspect-square" />
+                         </div>
+                    </div>
+                )}
 
-                        <div className="bg-slate-900 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
-                             <div className="absolute top-0 right-0 p-10 opacity-5 group-hover:scale-110 transition-transform duration-[10s]"><Globe size={200} /></div>
-                             <div className="relative z-10">
-                                <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-10 flex items-center gap-3"><div className="w-2 h-2 bg-red-600 rounded-full animate-pulse"></div> Global Site Entry Assets</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-                                    <ImageSlot label="Main Site Hero (Wide)" assetKey="site_hero_bg" aspectRatio="aspect-[21/9]" opacityKey="site_hero_bg_opacity" />
-                                    <ImageSlot label="Primary Interaction Media" assetKey="site_hero_secondary" aspectRatio="aspect-[4/3]" />
-                                    <ImageSlot label="Careers Section Image" assetKey="site_careers_img" aspectRatio="aspect-[4/3]" />
-                                </div>
+                {activeTab === 'agency' && (
+                    <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm animate-in fade-in slide-in-from-bottom-2 space-y-10">
+                        <h2 className="text-2xl font-black text-slate-900 border-b border-slate-50 pb-6 uppercase tracking-tighter">Corporate Dossier</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div><label className={labelClasses}>Full Agency Name</label><input className={inputClasses} value={siteSettings.agency_name} onChange={e => { setSiteSettings({...siteSettings, agency_name: e.target.value}); setIsPendingChanges(true); }} /></div>
+                            <div><label className={labelClasses}>Tax Identity (NIF/CIF)</label><input className={inputClasses} value={siteSettings.agency_nif} onChange={e => { setSiteSettings({...siteSettings, agency_nif: e.target.value}); setIsPendingChanges(true); }} /></div>
+                            <div className="md:col-span-2"><label className={labelClasses}>Legal Registered Address</label><input className={inputClasses} value={siteSettings.agency_address} onChange={e => { setSiteSettings({...siteSettings, agency_address: e.target.value}); setIsPendingChanges(true); }} /></div>
+                        </div>
+                    </div>
+                )}
+
+                {activeTab === 'finance' && (
+                    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-2">
+                        <div className="bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm grid grid-cols-2 gap-10">
+                            <div><label className={labelClasses}>Default IVA (%)</label><input type="number" className={inputClasses} value={siteSettings.default_iva} onChange={e => { setSiteSettings({...siteSettings, default_iva: e.target.value}); setIsPendingChanges(true); }} /></div>
+                            <div><label className={labelClasses}>Default IRPF (%)</label><input type="number" className={inputClasses} value={siteSettings.default_irpf} onChange={e => { setSiteSettings({...siteSettings, default_irpf: e.target.value}); setIsPendingChanges(true); }} /></div>
+                            <div><label className={labelClasses}>Invoice Serial Prefix</label><input className={inputClasses} value={siteSettings.invoice_prefix} onChange={e => { setSiteSettings({...siteSettings, invoice_prefix: e.target.value}); setIsPendingChanges(true); }} /></div>
+                        </div>
+                        <div className="bg-slate-900 p-10 rounded-[3rem] text-white shadow-xl relative overflow-hidden group">
+                             <div className="absolute top-0 right-0 p-8 opacity-10"><BankIcon size={140} /></div>
+                             <h4 className="text-[10px] font-black text-red-500 uppercase tracking-[0.4em] mb-8">Settlement Account</h4>
+                             <div className="grid grid-cols-2 gap-10">
+                                <div><label className="text-[9px] font-black text-slate-500 uppercase block mb-1">IBAN String</label><input className="bg-white/5 border border-white/10 rounded-xl p-4 w-full outline-none focus:border-red-500 font-mono" value="ES91 XXXX XXXX XXXX XXXX" /></div>
+                                <div><label className="text-[9px] font-black text-slate-500 uppercase block mb-1">SWIFT / BIC</label><input className="bg-white/5 border border-white/10 rounded-xl p-4 w-full outline-none focus:border-red-500 font-mono" value="XXXXESMM" /></div>
                              </div>
                         </div>
-
-                        <div className="space-y-8">
-                            <RegionalBranding title="Costa del Sol" desc="Media for Marbella, Málaga & Estepona operations." bgKey="region_sol_bg" bgOpacityKey="region_sol_bg_opacity" cardKey="region_sol_card" portraitKey="region_sol_portrait" icon={Sun} />
-                            <RegionalBranding title="Costa Blanca" desc="Media for Alicante, Benidorm & Torrevieja." bgKey="region_blanca_bg" bgOpacityKey="region_blanca_bg_opacity" cardKey="region_blanca_card" portraitKey="region_blanca_portrait" icon={Waves} />
-                            <RegionalBranding title="Costa Almería" desc="Media for Mojácar & Almería City." bgKey="region_almeria_bg" bgOpacityKey="region_almeria_bg_opacity" cardKey="region_almeria_card" portraitKey="region_almeria_portrait" icon={Mountain} />
-                            <RegionalBranding title="Costa Cálida" desc="Media for Murcia & Mar Menor." bgKey="region_calida_bg" bgOpacityKey="region_calida_bg_opacity" cardKey="region_calida_card" portraitKey="region_calida_portrait" icon={Sparkles} />
-                        </div>
                     </div>
                 )}
-                
-                {activeTab === 'agency' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px] bg-white rounded-[3rem] border border-slate-200">Legal Entity Architecture Locked</div>}
-                {activeTab === 'finance' && <div className="p-20 text-center font-bold text-slate-400 uppercase tracking-widest text-[10px] bg-white rounded-[3rem] border border-slate-200">Fiscal Layer Parameters Validated</div>}
             </div>
         </main>
       </div>

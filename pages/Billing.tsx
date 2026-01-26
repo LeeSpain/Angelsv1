@@ -1,5 +1,4 @@
-
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
     Download, Filter, Search, Plus, CreditCard, DollarSign, Clock, 
     Calendar, Save, FileText, X, TrendingUp, TrendingDown, PieChart, 
@@ -10,7 +9,8 @@ import {
     Banknote, FileSpreadsheet, BadgeEuro, Mail, Loader2,
     Activity, ShieldCheck, RefreshCw, Calculator, Trash,
     ChevronDown, Euro, Target, Bot, Mic, Send as SendIcon, BrainCircuit, Wand2,
-    ImageOff, CheckCircle, Upload, MoreHorizontal, HelpCircle
+    LayoutList,
+    ImageOff, CheckCircle, Upload, MoreHorizontal, HelpCircle, Compass, Info, BookOpen
 } from 'lucide-react';
 import { 
     AreaChart, Area, XAxis, YAxis, CartesianGrid, 
@@ -37,10 +37,6 @@ const Billing: React.FC = () => {
     const [aiName, setAiName] = useState<string>('Daisy');
     const [isDaisyOpen, setIsDaisyOpen] = useState(false);
     const [isGuideOpen, setIsGuideOpen] = useState(false);
-    const [chatInput, setChatInput] = useState('');
-    const [chatMessages, setChatMessages] = useState<{role: 'user'|'bot', text: string, timestamp: Date}[]>([
-        { role: 'bot', text: "Finance Core active. Regional yield looks stable. How can I help?", timestamp: new Date() }
-    ]);
 
     // LIVE DATA
     const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -49,22 +45,9 @@ const Billing: React.FC = () => {
     const [staff, setStaff] = useState<Staff[]>([]);
     const [shifts, setShifts] = useState<Shift[]>([]);
 
-    // MODAL & EDIT STATES
+    // MODALS
     const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
     const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isScanning, setIsScanning] = useState(false);
-    const [editingInvoiceId, setEditingInvoiceId] = useState<string | null>(null);
-    const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
-    
-    // FORM STATES
-    const [newInvoice, setNewInvoice] = useState<Partial<Invoice>>({
-        clientId: '', date: new Date().toISOString().split('T')[0],
-        dueDate: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
-        status: 'Draft', type: 'Standard', taxRate: 21,
-        lineItems: [{ id: '1', description: '', quantity: 1, unitPrice: 0, total: 0 }],
-        notes: '', terms: 'Payment due within 14 days. Angels Nursing Agency SL (ES91 ...)'
-    });
 
     useEffect(() => { 
         const storedName = localStorage.getItem('aiName') || 'Daisy';
@@ -93,20 +76,6 @@ const Billing: React.FC = () => {
         finally { setLoading(false); }
     };
     
-    const handleChatSend = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!chatInput.trim()) return;
-        const userMsg = chatInput;
-        setChatMessages(prev => [...prev, { role: 'user', text: userMsg, timestamp: new Date() }]);
-        setChatInput('');
-        try {
-            const response = await api.ai.query({ query: userMsg, language });
-            setChatMessages(prev => [...prev, { role: 'bot', text: response.answer, timestamp: new Date() }]);
-        } catch (e) {
-            setChatMessages(prev => [...prev, { role: 'bot', text: "Neural synchronization error. Using local backup.", timestamp: new Date() }]);
-        }
-    };
-
     const kpiData = useMemo(() => {
         const regionInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => i.clientRegion === selectedRegion);
         const regionExpenses = selectedRegion === 'All' ? expenses : expenses.filter(e => e.region === selectedRegion);
@@ -121,160 +90,258 @@ const Billing: React.FC = () => {
     const filteredInvoices = useMemo(() => {
         let data = selectedRegion === 'All' ? invoices : invoices.filter(inv => inv.clientRegion === selectedRegion);
         if (filterStatus !== 'All') data = data.filter(inv => inv.status === filterStatus);
+        if (searchTerm) data = data.filter(inv => inv.number.includes(searchTerm) || inv.clientName?.toLowerCase().includes(searchTerm.toLowerCase()));
         return data.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    }, [invoices, selectedRegion, filterStatus]);
+    }, [invoices, selectedRegion, filterStatus, searchTerm]);
 
-    const regionalPerformance = useMemo(() => {
-        const regions: Region[] = ['Costa del Sol', 'Costa Blanca', 'Costa Almeria', 'Costa Calida'];
-        return regions.map(r => {
-            const rev = invoices.filter(inv => inv.clientRegion === r && inv.status === 'Paid').reduce((sum, inv) => sum + inv.total, 0);
-            const exp = expenses.filter(e => e.region === r).reduce((sum, e) => sum + e.amount, 0);
-            return { region: r, Revenue: rev, Expenses: exp, Profit: rev - exp };
-        });
-    }, [invoices, expenses]);
-
-    const staffEfficiency = useMemo(() => {
-        const filteredStaff = selectedRegion === 'All' ? staff : staff.filter(s => s.region === selectedRegion);
-        return filteredStaff.slice(0, 10).map(s => {
-            const hoursWorked = shifts.filter(sh => sh.staffId === s.id && sh.status === 'Completed').length * 4;
-            const cost = hoursWorked * (s.hourlyRate || 15);
-            const revenue = hoursWorked * 35;
-            return {
-                name: `${s.firstName} ${(s.lastName || '').charAt(0)}`,
-                Efficiency: cost > 0 ? Math.round((revenue / cost) * 100) : 0,
-                Revenue: revenue, Cost: cost
-            };
-        }).sort((a,b) => b.Efficiency - a.Efficiency);
-    }, [staff, selectedRegion, shifts]);
+    const filteredExpenses = useMemo(() => {
+        let data = selectedRegion === 'All' ? expenses : expenses.filter(e => e.region === selectedRegion);
+        if (searchTerm) data = data.filter(e => e.description.toLowerCase().includes(searchTerm.toLowerCase()));
+        return data.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }, [expenses, selectedRegion, searchTerm]);
 
     const currentAiAvatar = aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`;
 
-    if (loading) {
-        return (
-            <div className="h-full flex flex-col items-center justify-center -m-8 bg-slate-50">
-                <Loader2 size={48} className="animate-spin text-red-500 mb-4" />
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Synchronizing Fiscal Infrastructure...</p>
-            </div>
-        );
-    }
-
     return (
         <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 font-sans overflow-hidden">
-            {/* PREMIUM HEADER - INJECTED FOR CONSISTENCY */}
+            
+            {/* PREMIUM COMMAND HEADER */}
             <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-20 shadow-sm">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-800 tracking-tight uppercase">Finance & ROI</h1>
-                    <div className="flex gap-6 mt-1.5">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><Target size={12} className="mr-1.5 text-red-500" /> Fiscal Strategy</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center"><ShieldCheck size={12} className="mr-1.5 text-blue-500" /> Audited • {selectedRegion}</span>
+                <div className="flex flex-col">
+                    <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">Fiscal Engine</h1>
+                    <div className="flex items-center gap-6 mt-2">
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center">
+                            <Compass size={12} className="mr-1.5 text-red-500" /> 
+                            Global Command Center • Settlement & Yield
+                        </span>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-4">
                     <button 
                         onClick={() => setIsGuideOpen(true)}
-                        className="flex items-center gap-2.5 bg-white border-2 border-slate-100 p-2.5 pr-5 rounded-2xl shadow-sm hover:border-blue-200 hover:shadow-md transition-all active:scale-95 group"
+                        className="flex items-center gap-3 bg-white border-2 border-slate-100 hover:border-red-200 p-2.5 pr-5 rounded-2xl shadow-sm transition-all active:scale-95 group"
                     >
-                        <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                            <HelpCircle size={20} className="animate-pulse" />
+                        <div className="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-all">
+                            <BookOpen size={18} />
                         </div>
                         <div className="text-left">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Help & Guide</p>
-                            <p className="text-xs font-black text-slate-900 uppercase">System Overview</p>
+                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none">Intelligence</p>
+                            <p className="text-xs font-black text-slate-900 uppercase">System Guide</p>
                         </div>
                     </button>
 
                     <button 
                         onClick={() => setIsDaisyOpen(true)} 
-                        className="flex items-center gap-3 bg-slate-950 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-900 transition-all group group-hover:scale-[1.02] active:scale-95"
+                        className="flex items-center gap-3 bg-slate-900 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-800 transition-all group group-hover:scale-[1.02] active:scale-95"
                     >
-                        <div className="h-12 w-12 rounded-2xl bg-white/5 border-2 border-purple-500/30 flex items-center justify-center text-white shadow-lg group-hover:border-purple-500 transition-all overflow-hidden bg-slate-800 relative">
+                        <div className="h-10 w-10 rounded-2xl bg-white/5 border border-purple-500/30 flex items-center justify-center overflow-hidden">
                             <img src={currentAiAvatar} className="w-full h-full object-cover" alt="AI Avatar" />
-                            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 to-transparent"></div>
                         </div>
                         <div className="text-left">
-                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.3em] flex items-center gap-1.5">
+                            <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-1.5">
                                 <Sparkles size={8} className="text-purple-400 animate-pulse" /> {aiName} Core
                             </p>
-                            <p className="text-xs font-black text-white tracking-tight uppercase">{t('ai.title')}</p>
+                            <p className="text-xs font-black text-white tracking-tight uppercase">Analyze Margins</p>
                         </div>
                     </button>
 
                     <div className="relative">
-                        <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-white border border-slate-300 text-slate-700 py-2.5 pl-10 pr-10 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500/20 shadow-sm cursor-pointer"><option value="All">All Regions</option><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option></select>
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-red-500" size={18} />
+                        <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-slate-50 border border-slate-200 text-slate-700 py-3.5 pl-10 pr-10 rounded-2xl text-xs font-black uppercase tracking-widest focus:outline-none focus:ring-4 focus:ring-red-500/5 cursor-pointer shadow-inner">
+                            <option value="All">All Regions</option>
+                            <option value="Costa del Sol">Costa del Sol</option>
+                            <option value="Costa Blanca">Costa Blanca</option>
+                        </select>
+                        <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-500" size={14} />
                     </div>
                 </div>
             </div>
 
             <div className="bg-white border-b border-slate-100 px-10 flex overflow-x-auto no-scrollbar shrink-0">
-                {[{ id: 'roi', label: 'Strategy & ROI', icon: Activity }, { id: 'invoices', label: 'Income & Invoices', icon: BadgeEuro }, { id: 'expenses', label: 'Expenses Vault', icon: Receipt }, { id: 'payroll', label: 'Payroll Engine', icon: Banknote }].map(tab => (
-                    <button key={tab.id} onClick={() => setActiveTab(tab.id as any)} className={`px-8 py-5 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id ? 'border-red-600 text-red-600' : 'border-transparent text-slate-400 hover:text-slate-600'}`}><tab.icon size={14} /> {tab.label}</button>
+                {[{ id: 'roi', label: 'Performance Matrix', icon: Activity }, { id: 'invoices', label: 'Income Registry', icon: BadgeEuro }, { id: 'expenses', label: 'OpEx Vault', icon: Receipt }, { id: 'payroll', label: 'Payroll Engine', icon: Banknote }].map(tab => (
+                    <button key={tab.id} onClick={() => setActiveTab(tab.id as any)} className={`px-8 py-5 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 flex items-center gap-2 whitespace-nowrap ${activeTab === tab.id ? 'border-red-600 text-red-600 bg-red-50/30' : 'border-transparent text-slate-400 hover:text-slate-600'}`}><tab.icon size={14} /> {tab.label}</button>
                 ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-8 custom-scrollbar">
-                <div className="max-w-[1600px] mx-auto space-y-10">
+            <div className="flex-1 overflow-y-auto p-10 custom-scrollbar bg-slate-50/50">
+                <div className="max-w-[1600px] mx-auto space-y-10 pb-24">
                     {activeTab === 'roi' && (
                         <div className="space-y-10 animate-in fade-in duration-500">
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                 <StatCard title="Realized Revenue" value={`€${kpiData.totalRevenue.toLocaleString()}`} trend={`${kpiData.profitMargin.toFixed(1)}% Margin`} trendUp={true} icon={TrendingUp} color="green" />
-                                <StatCard title="Outstanding" value={`€${kpiData.outstanding.toLocaleString()}`} trend="Awaiting" trendUp={false} icon={Clock} color="orange" />
-                                <StatCard title="Direct OpEx" value={`€${kpiData.totalExpenses.toLocaleString()}`} trend="Cash Burn" trendUp={false} icon={TrendingDown} color="red" />
-                                <StatCard title="Regional EBITDA" value={`€${kpiData.netIncome.toLocaleString()}`} trend="Net" trendUp={true} icon={ShieldCheck} color="blue" />
+                                <StatCard title="Receivables" value={`€${kpiData.outstanding.toLocaleString()}`} trend="Maturity Pending" trendUp={false} icon={Clock} color="orange" />
+                                <StatCard title="Direct OpEx" value={`€${kpiData.totalExpenses.toLocaleString()}`} trend="Regional Burn" trendUp={false} icon={TrendingDown} color="red" />
+                                <StatCard title="EBITDA" value={`€${kpiData.netIncome.toLocaleString()}`} trend="Verified" trendUp={true} icon={ShieldCheck} color="blue" />
                             </div>
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                <div className="lg:col-span-2 bg-white p-10 rounded-[3rem] border border-slate-200 shadow-sm relative"><h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-10">Regional Performance</h3><div className="h-[350px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={regionalPerformance}><CartesianGrid vertical={false} stroke="#f1f5f9" /><XAxis dataKey="region" axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} /><YAxis axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} /><Tooltip /><Bar dataKey="Revenue" fill="#ef4444" radius={[4, 4, 0, 0]} /><Bar dataKey="Expenses" fill="#94a3b8" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></div>
-                                <div className="bg-white p-8 rounded-[3rem] border border-slate-200 shadow-sm flex flex-col"><h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6">Staff Efficiency Yield</h3><div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-4">{staffEfficiency.map((s, i) => (<div key={i} className="flex justify-between items-center p-4 bg-slate-50 rounded-2xl border border-slate-100"><div><p className="text-xs font-black text-slate-800">{s.name}</p><p className="text-[8px] font-bold text-slate-400 uppercase">Rev: €{s.Revenue}</p></div><div className="text-right"><p className={`text-sm font-black ${s.Efficiency > 200 ? 'text-emerald-600' : 'text-blue-600'}`}>{s.Efficiency}%</p><p className="text-[8px] font-bold text-slate-400 uppercase">ROI</p></div></div>))}</div></div>
+                            
+                            <div className="bg-white p-12 rounded-[3rem] border border-slate-200 shadow-sm relative">
+                                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-10 flex items-center gap-3">
+                                    <Activity size={18} className="text-red-500" /> Yield Analysis Matrix
+                                </h3>
+                                <div className="h-[350px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={[{name: 'Fiscal Cycle', In: kpiData.totalRevenue, Out: kpiData.totalExpenses}]}>
+                                            <CartesianGrid vertical={false} stroke="#f1f5f9" />
+                                            <XAxis dataKey="name" axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
+                                            <YAxis axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
+                                            <Tooltip />
+                                            <Bar dataKey="In" fill="#10b981" radius={[8, 8, 0, 0]} />
+                                            <Bar dataKey="Out" fill="#ef4444" radius={[8, 8, 0, 0]} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
                             </div>
                         </div>
                     )}
-                    {/* Other tabs maintained as per previous build */}
+
+                    {activeTab === 'invoices' && (
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom-2">
+                             <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                                <div className="relative group w-80">
+                                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
+                                    <input type="text" placeholder="Search invoices..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-red-500/5 outline-none transition-all shadow-inner" />
+                                </div>
+                                <button onClick={() => setIsInvoiceModalOpen(true)} className="bg-red-600 text-white px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all shadow-xl shadow-red-100">
+                                    <Plus size={16} /> Create Invoice
+                                </button>
+                            </div>
+                            <table className="w-full text-left text-sm font-sans">
+                                <thead className="bg-slate-50 text-slate-400 border-b">
+                                    <tr>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Serial Number</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Patient Identity</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest text-right">Settlement</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Maturity Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {filteredInvoices.map(inv => (
+                                        <tr key={inv.id} className="hover:bg-slate-50 transition-colors cursor-pointer group">
+                                            <td className="px-10 py-6 font-black text-slate-800 tracking-tight">{inv.number}</td>
+                                            <td className="px-10 py-6 text-slate-500 font-bold">{inv.clientName}</td>
+                                            <td className="px-10 py-6 text-right font-mono font-black text-slate-900">€{inv.total.toFixed(2)}</td>
+                                            <td className="px-10 py-6">
+                                                <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase border tracking-widest shadow-sm ${inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>{inv.status}</span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                    {filteredInvoices.length === 0 && (
+                                        <tr><td colSpan={4} className="py-20 text-center text-slate-300 font-black uppercase tracking-widest text-[10px]">No invoice records found</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    {activeTab === 'expenses' && (
+                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom-2">
+                             <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                                <div className="relative group w-80">
+                                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-red-500 transition-colors" size={18} />
+                                    <input type="text" placeholder="Search Opex records..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-4 focus:ring-red-500/5 outline-none transition-all shadow-inner" />
+                                </div>
+                                <div className="flex gap-4">
+                                    <button className="bg-slate-950 text-white px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all shadow-xl">
+                                        <Camera size={16} /> AI Scan Receipt
+                                    </button>
+                                    <button onClick={() => setIsExpenseModalOpen(true)} className="bg-white border border-slate-200 text-slate-900 px-8 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all shadow-sm hover:bg-slate-50">
+                                        <Plus size={16} /> Manual Registry
+                                    </button>
+                                </div>
+                            </div>
+                            <table className="w-full text-left text-sm font-sans">
+                                <thead className="bg-slate-50 text-slate-400 border-b">
+                                    <tr>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Entry Date</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Descriptor</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Regulatory Category</th>
+                                        <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest text-right">Debit Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {filteredExpenses.map(ex => (
+                                        <tr key={ex.id} className="hover:bg-slate-50 transition-colors cursor-pointer group">
+                                            <td className="px-10 py-6 font-bold text-slate-400">{new Date(ex.date).toLocaleDateString()}</td>
+                                            <td className="px-10 py-6 font-black text-slate-800 tracking-tight uppercase">{ex.description}</td>
+                                            <td className="px-10 py-6"><span className="px-2 py-0.5 bg-slate-100 text-slate-500 rounded text-[9px] font-black uppercase tracking-tighter border border-slate-200">{ex.category}</span></td>
+                                            <td className="px-10 py-6 text-right font-mono font-black text-red-600">€{ex.amount.toFixed(2)}</td>
+                                        </tr>
+                                    ))}
+                                    {filteredExpenses.length === 0 && (
+                                        <tr><td colSpan={4} className="py-20 text-center text-slate-300 font-black uppercase tracking-widest text-[10px]">No expenditure records found</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
                 </div>
             </div>
 
-            {/* AI INTELLIGENCE MODAL */}
-            <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Intelligence Laboratory" size="xl">
-                <div className="flex flex-col lg:flex-row h-[700px] -m-6">
-                    <div className="flex-1 flex flex-col border-r border-slate-100 bg-slate-50/30 relative">
-                        <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar">
-                            {chatMessages.map((m, i) => (
-                                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                    <div className={`max-w-[85%] p-5 rounded-[2rem] text-sm leading-relaxed ${m.role === 'user' ? 'bg-slate-900 text-white rounded-br-none shadow-xl' : 'bg-white border border-slate-200 text-slate-700 shadow-sm rounded-bl-none'}`}>
-                                        <div className="font-medium">{m.text}</div>
+            {/* ADD INVOICE MODAL */}
+            <Modal isOpen={isInvoiceModalOpen} onClose={() => setIsInvoiceModalOpen(false)} title="New Professional Ledger" size="lg">
+                <div className="space-y-6">
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Debtor Patient</label>
+                            <select className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-black text-slate-800 outline-none focus:border-red-500">
+                                {/* Fixed error: used 'clients' state instead of undefined 'mockClients' */}
+                                {clients.map(c => <option key={c.id}>{c.firstName} {c.lastName}</option>)}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Serial Number</label>
+                            <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-mono font-bold" defaultValue="ANC-2025-042" />
+                        </div>
+                    </div>
+                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl hover:bg-emerald-600 transition-all active:scale-95">Seal & Dispatch Invoice</button>
+                </div>
+            </Modal>
+
+            {/* ADD EXPENSE MODAL */}
+            <Modal isOpen={isExpenseModalOpen} onClose={() => setIsExpenseModalOpen(false)} title="Register Expenditure">
+                <div className="space-y-6">
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Amount (€)</label>
+                        <input type="number" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-800" placeholder="0.00" />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Descriptor</label>
+                        <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-800" placeholder="e.g. Medical Supplies - PPE" />
+                    </div>
+                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95">Commit to Ledger</button>
+                </div>
+            </Modal>
+            
+            <Modal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} title="Fiscal Intelligence Overview" size="lg">
+                <div className="space-y-10 py-6">
+                    <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform duration-700"><Target size={120} /></div>
+                        <div className="relative z-10">
+                            <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-4">Fiscal Mandate</h3>
+                            <h4 className="text-3xl font-black tracking-tighter uppercase mb-6 leading-none">Capital Flow <br/><span className="text-red-600 italic font-serif lowercase">and</span> Operational ROI.</h4>
+                            <p className="text-sm text-slate-400 leading-relaxed font-medium">This module serves as the primary financial ledger for the agency, synchronizing patient invoicing with staff payroll and regional expenditure.</p>
+                        </div>
+                    </div>
+                    <div className="space-y-8">
+                        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 px-2"><LayoutList size={14} className="text-red-500" /> Financial Workflow Guide</h3>
+                        <div className="space-y-4">
+                            {[
+                                { step: "01", title: "Monitor Performance Matrix", desc: "Audit the Performance tab daily to ensure EBITDA margins remain stable across all regions.", icon: Activity, color: "text-emerald-600 bg-emerald-50" },
+                                { step: "02", title: "Verify Income Settlement", desc: "Cross-check 'Income Registry' for overdue patient invoices. Use the Seal & Dispatch tool for new billing cycles.", icon: BadgeEuro, color: "text-blue-600 bg-blue-50" },
+                                { step: "03", title: "Manage OpEx Registry", desc: "Audit regional expenses. Use AI Scanning to automatically extract and verify tax data from medical supply receipts.", icon: Receipt, color: "text-purple-600 bg-purple-50" },
+                                { step: "04", title: "Synchronize Payroll", desc: "Monthly, verify staff hourly settlement logic against confirmed clinical rota hours before final disbursement.", icon: Banknote, color: "text-red-600 bg-red-50" }
+                            ].map((item, idx) => (
+                                <div key={idx} className="flex gap-6 items-start group">
+                                    <div className="flex flex-col items-center shrink-0">
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm shadow-sm transition-all group-hover:scale-110 ${item.color}`}><item.icon size={20} /></div>
+                                        {idx < 3 && <div className="w-0.5 h-12 bg-slate-100 my-2" />}
+                                    </div>
+                                    <div className="pt-1">
+                                        <div className="flex items-center gap-3 mb-1.5"><span className="text-[10px] font-black text-slate-300 font-mono">PHASE_{item.step}</span><h5 className="font-black text-slate-900 uppercase tracking-tight text-base">{item.title}</h5></div>
+                                        <p className="text-xs text-slate-500 font-medium leading-relaxed">{item.desc}</p>
                                     </div>
                                 </div>
                             ))}
-                        </div>
-                        <div className="p-6 bg-white border-t border-slate-100">
-                            <form onSubmit={handleChatSend} className="relative group">
-                                <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-3 text-slate-300">
-                                    <Mic size={20} className="hover:text-purple-600 cursor-pointer transition-colors" />
-                                </div>
-                                <input 
-                                    type="text" 
-                                    value={chatInput} 
-                                    onChange={e => setChatInput(e.target.value)} 
-                                    className="w-full pl-12 pr-16 py-5 bg-slate-50 border-2 border-slate-100 rounded-3xl text-sm font-bold focus:bg-white focus:border-purple-300 outline-none" 
-                                    placeholder={t('ai.chat_placeholder')} 
-                                />
-                                <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 p-3 bg-slate-950 text-white rounded-2xl shadow-xl hover:bg-purple-600 transition-all active:scale-95 group-focus-within:bg-purple-600">
-                                    <SendIcon size={20}/>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                    <div className="w-full lg:w-[350px] p-8 space-y-8 overflow-y-auto custom-scrollbar bg-white">
-                        <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2">
-                                <BrainCircuit size={14} className="text-purple-600" /> Neural Context
-                            </h4>
-                            <div className="p-5 bg-purple-50 rounded-[1.8rem] border border-purple-100 space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm"><Euro size={18} className="text-purple-600" /></div>
-                                    <div><p className="text-[10px] font-black uppercase text-purple-400 tracking-tighter">Invoices</p><p className="text-lg font-black text-purple-900 leading-none">{invoices.length} Total</p></div>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>

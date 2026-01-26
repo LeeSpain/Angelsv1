@@ -27,11 +27,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
-    { path: '/hr-management', label: 'HR Command', icon: ShieldCheck, hrOnly: true },
-    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
+    { path: '/staff', label: 'Personnel & HR', icon: UserCog }, // Consolidated item
     { path: '/clients', label: t('nav.clients'), icon: Users },
-    { path: '/staff', label: t('nav.staff'), icon: UserCog },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
+    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
     { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },

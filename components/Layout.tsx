@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Receipt, Bot, Settings, LogOut, Calculator, ChevronRight,
   Menu, X, HeartHandshake, TrendingUp, UserCheck, MessageSquare,
-  ShieldCheck, Gavel, BadgeEuro
+  ShieldCheck, Gavel, BadgeEuro, ClipboardList
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -27,10 +27,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
-    { path: '/staff', label: 'Personnel & HR', icon: UserCog }, // Consolidated item
+    { path: '/staff', label: 'Personnel & HR', icon: UserCog }, 
+    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
-    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
     { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },

@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
+import HRManagement from './pages/HRManagement';
 import HRFinanceDashboard from './pages/HRFinanceDashboard';
 import Schedule from './pages/Schedule';
 import Messages from './pages/Messages';
@@ -62,8 +63,8 @@ function AppContent() {
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         
-        {/* UNIFIED STAFF CRM - Includes all HR and Compliance functions */}
-        <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
+        {/* UNIFIED HR & STAFF CRM - Upgraded to HRManagement for complete lifecycle control */}
+        <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
         
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
         

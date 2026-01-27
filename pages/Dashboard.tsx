@@ -37,6 +37,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const [modalRegion, setModalRegion] = useState<Region | 'All'>('All');
 
   const isAdmin = user.role === 'super_admin' || user.role === 'admin';
+  const isHR = user.role === 'hr_finance';
 
   const [clients, setClients] = useState<Client[]>([]);
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -254,7 +255,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                 <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-4">
                     {shifts.slice(0, 12).map((s, idx) => (
                         <div key={idx} className="flex items-center gap-4 p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:border-red-100 hover:bg-white transition-all group">
-                            <div className={`w-3 h-3 rounded-full shrink-0 ${s.status === 'Completed' ? 'bg-emerald-500' : 'bg-blue-500'}`}></div>
+                            <div className={`w-3 h-3 rounded-full shrink-0 ${s.status === 'Completed' ? 'bg-emerald-50' : 'bg-blue-500'}`}></div>
                             <div className="flex-1 min-w-0">
                                 <p className="text-sm font-black text-slate-800 uppercase tracking-tighter truncate">{clients.find(c => c.id === s.clientId)?.firstName} • {s.type}</p>
                                 <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5 tracking-widest">{s.startTime} - {s.endTime}</p>
@@ -276,8 +277,8 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
           </Modal>
       )}
 
-      {/* AI INTELLIGENCE MODAL */}
-      {isAdmin && (
+      {/* AI INTELLIGENCE MODAL - Expanded access for HR Finance roles */}
+      {(isAdmin || isHR) && (
         <Modal isOpen={isDaisyOpen} onClose={() => setIsDaisyOpen(false)} title="Intelligence Laboratory" size="xl">
             <div className="flex flex-col lg:flex-row h-[700px] -m-6">
                 <div className="flex-1 flex flex-col border-r border-slate-100 bg-slate-50/30 relative">

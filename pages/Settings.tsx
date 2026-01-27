@@ -10,7 +10,7 @@ import {
     Loader2, Landmark, Receipt, Percent, FileText, Scale, Eye, Gavel, Sun, Waves, Mountain,
     Compass, UserCircle, Landmark as BankIcon, Cpu, Activity, Server, Key, ShieldAlert,
     LayoutList, Target, BookOpen, Info, TrendingUp, RefreshCw, Layers, Check, MoreHorizontal,
-    Lightbulb, Radio
+    Lightbulb, Radio, FileUp
 } from 'lucide-react';
 import { api } from '../services/api';
 import { User as UserType, Region } from '../types';
@@ -70,54 +70,91 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const inputClasses = "w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-black text-slate-800 focus:ring-8 focus:ring-red-500/5 focus:border-red-500 outline-none transition-all shadow-inner";
   const labelClasses = "block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2 ml-1";
 
-  const ImageAssetControl = ({ label, assetKey, opacityKey, aspectRatio }: { label: string, assetKey: string, opacityKey?: string, aspectRatio: string }) => (
-    <div className="bg-slate-50 border border-slate-100 p-8 rounded-[2.5rem] space-y-6 group hover:border-red-100 transition-all">
-        <div className="flex justify-between items-center mb-2">
-            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">{label}</label>
-            {opacityKey && (
-                <div className="flex items-center gap-3">
-                    <span className="text-[8px] font-black text-slate-400 uppercase">Opacity</span>
+  const handleLocalFileUpload = (key: string, file: File) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setSiteSettings(prev => ({ ...prev, [key]: base64String }));
+        setIsPendingChanges(true);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const ImageAssetControl = ({ label, assetKey, opacityKey, aspectRatio }: { label: string, assetKey: string, opacityKey?: string, aspectRatio: string }) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    return (
+        <div className="bg-slate-50 border border-slate-100 p-8 rounded-[2.5rem] space-y-6 group hover:border-red-100 transition-all">
+            <div className="flex justify-between items-center mb-2">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">{label}</label>
+                {opacityKey && (
+                    <div className="flex items-center gap-3">
+                        <span className="text-[8px] font-black text-slate-400 uppercase">Opacity</span>
+                        <input 
+                            type="range" 
+                            min="0" max="100" 
+                            value={siteSettings[opacityKey] || 100} 
+                            onChange={(e) => { setSiteSettings({...siteSettings, [opacityKey]: parseInt(e.target.value)}); setIsPendingChanges(true); }}
+                            className="w-20 accent-red-600 h-1 rounded-full cursor-pointer"
+                        />
+                    </div>
+                )}
+            </div>
+            
+            <div className={`${aspectRatio} w-full bg-white rounded-2xl border border-slate-200 overflow-hidden relative shadow-inner flex items-center justify-center group/preview`}>
+                {siteSettings[assetKey] ? (
+                    <img 
+                        src={siteSettings[assetKey]} 
+                        className="w-full h-full object-cover transition-transform group-hover:scale-105" 
+                        style={{ opacity: opacityKey ? (siteSettings[opacityKey] / 100) : 1 }}
+                        alt={label} 
+                    />
+                ) : (
+                    <div className="flex flex-col items-center gap-2 text-slate-300">
+                        <ImageOff size={32} strokeWidth={1} />
+                        <span className="text-[8px] font-black uppercase tracking-widest">No Vector Loaded</span>
+                    </div>
+                )}
+                
+                {/* UPLOAD OVERLAY */}
+                <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[2px]">
+                    <button 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="bg-white text-slate-900 px-6 py-3 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-2xl flex items-center gap-2 hover:bg-red-600 hover:text-white transition-all active:scale-95"
+                    >
+                        <FileUp size={16} /> Update Attachment
+                    </button>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                <input 
+                    type="file" 
+                    ref={fileInputRef}
+                    className="hidden" 
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleLocalFileUpload(assetKey, file);
+                    }}
+                />
+                
+                <div className="relative">
+                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 flex items-center gap-2">
+                        <LinkIcon size={14} />
+                    </div>
                     <input 
-                        type="range" 
-                        min="0" max="100" 
-                        value={siteSettings[opacityKey] || 100} 
-                        onChange={(e) => { setSiteSettings({...siteSettings, [opacityKey]: parseInt(e.target.value)}); setIsPendingChanges(true); }}
-                        className="w-20 accent-red-600 h-1 rounded-full cursor-pointer"
+                        type="text"
+                        value={siteSettings[assetKey] || ''}
+                        onChange={(e) => { setSiteSettings({...siteSettings, [assetKey]: e.target.value}); setIsPendingChanges(true); }}
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 outline-none focus:border-red-500 transition-all"
+                        placeholder="Or provide direct Asset URL..."
                     />
                 </div>
-            )}
-        </div>
-        
-        <div className={`${aspectRatio} w-full bg-white rounded-2xl border border-slate-200 overflow-hidden relative shadow-inner flex items-center justify-center`}>
-            {siteSettings[assetKey] ? (
-                <img 
-                    src={siteSettings[assetKey]} 
-                    className="w-full h-full object-cover transition-transform group-hover:scale-105" 
-                    style={{ opacity: opacityKey ? (siteSettings[opacityKey] / 100) : 1 }}
-                    alt={label} 
-                />
-            ) : (
-                <div className="flex flex-col items-center gap-2 text-slate-300">
-                    <ImageOff size={32} strokeWidth={1} />
-                    <span className="text-[8px] font-black uppercase">No Vector Loaded</span>
-                </div>
-            )}
-        </div>
-
-        <div className="space-y-2">
-            <div className="relative">
-                <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={14} />
-                <input 
-                    type="text"
-                    value={siteSettings[assetKey] || ''}
-                    onChange={(e) => { setSiteSettings({...siteSettings, [assetKey]: e.target.value}); setIsPendingChanges(true); }}
-                    className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600 outline-none focus:border-red-500 transition-all"
-                    placeholder="Vector URL (Unsplash or direct CDN)..."
-                />
             </div>
         </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden font-sans">
@@ -221,12 +258,12 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                     </div>
                 )}
 
-                {/* BRANDING TAB - FULL RESTORATION */}
+                {/* BRANDING TAB - UPGRADED WITH FILE ATTACHMENTS */}
                 {activeTab === 'branding' && (
                     <div className="space-y-12 animate-in fade-in slide-in-from-bottom-2 duration-500">
                         <div className="bg-white p-12 rounded-[3.5rem] border border-slate-200 shadow-sm">
                             <h2 className="text-3xl font-black text-slate-900 mb-2 uppercase tracking-tighter">Visual Identity Assets</h2>
-                            <p className="text-slate-400 text-sm font-medium border-b border-slate-50 pb-8 mb-10">Configure the global aesthetic parameters for the public landing pages and management portal.</p>
+                            <p className="text-slate-400 text-sm font-medium border-b border-slate-50 pb-8 mb-10">Configure the global aesthetic parameters for the public landing pages and management portal. Attach local JPEGs/PNGs or use external URLs.</p>
                             
                             <div className="space-y-12">
                                 {/* SECTION: CORE HOMEPAGE */}
@@ -244,12 +281,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                                         <ImageAssetControl label="Care Pendant Product Visual" assetKey="product_pendant_img" aspectRatio="aspect-square" />
                                         <ImageAssetControl label="Product Showcase Background" assetKey="product_pendant_bg" opacityKey="product_pendant_bg_opacity" aspectRatio="aspect-video" />
-                                    </div>
-                                    <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white flex flex-col justify-center relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 p-8 opacity-10"><Radio size={80} /></div>
-                                        <p className="text-[9px] font-black text-purple-500 uppercase tracking-widest mb-2">Device Logic</p>
-                                        <h4 className="text-xl font-black uppercase tracking-tight">Pendant Landing Assets</h4>
-                                        <p className="text-slate-400 text-xs mt-2 font-medium leading-relaxed">Ensure product imagery emphasizes both technical reliability and ergonomic design for senior users.</p>
                                     </div>
                                 </div>
 

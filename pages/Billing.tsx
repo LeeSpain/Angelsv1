@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
     Download, Filter, Search, Plus, CreditCard, DollarSign, Clock, 
@@ -5,11 +6,11 @@ import {
     BarChart3, Receipt, Wallet, ArrowUpRight, ArrowDownRight,
     Printer, Building2, MapPin, Briefcase, Share2, Trash2,
     Edit3, Send, CheckCircle2, ChevronRight,
-    Users, Coins, Zap, BellRing, Camera, Sparkles, AlertCircle, FileDigit, ExternalLink,
+    Users, Coins, Zap, BellRing, Camera, Sparkles, AlertCircle, AlertTriangle, FileDigit, ExternalLink,
     Banknote, FileSpreadsheet, BadgeEuro, Mail, Loader2,
     Activity, ShieldCheck, RefreshCw, Calculator, Trash,
     ChevronDown, Euro, Target, Bot, Mic, Send as SendIcon, BrainCircuit, Wand2,
-    LayoutList,
+    LayoutList, History, Building, Check,
     ImageOff, CheckCircle, Upload, MoreHorizontal, HelpCircle, Compass, Info, BookOpen
 } from 'lucide-react';
 import { 
@@ -48,6 +49,7 @@ const Billing: React.FC = () => {
     // MODALS
     const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
     const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+    const [isPayrollModalOpen, setIsPayrollModalOpen] = useState(false);
 
     useEffect(() => { 
         const storedName = localStorage.getItem('aiName') || 'Daisy';
@@ -100,6 +102,23 @@ const Billing: React.FC = () => {
         return data.sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     }, [expenses, selectedRegion, searchTerm]);
 
+    const payrollData = useMemo(() => {
+        return staff.map(s => {
+            const staffShifts = shifts.filter(sh => sh.staffId === s.id && sh.status === 'Confirmed');
+            const totalHours = staffShifts.reduce((acc, curr) => {
+                const start = new Date(`1970-01-01T${curr.startTime}:00`);
+                const end = new Date(`1970-01-01T${curr.endTime}:00`);
+                return acc + (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+            }, 0);
+            const rate = s.hourlyRate || 18.50;
+            const gross = totalHours * rate;
+            const irpf = gross * 0.15;
+            const ss = gross * 0.06;
+            const net = gross - irpf - ss;
+            return { ...s, totalHours, gross, irpf, ss, net };
+        });
+    }, [staff, shifts]);
+
     const currentAiAvatar = aiAvatar || `https://api.dicebear.com/7.x/bottts/svg?seed=${aiName}&backgroundColor=ffdfbf`;
 
     return (
@@ -114,23 +133,14 @@ const Billing: React.FC = () => {
                             <Compass size={12} className="mr-1.5 text-red-500" /> 
                             Global Command Center • Settlement & Yield
                         </span>
+                        <button onClick={() => setIsGuideOpen(true)} className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline flex items-center gap-1.5 transition-all group">
+                            <Info size={12} className="group-hover:rotate-12 transition-transform" />
+                            Complete Overview
+                        </button>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4">
-                    <button 
-                        onClick={() => setIsGuideOpen(true)}
-                        className="flex items-center gap-3 bg-white border-2 border-slate-100 hover:border-red-200 p-2.5 pr-5 rounded-2xl shadow-sm transition-all active:scale-95 group"
-                    >
-                        <div className="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-all">
-                            <BookOpen size={18} />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none">Intelligence</p>
-                            <p className="text-xs font-black text-slate-900 uppercase">System Guide</p>
-                        </div>
-                    </button>
-
                     <button 
                         onClick={() => setIsDaisyOpen(true)} 
                         className="flex items-center gap-3 bg-slate-900 p-2 pr-6 rounded-3xl border border-slate-800 shadow-2xl hover:bg-slate-800 transition-all group group-hover:scale-[1.02] active:scale-95"
@@ -174,20 +184,32 @@ const Billing: React.FC = () => {
                                 <StatCard title="EBITDA" value={`€${kpiData.netIncome.toLocaleString()}`} trend="Verified" trendUp={true} icon={ShieldCheck} color="blue" />
                             </div>
                             
-                            <div className="bg-white p-12 rounded-[3rem] border border-slate-200 shadow-sm relative">
+                            <div className="bg-white p-12 rounded-[3rem] border border-slate-200 shadow-sm relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform"><Activity size={180} /></div>
                                 <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-10 flex items-center gap-3">
                                     <Activity size={18} className="text-red-500" /> Yield Analysis Matrix
                                 </h3>
                                 <div className="h-[350px]">
                                     <ResponsiveContainer width="100%" height="100%">
-                                        <BarChart data={[{name: 'Fiscal Cycle', In: kpiData.totalRevenue, Out: kpiData.totalExpenses}]}>
+                                        <AreaChart data={[
+                                            { name: 'Jan', rev: 4000, exp: 2400 },
+                                            { name: 'Feb', rev: 3000, exp: 1398 },
+                                            { name: 'Mar', rev: 2000, exp: 9800 },
+                                            { name: 'Apr', rev: 2780, exp: 3908 },
+                                            { name: 'May', rev: 1890, exp: 4800 },
+                                            { name: 'Jun', rev: 2390, exp: 3800 },
+                                        ]}>
+                                            <defs>
+                                                <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#10b981" stopOpacity={0.1}/><stop offset="95%" stopColor="#10b981" stopOpacity={0}/></linearGradient>
+                                                <linearGradient id="colorExp" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/><stop offset="95%" stopColor="#ef4444" stopOpacity={0}/></linearGradient>
+                                            </defs>
                                             <CartesianGrid vertical={false} stroke="#f1f5f9" />
                                             <XAxis dataKey="name" axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
                                             <YAxis axisLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 700}} />
-                                            <Tooltip />
-                                            <Bar dataKey="In" fill="#10b981" radius={[8, 8, 0, 0]} />
-                                            <Bar dataKey="Out" fill="#ef4444" radius={[8, 8, 0, 0]} />
-                                        </BarChart>
+                                            <Tooltip contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 25px 50px -12px rgb(0 0 0 / 0.25)' }} />
+                                            <Area type="monotone" dataKey="rev" stroke="#10b981" strokeWidth={3} fill="url(#colorRev)" />
+                                            <Area type="monotone" dataKey="exp" stroke="#ef4444" strokeWidth={3} fill="url(#colorExp)" />
+                                        </AreaChart>
                                     </ResponsiveContainer>
                                 </div>
                             </div>
@@ -274,44 +296,150 @@ const Billing: React.FC = () => {
                             </table>
                         </div>
                     )}
+
+                    {activeTab === 'payroll' && (
+                        <div className="space-y-10 animate-in slide-in-from-bottom-2">
+                             <div className="bg-slate-900 p-12 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform"><Banknote size={200} /></div>
+                                <div className="relative z-10 flex flex-col md:flex-row justify-between items-end gap-8">
+                                    <div className="space-y-4">
+                                        <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em]">Settlement Cycle</h3>
+                                        <p className="text-5xl font-black tracking-tighter leading-none">Monthly Payroll <br/><span className="text-slate-500 italic font-serif lowercase">of</span> March 2025</p>
+                                        <p className="text-slate-400 text-sm font-medium max-w-xl">Gross earnings are automatically calculated based on confirmed clinical shifts and agreed professional hourly rates.</p>
+                                    </div>
+                                    <button onClick={() => setIsPayrollModalOpen(true)} className="bg-white text-slate-950 px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-xl active:scale-95 transition-all hover:bg-red-600 hover:text-white flex items-center gap-3">
+                                        <RefreshCw size={18} /> Initiate Final Disbursement
+                                    </button>
+                                </div>
+                             </div>
+
+                             <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+                                <table className="w-full text-left text-sm font-sans">
+                                    <thead className="bg-slate-50 text-slate-400 border-b">
+                                        <tr>
+                                            <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Clinical Professional</th>
+                                            <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Confirmed Hours</th>
+                                            <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Gross Earnings</th>
+                                            <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest">Withholding (IRPF)</th>
+                                            <th className="px-10 py-5 font-black text-[10px] uppercase tracking-widest text-right">Net Disbursement</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-100">
+                                        {payrollData.map(p => (
+                                            <tr key={p.id} className="hover:bg-slate-50 transition-colors cursor-pointer group">
+                                                <td className="px-10 py-6">
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-white font-black text-xs">{p.firstName[0]}</div>
+                                                        <div>
+                                                            <p className="font-black text-slate-800 uppercase tracking-tight">{p.firstName} {p.lastName}</p>
+                                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{p.role}</p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td className="px-10 py-6 font-bold text-slate-500">{p.totalHours.toFixed(1)} hrs</td>
+                                                <td className="px-10 py-6 font-black text-slate-900 tracking-tight">€{p.gross.toLocaleString()}</td>
+                                                <td className="px-10 py-6 text-red-500 font-bold">-€{p.irpf.toLocaleString()}</td>
+                                                <td className="px-10 py-6 text-right font-mono font-black text-emerald-600 text-lg">€{p.net.toLocaleString()}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                             </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* ADD INVOICE MODAL */}
             <Modal isOpen={isInvoiceModalOpen} onClose={() => setIsInvoiceModalOpen(false)} title="New Professional Ledger" size="lg">
-                <div className="space-y-6">
-                    <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-8 py-4">
+                    <div className="bg-slate-950 p-8 rounded-[2rem] text-white flex justify-between items-center relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform"><BadgeEuro size={120} /></div>
+                        <div className="relative z-10">
+                            <h4 className="text-[10px] font-black text-red-500 uppercase tracking-[0.4em] mb-2">Invoice Auto-Generation</h4>
+                            <p className="text-xl font-black tracking-tight">Manual Overwrite Active</p>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-8">
                         <div className="space-y-2">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Debtor Patient</label>
-                            <select className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-black text-slate-800 outline-none focus:border-red-500">
-                                {/* Fixed error: used 'clients' state instead of undefined 'mockClients' */}
+                            <select className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 text-sm font-black text-slate-800 outline-none focus:border-red-500 transition-all shadow-inner">
                                 {clients.map(c => <option key={c.id}>{c.firstName} {c.lastName}</option>)}
                             </select>
                         </div>
                         <div className="space-y-2">
                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Serial Number</label>
-                            <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-mono font-bold" defaultValue="ANC-2025-042" />
+                            <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-mono font-bold tracking-widest shadow-inner" defaultValue="ANC-2025-042" />
                         </div>
                     </div>
-                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl hover:bg-emerald-600 transition-all active:scale-95">Seal & Dispatch Invoice</button>
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Ledger Period</label>
+                        <div className="grid grid-cols-2 gap-4">
+                            <input type="date" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold" />
+                            <input type="date" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold" />
+                        </div>
+                    </div>
+                    <button className="w-full bg-red-600 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-slate-900 transition-all active:scale-95 flex items-center justify-center gap-3">
+                        <Save size={18} /> Seal & Dispatch Invoice
+                    </button>
                 </div>
             </Modal>
 
             {/* ADD EXPENSE MODAL */}
             <Modal isOpen={isExpenseModalOpen} onClose={() => setIsExpenseModalOpen(false)} title="Register Expenditure">
-                <div className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Amount (€)</label>
-                        <input type="number" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-800" placeholder="0.00" />
+                <div className="space-y-8 py-4">
+                    <div className="bg-rose-50 border border-rose-100 p-6 rounded-[2rem] flex items-center gap-6">
+                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-rose-500 shadow-sm"><Camera size={32} /></div>
+                        <div>
+                            <h4 className="font-black text-rose-900 uppercase tracking-tight">AI Receipt Extraction</h4>
+                            <p className="text-[10px] text-rose-700 font-bold uppercase tracking-widest mt-1">Select an image to auto-populate the ledger</p>
+                        </div>
                     </div>
                     <div className="space-y-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Descriptor</label>
-                        <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-800" placeholder="e.g. Medical Supplies - PPE" />
+                        <input type="text" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold text-slate-800 outline-none focus:border-red-500 shadow-inner" placeholder="e.g. Medical Supplies - PPE" />
                     </div>
-                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95">Commit to Ledger</button>
+                    <div className="grid grid-cols-2 gap-8">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Debit Amount (€)</label>
+                            <input type="number" className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-black text-slate-800 outline-none focus:border-red-500 shadow-inner" placeholder="0.00" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Regulatory Category</label>
+                            <select className="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl p-4 font-bold shadow-inner outline-none">
+                                <option>Medical Supplies</option>
+                                <option>Travel & Logistics</option>
+                                <option>HR & Recruitment</option>
+                                <option>System Infrastructure</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-rose-600 transition-all active:scale-95">Commit to Corporate Ledger</button>
+                </div>
+            </Modal>
+
+            {/* PAYROLL MODAL */}
+            <Modal isOpen={isPayrollModalOpen} onClose={() => setIsPayrollModalOpen(false)} title="Disbursement Authorization">
+                <div className="space-y-8 py-4">
+                    <div className="text-center space-y-4">
+                        <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600 shadow-inner border border-emerald-200"><ShieldCheck size={40}/></div>
+                        <h3 className="text-2xl font-black text-slate-900 tracking-tighter uppercase">Authorize Payroll</h3>
+                        <p className="text-slate-500 text-sm font-medium leading-relaxed">Proceeding will generate formal Spanish Nóminas and trigger bulk SEPA instructions for the current fiscal cycle.</p>
+                    </div>
+                    <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <div className="flex justify-between items-center"><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Gross Disbursement</span><span className="font-black text-slate-900">€{payrollData.reduce((acc,p)=>acc+p.gross, 0).toLocaleString()}</span></div>
+                        <div className="flex justify-between items-center"><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Net Paid</span><span className="font-black text-emerald-600 text-xl tracking-tighter">€{payrollData.reduce((acc,p)=>acc+p.net, 0).toLocaleString()}</span></div>
+                    </div>
+                    <div className="flex items-start gap-4 p-4 bg-amber-50 border border-amber-100 rounded-xl">
+                        {/* Fix: Added missing AlertTriangle import above and using it here */}
+                        <AlertTriangle className="text-amber-600 shrink-0" size={20} />
+                        <p className="text-[10px] text-amber-700 font-bold leading-relaxed uppercase tracking-tight">Warning: This action marks all involved shifts as 'PAID' and locks the monthly ledger. Ensure all hours are verified by regional lead nurses.</p>
+                    </div>
+                    <button className="w-full bg-slate-950 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-emerald-600 transition-all active:scale-95">Seal Cycle & Initiate SEPA</button>
                 </div>
             </Modal>
             
+            {/* GUIDE MODAL */}
             <Modal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} title="Fiscal Intelligence Overview" size="lg">
                 <div className="space-y-10 py-6">
                     <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">

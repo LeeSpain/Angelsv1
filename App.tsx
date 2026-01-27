@@ -66,7 +66,10 @@ function AppContent() {
         <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><Staff /></Layout> : <Navigate to="/auth" replace />} />
         
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><HRFinanceDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        
+        {/* Unified Billing & Finance Engine */}
+        <Route path="/billing" element={user ? <Layout user={user} onLogout={handleLogout}><Billing /></Layout> : <Navigate to="/auth" replace />} />
+        
         <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />

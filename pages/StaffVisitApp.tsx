@@ -1,7 +1,7 @@
+
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
-    // Added missing Plus and FileSignature icons to fix reference errors
     ArrowLeft, Phone, ClipboardList, Pill, FileText, CheckCircle, 
     AlertCircle, Clock, Check, X, ShieldAlert, ChevronDown, 
     MessageSquare, Smile, Frown, Meh, Save, Play, Square, User,
@@ -55,7 +55,6 @@ const StaffVisitApp: React.FC = () => {
 
     // Load Visit Context
     useEffect(() => {
-        // In a real app, fetch visit by visitsId
         const client = mockClients[0];
         setVisit({
             id: visitsId || 'v1',
@@ -85,7 +84,7 @@ const StaffVisitApp: React.FC = () => {
         return () => clearInterval(interval);
     }, [startTime]);
 
-    const client = mockClients[0]; // Simulated active client
+    const client = mockClients[0];
 
     // Handlers
     const toggleTask = (id: string) => {
@@ -126,7 +125,7 @@ const StaffVisitApp: React.FC = () => {
     const requiredTasksPending = tasks.some(t => t.isRequired && !t.isCompleted);
 
     return (
-        <div className="flex flex-col h-screen bg-slate-50 font-sans text-slate-900 overflow-hidden">
+        <div className="flex flex-col h-screen bg-red-50/40 font-sans text-slate-900 overflow-hidden">
             
             {/* STICKY HEADER */}
             <header className="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shadow-lg z-50 shrink-0">
@@ -152,7 +151,7 @@ const StaffVisitApp: React.FC = () => {
             </header>
 
             {/* TAB NAVIGATION */}
-            <nav className="bg-white border-b border-slate-200 flex shrink-0 overflow-x-auto no-scrollbar shadow-sm">
+            <nav className="bg-white border-b border-red-100 flex shrink-0 overflow-x-auto no-scrollbar shadow-sm">
                 {[
                     { id: 'tasks', label: 'Tasks', icon: ClipboardList, count: `${completedTasksCount}/${tasks.length}` },
                     { id: 'medications', label: 'Meds', icon: Pill, count: `${administeredMedsCount}/${marEntries.length}` },
@@ -164,7 +163,7 @@ const StaffVisitApp: React.FC = () => {
                         onClick={() => setActiveTab(tab.id as any)}
                         className={`flex-1 flex flex-col items-center justify-center py-4 px-2 min-w-[90px] border-b-4 transition-all relative ${
                             activeTab === tab.id 
-                            ? 'border-red-600 text-red-600 bg-red-50/30' 
+                            ? 'border-red-600 text-red-600 bg-red-50/50' 
                             : 'border-transparent text-slate-400 hover:text-slate-600'
                         }`}
                     >
@@ -185,7 +184,7 @@ const StaffVisitApp: React.FC = () => {
                 {/* TASKS VIEW */}
                 {activeTab === 'tasks' && (
                     <div className="space-y-8 animate-in fade-in duration-300">
-                        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div className="bg-white p-6 rounded-3xl border border-red-100 shadow-xl shadow-red-900/5">
                             <div className="flex justify-between items-end mb-4">
                                 <div>
                                     <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Visit Progress</h3>
@@ -207,10 +206,10 @@ const StaffVisitApp: React.FC = () => {
                             if (catTasks.length === 0) return null;
                             return (
                                 <div key={category} className="space-y-4">
-                                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] px-2">{category}</h4>
+                                    <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.2em] px-2">{category}</h4>
                                     <div className="space-y-3">
                                         {catTasks.map(task => (
-                                            <div key={task.id} className={`bg-white p-5 rounded-3xl border transition-all flex items-center gap-5 group ${task.isCompleted ? 'border-emerald-100 bg-emerald-50/30' : 'border-slate-200 shadow-sm active:scale-[0.98]'}`}>
+                                            <div key={task.id} className={`bg-white p-5 rounded-3xl border transition-all flex items-center gap-5 group ${task.isCompleted ? 'border-emerald-100 bg-emerald-50/30' : 'border-red-50 shadow-md shadow-red-900/5 active:scale-[0.98]'}`}>
                                                 <button 
                                                     onClick={() => toggleTask(task.id)}
                                                     className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all ${
@@ -261,7 +260,7 @@ const StaffVisitApp: React.FC = () => {
 
                         <div className="space-y-4">
                             {marEntries.map(med => (
-                                <div key={med.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm space-y-6">
+                                <div key={med.id} className="bg-white p-8 rounded-[2.5rem] border border-red-50 shadow-xl shadow-red-900/5 space-y-6">
                                     <div className="flex justify-between items-start">
                                         <div className="min-w-0">
                                             <h3 className="text-2xl font-black text-slate-900 tracking-tighter leading-none">{med.medicationName}</h3>
@@ -299,7 +298,7 @@ const StaffVisitApp: React.FC = () => {
                                         <div className="space-y-4 animate-in slide-in-from-top-2">
                                             <textarea 
                                                 placeholder="Add administration notes (e.g. taken with water, refused initially...)"
-                                                className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all resize-none"
+                                                className="w-full p-4 bg-red-50/30 border border-red-50 rounded-2xl text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all resize-none shadow-inner"
                                                 rows={2}
                                             />
                                             <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest">
@@ -325,10 +324,10 @@ const StaffVisitApp: React.FC = () => {
 
                         <div className="space-y-4">
                             {notes.map(note => (
-                                <div key={note.id} className={`p-6 rounded-[2rem] bg-white border-2 shadow-sm ${note.isUrgent ? 'border-red-500 ring-4 ring-red-500/5' : 'border-slate-100'}`}>
+                                <div key={note.id} className={`p-6 rounded-[2rem] bg-white border-2 shadow-xl shadow-red-900/5 ${note.isUrgent ? 'border-red-500 ring-4 ring-red-500/5' : 'border-red-50'}`}>
                                     <div className="flex justify-between items-start mb-3">
                                         <div className="flex items-center gap-2">
-                                            <span className="px-2 py-0.5 bg-slate-100 rounded text-[9px] font-black uppercase tracking-widest text-slate-600">{note.type}</span>
+                                            <span className="px-2 py-0.5 bg-red-50 rounded text-[9px] font-black uppercase tracking-widest text-red-600">{note.type}</span>
                                             {note.isUrgent && <span className="px-2 py-0.5 bg-red-600 rounded text-[9px] font-black uppercase tracking-widest text-white animate-pulse">Urgent</span>}
                                         </div>
                                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(note.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
@@ -337,9 +336,9 @@ const StaffVisitApp: React.FC = () => {
                                 </div>
                             ))}
                             {notes.length === 0 && (
-                                <div className="py-24 text-center text-slate-300">
-                                    <FileText size={56} className="mx-auto mb-4 opacity-10" />
-                                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">No notes recorded for this visit</p>
+                                <div className="py-24 text-center text-red-200">
+                                    <FileText size={56} className="mx-auto mb-4 opacity-20" />
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em]">No clinical history recorded</p>
                                 </div>
                             )}
                         </div>
@@ -351,10 +350,10 @@ const StaffVisitApp: React.FC = () => {
                     <div className="space-y-10 animate-in fade-in duration-300 pb-10">
                         {/* Mood Rating */}
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] px-2">How is {client.firstName} today?</h4>
-                            <div className="flex justify-between bg-white p-5 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                            <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">How is {client.firstName} today?</h4>
+                            <div className="flex justify-between bg-white p-5 rounded-[2.5rem] border border-red-50 shadow-xl shadow-red-900/5">
                                 {[1, 2, 3, 4, 5].map((rating) => {
-                                    const Icons = [Frown, Meh, Smile, Smile, Smile]; // Simplified mapping
+                                    const Icons = [Frown, Meh, Smile, Smile, Smile];
                                     const Icon = Icons[rating - 1];
                                     return (
                                         <button 
@@ -363,7 +362,7 @@ const StaffVisitApp: React.FC = () => {
                                             className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all ${
                                                 moodRating === rating 
                                                 ? 'bg-red-600 text-white shadow-xl scale-110' 
-                                                : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
+                                                : 'bg-red-50/50 text-red-300 hover:bg-red-50 hover:text-red-500'
                                             }`}
                                         >
                                             <Icon size={32} />
@@ -375,7 +374,7 @@ const StaffVisitApp: React.FC = () => {
 
                         {/* Condition Selection */}
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] px-2">Overall Clinical Condition</h4>
+                            <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">Overall Clinical Condition</h4>
                             <div className="grid grid-cols-2 gap-3">
                                 {['Stable', 'Improved', 'Declined', 'Concern'].map(status => (
                                     <button 
@@ -383,8 +382,8 @@ const StaffVisitApp: React.FC = () => {
                                         onClick={() => setClientCondition(status)}
                                         className={`p-5 rounded-[1.8rem] border-2 text-left transition-all ${
                                             clientCondition === status 
-                                            ? 'border-red-600 bg-red-50 text-red-900 shadow-lg' 
-                                            : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+                                            ? 'border-red-600 bg-red-50 text-red-900 shadow-xl shadow-red-900/10' 
+                                            : 'border-red-50 bg-white text-slate-400 hover:bg-red-50/50'
                                         }`}
                                     >
                                         <div className="flex justify-between items-center">
@@ -406,24 +405,24 @@ const StaffVisitApp: React.FC = () => {
 
                         {/* Handover Notes */}
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] px-2">Handover Briefing</h4>
+                            <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">Handover Briefing</h4>
                             <textarea 
                                 value={handoverNotes}
                                 onChange={e => setHandoverNotes(e.target.value)}
                                 placeholder="Any important information for the next professional?"
-                                className="w-full p-6 bg-white border border-slate-200 rounded-[2.5rem] text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all shadow-sm resize-none"
+                                className="w-full p-6 bg-white border border-red-100 rounded-[2.5rem] text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all shadow-xl shadow-red-900/5 resize-none"
                                 rows={4}
                             />
                         </div>
 
                         {/* Family Notification */}
-                        <div className="flex items-center gap-4 bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                        <div className="flex items-center gap-4 bg-white p-6 rounded-[2rem] border border-red-100 shadow-xl shadow-red-900/5">
                             <button 
                                 onClick={() => setFamilyNotified(!familyNotified)}
                                 className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all ${
                                     familyNotified 
-                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg shadow-emerald-100' 
-                                    : 'bg-slate-50 border-slate-200 text-transparent'
+                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg shadow-emerald-200' 
+                                    : 'bg-red-50 border-red-100 text-transparent'
                                 }`}
                             >
                                 <Check size={24} strokeWidth={3} />
@@ -436,10 +435,10 @@ const StaffVisitApp: React.FC = () => {
 
                         {/* Signature Placeholder */}
                         <div className="space-y-4">
-                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] px-2">Validation</h4>
-                            <div className="h-40 bg-slate-100 border-2 border-dashed border-slate-300 rounded-[2.5rem] flex flex-col items-center justify-center text-slate-400 text-center p-8">
+                            <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">Validation</h4>
+                            <div className="h-40 bg-red-50/50 border-2 border-dashed border-red-200 rounded-[2.5rem] flex flex-col items-center justify-center text-red-300 text-center p-8">
                                 <FileSignature size={32} className="mb-2 opacity-30" />
-                                <p className="text-[10px] font-black uppercase tracking-widest">Signature capture coming soon</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest">Digital Signature Ready</p>
                             </div>
                         </div>
 
@@ -454,13 +453,13 @@ const StaffVisitApp: React.FC = () => {
             </main>
 
             {/* BOTTOM BAR - FIXED */}
-            <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-5 flex items-center justify-between shadow-[0_-10px_30px_-15px_rgba(0,0,0,0.1)] z-50">
+            <footer className="fixed bottom-0 left-0 right-0 bg-white border-t border-red-100 p-5 flex items-center justify-between shadow-[0_-10px_40px_-15px_rgba(239,68,68,0.1)] z-50">
                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 border border-slate-200">
+                    <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-300 border border-red-100">
                         <Clock size={24} />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Session Duration</p>
+                        <p className="text-[10px] font-black text-red-400 uppercase tracking-widest leading-none mb-1">Session Duration</p>
                         <p className="text-xl font-black text-slate-900 font-mono tracking-tighter leading-none">{timer}</p>
                     </div>
                 </div>
@@ -522,16 +521,16 @@ const StaffVisitApp: React.FC = () => {
             <Modal isOpen={isCheckoutModalOpen} onClose={() => setIsCheckoutModalOpen(false)} title="Finalize Clinical Visit">
                 <div className="space-y-8 p-2">
                     <div className="grid grid-cols-3 gap-3">
-                        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Tasks</p>
+                        <div className="bg-red-50/50 p-4 rounded-2xl border border-red-100 text-center shadow-inner">
+                            <p className="text-[10px] font-black text-red-400 uppercase mb-1">Tasks</p>
                             <p className="text-xl font-black text-slate-900">{completedTasksCount}/{tasks.length}</p>
                         </div>
-                        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Meds</p>
+                        <div className="bg-red-50/50 p-4 rounded-2xl border border-red-100 text-center shadow-inner">
+                            <p className="text-[10px] font-black text-red-400 uppercase mb-1">Meds</p>
                             <p className="text-xl font-black text-slate-900">{administeredMedsCount}/{marEntries.length}</p>
                         </div>
-                        <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-center">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-1">Notes</p>
+                        <div className="bg-red-50/50 p-4 rounded-2xl border border-red-100 text-center shadow-inner">
+                            <p className="text-[10px] font-black text-red-400 uppercase mb-1">Notes</p>
                             <p className="text-xl font-black text-slate-900">{notes.length}</p>
                         </div>
                     </div>

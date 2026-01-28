@@ -29,7 +29,11 @@ import {
   Globe,
   Check,
   Briefcase,
-  Loader2
+  Loader2,
+  Sparkles,
+  Award as AwardIcon,
+  Clock,
+  ShieldCheck as ShieldIcon
 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -68,12 +72,14 @@ export default function LandingPage() {
   const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("");
   const [heroBgOpacity, setHeroBgOpacity] = useState(70);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
+  const [careersImgUrl, setCareersImgUrl] = useState("");
 
   const applySettings = (settings: any) => {
     if (settings) {
         setHeroBackgroundUrl(settings.site_hero_bg || "");
         setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
         setHeroSecondaryUrl(settings.site_hero_secondary || "");
+        setCareersImgUrl(settings.site_careers_img || "");
     }
   };
 
@@ -481,6 +487,76 @@ export default function LandingPage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* RECRUITMENT / CAREERS SECTION - RESTORED */}
+      <section id="careers" className="py-32 bg-white scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-6">
+            <div className="grid lg:grid-cols-2 gap-16 items-center">
+                {/* Image Side */}
+                <div className="relative order-2 lg:order-1 animate-in slide-in-from-left duration-700">
+                    <div className="relative rounded-[3rem] overflow-hidden shadow-2xl border-8 border-slate-50 bg-slate-100 group">
+                        {careersImgUrl ? (
+                            <img 
+                                src={careersImgUrl} 
+                                alt="Careers at Angels" 
+                                className="w-full h-[550px] object-cover transition-transform duration-700 group-hover:scale-105" 
+                            />
+                        ) : (
+                            <div className="w-full h-[550px] bg-slate-200 flex flex-col items-center justify-center text-slate-400 gap-4">
+                                <ImageOff size={48} strokeWidth={1} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">No Recruitment Image</p>
+                            </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent pointer-events-none"></div>
+                        <div className="absolute bottom-8 left-8 bg-white/95 backdrop-blur p-6 rounded-2xl shadow-xl max-w-xs border border-slate-100">
+                            <div className="flex items-center gap-3 mb-2">
+                                <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg"><AwardIcon size={20} /></div>
+                                <span className="text-xs font-bold text-slate-800 uppercase tracking-tight">Vetted Professionals</span>
+                            </div>
+                            <p className="text-[10px] text-slate-500 font-medium leading-relaxed">We provide full support for TIE/NIE holders and ongoing clinical training for all staff.</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Content Side */}
+                <div className="space-y-8 order-1 lg:order-2 text-left">
+                    <div className="space-y-4">
+                        <span className="inline-block px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">{t('landing.nav.careers')}</span>
+                        <h2 className="text-4xl sm:text-5xl font-black text-slate-900 tracking-tight leading-none uppercase">{t('public.careers.title')}</h2>
+                        <p className="text-lg text-slate-500 font-medium leading-relaxed">Join Southern Spain's most respected private nursing community. We offer flexibility, professional growth, and a focus on dignified care.</p>
+                    </div>
+
+                    <div className="grid gap-6">
+                        {[
+                            { icon: Clock, title: 'Flexible Scheduling', desc: 'Choose visits that fit your clinical availability and lifestyle.' },
+                            { icon: ShieldIcon, title: 'Compliance Support', desc: 'We assist with social security registration and contract management.' },
+                            { icon: GraduationCap, title: 'Clinical Excellence', desc: 'Continuous learning environment and specialized procedure training.' }
+                        ].map((item, i) => (
+                            <div key={i} className="flex gap-5 group">
+                                <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-all shadow-sm">
+                                    <item.icon size={24} />
+                                </div>
+                                <div className="space-y-1">
+                                    <h4 className="font-bold text-slate-900 text-lg leading-none">{item.title}</h4>
+                                    <p className="text-slate-500 text-sm font-medium leading-relaxed">{item.desc}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="pt-6">
+                        <Link 
+                            to="/careers/apply" 
+                            className="inline-flex items-center justify-center gap-3 px-12 py-5 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-emerald-600 transition-all active:scale-95 group"
+                        >
+                            Apply to join the team
+                            <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                        </Link>
+                    </div>
+                </div>
+            </div>
         </div>
       </section>
 

@@ -28,12 +28,13 @@ interface ClientProfileProps {
   onDelete?: (clientId: string) => void;
 }
 
-type TabType = 'overview' | 'clinical' | 'care_plan' | 'schedule' | 'notes' | 'billing' | 'documents' | 'family' | 'messages';
+// Added TabType definition to resolve "Cannot find name 'TabType'" errors
+type TabType = 'overview' | 'clinical' | 'care_plan' | 'schedule' | 'messages' | 'notes' | 'billing' | 'documents' | 'family';
 
 const FormattedClinicalText: React.FC<{ text: string }> = ({ text }) => {
     return (
         <div className="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
-            {text.split('\n').map((line, index) => {
+            {(text || '').split('\n').map((line, index) => {
                 const trimmed = line.trim();
                 if (!trimmed) return <div key={index} className="h-1"></div>;
                 if (trimmed.startsWith('**') || trimmed.endsWith('**') || trimmed.startsWith('##')) {
@@ -63,7 +64,13 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   const [clientConversation, setClientConversation] = useState<Conversation | null>(null);
   const [copying, setCopying] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [editedClient, setEditedClient] = useState<Client>({ ...client });
+  const [editedClient, setEditedClient] = useState<Client>({ 
+    ...client,
+    careRequirement: client.careRequirement || { serviceType: 'Visit', weeklyPattern: [], startDate: new Date().toISOString().split('T')[0] },
+    medications: client.medications || [],
+    medicalConditions: client.medicalConditions || [],
+    recentNotes: client.recentNotes || []
+  });
 
   // Note creation state
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
@@ -119,7 +126,13 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   };
 
   useEffect(() => {
-      setEditedClient({ ...client });
+      setEditedClient({ 
+        ...client,
+        careRequirement: client.careRequirement || { serviceType: 'Visit', weeklyPattern: [], startDate: new Date().toISOString().split('T')[0] },
+        medications: client.medications || [],
+        medicalConditions: client.medicalConditions || [],
+        recentNotes: client.recentNotes || []
+      });
       const updateShifts = () => {
           const shifts = shiftService.getShiftsForClient(client.id);
           setClientShifts(shifts.sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()));
@@ -180,7 +193,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
         category: newNote.category as CareNoteCategory,
         content: newNote.content || '',
         isFlagged: !!newNote.isFlagged,
-        createdBy: 'Nicola Wakeman' // Mock current user
+        createdBy: 'Admin'
     };
     const updated = { ...client, recentNotes: [note, ...(client.recentNotes || [])] };
     if (onUpdate) onUpdate(updated);
@@ -197,31 +210,32 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
         auditLog: []
     } as Shift;
     
-    // Using current user from storage logic
     const user = JSON.parse(localStorage.getItem('angels_platform_user') || '{}');
     shiftService.upsertShift(shift, user);
     setIsShiftModalOpen(false);
   };
 
   const handleWeeklyPatternUpdate = (day: string, field: keyof CareSlot, value: any) => {
-    const updatedPattern = editedClient.careRequirement.weeklyPattern.map(slot => {
+    const pattern = editedClient.careRequirement?.weeklyPattern || [];
+    const updatedPattern = pattern.map(slot => {
         if (slot.day === day) return { ...slot, [field]: value };
         return slot;
     });
-    setEditedClient({ ...editedClient, careRequirement: { ...editedClient.careRequirement, weeklyPattern: updatedPattern } });
+    setEditedClient({ ...editedClient, careRequirement: { ...editedClient.careRequirement!, weeklyPattern: updatedPattern } });
   };
 
-  const calculateTotalWeeklyHours = (pattern: CareSlot[]) => {
+  const calculateTotalWeeklyHours = (pattern: CareSlot[] | undefined) => {
+      if (!pattern) return 0;
       return pattern.reduce((acc, slot) => {
-          if (!slot.isActive) return acc;
+          if (!slot || !slot.isActive) return acc;
           const start = new Date(`1970-01-01T${slot.startTime}:00`);
           const end = new Date(`1970-01-01T${slot.endTime}:00`);
           const diff = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
-          return acc + (diff > 0 ? diff : diff + 24); // Handle overnight cross
+          return acc + (diff > 0 ? diff : diff + 24); 
       }, 0);
   };
 
-  const totalWeeklyHours = useMemo(() => calculateTotalWeeklyHours(editedClient.careRequirement.weeklyPattern), [editedClient.careRequirement.weeklyPattern]);
+  const totalWeeklyHours = useMemo(() => calculateTotalWeeklyHours(editedClient.careRequirement?.weeklyPattern), [editedClient.careRequirement?.weeklyPattern]);
 
   const handleAddFamilyMember = (e: React.FormEvent) => {
       e.preventDefault();
@@ -256,7 +270,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
   
   const handleMapsCheck = async () => { 
     setIsMapsLoading(true); 
-    const result = await geminiService.findNearbyMedicalFacilities(client.address + ", " + client.city, language); 
+    const result = await geminiService.findNearbyMedicalFacilities((client.address || '') + ", " + (client.city || ''), language); 
     setNearbyPlaces(result); 
     setIsMapsLoading(false); 
   };
@@ -270,7 +284,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
       if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) { age--; } return age; 
   };
 
-  const tabs = [
+  const tabs: { id: TabType; label: string; icon: any }[] = [
       { id: 'overview', label: t('staff.tab.overview'), icon: User },
       { id: 'clinical', label: t('admission.step.clinical'), icon: Stethoscope },
       { id: 'care_plan', label: t('clients.tab.care_plan'), icon: ClipboardList },
@@ -293,7 +307,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                 <div className="flex items-center gap-6 w-full">
                     <div className="relative group shrink-0">
                         <div className="h-20 w-20 rounded-[2rem] bg-red-100 flex items-center justify-center text-red-600 text-3xl font-bold border-4 border-white shadow-xl shadow-red-100/50">
-                            {client.firstName?.[0] || ''}{client.lastName?.[0] || ''}
+                            {(client.firstName || '?')[0]}{(client.lastName || '')[0]}
                         </div>
                     </div>
                     
@@ -336,10 +350,10 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 </>
                             ) : (
                                 <>
-                                    <span className="flex items-center"><MapPin size={12} className="mr-1.5 text-red-500" /> {client.city}</span>
+                                    <span className="flex items-center"><MapPin size={12} className="mr-1.5 text-red-500" /> {client.city || 'Location Pending'}</span>
                                     {client.dob && <span className="flex items-center"><Calendar size={12} className="mr-1.5 text-blue-500" /> {calculateAge(client.dob)} {L.age_yrs}</span>}
-                                    <span className="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{client.careLevel} {L.care_upper}</span>
-                                    <span className={`px-1.5 py-0.5 rounded border ${client.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-purple-50 text-purple-700 border-purple-100'}`}>{client.status}</span>
+                                    <span className="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded">{client.careLevel || 'Pending'} {L.care_upper}</span>
+                                    <span className={`px-1.5 py-0.5 rounded border ${client.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-purple-50 text-purple-700 border-purple-100'}`}>{client.status || 'Lead'}</span>
                                 </>
                             )}
                         </div>
@@ -422,7 +436,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     <div className="text-xs font-black text-slate-900 uppercase tracking-widest">{totalWeeklyHours.toFixed(1)} hrs/week</div>
                                 </div>
                                 <div className="divide-y divide-slate-100">
-                                    {editedClient.careRequirement.weeklyPattern.map((slot, idx) => (
+                                    {(editedClient.careRequirement?.weeklyPattern || []).map((slot, idx) => (
                                         <div key={slot.day} className={`p-6 flex items-center gap-8 transition-all ${slot.isActive ? 'bg-white' : 'bg-slate-50 opacity-50'}`}>
                                             <div className="w-24 shrink-0">
                                                 <div className="flex items-center gap-3">
@@ -468,6 +482,11 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                             )}
                                         </div>
                                     ))}
+                                    {(!editedClient.careRequirement?.weeklyPattern || editedClient.careRequirement.weeklyPattern.length === 0) && (
+                                        <div className="p-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs italic">
+                                            No active schedule configuration.
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -481,25 +500,25 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                         <h3 className="text-xs font-black text-red-500 uppercase tracking-[0.4em] mb-4">Activation Log</h3>
                                         <div className="space-y-4">
                                             <div>
-                                                <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Contract Start Date</label>
+                                                <label className={labelClasses}>Contract Start Date</label>
                                                 {isEditing ? (
                                                     <input 
                                                         type="date" 
                                                         className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm font-black text-white outline-none focus:border-red-500"
-                                                        value={editedClient.careRequirement.startDate}
-                                                        onChange={e => setEditedClient({...editedClient, careRequirement: { ...editedClient.careRequirement, startDate: e.target.value }})}
+                                                        value={editedClient.careRequirement?.startDate || ''}
+                                                        onChange={e => setEditedClient({...editedClient, careRequirement: { ...(editedClient.careRequirement || { serviceType: 'Visit', weeklyPattern: [], startDate: '' }), startDate: e.target.value }})}
                                                     />
                                                 ) : (
-                                                    <p className="text-lg font-black tracking-tight">{new Date(client.careRequirement.startDate).toLocaleDateString()}</p>
+                                                    <p className="text-lg font-black tracking-tight">{client.careRequirement?.startDate ? new Date(client.careRequirement.startDate).toLocaleDateString() : 'Unscheduled'}</p>
                                                 )}
                                             </div>
                                             <div>
-                                                <label className="text-[9px] font-black text-slate-400 uppercase block mb-1">Master Service Type</label>
+                                                <label className={labelClasses}>Master Service Type</label>
                                                 {isEditing ? (
                                                     <select 
                                                         className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm font-black text-white outline-none focus:border-red-500 appearance-none"
-                                                        value={editedClient.careRequirement.serviceType}
-                                                        onChange={e => setEditedClient({...editedClient, careRequirement: { ...editedClient.careRequirement, serviceType: e.target.value as any }})}
+                                                        value={editedClient.careRequirement?.serviceType || 'Visit'}
+                                                        onChange={e => setEditedClient({...editedClient, careRequirement: { ...(editedClient.careRequirement || { serviceType: 'Visit', weeklyPattern: [], startDate: '' }), serviceType: e.target.value as any }})}
                                                     >
                                                         <option value="Visit">Standard Home Visit</option>
                                                         <option value="Night Shift">Overnight Care</option>
@@ -507,7 +526,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                                         <option value="Nursing Procedure">Nursing / Clinical Procedure</option>
                                                     </select>
                                                 ) : (
-                                                    <p className="text-lg font-black tracking-tight text-red-500">{client.careRequirement.serviceType}</p>
+                                                    <p className="text-lg font-black tracking-tight text-red-500">{client.careRequirement?.serviceType || 'Not Defined'}</p>
                                                 )}
                                             </div>
                                         </div>
@@ -567,7 +586,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                     <div className="relative space-y-6">
                         <div className="absolute left-10 top-0 bottom-0 w-1 bg-slate-100 -z-10 rounded-full"></div>
                         {(client.recentNotes || []).length > 0 ? (client.recentNotes || []).map((note, i) => (
-                            <div key={note.id} className="flex gap-8 group">
+                            <div key={note.id || i} className="flex gap-8 group">
                                 <div className={`w-20 h-20 rounded-[2rem] shrink-0 shadow-lg border-4 border-white flex flex-col items-center justify-center transition-transform group-hover:scale-105 ${
                                     note.category === 'Clinical' ? 'bg-emerald-600 text-white' : 
                                     note.category === 'Emergency' ? 'bg-red-600 text-white' : 
@@ -595,7 +614,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     </div>
                                     <p className="text-slate-700 font-medium leading-relaxed italic">"{note.content}"</p>
                                     <div className="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
-                                        <span>Entered by: {note.createdBy}</span>
+                                        <span>Entered by: {note.createdBy || 'Lead Nurse'}</span>
                                         <div className="flex gap-4">
                                             <button className="hover:text-slate-900 transition-colors">Audit Detail</button>
                                             <button className="hover:text-slate-900 transition-colors">Reply</button>
@@ -671,7 +690,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                             <button className="px-4 py-2 bg-slate-950 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-rose-600 transition-all active:scale-95 shadow-lg">+ New Entry</button>
                         </div>
                         <div className="space-y-4">
-                            {client.medicalConditions?.map((cond, i) => (
+                            {(client.medicalConditions || []).map((cond, i) => (
                                 <div key={i} className="flex justify-between items-center p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100 hover:border-red-200 hover:bg-white hover:shadow-md transition-all group">
                                     <span className="font-bold text-slate-800 text-sm tracking-tight">{cond.name}</span>
                                     <div className="flex items-center gap-4">
@@ -680,6 +699,9 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     </div>
                                 </div>
                             ))}
+                            {(!client.medicalConditions || client.medicalConditions.length === 0) && (
+                                <p className="text-center py-10 text-slate-400 font-bold uppercase tracking-widest text-[10px]">No medical history registered</p>
+                            )}
                         </div>
                     </div>
                     
@@ -689,7 +711,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                             <button className="px-4 py-2 bg-slate-950 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-600 transition-all active:scale-95 shadow-lg">+ New RX</button>
                         </div>
                         <div className="space-y-4">
-                            {client.medications?.map((med, i) => (
+                            {(client.medications || []).map((med, i) => (
                                 <div key={i} className="flex justify-between items-center p-5 bg-slate-50 rounded-[1.5rem] border border-slate-100 hover:border-blue-200 hover:bg-white hover:shadow-md transition-all group">
                                     <div className="min-w-0">
                                         <div className="font-bold text-slate-800 text-sm tracking-tight truncate">{med.name}</div>
@@ -701,6 +723,9 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     </div>
                                 </div>
                             ))}
+                            {(!client.medications || client.medications.length === 0) && (
+                                <p className="text-center py-10 text-slate-400 font-bold uppercase tracking-widest text-[10px]">No active prescriptions</p>
+                            )}
                         </div>
                     </div>
 
@@ -752,7 +777,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     {isEditing ? (
                                         <textarea className={`${editInputClasses} h-20 resize-none`} value={editedClient.address} onChange={e => setEditedClient({...editedClient, address: e.target.value})} />
                                     ) : (
-                                        <p className="text-sm font-medium text-slate-600 leading-relaxed">{client.address || t('common.none')}, {client.city}</p>
+                                        <p className="text-sm font-medium text-slate-600 leading-relaxed">{client.address || t('common.none')}, {client.city || ''}</p>
                                     )}
                                 </div>
                                 
@@ -847,7 +872,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     {isEditing ? (
                                         <input className={editInputClasses} value={editedClient.primaryCondition} onChange={e => setEditedClient({...editedClient, primaryCondition: e.target.value})} />
                                     ) : (
-                                        <p className="text-sm font-bold text-slate-800">{client.primaryCondition}</p>
+                                        <p className="text-sm font-bold text-slate-800">{client.primaryCondition || 'Condition Pending'}</p>
                                     )}
                                 </div>
                                 <div>
@@ -859,7 +884,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                             <option value="High">High (Nursing/Dementia)</option>
                                         </select>
                                     ) : (
-                                        <p className="text-sm font-bold text-slate-800">{client.careLevel}</p>
+                                        <p className="text-sm font-bold text-slate-800">{client.careLevel || 'Pending Evaluation'}</p>
                                     )}
                                 </div>
                                 <div className="md:col-span-2">
@@ -908,7 +933,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                         </div>
                                     ) : (
                                         <div className="flex items-center gap-2">
-                                            <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-black uppercase tracking-widest text-slate-600">{client.billingType}</span>
+                                            <span className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-black uppercase tracking-widest text-slate-600">{client.billingType || 'Private'}</span>
                                             <ShieldCheck size={14} className="text-emerald-500" />
                                         </div>
                                     )}
@@ -918,7 +943,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     {isEditing ? (
                                         <input className={`${editInputClasses} mt-2`} value={editedClient.nie} onChange={e => setEditedClient({...editedClient, nie: e.target.value})} />
                                     ) : (
-                                        <p className="text-sm font-bold text-slate-800 mt-1 uppercase">{client.nie || 'Pending'}</p>
+                                        <p className="text-sm font-bold text-slate-800 mt-1 uppercase">{client.nie || 'Pending Registration'}</p>
                                     )}
                                 </div>
                             </div>

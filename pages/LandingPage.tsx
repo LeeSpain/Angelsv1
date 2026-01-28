@@ -28,7 +28,8 @@ import {
   ImageOff,
   Globe,
   Check,
-  Briefcase
+  Briefcase,
+  Loader2
 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -199,6 +200,9 @@ export default function LandingPage() {
       setContactSubmitting(false);
     }
   };
+
+  const fieldLabelClasses = "text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 ml-1 block mb-2";
+  const fieldInputClasses = "w-full p-4 rounded-2xl border border-slate-200 bg-white/50 backdrop-blur-sm focus:bg-white focus:border-red-500 focus:ring-4 focus:ring-red-500/5 outline-none text-sm font-bold transition-all placeholder:text-slate-300";
 
   return (
     <div className="min-h-screen bg-white" style={{ fontFamily: "Inter, sans-serif" }}>
@@ -490,26 +494,151 @@ export default function LandingPage() {
                 <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">{t('landing.contact.title')}</h2>
                 <p className="text-slate-500 font-medium leading-relaxed mt-4 max-w-xl">{t('landing.contact.desc')}</p>
               </div>
+              <div className="space-y-6">
+                 <div className="flex items-center gap-4 text-slate-600">
+                    <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-slate-100 text-red-500"><Phone size={18} /></div>
+                    <div><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Call Regional Office</p><p className="font-bold">+34 952 00 00 00</p></div>
+                 </div>
+                 <div className="flex items-center gap-4 text-slate-600">
+                    <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-slate-100 text-red-500"><Mail size={18} /></div>
+                    <div><p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Direct Comms</p><p className="font-bold">office@angelsnursing.es</p></div>
+                 </div>
+              </div>
             </div>
             {/* Form Card */}
-            <div className="bg-red-50/50 rounded-[3rem] p-10 md:p-14 shadow-xl border border-red-100/50 text-left">
-              <div className="mb-8">
-                <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{t('landing.contact.form.title')}</h3>
+            <div className="bg-white rounded-[3.5rem] p-10 md:p-14 shadow-2xl border border-slate-100 relative overflow-hidden text-left group">
+              <div className="absolute top-0 right-0 p-10 opacity-[0.03] group-hover:scale-110 transition-transform"><HeartHandshake size={200} /></div>
+              <div className="mb-10 relative z-10">
+                <h3 className="text-3xl font-black text-slate-900 tracking-tighter uppercase">{t('landing.contact.form.title')}</h3>
                 <p className="text-slate-500 text-sm font-medium mt-2">{t('landing.contact.form.subtitle')}</p>
               </div>
-              {contactSent && <div className="mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-semibold flex items-center gap-3"><CheckCircle2 size={18} className="text-emerald-600" />Message received. We’ll contact you shortly.</div>}
-              {contactError && <div className="mb-8 p-5 rounded-2xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold">{contactError}</div>}
-              <form onSubmit={submitContact} className="space-y-6">
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.name')}</label><input value={contactForm.fullName} onChange={(e) => updateContact("fullName", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Your name" /></div>
-                  <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.email')}</label><input value={contactForm.email} onChange={(e) => updateContact("email", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="you@example.com" /></div>
+              
+              {contactSent ? (
+                <div className="py-12 text-center animate-in zoom-in duration-500 relative z-10">
+                  <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-100/50"><CheckCircle2 size={40} /></div>
+                  <h4 className="text-2xl font-bold text-slate-900 mb-2">Message Synchronized.</h4>
+                  <p className="text-slate-500 font-medium">One of our regional lead nurses will contact you within the next 24 hours.</p>
+                  <button onClick={() => setContactSent(false)} className="mt-8 text-xs font-bold uppercase tracking-widest text-red-500 hover:underline">Send another inquiry</button>
                 </div>
-                <button type="submit" disabled={contactSubmitting} className="w-full bg-red-600 text-white py-5 rounded-2xl font-bold uppercase tracking-widest text-xs shadow-2xl active:scale-95 disabled:opacity-60">{contactSubmitting ? t('landing.contact.form.sending') : t('landing.contact.form.submit')}</button>
-              </form>
+              ) : (
+                <form onSubmit={submitContact} className="space-y-6 relative z-10">
+                  {contactError && <div className="p-4 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-bold flex items-center gap-3 animate-in shake"><X size={16} /> {contactError}</div>}
+                  
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div className="space-y-1">
+                      <label className={fieldLabelClasses}>{t('landing.contact.form.name')}</label>
+                      <input 
+                        value={contactForm.fullName} 
+                        onChange={(e) => updateContact("fullName", e.target.value)} 
+                        className={fieldInputClasses}
+                        placeholder="John Doe" 
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className={fieldLabelClasses}>{t('landing.contact.form.email')}</label>
+                      <input 
+                        type="email"
+                        value={contactForm.email} 
+                        onChange={(e) => updateContact("email", e.target.value)} 
+                        className={fieldInputClasses}
+                        placeholder="john@example.com" 
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-6">
+                    <div className="space-y-1">
+                      <label className={fieldLabelClasses}>{t('landing.contact.form.phone')}</label>
+                      <input 
+                        value={contactForm.phone} 
+                        onChange={(e) => updateContact("phone", e.target.value)} 
+                        className={fieldInputClasses}
+                        placeholder="+34 ..." 
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className={fieldLabelClasses}>{t('landing.contact.form.region')}</label>
+                      <select 
+                        value={contactForm.region} 
+                        onChange={(e) => updateContact("region", e.target.value)} 
+                        className={`${fieldInputClasses} appearance-none cursor-pointer`}
+                      >
+                        <option value="Costa del Sol">Costa del Sol</option>
+                        <option value="Costa Blanca">Costa Blanca</option>
+                        <option value="Costa Almería">Costa Almería</option>
+                        <option value="Costa Cálida">Costa Cálida</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className={fieldLabelClasses}>{t('landing.contact.form.service')}</label>
+                    <select 
+                      value={contactForm.serviceInterest} 
+                      onChange={(e) => updateContact("serviceInterest", e.target.value)} 
+                      className={`${fieldInputClasses} appearance-none cursor-pointer`}
+                    >
+                      <option value="Not sure yet">Not sure yet</option>
+                      <option value="Home Care">Home Care Visits</option>
+                      <option value="Nursing">Nursing Care</option>
+                      <option value="Night Care">Night Care</option>
+                      <option value="Live-in">Live-in Care</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className={fieldLabelClasses}>{t('landing.contact.form.message')}</label>
+                    <textarea 
+                      value={contactForm.message} 
+                      onChange={(e) => updateContact("message", e.target.value)} 
+                      className={`${fieldInputClasses} min-h-[120px] resize-none pt-4`}
+                      placeholder="Please specify any medical requirements or preferred dates..."
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <label className="flex items-start gap-4 cursor-pointer group select-none">
+                      <input 
+                        type="checkbox" 
+                        checked={contactForm.consent} 
+                        onChange={(e) => updateContact("consent", e.target.checked)}
+                        className="mt-1 w-6 h-6 rounded-lg text-red-600 focus:ring-red-500 border-slate-200" 
+                      />
+                      <span className="text-[11px] font-medium text-slate-500 leading-relaxed group-hover:text-slate-700 transition-colors">
+                        {t('landing.contact.form.consent')}
+                      </span>
+                    </label>
+                  </div>
+
+                  <button 
+                    type="submit" 
+                    disabled={contactSubmitting} 
+                    className="w-full bg-red-600 text-white py-6 rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-slate-950 transition-all active:scale-95 disabled:opacity-60 flex items-center justify-center gap-3 mt-4"
+                    style={{ boxShadow: "0 20px 40px -10px rgba(225, 29, 72, 0.3)" }}
+                  >
+                    {contactSubmitting ? <Loader2 className="animate-spin" size={16} /> : <Zap size={16} />}
+                    {contactSubmitting ? t('landing.contact.form.sending') : t('landing.contact.form.submit')}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>
       </section>
+      
+      {/* FOOTER */}
+      <footer className="bg-slate-950 py-20 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-10">
+          <div className="flex items-center gap-4">
+             <div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center shadow-lg"><HeartHandshake className="text-white w-7 h-7" /></div>
+             <div className="text-left"><span className="text-xl font-bold text-white block leading-none">Angels Nursing</span><span className="text-[10px] font-black text-red-400 uppercase tracking-widest">Agency SL</span></div>
+          </div>
+          <div className="flex flex-col md:items-end gap-2 text-center md:text-right">
+             <p className="text-slate-500 text-[10px] font-bold tracking-[0.2em] uppercase">© 2025 Angels Nursing Agency SL. Spain.</p>
+             <p className="text-slate-600 text-[9px] font-black tracking-widest uppercase">{t('landing.footer.reg')}</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

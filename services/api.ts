@@ -1,3 +1,4 @@
+
 import { mockStaff, mockClients, mockShifts, mockExpenses, ALL_INVOICES, mockConversations, mockMessages, mockCompanyDocs } from './mockData';
 import { PlatformNotification, Invoice, Expense, Staff, Client } from '../types';
 
@@ -90,7 +91,17 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
                 city: body.patientCity || body.city || 'Marbella',
                 region: body.patientRegion || body.region || 'Costa del Sol',
                 status: 'Assessment',
-                invoices: [], recentNotes: [], medicalConditions: [], medications: [], careTasks: [], familyAccess: [] 
+                invoices: [], 
+                recentNotes: [], 
+                medicalConditions: [], 
+                medications: [], 
+                careTasks: [], 
+                familyAccess: [],
+                careRequirement: body.careRequirement || { 
+                    serviceType: body.careType || 'Home Care', 
+                    weeklyPattern: [], 
+                    startDate: body.preferredStartDate || new Date().toISOString().split('T')[0] 
+                }
             };
             saveLocalData('clients', [newItem, ...local]);
             return newItem as any;
@@ -118,7 +129,6 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
     }
 
     if (path === '/shifts') return mockShifts as any;
-    // Added mock response for notifications to resolve frontend data fetching in bypass mode
     if (path === '/notifications') return [] as any;
     if (path === '/recruitment/apply') return { success: true } as any;
     return [] as unknown as T;
@@ -187,7 +197,6 @@ export const api = {
     markRead: (id: string) => request(`/messages/${id}/read`, "POST"),
     createConversation: (data: any) => request("/messages", "POST", data),
   },
-  // Added notifications service to resolve property missing error in pages/Messages.tsx
   notifications: {
     list: () => request("/notifications", "GET"),
   },

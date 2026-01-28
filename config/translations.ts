@@ -1,3 +1,4 @@
+
 export type Language = 'en' | 'es';
 
 export const translations = {
@@ -56,11 +57,37 @@ export const translations = {
     "landing.contact.form.subtitle": "Tell us what you need — we’ll respond as soon as possible.",
     "landing.contact.form.name": "Full Name",
     "landing.contact.form.email": "Email",
+    "landing.contact.form.phone": "Phone Number",
     "landing.contact.form.region": "Region",
-    "landing.contact.form.message": "Message",
+    "landing.contact.form.service": "Service of Interest",
+    "landing.contact.form.message": "Message / Requirements",
+    "landing.contact.form.consent": "I consent to being contacted regarding this inquiry under GDPR guidelines.",
     "landing.contact.form.submit": "Send Message",
     "landing.contact.form.sending": "Sending...",
     "landing.footer.reg": "Registered Health Provider: Junta de Andalucía",
+
+    // --- PUBLIC APPOINTMENT & RECRUITMENT ---
+    "public.appointment.title": "Patient Intake Portal",
+    "public.appointment.subtitle": "Secure Clinical Ingress",
+    "public.appointment.step1.title": "Requester Identity",
+    "public.appointment.step1.desc": "Who is initializing this inquiry?",
+    "public.appointment.step2.title": "Patient Logistics",
+    "public.appointment.step2.desc": "Where is care required?",
+    "public.appointment.step3.title": "Care Selection",
+    "public.appointment.step3.desc": "Choose your primary service.",
+    "public.appointment.step4.title": "Clinical Brief",
+    "public.appointment.step4.desc": "Medical context for the nursing lead.",
+    "public.appointment.success.title": "Request Transmitted.",
+    "public.appointment.success.desc": "Your inquiry has been assigned to our regional lead nurse. You will be contacted within 24 operational hours.",
+    
+    "public.careers.title": "Join the Team.",
+    "public.careers.subtitle": "Clinical Recruitment Stream",
+    "public.careers.step1.title": "Identity Registry",
+    "public.careers.step2.title": "Role & Region",
+    "public.careers.step3.title": "Compliance Baseline",
+    "public.careers.step4.title": "Final Authorization",
+    "public.careers.success.title": "Application Received.",
+    "public.careers.success.desc": "Your profile is in the pipeline. HR will review your credentials within 48 hours.",
 
     // --- ROLES ---
     "role.super_admin": "Super Admin",
@@ -265,7 +292,7 @@ export const translations = {
     "billing.taxable_base": "Taxable Base",
     "billing.total_settlement": "Total Settlement",
     "billing.seal_dispatch": "Seal & Dispatch Invoice",
-    "billing.expenses.capture": "Capture Expense",
+    "billing.expenses.capture": "Record Expense",
     "billing.expenses.scan": "Tap to Scan Receipt",
     "billing.expenses.ai_active": "AI Extraction Active",
     "billing.payroll.cycle": "Monthly Settlement Cycle",
@@ -431,13 +458,37 @@ export const translations = {
     "landing.contact.form.subtitle": "Díganos qué necesita; le responderemos lo antes posible.",
     "landing.contact.form.name": "Nombre Completo",
     "landing.contact.form.email": "Email",
+    "landing.contact.form.phone": "Teléfono",
     "landing.contact.form.region": "Región",
-    "landing.contact.form.message": "Mensaje",
-    "landing.contact.Talk.title": "¿Prefiere hablar?",
-    "landing.contact.talk.desc": "Indique un teléfono y la mejor hora para llamar. Nosotros nos encargamos.",
+    "landing.contact.form.service": "Servicio de Interés",
+    "landing.contact.form.message": "Mensaje / Requerimientos",
+    "landing.contact.form.consent": "Doy mi consentimiento para ser contactado sobre esta consulta bajo la normativa RGPD.",
     "landing.contact.form.submit": "Enviar Mensaje",
     "landing.contact.form.sending": "Enviando...",
     "landing.footer.reg": "Proveedor de Salud Registrado: Junta de Andalucía",
+
+    // --- PUBLIC APPOINTMENT & RECRUITMENT ---
+    "public.appointment.title": "Portal de Admisión de Pacientes",
+    "public.appointment.subtitle": "Ingreso Clínico Seguro",
+    "public.appointment.step1.title": "Identidad del Solicitante",
+    "public.appointment.step1.desc": "¿Quién inicia esta consulta?",
+    "public.appointment.step2.title": "Logística del Paciente",
+    "public.appointment.step2.desc": "¿Dónde se requiere el cuidado?",
+    "public.appointment.step3.title": "Selección de Servicio",
+    "public.appointment.step3.desc": "Elija su servicio principal.",
+    "public.appointment.step4.title": "Contexto Clínico",
+    "public.appointment.step4.desc": "Contexto médico para el responsable de enfermería.",
+    "public.appointment.success.title": "Solicitud Transmitida.",
+    "public.appointment.success.desc": "Su consulta ha sido asignada a nuestra enfermera jefa regional. Se le contactará en un plazo de 24 horas laborables.",
+    
+    "public.careers.title": "Únete al Equipo.",
+    "public.careers.subtitle": "Canal de Selección Clínica",
+    "public.careers.step1.title": "Registro de Identidad",
+    "public.careers.step2.title": "Puesto y Región",
+    "public.careers.step3.title": "Base de Cumplimiento",
+    "public.careers.step4.title": "Autorización Final",
+    "public.careers.success.title": "Solicitud Recibida.",
+    "public.careers.success.desc": "Su perfil está en proceso. RRHH revisará sus credenciales en las próximas 48 horas.",
 
     // --- ROLES ---
     "role.super_admin": "Súper Admin",

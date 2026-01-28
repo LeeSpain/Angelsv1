@@ -36,7 +36,10 @@ const Clients: React.FC = () => {
     try {
       const data = await api.clients.list();
       setClients(Array.isArray(data) ? data : []);
-    } catch (e) { setClients([]); }
+    } catch (e) { 
+        console.error("Clinical Registry Access Error:", e);
+        setClients([]); 
+    }
     finally { setLoading(false); }
   };
 
@@ -70,12 +73,19 @@ const Clients: React.FC = () => {
   };
 
   const filteredClients = useMemo(() => {
-    return clients.filter(c => {
-      const fullName = `${c.firstName} ${c.lastName}`.toLowerCase();
+    return (clients || []).filter(c => {
+      if (!c) return false;
+      const fName = c.firstName || '';
+      const lName = c.lastName || '';
+      const fullName = `${fName} ${lName}`.toLowerCase();
       const nameMatch = fullName.includes(searchTerm.toLowerCase());
+      
+      const isLead = c.status === 'Assessment' || !c.status; // Default leads to assessment
+      const isActive = c.status === 'Active';
+      
       const tabMatch = activeTab === 'All' || 
-                       (activeTab === 'Active' && c.status === 'Active') || 
-                       (activeTab === 'Leads' && c.status === 'Assessment');
+                       (activeTab === 'Active' && isActive) || 
+                       (activeTab === 'Leads' && isLead);
       return nameMatch && tabMatch;
     });
   }, [clients, searchTerm, activeTab]);
@@ -134,11 +144,11 @@ const Clients: React.FC = () => {
                         className={`w-full text-left p-3 rounded-lg transition-colors flex items-center gap-3 ${selectedClient?.id === client.id ? 'bg-primary/5 border-primary/20 border' : 'hover:bg-muted'}`}
                     >
                         <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-sm border shrink-0 ${selectedClient?.id === client.id ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'}`}>
-                            {client.firstName[0]}{client.lastName[0]}
+                            {(client.firstName || '?')[0]}{(client.lastName || '')[0]}
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold truncate text-foreground">{client.firstName} {client.lastName}</p>
-                            <span className={`text-[9px] font-black uppercase tracking-tighter ${client.careLevel === 'High' ? 'text-status-error' : 'text-primary'}`}>{client.careLevel} dependency</span>
+                            <span className={`text-[9px] font-black uppercase tracking-tighter ${client.careLevel === 'High' ? 'text-status-error' : 'text-primary'}`}>{client.careLevel || 'Standard'} dependency</span>
                         </div>
                         <ChevronRight className={`h-4 w-4 transition-transform ${selectedClient?.id === client.id ? 'text-primary translate-x-1' : 'text-muted'}`} />
                     </button>
@@ -150,6 +160,7 @@ const Clients: React.FC = () => {
           <div className="flex-1 flex flex-col min-w-0 bg-muted/10">
             {selectedClient ? (
                 <ClientProfile 
+                    key={selectedClient.id}
                     client={selectedClient} 
                     onClose={() => setSelectedClient(null)} 
                     onUpdate={(updated) => { setClients(prev => prev.map(c => c.id === updated.id ? updated : c)); setSelectedClient(updated); }} 

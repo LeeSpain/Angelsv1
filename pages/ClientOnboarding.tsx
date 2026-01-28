@@ -181,6 +181,70 @@ const ClientOnboarding: React.FC = () => {
                             </div>
                         )}
 
+                        {step === 3 && (
+                            <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
+                                <div className="border-b border-border pb-6">
+                                    <h2 className="text-2xl font-bold tracking-tight">Clinical Liaisons</h2>
+                                    <p className="text-muted-foreground text-xs font-black uppercase tracking-widest mt-1">External Coordination • Section 03</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div><label className={labelClasses}>Registered GP Name</label><input type="text" className={inputClasses} value={formData.gpName} onChange={e => handleInputChange('gpName', e.target.value)} /></div>
+                                    <div><label className={labelClasses}>Medical Facility / Clinic</label><input type="text" className={inputClasses} value={formData.gpClinic} onChange={e => handleInputChange('gpClinic', e.target.value)} /></div>
+                                    <div className="md:col-span-2"><label className={labelClasses}>Clinical Contact Number</label><input type="tel" className={inputClasses} value={formData.gpPhone} onChange={e => handleInputChange('gpPhone', e.target.value)} /></div>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 4 && (
+                            <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
+                                <div className="border-b border-border pb-6">
+                                    <h2 className="text-2xl font-bold tracking-tight">Medical Synthesis</h2>
+                                    <p className="text-muted-foreground text-xs font-black uppercase tracking-widest mt-1">Clinical Context • Section 04</p>
+                                </div>
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className={labelClasses}>Primary Diagnosis / Care Needs</label>
+                                        <textarea className={`${inputClasses} h-32 pt-4 resize-none`} value={formData.primaryCondition} onChange={e => handleInputChange('primaryCondition', e.target.value)} placeholder="Specify clinical conditions or daily assistance requirements..." />
+                                    </div>
+                                    <div>
+                                        <label className={labelClasses}>Active Medications & Frequencies</label>
+                                        <textarea className={`${inputClasses} h-32 pt-4 resize-none`} value={formData.medicationsList} onChange={e => handleInputChange('medicationsList', e.target.value)} placeholder="List all current prescriptions..." />
+                                    </div>
+                                    <div className="bg-red-50/50 p-6 rounded-xl border border-red-100 flex items-center justify-between">
+                                        <div><p className="text-xs font-bold text-red-900 uppercase">DNR Protocol</p><p className="text-[10px] text-red-600 mt-1 uppercase font-bold">Resuscitation Policy Verified?</p></div>
+                                        <input type="checkbox" className="w-6 h-6 rounded text-red-600 focus:ring-red-500" checked={formData.dnrStatus} onChange={e => handleInputChange('dnrStatus', e.target.checked)} />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 5 && (
+                            <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
+                                <div className="border-b border-border pb-6">
+                                    <h2 className="text-2xl font-bold tracking-tight">Fiscal Architecture</h2>
+                                    <p className="text-muted-foreground text-xs font-black uppercase tracking-widest mt-1">Settlement Preferences • Section 05</p>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div>
+                                        <label className={labelClasses}>Billing Category</label>
+                                        <select className={inputClasses} value={formData.billingType} onChange={e => handleInputChange('billingType', e.target.value)}>
+                                            <option value="Private">Private Settlement</option>
+                                            <option value="Insurance">Insurance Policy</option>
+                                            <option value="Subsidized">Subsidized / Grant</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className={labelClasses}>Invoicing Currency</label>
+                                        <div className="p-4 bg-muted/50 rounded-lg text-sm font-black uppercase tracking-widest border">EURO (€)</div>
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className={labelClasses}>Secondary Family Contacts</label>
+                                        <textarea className={`${inputClasses} h-24 pt-4 resize-none`} value={formData.secondaryContacts} onChange={e => handleInputChange('secondaryContacts', e.target.value)} placeholder="Names, relationship, and contact details for next of kin..." />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
                         {step === 6 && (
                             <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
                                 <div className="border-b border-border pb-6">
@@ -206,13 +270,6 @@ const ClientOnboarding: React.FC = () => {
                             </div>
                         )}
 
-                        {/* Generic Next/Back for simplicity in mapping flow */}
-                        {step !== 1 && step !== 2 && step !== 6 && (
-                             <div className="p-10 md:p-16 text-center text-muted-foreground italic">
-                                RESTYLED TO ICE: [Step {step} content matching standard inputs...]
-                             </div>
-                        )}
-
                         <div className="px-10 md:px-16 py-8 bg-muted/30 border-t border-border flex justify-between items-center">
                             {step > 1 ? (
                                 <button type="button" onClick={prevStep} className="flex items-center text-muted-foreground font-black text-[10px] uppercase tracking-widest hover:text-foreground transition-colors">
@@ -225,7 +282,7 @@ const ClientOnboarding: React.FC = () => {
                                     Next Phase <ArrowRight size={18} className="ml-2" />
                                 </button>
                             ) : (
-                                <button type="submit" className="bg-status-active text-white px-12 py-4 rounded-lg font-bold uppercase tracking-widest text-[10px] flex items-center shadow-lg hover:opacity-90 active:scale-95 transition-all">
+                                <button type="submit" onClick={handleSubmit} className="bg-status-active text-white px-12 py-4 rounded-lg font-bold uppercase tracking-widest text-[10px] flex items-center shadow-lg hover:opacity-90 active:scale-95 transition-all">
                                     <Shield size={18} className="mr-2" /> Finalize Roster Ingress
                                 </button>
                             )}

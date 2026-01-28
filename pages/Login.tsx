@@ -88,13 +88,13 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         </div>
       </div>
 
-      <div className="mb-10 flex flex-col items-center">
-        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-6 group hover:scale-105 transition-all">
+      <Link to="/" className="mb-10 flex flex-col items-center group transition-transform active:scale-95">
+        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-6 group-hover:scale-105 transition-all">
             <HeartHandshake className="text-primary-foreground w-10 h-10" />
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{isSetupMode ? "Clinical Architecture Setup" : "Angels Nursing Care"}</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">{isSetupMode ? "Clinical Architecture Setup" : "Angels Nursing Care"}</h1>
         <p className="text-muted-foreground mt-2 font-medium">{isSetupMode ? "Initialize your master administrative profile" : "Spain South Management Infrastructure"}</p>
-      </div>
+      </Link>
 
       <div className="bg-card border rounded-xl shadow-xl w-full max-w-md p-8 overflow-hidden relative">
         <div className="absolute top-0 left-0 w-full h-1 bg-primary/20"></div>

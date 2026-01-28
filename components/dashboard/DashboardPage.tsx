@@ -2,6 +2,7 @@
 import React from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { Globe } from 'lucide-react';
+import ChatBot from '../ChatBot';
 
 interface DashboardPageProps {
   title: string;
@@ -22,24 +23,31 @@ const DashboardPage: React.FC<DashboardPageProps> = ({ title, subtitle, children
             {subtitle && <p className="text-muted-foreground font-medium text-sm">{subtitle}</p>}
           </div>
           
-          <div className="flex items-center gap-3">
-            {/* Global Restored Language Toggle */}
-            <div className="flex p-0.5 bg-muted rounded-lg border shadow-sm">
-              <button 
-                onClick={() => setLanguage('en')}
-                className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                EN
-              </button>
-              <button 
-                onClick={() => setLanguage('es')}
-                className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-              >
-                ES
-              </button>
+          <div className="flex items-center gap-4">
+            {/* Neural Assistant Card - Header Integration */}
+            <div className="hidden lg:block">
+              <ChatBot />
             </div>
-            
-            {actions && <div className="flex items-center gap-3">{actions}</div>}
+
+            <div className="flex items-center gap-3">
+              {/* Global Restored Language Toggle */}
+              <div className="flex p-0.5 bg-muted rounded-lg border shadow-sm">
+                <button 
+                  onClick={() => setLanguage('en')}
+                  className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                >
+                  EN
+                </button>
+                <button 
+                  onClick={() => setLanguage('es')}
+                  className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+                >
+                  ES
+                </button>
+              </div>
+              
+              {actions && <div className="flex items-center gap-3">{actions}</div>}
+            </div>
           </div>
         </div>
         {children}

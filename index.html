@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
       tailwind.config = {
-        darkMode: ["class"],
+        darkMode: ["class", '[data-dashboard-theme="dark"]'],
         theme: {
           extend: {
             fontFamily: {
@@ -65,15 +65,14 @@
       }
     </script>
     <style>
+      /* Global base for all pages */
       :root {
         --background: 210 40% 98%;
         --foreground: 222.2 84% 4.9%;
         --card: 0 0% 100%;
         --card-foreground: 222.2 84% 4.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 84% 4.9%;
-        --primary: 346 84% 49%;
-        --primary-foreground: 210 40% 98%;
+        --primary: 4 78% 57%; /* Angels Red */
+        --primary-foreground: 0 0% 100%;
         --secondary: 210 40% 96.1%;
         --secondary-foreground: 222.2 47.4% 11.2%;
         --muted: 214 32% 91%;
@@ -84,11 +83,44 @@
         --destructive-foreground: 210 40% 98%;
         --border: 214.3 31.8% 91.4%;
         --input: 214.3 31.8% 91.4%;
-        --ring: 346 84% 49%;
+        --ring: 4 78% 57%;
         --radius: 0.75rem;
         --status-active: 142.1 76.2% 36.3%;
         --status-warning: 38 92.2% 50%;
         --status-error: 0 84.2% 60.2%;
+      }
+      
+      /* Dashboard-Specific Theme Overrides */
+      .dashboard-root[data-dashboard-theme="dark"] {
+        --background: 222.2 84% 4.9%;
+        --foreground: 210 40% 98%;
+        --card: 222.2 84% 10%;
+        --card-foreground: 210 40% 98%;
+        --popover: 222.2 84% 10%;
+        --popover-foreground: 210 40% 98%;
+        --secondary: 217.2 32.6% 17.5%;
+        --secondary-foreground: 210 40% 98%;
+        --muted: 217.2 32.6% 17.5%;
+        --muted-foreground: 215 20.2% 65.1%;
+        --accent: 217.2 32.6% 17.5%;
+        --accent-foreground: 210 40% 98%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 217.2 32.6% 25%;
+        --input: 217.2 32.6% 25%;
+      }
+
+      /* Company Branding Mode (System) */
+      .dashboard-root[data-dashboard-theme="system"] {
+        /* Primary colors are injected via inline style --primary variable */
+      }
+
+      /* LOGO LOCK: Ensures the brand identity remains consistent regardless of background theme */
+      .brand-logo-lock {
+        color: #0f172a !important; /* Force static slate for light contexts */
+      }
+      .dashboard-root[data-dashboard-theme="dark"] .brand-logo-lock {
+        color: #ffffff !important; /* Force static white for dark contexts */
       }
       
       body {

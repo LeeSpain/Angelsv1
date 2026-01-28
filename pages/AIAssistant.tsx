@@ -10,7 +10,7 @@ import {
     Cpu, Wand2, BookOpen, Fingerprint, Mic2, Gavel, Microscope, ListChecks,
     ImageOff, Loader2, HardDrive, ShieldCheck, Clock, ArrowRight, Server,
     Code, Lock, Binary, Globe, FileCheck, Landmark, Compass, Info, Target, LayoutList, TrendingUp, Lightbulb,
-    History
+    History, Camera, RotateCcw
 } from 'lucide-react';
 import { AITrainingExample, AIAccessControl, AIAuditLog } from '../types';
 import { api } from '../services/api';
@@ -28,7 +28,9 @@ const AIAssistant: React.FC = () => {
     // IDENTITY STATE
     const [aiName, setAiName] = useState(() => localStorage.getItem('aiName') || 'Daisy');
     const [aiAvatar, setAiAvatar] = useState(() => localStorage.getItem('aiAvatar') || '');
-    const [systemPrompt, setSystemPrompt] = useState(`You are 'Daisy', the intelligence core of Angels Nursing Care Spain. Refer only to BOE and Spanish clinical standards.`);
+    const [systemPrompt, setSystemPrompt] = useState(`You are 'Daisy', the highly professional intelligence partner of Angels Nursing Care Spain.`);
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     // DIRECTIVES STATE
     const [temperature, setTemperature] = useState(0.1);
@@ -44,16 +46,38 @@ const AIAssistant: React.FC = () => {
         setTimeout(() => {
             localStorage.setItem('aiName', aiName);
             localStorage.setItem('aiAvatar', aiAvatar);
+            
+            // Dispatch multiple events for maximum compatibility with layout and chat components
             window.dispatchEvent(new Event('ai-settings-changed'));
+            window.dispatchEvent(new Event('site-settings-changed'));
+            window.dispatchEvent(new CustomEvent('neural-identity-update', { 
+                detail: { name: aiName, avatar: aiAvatar } 
+            }));
+
             setIsOptimizing(false);
             setIsSaved(true);
             setTimeout(() => setIsSaved(false), 2000);
         }, 800);
     };
 
+    const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onloadend = () => {
+            const base64String = reader.result as string;
+            setAiAvatar(base64String);
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const resetAvatar = () => {
+        setAiAvatar('');
+    };
+
     const handleAddSource = (e: React.FormEvent) => {
         e.preventDefault();
-        // Mock addition
         mockKnowledgeSources.push({
             id: `k_${Date.now()}`,
             name: newSource.name,
@@ -108,15 +132,40 @@ const AIAssistant: React.FC = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
                         <div className="lg:col-span-2 space-y-6">
                             <div className="bg-card border rounded-xl p-6 shadow-sm space-y-6">
-                                <h3 className="text-lg font-semibold border-b pb-4">Entity Configuration</h3>
+                                <div className="flex justify-between items-center border-b pb-4">
+                                    <h3 className="text-lg font-semibold">Entity Configuration</h3>
+                                    <button onClick={resetAvatar} className="text-[10px] font-bold text-primary flex items-center gap-1 hover:underline">
+                                        <RotateCcw size={12}/> Reset to Generated Avatar
+                                    </button>
+                                </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-1.5">
                                         <label className={labelClasses}>Assistant Identifier</label>
                                         <input className={inputClasses} value={aiName} onChange={e => setAiName(e.target.value)} />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className={labelClasses}>Avatar Vector URL</label>
-                                        <input className={inputClasses} value={aiAvatar} onChange={e => setAiAvatar(e.target.value)} placeholder="Image URL..." />
+                                        <label className={labelClasses}>Avatar Injection</label>
+                                        <div className="flex gap-2">
+                                            <input 
+                                                className={`${inputClasses} flex-1`} 
+                                                value={aiAvatar.startsWith('data:') ? 'Local Image File Active' : aiAvatar} 
+                                                onChange={e => setAiAvatar(e.target.value)} 
+                                                placeholder="Paste Image URL or upload below..." 
+                                            />
+                                            <button 
+                                                onClick={() => fileInputRef.current?.click()}
+                                                className="bg-muted px-3 rounded-lg border hover:bg-muted/80 transition-colors"
+                                            >
+                                                <Camera size={18} className="text-muted-foreground" />
+                                            </button>
+                                            <input 
+                                                type="file" 
+                                                ref={fileInputRef} 
+                                                className="hidden" 
+                                                accept="image/*" 
+                                                onChange={handleAvatarUpload} 
+                                            />
+                                        </div>
                                     </div>
                                     <div className="md:col-span-2 space-y-1.5">
                                         <label className={labelClasses}>System Instruction Protocol</label>
@@ -124,20 +173,45 @@ const AIAssistant: React.FC = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex gap-4">
+                                <Info className="h-6 w-6 text-primary shrink-0" />
+                                <div className="space-y-1">
+                                    <p className="text-sm font-bold text-primary">Identity Propagation</p>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">Changes to the AI identifier or avatar are propagated in real-time to all admin dashboard headers and internal chat interfaces. This ensures Daisy maintains a consistent presence across the infrastructure.</p>
+                                </div>
+                            </div>
                         </div>
                         
                         <div className="space-y-6">
-                            <div className="bg-slate-900 p-8 rounded-xl text-white shadow-lg relative overflow-hidden flex flex-col items-center">
+                            <div className="bg-slate-900 p-8 rounded-2xl text-white shadow-xl relative overflow-hidden flex flex-col items-center">
                                 <div className="absolute top-0 right-0 p-4 opacity-10"><Bot className="h-24 w-24" /></div>
-                                <div className="h-24 w-24 rounded-full border-4 border-white/20 p-1 mb-4 overflow-hidden bg-white/10 backdrop-blur-md">
-                                    <img src={currentAiAvatar} className="h-full w-full object-cover" alt="AI" />
+                                <div className="h-32 w-32 rounded-[2rem] border-4 border-white/20 p-1 mb-6 overflow-hidden bg-white/10 backdrop-blur-md shadow-2xl relative group">
+                                    <img src={currentAiAvatar} className="h-full w-full object-cover transition-transform group-hover:scale-110" alt="AI" />
+                                    <div 
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                                    >
+                                        <Upload className="text-white h-6 w-6" />
+                                    </div>
                                 </div>
                                 <h4 className="text-xl font-bold uppercase tracking-tight">{aiName}</h4>
                                 <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mt-1">Active Neural Identity</p>
+                                
+                                <div className="mt-8 pt-8 border-t border-white/5 w-full space-y-4">
+                                    <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                                        <span>Status</span>
+                                        <span className="text-emerald-400">Online</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                                        <span>Model</span>
+                                        <span>Gemini 3.0 Pro</span>
+                                    </div>
+                                </div>
                             </div>
                             <div className="bg-card border rounded-xl p-6 shadow-sm">
                                 <h5 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3 flex items-center gap-2"><Lightbulb className="h-4 w-4 text-amber-500" /> Interaction Tip</h5>
-                                <p className="text-xs text-muted-foreground leading-relaxed">Always define Spanish clinical guardrails within the system prompt to ensure BOE compliance.</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">Choose an avatar that is friendly but clinical. Professionalism in visual identity reinforces the AI's role as a trusted administrative partner.</p>
                             </div>
                         </div>
                     </div>

@@ -4,12 +4,14 @@ import {
     User, ImageIcon, Building, ShieldCheck, Mail, Phone,
     Save, Plus, Trash2, FileUp, Link as LinkIcon, ImageOff,
     Loader2, Calculator, MapPin, UserCircle, Landmark as BankIcon,
-    Cpu, RefreshCw, Key, ShieldAlert, Target, Info, CheckCircle2
+    Cpu, RefreshCw, Key, ShieldAlert, Target, Info, CheckCircle2,
+    Palette, Moon, Sun, Monitor, Sparkles, RotateCcw
 } from 'lucide-react';
 import { api } from '../services/api';
 import { User as UserType } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import DashboardPage from '../components/dashboard/DashboardPage';
+import { DashboardThemeMode, saveDashboardTheme, loadDashboardTheme } from '../lib/theme';
 
 const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => (
     <div className="fixed bottom-10 right-10 bg-slate-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 z-[100] animate-in slide-in-from-right-10 fade-in border border-white/10">
@@ -27,17 +29,13 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'profile' | 'agency' | 'branding' | 'finance' | 'regions' | 'security'>('profile');
+  const [activeTab, setActiveTab] = useState<'profile' | 'appearance' | 'branding' | 'agency' | 'finance' | 'regions' | 'security'>('profile');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isPendingChanges, setIsPendingChanges] = useState(false);
   
   const [siteSettings, setSiteSettings] = useState<any>({});
-  const [systemUsers] = useState<any[]>([
-      { id: 'u1', name: 'Nicola Wakeman', email: 'nicola@angelsnursing.es', role: 'Super Admin', status: 'Active' },
-      { id: 'u2', name: 'Sarah Evans', email: 'finance@angelsnursing.es', role: 'Accountant', status: 'Active' }
-  ]);
-
+  
   useEffect(() => { loadSettings(); }, []);
 
   const loadSettings = async () => {
@@ -48,10 +46,18 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
   const handleSaveAll = async () => {
       setIsLoading(true);
       try {
+          // Persist choices in Master DB
           await api.settings.save(siteSettings);
-          // Force broadcast to all listeners (LandingPage, Regions)
+          
+          // Save locally for instant persistence of dashboard theme
+          saveDashboardTheme({
+            mode: siteSettings.settings_theme_mode || 'system',
+            brandColor: siteSettings.dashboard_brand_color || '#E74C3C'
+          });
+
+          // Force broadcast to Layout
           window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: siteSettings }));
-          setToastMessage('Global Architecture Synchronized.');
+          setToastMessage('System Architecture Synchronized.');
           setIsPendingChanges(false);
           setTimeout(() => setToastMessage(null), 3000);
       } catch (e: any) {
@@ -59,6 +65,14 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
       } finally {
           setIsLoading(false);
       }
+  };
+
+  const resetBranding = () => {
+    setSiteSettings({
+        ...siteSettings,
+        dashboard_brand_color: '#E74C3C'
+    });
+    setIsPendingChanges(true);
   };
 
   const inputClasses = "w-full bg-background border rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all";
@@ -127,7 +141,8 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
               <div className="px-3 mb-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest pt-2">Architecture</div>
               {[
                   { id: 'profile', label: 'Identity & Access', icon: UserCircle },
-                  { id: 'branding', label: 'Visual Branding', icon: ImageIcon },
+                  { id: 'appearance', label: 'Dashboard Theme', icon: Palette },
+                  { id: 'branding', label: 'Visual Assets', icon: ImageIcon },
                   { id: 'agency', label: 'Corporate Registry', icon: Building },
                   { id: 'finance', label: 'Fiscal Setup', icon: Calculator },
                   { id: 'regions', label: 'Regional Logistics', icon: MapPin },
@@ -158,6 +173,70 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                     </div>
                 )}
 
+                {activeTab === 'appearance' && (
+                    <div className="space-y-8 animate-in fade-in duration-500">
+                        <div className="bg-card border rounded-xl p-6 shadow-sm space-y-8">
+                            <h2 className="text-xl font-bold border-b pb-4">Internal Interface Control</h2>
+                            
+                            <div className="space-y-4">
+                                <label className={labelClasses}>Dashboard Render Mode</label>
+                                <div className="grid grid-cols-3 gap-4">
+                                    {[
+                                        { id: 'light', label: 'Light Mode', icon: Sun, desc: 'High-contrast professional surfaces.' },
+                                        { id: 'dark', label: 'Dark Mode', icon: Moon, desc: 'Reduced eye strain for night ops.' },
+                                        { id: 'system', label: 'Company Branding', icon: Sparkles, desc: 'Master visual identity (Default).' },
+                                    ].map(mode => (
+                                        <button
+                                            key={mode.id}
+                                            onClick={() => { setSiteSettings({...siteSettings, settings_theme_mode: mode.id}); setIsPendingChanges(true); }}
+                                            className={`p-5 rounded-2xl border-2 flex flex-col items-center text-center gap-3 transition-all ${siteSettings.settings_theme_mode === mode.id ? 'border-primary bg-primary/5 ring-4 ring-primary/10' : 'border-border hover:bg-muted/50'}`}
+                                        >
+                                            <mode.icon className={`h-8 w-8 mb-1 ${siteSettings.settings_theme_mode === mode.id ? 'text-primary' : 'text-muted-foreground'}`} />
+                                            <span className="text-xs font-black uppercase tracking-widest leading-none">{mode.label}</span>
+                                            <p className="text-[10px] text-muted-foreground font-medium leading-tight">{mode.desc}</p>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {siteSettings.settings_theme_mode === 'system' && (
+                                <div className="space-y-6 pt-6 border-t animate-in slide-in-from-top-2">
+                                    <div className="flex justify-between items-end">
+                                        <label className={labelClasses}>Master Branding Token (Primary Color)</label>
+                                        <button onClick={resetBranding} className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1"><RotateCcw size={10} /> Reset to Angels Red</button>
+                                    </div>
+                                    <div className="flex gap-6 items-center bg-muted/30 p-6 rounded-2xl border">
+                                        <input 
+                                            type="color" 
+                                            value={siteSettings.dashboard_brand_color || '#E74C3C'} 
+                                            onChange={(e) => { setSiteSettings({...siteSettings, dashboard_brand_color: e.target.value}); setIsPendingChanges(true); }}
+                                            className="w-16 h-16 rounded-xl border-4 border-white shadow-xl cursor-pointer"
+                                        />
+                                        <div className="flex-1">
+                                            <p className="text-sm font-bold uppercase tracking-tight mb-1">Company Color Matrix</p>
+                                            <p className="text-xs text-muted-foreground font-medium leading-relaxed">This color will be applied as the primary dashboard palette. It does not affect the protected brand logo.</p>
+                                            <input 
+                                                type="text" 
+                                                value={siteSettings.dashboard_brand_color || '#E74C3C'} 
+                                                onChange={(e) => { setSiteSettings({...siteSettings, dashboard_brand_color: e.target.value}); setIsPendingChanges(true); }}
+                                                className="mt-3 bg-card border rounded px-3 py-1.5 text-xs font-mono font-bold uppercase"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex gap-4">
+                            <Info className="h-6 w-6 text-primary shrink-0" />
+                            <div className="space-y-1">
+                                <p className="text-sm font-bold text-primary">Operational Isolation</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">Dashboard themes are isolated to the administrative suite. Public-facing pages maintain the master corporate branding for SEO and visitor trust consistency.</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {activeTab === 'branding' && (
                     <div className="space-y-8 animate-in fade-in duration-500">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -165,14 +244,6 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             <ImageAssetControl label="Secondary Interaction Image" assetKey="site_hero_secondary" aspectRatio="aspect-square" />
                             <ImageAssetControl label="Emergency Care Pendant" assetKey="product_pendant_img" aspectRatio="aspect-square" />
                             <ImageAssetControl label="Careers Hero Banner" assetKey="site_careers_img" aspectRatio="aspect-video" />
-                        </div>
-                        
-                        <div className="bg-card border rounded-xl p-6 shadow-sm">
-                             <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em] mb-4 flex items-center gap-2"><Target className="h-4 w-4 text-primary" /> Regional High-Fidelity Visuals</h4>
-                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <ImageAssetControl label="Costa del Sol Hero" assetKey="region_sol_bg" opacityKey="region_sol_bg_opacity" aspectRatio="aspect-video" />
-                                <ImageAssetControl label="Costa Blanca Hero" assetKey="region_blanca_bg" opacityKey="region_blanca_bg_opacity" aspectRatio="aspect-video" />
-                             </div>
                         </div>
                     </div>
                 )}

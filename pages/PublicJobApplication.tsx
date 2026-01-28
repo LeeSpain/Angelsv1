@@ -5,7 +5,8 @@ import {
     User, Phone, Mail, CheckCircle, ArrowLeft, HeartHandshake,
     ChevronRight, MapPin, Calendar, Briefcase, 
     Stethoscope, ShieldCheck, ChevronLeft, Loader2,
-    FileText, Upload, GraduationCap, Globe, Lock, Check
+    FileText, Upload, GraduationCap, Globe, Lock, Check,
+    Car, Award, Clock
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -37,7 +38,7 @@ const PublicJobApplication: React.FC = () => {
         setIsSubmitting(true);
         try {
             await api.recruitment.apply(formData);
-            await new Promise(r => setTimeout(r, 1000));
+            await new Promise(r => setTimeout(r, 1500));
             setIsSubmitted(true);
         } catch (error) { alert("Submission error."); }
         finally { setIsSubmitting(false); }
@@ -102,14 +103,95 @@ const PublicJobApplication: React.FC = () => {
                                     <div><label className={labelClasses}>Given Name</label><input type="text" required className={inputClasses} value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} /></div>
                                     <div><label className={labelClasses}>Family Name</label><input type="text" required className={inputClasses} value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} /></div>
                                     <div className="md:col-span-2"><label className={labelClasses}>Professional Communication Channel (Email)</label><input type="email" required className={inputClasses} value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} /></div>
+                                    <div className="md:col-span-2"><label className={labelClasses}>Mobile Terminal</label><input type="tel" required className={inputClasses} value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} /></div>
                                 </div>
                             </div>
                         )}
 
-                        {step !== 1 && (
-                             <div className="p-20 text-center text-muted-foreground italic font-medium">
-                                [ICE RESTYLE APPLIED: Standard input mapping for Step {step}]
-                             </div>
+                        {step === 2 && (
+                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                                <div className="border-b border-border pb-4"><h2 className="text-2xl font-bold tracking-tight">Role & Region</h2><p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Phase 02: Deployment Preferences</p></div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className={labelClasses}>Desired Clinical Role</label>
+                                        <select className={inputClasses} value={formData.role} onChange={e => setFormData({...formData, role: e.target.value})}>
+                                            <option value="Care Assistant">Care Assistant</option>
+                                            <option value="Registered Nurse">Registered Nurse</option>
+                                            <option value="Senior Carer">Senior Carer</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className={labelClasses}>Operations Region</label>
+                                        <select className={inputClasses} value={formData.region} onChange={e => setFormData({...formData, region: e.target.value})}>
+                                            <option value="Costa del Sol">Costa del Sol</option>
+                                            <option value="Costa Blanca">Costa Blanca</option>
+                                            <option value="Costa Almeria">Costa Almería</option>
+                                            <option value="Costa Calida">Costa Cálida</option>
+                                        </select>
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className={labelClasses}>Availability Schedule</label>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            {['Full-time', 'Part-time', 'Nights Only', 'Weekends Only'].map(opt => (
+                                                <button key={opt} type="button" onClick={() => setFormData({...formData, availability: opt})} className={`p-4 rounded-xl border-2 text-[10px] font-bold uppercase tracking-widest transition-all ${formData.availability === opt ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground hover:border-primary/20'}`}>{opt}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 3 && (
+                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                                <div className="border-b border-border pb-4"><h2 className="text-2xl font-bold tracking-tight">Eligibility & Logistics</h2><p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Phase 03: Compliance Baseline</p></div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="space-y-4">
+                                        <label className={labelClasses}>Do you have a valid TIE/NIE (Right to work)?</label>
+                                        <div className="flex gap-4">
+                                            {['Yes', 'No'].map(v => (
+                                                <button key={v} type="button" onClick={() => setFormData({...formData, hasNie: v})} className={`flex-1 py-3 rounded-lg border-2 font-bold text-xs uppercase tracking-widest transition-all ${formData.hasNie === v ? 'border-primary bg-primary/5 text-primary' : 'border-border'}`}>{v}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="space-y-4">
+                                        <label className={labelClasses}>Do you have your own transport?</label>
+                                        <div className="flex gap-4">
+                                            {['Yes', 'No'].map(v => (
+                                                <button key={v} type="button" onClick={() => setFormData({...formData, hasCar: v})} className={`flex-1 py-3 rounded-lg border-2 font-bold text-xs uppercase tracking-widest transition-all ${formData.hasCar === v ? 'border-primary bg-primary/5 text-primary' : 'border-border'}`}>{v}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className={labelClasses}>Clinical Experience Level</label>
+                                        <select className={inputClasses} value={formData.experience} onChange={e => setFormData({...formData, experience: e.target.value})}>
+                                            <option value="< 1 year">Less than 1 year</option>
+                                            <option value="1-3 years">1 to 3 years</option>
+                                            <option value="3-5 years">3 to 5 years</option>
+                                            <option value="5+ years">5+ years</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {step === 4 && (
+                            <div className="space-y-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                                <div className="border-b border-border pb-4"><h2 className="text-2xl font-bold tracking-tight">Final Authorization</h2><p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Phase 04: Submission & Notes</p></div>
+                                <div className="space-y-6">
+                                    <div>
+                                        <label className={labelClasses}>Qualifications & Credentials</label>
+                                        <textarea className={`${inputClasses} h-32 pt-4 resize-none`} value={formData.qualifications} onChange={e => setFormData({...formData, qualifications: e.target.value})} placeholder="List relevant degrees, certifications (BLS, NVQ, etc.) or clinical specialisms..." />
+                                    </div>
+                                    <div>
+                                        <label className={labelClasses}>Additional Information</label>
+                                        <textarea className={`${inputClasses} h-32 pt-4 resize-none`} value={formData.notes} onChange={e => setFormData({...formData, notes: e.target.value})} placeholder="Any other details for our HR team..." />
+                                    </div>
+                                    <div className="p-6 bg-muted/30 border-2 border-dashed border-border rounded-xl text-center">
+                                        <Upload className="mx-auto text-muted-foreground mb-3" />
+                                        <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">CV Upload Protocol will be triggered via email after vetting.</p>
+                                    </div>
+                                </div>
+                            </div>
                         )}
 
                         <div className="flex justify-between pt-12 mt-12 border-t border-border">
@@ -120,7 +202,7 @@ const PublicJobApplication: React.FC = () => {
                             {step < 4 ? (
                                 <button type="button" onClick={nextStep} className="bg-primary text-primary-foreground py-5 px-10 rounded-lg font-bold text-[10px] uppercase tracking-widest hover:opacity-90 transition-all flex items-center shadow-lg ml-auto">Next Phase <ChevronRight size={16} className="ml-2" /></button>
                             ) : (
-                                <button type="submit" disabled={isSubmitting} className="bg-status-active text-white px-12 py-4 rounded-lg font-bold text-[10px] uppercase tracking-widest hover:opacity-90 transition-all flex items-center shadow-xl disabled:opacity-50 ml-auto">
+                                <button type="submit" onClick={handleSubmit} disabled={isSubmitting} className="bg-status-active text-white px-12 py-4 rounded-lg font-bold text-[10px] uppercase tracking-widest hover:opacity-90 transition-all flex items-center shadow-xl disabled:opacity-50 ml-auto">
                                     {isSubmitting ? <Loader2 size={16} className="mr-3 animate-spin" /> : <CheckCircle size={16} className="mr-3" />} Synchronize Application
                                 </button>
                             )}

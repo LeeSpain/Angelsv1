@@ -67,16 +67,12 @@ export default function LandingPage() {
   const [heroBackgroundUrl, setHeroBackgroundUrl] = useState("");
   const [heroBgOpacity, setHeroBgOpacity] = useState(70);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
-  const [careersImgUrl, setCareersImgUrl] = useState("");
-  const [pendantImgUrl, setPendantImgUrl] = useState("");
 
   const applySettings = (settings: any) => {
     if (settings) {
         setHeroBackgroundUrl(settings.site_hero_bg || "");
         setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
         setHeroSecondaryUrl(settings.site_hero_secondary || "");
-        setCareersImgUrl(settings.site_careers_img || "");
-        setPendantImgUrl(settings.product_pendant_img || "");
     }
   };
 
@@ -398,39 +394,6 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* TECH PRODUCT FEATURE (Pendant) */}
-      <section className="py-24 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div className="relative">
-                <div className="aspect-square bg-white rounded-[3rem] shadow-xl border border-slate-200 overflow-hidden group">
-                    {pendantImgUrl ? (
-                        <img src={pendantImgUrl} className="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Care Pendant" />
-                    ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
-                            <Zap size={64} strokeWidth={1} className="mb-4" />
-                            <p className="text-[10px] font-bold uppercase tracking-widest">Care Pendant Visual</p>
-                        </div>
-                    )}
-                </div>
-            </div>
-            <div className="space-y-8">
-                <span className="inline-block px-4 py-1.5 bg-blue-100 text-blue-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">Connected Safety</span>
-                <h2 className="text-4xl font-bold text-slate-900 tracking-tight">Telecare & Immediate Response.</h2>
-                <p className="text-slate-500 font-medium leading-relaxed">Our clinical platform integrates with private telecare hardware to ensure that help is never more than a button press away. Direct routing to our regional nursing team.</p>
-                <div className="grid grid-cols-2 gap-6 pt-4">
-                    <div className="space-y-2">
-                        <p className="font-bold text-slate-900">24/7 Monitoring</p>
-                        <p className="text-xs text-slate-500">Live connection to our command center.</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="font-bold text-slate-900">GPS Enabled</p>
-                        <p className="text-xs text-slate-500">Safety in the home and in the community.</p>
-                    </div>
-                </div>
-            </div>
         </div>
       </section>
 

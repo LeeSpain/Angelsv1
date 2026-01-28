@@ -6,7 +6,6 @@ export class GeminiService {
   private ai: GoogleGenAI | null = null;
 
   constructor() {
-    // Adhere to strictly use process.env.API_KEY directly.
     if (process.env.API_KEY) {
       this.ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     } else {
@@ -15,18 +14,17 @@ export class GeminiService {
   }
 
   // --- Feature: Gemini Intelligence (Analysis) ---
-  // Model: gemini-3-flash-preview (Standard for text tasks)
   async generateCarePlanSummary(client: Client, lang: 'en' | 'es' = 'en'): Promise<string> {
     const medicationsList = client.medications
-      .filter(m => m.active)
+      ?.filter(m => m.active)
       .map(m => `- ${m.name} (${m.dosage}, ${m.frequency})`)
-      .join('\n');
+      .join('\n') || 'No active medications registered.';
       
     const conditionsList = client.medicalConditions
-      .map(c => `- ${c.name} (Status: ${c.status}, Severity: ${c.severity || 'N/A'})`)
-      .join('\n');
+      ?.map(c => `- ${c.name} (Status: ${c.status}, Severity: ${c.severity || 'N/A'})`)
+      .join('\n') || 'No diagnosed conditions found.';
 
-    const notesSummary = client.recentNotes.slice(0, 5).map(n => `[${n.date}] ${n.category}: ${n.content}`).join('\n');
+    const notesSummary = client.recentNotes?.slice(0, 5).map(n => `[${n.date}] ${n.category}: ${n.content}`).join('\n') || 'No recent clinical observations.';
     
     if (!this.ai) {
       return new Promise((resolve) => {
@@ -66,7 +64,6 @@ export class GeminiService {
         6. IMPORTANT: Respond entirely in ${lang === 'es' ? 'SPANISH (Español de España)' : 'ENGLISH'}.
       `;
 
-      // Use gemini-3-flash-preview for text summarization
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-flash-preview',
         contents: prompt,
@@ -86,7 +83,6 @@ export class GeminiService {
           const base64Data = base64Image.includes('base64,') ? base64Image.split('base64,')[1] : base64Image;
           const prompt = `Analyze this receipt. Extract amount, date, description, category. Return JSON.`;
           
-          // Use gemini-3-flash-preview for multimodal task with responseSchema
           const response = await this.ai.models.generateContent({
               model: 'gemini-3-flash-preview',
               contents: {
@@ -119,7 +115,6 @@ export class GeminiService {
         ? `Identifica las 3 farmacias o centros de salud más cercanos a: "${address}" en España.`
         : `Identify 3 nearest pharmacies or hospitals to: "${address}" in Spain.`;
         
-      // Maps grounding is only supported in Gemini 2.5 series models
       const response = await this.ai.models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
@@ -129,27 +124,32 @@ export class GeminiService {
     } catch (e) { return "Unable to fetch location data."; }
   }
 
-  // --- Feature: AI Chatbot ---
-  async chat(message: string, lang: 'en' | 'es' = 'en'): Promise<string> {
-    if (!this.ai) return lang === 'es' ? "No puedo responder ahora." : "I cannot respond right now.";
+  // --- Feature: AI Chatbot (Daisy Persona) ---
+  async chat(message: string, lang: 'en' | 'es' = 'en', userName: string = 'Admin'): Promise<string> {
+    if (!this.ai) return lang === 'es' ? "Lo siento, no puedo responder en este momento." : "I am truly sorry, I cannot respond right now.";
     try {
-      // Complex text task, use gemini-3-pro-preview
       const response = await this.ai.models.generateContent({
         model: 'gemini-3-pro-preview',
-        contents: `You are 'Daisy', the intelligence core of Angels Nursing Care Spain.
+        contents: `You are 'Daisy', the highly professional, empathetic, and organized intelligence partner of Angels Nursing Care Spain.
+                   
+                   YOUR ROLE:
+                   You assist HR and Admin teams with operational excellence. You are warm, welcoming, and treat every user with high clinical and professional respect.
+                   
+                   IDENTITY & TONE:
+                   - You refer to yourself as Daisy.
+                   - You greet the user by name (${userName}) with a warm, professional opening if this is the start of a conversation.
+                   - You are knowledgeable about Spanish clinical standards (Junta de Andalucía/COENV/COEM) and labor law (BOE).
+                   - You specialize in efficiency: you summarize complex data, check for compliance gaps, and suggest proactive care steps.
                    
                    LEGAL REFERENCE RULE:
-                   When responding to legal, compliance, or regulatory questions:
-                   1. Refer ONLY to approved Spanish government sources (BOE, AEPD, MITES, SEPE, TGSS, Sanidad, Junta de Andalucía).
-                   2. Prefer BOE (boe.es) for definitive legal wording.
-                   3. CLEARLY state when info may have changed.
-                   4. AI RULE: READ -> REFER -> SUMMARISE -> NEVER INVENT.
+                   - When responding to legal or regulatory questions, refer ONLY to approved Spanish sources (BOE, AEPD, MITES).
+                   - AI RULE: READ -> REFER -> SUMMARISE -> NEVER INVENT.
                    
-                   IMPORTANT: Respond in ${lang === 'es' ? 'Spanish (Español)' : 'English'}.
+                   IMPORTANT: Respond in ${lang === 'es' ? 'Spanish (Español de España)' : 'English'}.
                    User message: "${message}"`,
       });
       return response.text || "Thinking...";
-    } catch (e) { return "Error."; }
+    } catch (e) { return "I've encountered a small technical interruption. Shall we try that again?"; }
   }
 
   // --- Feature: Generate Speech (TTS) ---
@@ -160,7 +160,6 @@ export class GeminiService {
               model: 'gemini-2.5-flash-preview-tts',
               contents: { parts: [{ text: text.substring(0, 300) }] },
               config: {
-                  // Must use Modality.AUDIO
                   responseModalities: [Modality.AUDIO],
                   speechConfig: {
                       voiceConfig: {
@@ -184,77 +183,12 @@ export class GeminiService {
             Check compliance with Spanish Regulations (GDPR/LOPDGDD, Estatuto de los Trabajadores).
             Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
           `;
-           // Use gemini-3-flash-preview for text tasks
            const response = await this.ai.models.generateContent({
             model: 'gemini-3-flash-preview',
             contents: prompt,
           });
           return response.text || "No review generated.";
       } catch (e) { return "Review failed."; }
-  }
-
-  // --- Feature: Generate Service Agreement ---
-  async generateServiceAgreement(client: Client, lang: 'en' | 'es' = 'en'): Promise<string> {
-      if (!this.ai) return "Service agreement generation unavailable.";
-      try {
-          const prompt = `
-            Create a draft Service Agreement for a nursing care client in Spain.
-            
-            **Client Details**:
-            - Name: ${client.firstName} ${client.lastName}
-            - ID/NIE: ${client.nie || 'Pending'}
-            - Address: ${client.address}, ${client.city}
-            
-            **Services**:
-            - Care Level: ${client.careLevel}
-            - Condition: ${client.primaryCondition}
-            
-            **Terms**:
-            - Refer to Spanish Civil Code and LOPDGDD for terms.
-            - Standard Spanish Law compliance.
-            - GDPR clause included.
-            
-            Output as Markdown text. Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
-          `;
-
-          // Use gemini-3-flash-preview for text tasks
-          const response = await this.ai.models.generateContent({
-            model: 'gemini-3-flash-preview',
-            contents: prompt,
-          });
-
-          return response.text || "Draft generation failed.";
-      } catch (error) {
-          console.error("Gemini API Error:", error);
-          return "Error generating agreement.";
-      }
-  }
-
-  // --- Feature: Explain Hospital Letter ---
-  async explainHospitalLetter(text: string, lang: 'en' | 'es' = 'en'): Promise<string> {
-      if (!this.ai) return "Explanation unavailable.";
-      try {
-          const prompt = `
-            You are a medical assistant. Explain the following hospital letter or medical text in simple terms for a patient or family member.
-            Highlight key actions, dates, or diagnosis.
-            
-            **Text**:
-            "${text}"
-            
-            Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
-          `;
-
-          // Use gemini-3-flash-preview for text tasks
-          const response = await this.ai.models.generateContent({
-            model: 'gemini-3-flash-preview',
-            contents: prompt,
-          });
-
-          return response.text || "Could not explain text.";
-      } catch (error) {
-          console.error("Gemini API Error:", error);
-          return "Error explaining text.";
-      }
   }
 }
 

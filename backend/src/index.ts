@@ -210,6 +210,9 @@ app.post('/api/messages/:id/send', (req, res) => res.json({ id: 'm' + Date.now()
 app.post('/api/messages/:id/read', (req, res) => res.json({ success: true }));
 app.post('/api/messages', (req, res) => res.json({ id: 'conv' + Date.now(), ...req.body }));
 
+// Added notifications API route to support platform alerts in Messages.tsx
+app.get('/api/notifications', (req, res) => res.json([]));
+
 // Document routes
 app.get('/api/documents', (req, res) => res.json([]));
 app.get('/api/documents/:id/download', (req, res) => res.send('File Content'));

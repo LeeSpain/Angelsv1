@@ -388,3 +388,111 @@ export interface AIAccessControl {
     canAccessMedical: boolean;
     canAccessFinance: boolean;
 }
+
+// --- MEDICATION ADMINISTRATION RECORDS (MAR) ---
+export type MARStatus = 'Given' | 'Refused' | 'Not Available' | 'Hospital' | 'Self-Administered' | 'Omitted';
+
+export interface MAREntry {
+    id: string;
+    visitsId: string;
+    medicationId: string;
+    medicationName: string;
+    dosage: string;
+    scheduledTime: string;
+    actualTime?: string;
+    status: MARStatus;
+    administeredBy?: string;
+    witnessedBy?: string;
+    notes?: string;
+    createdAt: string;
+}
+
+// --- VISIT LOG (Active Visit Tracking) ---
+export type VisitStatus = 'Scheduled' | 'En Route' | 'Checked In' | 'In Progress' | 'Completed' | 'Missed' | 'Cancelled';
+
+export interface VisitCheckIn {
+    timestamp: string;
+    latitude?: number;
+    longitude?: number;
+    method: 'GPS' | 'Manual' | 'QR Code';
+    deviceInfo?: string;
+}
+
+export interface VisitTaskItem {
+    id: string;
+    title: string;
+    category: 'Personal Care' | 'Medication' | 'Nutrition' | 'Mobility' | 'Social' | 'Domestic' | 'Clinical' | 'Other';
+    isRequired: boolean;
+    isCompleted: boolean;
+    completedAt?: string;
+    completedBy?: string;
+    notes?: string;
+}
+
+export interface VisitNote {
+    id: string;
+    visitsId: string;
+    type: 'General' | 'Clinical' | 'Handover' | 'Concern' | 'Family Update';
+    content: string;
+    isUrgent: boolean;
+    createdBy: string;
+    createdAt: string;
+}
+
+export interface Visit {
+    id: string;
+    shiftId: string;
+    clientId: string;
+    staffId: string;
+    date: string;
+    scheduledStart: string;
+    scheduledEnd: string;
+    status: VisitStatus;
+    checkIn?: VisitCheckIn;
+    checkOut?: VisitCheckIn;
+    tasks: VisitTaskItem[];
+    notes: VisitNote[];
+    marEntries: MAREntry[];
+    moodRating?: 1 | 2 | 3 | 4 | 5;
+    clientCondition?: 'Stable' | 'Improved' | 'Declined' | 'Concern';
+    handoverNotes?: string;
+    familyNotified?: boolean;
+    signatureData?: string;
+}
+
+// --- FAMILY PORTAL ---
+export interface FamilyUpdate {
+    id: string;
+    clientId: string;
+    visitsId?: string;
+    type: 'Visit Summary' | 'Care Update' | 'Health Alert' | 'Photo' | 'General';
+    title: string;
+    content: string;
+    createdBy: string;
+    createdAt: string;
+    isRead: boolean;
+    moodRating?: 1 | 2 | 3 | 4 | 5;
+}
+
+// --- INCIDENT REPORTING ---
+export type IncidentSeverity = 'Near Miss' | 'Minor' | 'Moderate' | 'Serious' | 'Critical';
+export type IncidentCategory = 'Fall' | 'Medication Error' | 'Skin Integrity' | 'Behavioural' | 'Equipment' | 'Safeguarding' | 'Other';
+
+export interface Incident {
+    id: string;
+    clientId: string;
+    visitsId?: string;
+    reportedBy: string;
+    reportedAt: string;
+    category: IncidentCategory;
+    severity: IncidentSeverity;
+    description: string;
+    immediateAction: string;
+    witnessNames?: string[];
+    injuryDetails?: string;
+    medicalAttentionRequired: boolean;
+    familyNotified: boolean;
+    managerNotified: boolean;
+    followUpRequired: boolean;
+    status: 'Open' | 'Under Review' | 'Closed';
+}

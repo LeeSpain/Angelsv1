@@ -17,6 +17,7 @@ import Settings from './pages/Settings';
 import Documents from './pages/Documents';
 import AIAssistant from './pages/AIAssistant';
 import StaffPortal from './pages/StaffPortal';
+import StaffVisitApp from './pages/StaffVisitApp';
 import ClientOnboarding from './pages/ClientOnboarding';
 import StaffOnboarding from './pages/StaffOnboarding';
 import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
@@ -63,7 +64,7 @@ function AppContent() {
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         
-        {/* UNIFIED HR & STAFF CRM - Upgraded to HRManagement for complete lifecycle control */}
+        {/* UNIFIED HR & STAFF CRM */}
         <Route path="/staff" element={user ? <Layout user={user} onLogout={handleLogout}><HRManagement /></Layout> : <Navigate to="/auth" replace />} />
         
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
@@ -76,7 +77,10 @@ function AppContent() {
         <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        
+        {/* STAFF SPECIFIC PORTALS */}
         <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
+        <Route path="/visit/:visitsId" element={user ? <StaffVisitApp /> : <Navigate to="/auth" replace />} />
 
         {/* PUBLIC REGIONAL PAGES */}
         <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />

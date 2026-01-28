@@ -1,8 +1,9 @@
+
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   HeartHandshake, AlertCircle, ArrowRight, Loader2, Info, 
-  Key, TrendingUp, Zap, Calculator, UserCheck, Shield 
+  Key, TrendingUp, Zap, Calculator, UserCheck, Shield, Globe 
 } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { api } from '../services/api';
@@ -13,7 +14,7 @@ interface LoginProps {
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
-  const { t, setLanguage } = useLanguage();
+  const { t, setLanguage, language } = useLanguage();
   const navigate = useNavigate();
   const [isSetupMode, setIsSetupMode] = useState(false);
   const [email, setEmail] = useState('wakemanlee20@gmail.com');
@@ -39,46 +40,26 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       }
 
       const res = await api.auth.login(email, password);
-
-      // Store auth for the app
       localStorage.setItem("token", res.token);
       localStorage.setItem("angels_platform_user", JSON.stringify(res.user));
       
       onLogin(res.user);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err.message || 'Invalid credentials. Check the Dev Mode box below.');
+      setError(err.message || 'Invalid credentials.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  /**
-   * handleDirectLogin
-   * Restored to be purely local for "Dev Mode" to prevent "Failed to Fetch"
-   * and provide instant dashboard testing.
-   */
   const handleDirectLogin = (role: UserRole, userName: string, userEmail: string) => {
     setIsLoading(true);
-    
-    // Simulate instantaneous local login
-    const mockUser: User = {
-      id: `dev_${role}`,
-      name: userName,
-      email: userEmail,
-      role: role
-    };
-
-    // Store dummy token and user
+    const mockUser: User = { id: `dev_${role}`, name: userName, email: userEmail, role: role };
     localStorage.setItem("token", "dev-session-bypass");
     localStorage.setItem("angels_platform_user", JSON.stringify(mockUser));
     
-    // Automatic language switching for regional/finance roles
-    if (role === 'accountant' || role === 'hr_finance') {
-        setLanguage('es');
-    } else {
-        setLanguage('en');
-    }
+    if (role === 'accountant' || role === 'hr_finance') setLanguage('es');
+    else setLanguage('en');
 
     setTimeout(() => {
         onLogin(mockUser);
@@ -88,188 +69,155 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans">
-      <div className="mb-8 flex flex-col items-center">
-        <Link to="/" className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg mb-4 hover:scale-105 transition-transform">
-            <HeartHandshake className="text-white w-10 h-10" />
-        </Link>
-        <h1 className="text-3xl font-bold text-slate-900">{isSetupMode ? "Create Admin Account" : t('login.title')}</h1>
-        <p className="text-slate-500 mt-2">{isSetupMode ? "Set up your master credentials" : t('login.subtitle')}</p>
+    <div className="min-h-screen bg-muted/30 flex flex-col items-center justify-center p-6 font-sans antialiased relative">
+      {/* Top Navigation / Language Toggle */}
+      <div className="absolute top-6 right-6">
+        <div className="flex p-0.5 bg-card rounded-lg border shadow-sm">
+          <button 
+            onClick={() => setLanguage('en')}
+            className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            EN
+          </button>
+          <button 
+            onClick={() => setLanguage('es')}
+            className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            ES
+          </button>
+        </div>
       </div>
 
-      <div className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border border-gray-100">
+      <div className="mb-10 flex flex-col items-center">
+        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-6 group hover:scale-105 transition-all">
+            <HeartHandshake className="text-primary-foreground w-10 h-10" />
+        </div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{isSetupMode ? "Clinical Architecture Setup" : "Angels Nursing Care"}</h1>
+        <p className="text-muted-foreground mt-2 font-medium">{isSetupMode ? "Initialize your master administrative profile" : "Spain South Management Infrastructure"}</p>
+      </div>
+
+      <div className="bg-card border rounded-xl shadow-xl w-full max-w-md p-8 overflow-hidden relative">
+        <div className="absolute top-0 left-0 w-full h-1 bg-primary/20"></div>
+        
         {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg flex items-center text-red-700 text-sm">
-                <AlertCircle size={16} className="mr-2" /> {error}
+            <div className="mb-6 p-4 bg-status-error/10 border border-status-error/20 rounded-lg flex items-center text-status-error text-sm font-semibold animate-in shake">
+                <AlertCircle size={18} className="mr-3 shrink-0" /> {error}
             </div>
         )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           {isSetupMode && (
               <div className="animate-in slide-in-from-top-2 duration-300">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Full Administrative Identity</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 outline-none transition-all"
-                  placeholder="e.g. Nicola Wakeman"
+                  className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  placeholder="Nicola Wakeman"
                   required={isSetupMode}
                 />
               </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.email')}</label>
+            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Secure Email Access</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 outline-none transition-all"
+              className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
               required
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">{t('login.password')}</label>
+            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Credential Passphrase</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-500 outline-none transition-all"
+              className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
               required
             />
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-red-600 text-white font-semibold py-3 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center shadow-md shadow-red-900/10"
+            className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-lg hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center shadow-lg active:scale-95"
           >
-            {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              isSetupMode ? "Complete Setup" : t('login.signin')
-            )}
+            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : isSetupMode ? "Synchronize Architecture" : "Establish Session"}
           </button>
         </form>
         
-        <div className="mt-6 flex justify-between items-center text-xs">
+        <div className="mt-8 pt-6 border-t border-border flex justify-between items-center">
             <button 
               type="button"
               onClick={() => { setIsSetupMode(!isSetupMode); setError(null); }} 
-              className="text-slate-400 hover:text-red-600 font-bold flex items-center gap-1 transition-colors"
+              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
             >
-                {isSetupMode ? "Back to Login" : "Admin Setup"}
+                {isSetupMode ? "Back to Login" : "Administrative Setup"}
             </button>
-            <a href="#" className="text-slate-400 hover:text-red-600 hover:underline">{t('login.forgot')}</a>
+            <a href="#" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:underline">Recovery</a>
         </div>
       </div>
 
       {!isSetupMode && (
-          <div className="mt-8 bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
-                    <Key size={16} className="text-amber-500" />
-                    Dev Mode Access
+          <div className="mt-8 bg-card border rounded-xl p-6 w-full max-w-md shadow-sm">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2 text-foreground font-bold text-sm">
+                    <Key size={16} className="text-status-warning" />
+                    Neural Quick-Access
                 </div>
-                <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-500 font-bold uppercase tracking-widest">Quick Switch</span>
+                <span className="text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-black uppercase tracking-widest">Dev Protocol</span>
               </div>
               
-              <div className="grid grid-cols-1 gap-2.5">
-                  {/* SUPER ADMIN */}
-                  <button 
-                    onClick={() => handleDirectLogin('super_admin', 'Nicola Wakeman', 'wakemanlee20@gmail.com')} 
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-red-100 transition-all text-left group"
-                  >
-                      <div className="flex items-center gap-3">
-                          <div className="p-2 bg-red-50 text-red-600 rounded-lg group-hover:bg-red-600 group-hover:text-white transition-colors">
-                            <Shield size={14}/>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-bold text-slate-800">Super Admin (HQ)</p>
-                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Main Command Center</p>
-                          </div>
-                      </div>
-                      <Zap size={14} className="text-slate-200 group-hover:text-red-600 transition-colors" />
-                  </button>
-
-                  {/* HR / FINANCE */}
-                  <button 
-                    onClick={() => handleDirectLogin('hr_finance', 'HR Director', 'hr@angelsnursing.es')} 
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-blue-100 transition-all text-left group"
-                  >
-                      <div className="flex items-center gap-3">
-                          <div className="p-2 bg-blue-50 text-blue-600 rounded-lg group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                            <TrendingUp size={14}/>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-bold text-slate-800">HR & Finance Manager</p>
-                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Personnel & Strategy</p>
-                          </div>
-                      </div>
-                      <Zap size={14} className="text-slate-200 group-hover:text-blue-600 transition-colors" />
-                  </button>
-
-                  {/* STAFF PORTAL */}
-                  <button 
-                    onClick={() => handleDirectLogin('nurse', 'Elena Rodriguez', 'elena.r@angels.es')} 
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-orange-100 transition-all text-left group"
-                  >
-                      <div className="flex items-center gap-3">
-                          <div className="p-2 bg-orange-50 text-orange-600 rounded-lg group-hover:bg-orange-600 group-hover:text-white transition-colors">
-                            <UserCheck size={14}/>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-bold text-slate-800">Clinical Staff</p>
-                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Mobile Portal View</p>
-                          </div>
-                      </div>
-                      <Zap size={14} className="text-slate-200 group-hover:text-orange-600 transition-colors" />
-                  </button>
-
-                  {/* ACCOUNTANT */}
-                  <button 
-                    onClick={() => handleDirectLogin('accountant', 'External Accountant', 'billing@external.es')} 
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 hover:border-emerald-100 transition-all text-left group"
-                  >
-                      <div className="flex items-center gap-3">
-                          <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                            <Calculator size={14}/>
-                          </div>
-                          <div>
-                            <p className="text-[11px] font-bold text-slate-800">Auditor / Accountant</p>
-                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Fiscal Compliance View</p>
-                          </div>
-                      </div>
-                      <Zap size={14} className="text-slate-200 group-hover:text-emerald-600 transition-colors" />
-                  </button>
+              <div className="grid grid-cols-1 gap-3">
+                  {[
+                    { role: 'super_admin', label: 'Super Admin (HQ)', name: 'Nicola Wakeman', email: 'wakemanlee20@gmail.com', icon: Shield, color: 'text-primary' },
+                    { role: 'hr_finance', label: 'HR Manager', name: 'HR Director', email: 'hr@angelsnursing.es', icon: TrendingUp, color: 'text-blue-500' },
+                    { role: 'nurse', label: 'Clinical Staff', name: 'Elena Rodriguez', email: 'elena.r@angels.es', icon: UserCheck, color: 'text-status-warning' },
+                    { role: 'accountant', label: 'Auditor View', name: 'External Accountant', email: 'billing@external.es', icon: Calculator, color: 'text-status-active' }
+                  ].map(p => (
+                    <button 
+                        key={p.role}
+                        onClick={() => handleDirectLogin(p.role as UserRole, p.name, p.email)} 
+                        className="w-full flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-all text-left group"
+                    >
+                        <div className="flex items-center gap-4">
+                            <div className={`p-2 bg-muted rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-colors`}>
+                                <p.icon size={16}/>
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold text-foreground">{p.label}</p>
+                                <p className="text-[9px] text-muted-foreground font-black uppercase tracking-tighter">{p.name}</p>
+                            </div>
+                        </div>
+                        <Zap size={14} className="text-muted opacity-20 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                    </button>
+                  ))}
               </div>
 
-              <p className="mt-4 text-[10px] text-slate-400 italic flex items-center gap-1 justify-center text-center">
-                  <Info size={10} /> Clicking a profile above bypasses network authentication for testing.
+              <p className="mt-4 text-[10px] text-muted-foreground italic flex items-center gap-2 justify-center text-center">
+                  <Info size={12} /> Bypassing standard authentication logic for rapid testing.
               </p>
           </div>
       )}
 
-      <div className="mt-8 text-center max-w-md w-full">
-          <div className="relative">
-              <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                  <div className="w-full border-t border-slate-200"></div>
-              </div>
-              <div className="relative flex justify-center">
-                  <span className="bg-slate-50 px-2 text-xs text-slate-400 uppercase tracking-widest font-bold">{t('login.new_patient')}</span>
-              </div>
+      <div className="mt-10 text-center max-w-md w-full">
+          <div className="relative mb-8">
+              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"></div></div>
+              <div className="relative flex justify-center"><span className="bg-muted/30 px-4 text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Patient Ingress</span></div>
           </div>
-          <div className="mt-4">
-              <Link 
-                to="/appointment-request" 
-                className="group flex items-center justify-center p-4 bg-white border border-emerald-100 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-200 transition-all"
-              >
-                  <div className="flex items-center text-emerald-700 font-bold">
-                      {t('login.book_assessment')} <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                  </div>
-              </Link>
-          </div>
+          <Link 
+            to="/appointment-request" 
+            className="group flex items-center justify-center p-4 bg-card border rounded-xl shadow-sm hover:border-status-active/40 hover:bg-status-active/5 transition-all"
+          >
+              <div className="flex items-center text-status-active font-bold text-sm uppercase tracking-widest">
+                  Secure Intake Portal <ArrowRight size={16} className="ml-3 group-hover:translate-x-1 transition-transform" />
+              </div>
+          </Link>
       </div>
       
-      <p className="mt-8 text-xs text-gray-400 text-center">
+      <p className="mt-12 text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">
         {t('login.footer')}
       </p>
     </div>

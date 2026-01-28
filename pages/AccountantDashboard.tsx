@@ -1,71 +1,115 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { 
-    ShieldAlert, Download, FileText, Wallet, TrendingUp, 
-    ArrowUpRight, ArrowDownRight, Search, Filter, CheckCircle, 
-    AlertCircle, Building, FileSpreadsheet, Euro, Printer, Eye, Users, Loader2,
-    Compass, Info, BookOpen, Sparkles, Target, LayoutList, Landmark, BrainCircuit, Lightbulb, ShieldCheck, MapPin
+    Download, ShieldAlert, TrendingUp, Search, MapPin, Loader2, 
+    Calculator, Receipt, BadgeEuro, Banknote
 } from 'lucide-react';
-import { 
-    BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
-} from 'recharts';
-import Modal from '../components/Modal';
-import StatCard from '../components/StatCard';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
-import { Invoice, Expense, Staff, Region } from '../types';
+import { Invoice, Expense, Region } from '../types';
+import DashboardPage from '../components/dashboard/DashboardPage';
 
 const AccountantDashboard: React.FC = () => {
-    const { t, language } = useLanguage();
-    const [activeTab, setActiveTab] = useState<'overview' | 'invoices' | 'expenses' | 'payroll' | 'compliance'>('overview');
-    const [loading, setLoading] = useState(true);
-    const [isGuideOpen, setIsGuideOpen] = useState(false);
+    const { t } = useLanguage();
     const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
-    const [isInspectionOpen, setIsInspectionOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const [invoices, setInvoices] = useState<Invoice[]>([]);
+    const [expenses, setExpenses] = useState<Expense[]>([]);
 
-    useEffect(() => { /* Data loading logic preserved */ }, []);
+    useEffect(() => { 
+        const load = async () => {
+            setLoading(true);
+            try {
+                const [inv, exp] = await Promise.all([api.invoices.list(), api.expenses.list()]);
+                setInvoices(inv);
+                setExpenses(exp);
+            } finally { setLoading(false); }
+        };
+        load();
+    }, []);
+
+    const totals = useMemo(() => {
+        const rev = invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.total, 0);
+        const exp = expenses.reduce((s, e) => s + e.amount, 0);
+        return { rev, exp, net: rev - exp };
+    }, [invoices, expenses]);
+
+    if (loading) return <div className="h-screen flex items-center justify-center text-muted-foreground"><Loader2 className="h-8 w-8 animate-spin mr-3" /> Syncing Fiscal Ledgers...</div>;
 
     return (
-        <div className="h-full flex flex-col -m-4 md:-m-8 bg-slate-50 overflow-hidden font-sans">
-            
-            {/* --- UNIFIED PREMIUM HEADER --- */}
-            <div className="bg-white border-b border-slate-200 px-6 py-5 md:px-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 shrink-0 z-30 shadow-sm">
-                <div className="flex flex-col">
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none">Fiscal Oversight</h1>
-                    <div className="flex items-center gap-6 mt-2">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center">
-                            <Compass size={12} className="mr-1.5 text-red-500" /> 
-                            Global Command Center • Auditing Engine
-                        </span>
-                        <button onClick={() => setIsGuideOpen(true)} className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline flex items-center gap-1.5 transition-all group">
-                            <Info size={12} className="group-hover:rotate-12 transition-transform" />
-                            System Guide
-                        </button>
+        <DashboardPage 
+            title="Fiscal Oversight" 
+            subtitle="Global Command Center • Auditing Engine"
+            actions={
+                <div className="flex items-center gap-3">
+                    <div className="relative">
+                        <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-background border rounded-lg px-9 py-2 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-sm">
+                            <option value="All">All Regions</option>
+                            <option value="Costa del Sol">Costa del Sol</option>
+                        </select>
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
+                    </div>
+                    <button className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
+                        <Download className="h-4 w-4" /> Export Inspection File
+                    </button>
+                </div>
+            }
+        >
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <FiscalKpi title="Total Revenue" value={`€${totals.rev.toLocaleString()}`} icon={BadgeEuro} color="text-status-active" />
+                <FiscalKpi title="OpEx Burn" value={`€${totals.exp.toLocaleString()}`} icon={Receipt} color="text-status-error" />
+                <FiscalKpi title="EBITDA" value={`€${totals.net.toLocaleString()}`} icon={Banknote} color="text-primary" />
+            </div>
+
+            <div className="bg-card border rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b bg-muted/30 flex justify-between items-center">
+                    <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Recent Transactions</h3>
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-3 w-3" />
+                        <input className="pl-8 pr-4 py-1.5 bg-background border rounded-lg text-[10px] font-bold uppercase tracking-widest outline-none" placeholder="Search Ledgers..." />
                     </div>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-4">
-                    <button 
-                        onClick={() => setIsGuideOpen(true)}
-                        className="flex items-center gap-3 bg-white border-2 border-slate-100 hover:border-red-200 p-2.5 pr-5 rounded-2xl shadow-sm transition-all active:scale-95 group"
-                    >
-                        <div className="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 group-hover:bg-red-600 group-hover:text-white transition-all">
-                            <BookOpen size={18} />
-                        </div>
-                        <div className="text-left">
-                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-none">Audit Protocol</p>
-                            <p className="text-xs font-black text-slate-900 uppercase">System Guide</p>
-                        </div>
-                    </button>
-
-                    <button onClick={() => setIsInspectionOpen(true)} className="bg-slate-950 hover:bg-red-600 text-white px-8 py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl transition-all active:scale-95 flex items-center gap-2">
-                        <ShieldAlert size={16} className="text-yellow-400" /> Export Inspection File
-                    </button>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                        <thead className="bg-muted/50 text-muted-foreground border-b font-medium">
+                            <tr>
+                                <th className="px-6 py-4">Transaction</th>
+                                <th className="px-6 py-4">Region</th>
+                                <th className="px-6 py-4 text-right">Amount</th>
+                                <th className="px-6 py-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                            {invoices.slice(0, 10).map(inv => (
+                                <tr key={inv.id} className="hover:bg-muted/30 transition-colors">
+                                    <td className="px-6 py-4 font-semibold">{inv.number}</td>
+                                    <td className="px-6 py-4 text-muted-foreground">{inv.clientRegion}</td>
+                                    <td className="px-6 py-4 text-right font-mono font-bold">€{inv.total.toFixed(2)}</td>
+                                    <td className="px-6 py-4">
+                                        <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-widest ${inv.status === 'Paid' ? 'bg-status-active/10 text-status-active' : 'bg-status-warning/10 text-status-warning'}`}>
+                                            {inv.status}
+                                        </span>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            {/* Rest of component preserved... */}
-        </div>
+        </DashboardPage>
     );
 };
+
+const FiscalKpi = ({ title, value, icon: Icon, color }: any) => (
+    <div className="bg-card border rounded-xl p-6 shadow-sm flex items-center gap-6">
+        <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center shrink-0">
+            <Icon className={`h-6 w-6 ${color}`} />
+        </div>
+        <div>
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest">{title}</p>
+            <h3 className="text-2xl font-bold tracking-tight">{value}</h3>
+        </div>
+    </div>
+);
 
 export default AccountantDashboard;

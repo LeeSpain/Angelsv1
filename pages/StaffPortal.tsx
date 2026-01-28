@@ -5,7 +5,7 @@ import {
     LogOut, Bell, ChevronRight, Navigation, Phone, Play, Square,
     Home, Users, FileText, AlertTriangle, ShieldCheck, Search,
     MessageSquare, Briefcase, File, Menu, X, Edit, RotateCcw, Megaphone,
-    Check, ArrowUpRight, Send
+    Check, ArrowUpRight, Send, Globe
 } from 'lucide-react';
 import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
@@ -21,7 +21,7 @@ interface StaffPortalProps {
 }
 
 const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
-    const { t } = useLanguage();
+    const { t, language, setLanguage } = useLanguage();
     const currentUser = mockStaff.find(s => s.id === 's1') || mockStaff[0];
     const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'messages' | 'resources' | 'profile'>('home');
     const [myShifts, setMyShifts] = useState<Shift[]>([]);
@@ -67,6 +67,34 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                 {/* PORTAL HEADER */}
                 <div className="bg-slate-900 text-white p-6 pt-10 rounded-b-[2.5rem] shadow-lg sticky top-0 z-20 overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-5 rotate-12"><ShieldCheck size={120}/></div>
+                    
+                    {/* Top Utility Row */}
+                    <div className="flex justify-between items-center mb-6 relative z-10">
+                        {/* Restored Language Toggle for Mobile Portal */}
+                        <div className="flex p-0.5 bg-white/10 rounded-lg border border-white/10 shadow-sm backdrop-blur-md">
+                            <button 
+                                onClick={() => setLanguage('en')}
+                                className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                            >
+                                EN
+                            </button>
+                            <button 
+                                onClick={() => setLanguage('es')}
+                                className={`px-2 py-1 rounded text-[9px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-white'}`}
+                            >
+                                ES
+                            </button>
+                        </div>
+                        
+                        <div className="flex items-center gap-3">
+                            {onLogout && (
+                                <button onClick={onLogout} className="p-2 bg-white/5 rounded-xl text-white/60 hover:text-white transition-colors">
+                                    <LogOut size={18} />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
                     <div className="flex justify-between items-center relative z-10">
                         <div className="flex items-center gap-3">
                             <div className="w-12 h-12 rounded-2xl bg-red-600 flex items-center justify-center text-lg font-black border-2 border-white/20 shadow-xl">

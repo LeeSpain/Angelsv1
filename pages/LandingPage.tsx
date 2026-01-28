@@ -68,6 +68,7 @@ export default function LandingPage() {
   const [heroBgOpacity, setHeroBgOpacity] = useState(70);
   const [heroSecondaryUrl, setHeroSecondaryUrl] = useState("");
   const [careersImgUrl, setCareersImgUrl] = useState("");
+  const [pendantImgUrl, setPendantImgUrl] = useState("");
 
   const applySettings = (settings: any) => {
     if (settings) {
@@ -75,6 +76,7 @@ export default function LandingPage() {
         setHeroBgOpacity(settings.site_hero_bg_opacity ?? 70);
         setHeroSecondaryUrl(settings.site_hero_secondary || "");
         setCareersImgUrl(settings.site_careers_img || "");
+        setPendantImgUrl(settings.product_pendant_img || "");
     }
   };
 
@@ -93,7 +95,6 @@ export default function LandingPage() {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
     
-    // Listen for custom event with data detail
     const handleSettingsEvent = (e: any) => {
         if (e.detail) applySettings(e.detail);
         else loadVisualSettings();
@@ -139,7 +140,7 @@ export default function LandingPage() {
       icon: Shield,
       title: language === 'es' ? "Cuidado Nocturno" : "Night Care",
       description: language === 'es' ? "Soporte nocturno para seguridad, movilidad y tranquilidad de las familias." : "Overnight support for safety, reassurance, mobility assistance, and peace of mind for families.",
-      longDescription: language === 'es' ? "La noche puede ser el periodo más difícil. Ofrecemos tanto noches de acompañamiento como de vigilia activa." : "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support).",
+      longDescription: language === 'es' ? "La noche puede ser el mediocre periodo más difícil. Ofrecemos tanto noches de acompañamiento como de vigilia activa." : "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support).",
       benefits: language === 'es' ? ["Rutinas de noche y mañana", "Asistencia para ir al baño", "Monitorización de seguridad", "Tranquilidad nocturna", "Respiro familiar"] : ["Evening and morning routines", "Toileting and continence support", "Safety monitoring for dementia/wandering", "Reassurance and comfort through the night", "Respite for family caregivers"],
       color: "bg-amber-50 text-amber-600",
     },
@@ -398,12 +399,38 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Scroll cue */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 opacity-70">
-          <div className="w-7 h-12 rounded-full border border-white/30 flex items-start justify-center p-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-white animate-bounce" />
-          </div>
+      {/* TECH PRODUCT FEATURE (Pendant) */}
+      <section className="py-24 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="relative">
+                <div className="aspect-square bg-white rounded-[3rem] shadow-xl border border-slate-200 overflow-hidden group">
+                    {pendantImgUrl ? (
+                        <img src={pendantImgUrl} className="w-full h-full object-cover transition-transform group-hover:scale-110" alt="Care Pendant" />
+                    ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-slate-300">
+                            <Zap size={64} strokeWidth={1} className="mb-4" />
+                            <p className="text-[10px] font-bold uppercase tracking-widest">Care Pendant Visual</p>
+                        </div>
+                    )}
+                </div>
+            </div>
+            <div className="space-y-8">
+                <span className="inline-block px-4 py-1.5 bg-blue-100 text-blue-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">Connected Safety</span>
+                <h2 className="text-4xl font-bold text-slate-900 tracking-tight">Telecare & Immediate Response.</h2>
+                <p className="text-slate-500 font-medium leading-relaxed">Our clinical platform integrates with private telecare hardware to ensure that help is never more than a button press away. Direct routing to our regional nursing team.</p>
+                <div className="grid grid-cols-2 gap-6 pt-4">
+                    <div className="space-y-2">
+                        <p className="font-bold text-slate-900">24/7 Monitoring</p>
+                        <p className="text-xs text-slate-500">Live connection to our command center.</p>
+                    </div>
+                    <div className="space-y-2">
+                        <p className="font-bold text-slate-900">GPS Enabled</p>
+                        <p className="text-xs text-slate-500">Safety in the home and in the community.</p>
+                    </div>
+                </div>
+            </div>
         </div>
       </section>
 
@@ -490,51 +517,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CAREERS SECTION */}
-      <section id="careers" className="py-32 bg-white relative overflow-hidden scroll-mt-24">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-            <div className="space-y-8 text-left">
-                <span className="inline-block px-4 py-1.5 bg-rose-100 text-rose-600 rounded-full text-[10px] font-bold uppercase tracking-[0.2em]">Join Our Clinical Team</span>
-                <h2 className="text-4xl sm:text-6xl font-bold text-slate-900 tracking-tighter leading-none">A Career with <span className="italic text-slate-400 font-serif font-normal">Purpose.</span></h2>
-                <p className="text-lg text-slate-500 font-medium leading-relaxed">
-                    Are you a registered nurse or experienced caregiver looking for a more personalized clinical environment? Join Angels Nursing and deliver hospital-grade care directly in the homes of our international clients.
-                </p>
-                <div className="flex flex-col gap-4">
-                   {['Competitive Spanish Hourly Rates', 'Full Contract Options (Indefinido)', 'International Team Environment', 'Professional Clinical Advocacy'].map((perk, i) => (
-                      <div key={i} className="flex items-center gap-3 text-slate-700 font-bold uppercase text-[10px] tracking-widest">
-                         <div className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600"><Check size={12} strokeWidth={4} /></div>
-                         {perk}
-                      </div>
-                   ))}
-                </div>
-                <Link to="/careers/apply" className="inline-flex items-center justify-center gap-3 px-10 py-5 bg-slate-950 text-white rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-rose-600 shadow-2xl transition-all active:scale-95 group">
-                   Apply as Clinical Staff
-                   <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                </Link>
-            </div>
-            <div className="relative">
-                <div className="aspect-[4/3] rounded-[4rem] overflow-hidden shadow-3xl border-[15px] border-slate-50 relative group">
-                    {careersImgUrl ? (
-                      <img 
-                          src={careersImgUrl} 
-                          alt="Team Working" 
-                          className="w-full h-full object-cover transition-transform duration-[10s] group-hover:scale-110"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-slate-200 flex flex-col items-center justify-center text-slate-400 gap-4">
-                          <ImageOff size={48} strokeWidth={1} />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
-                    <div className="absolute bottom-8 left-8 right-8 p-6 bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl flex items-center gap-4">
-                        <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-white shadow-lg"><Briefcase size={20}/></div>
-                        <div><p className="text-white font-bold text-sm leading-none">RGN & Carer Roles</p><p className="text-white/60 text-[10px] font-bold uppercase tracking-widest mt-1">Province of Málaga & Beyond</p></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-      </section>
-
       {/* CONTACT */}
       <section id="contact" className="py-32 bg-slate-50 relative overflow-hidden scroll-mt-24">
         <div className="max-w-7xl mx-auto px-6 relative z-10">
@@ -545,14 +527,8 @@ export default function LandingPage() {
                 <h2 className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">{t('landing.contact.title')}</h2>
                 <p className="text-slate-500 font-medium leading-relaxed mt-4 max-w-xl">{t('landing.contact.desc')}</p>
               </div>
-              <div className="bg-white rounded-[2.5rem] p-10 border border-slate-100 shadow-sm space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 border border-red-100 shrink-0"><Phone size={22} /></div>
-                  <div><p className="text-slate-900 font-bold tracking-tight">{t('landing.contact.talk.title')}</p><p className="text-slate-500 text-sm font-medium leading-relaxed">{t('landing.contact.talk.desc')}</p><p className="text-slate-900 font-bold mt-2">+34 951 123 456</p></div>
-                </div>
-              </div>
             </div>
-            {/* Form Card with light red background */}
+            {/* Form Card */}
             <div className="bg-red-50/50 rounded-[3rem] p-10 md:p-14 shadow-xl border border-red-100/50 text-left">
               <div className="mb-8">
                 <h3 className="text-2xl font-bold text-slate-900 tracking-tight">{t('landing.contact.form.title')}</h3>
@@ -565,66 +541,12 @@ export default function LandingPage() {
                   <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.name')}</label><input value={contactForm.fullName} onChange={(e) => updateContact("fullName", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Your name" /></div>
                   <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.email')}</label><input value={contactForm.email} onChange={(e) => updateContact("email", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="you@example.com" /></div>
                 </div>
-                <div className="space-y-2">
-                  <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.region')}</label>
-                  <select value={contactForm.region} onChange={(e) => updateContact("region", e.target.value)} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium">
-                    <option value="Costa del Sol">Costa del Sol</option>
-                    <option value="Costa Blanca">Costa Blanca</option>
-                    <option value="Costa Almeria">Costa Almeria</option>
-                    <option value="Costa Calida">Costa Calida</option>
-                  </select>
-                </div>
-                <div className="space-y-2"><label className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600 ml-1">{t('landing.contact.form.message')}</label><textarea value={contactForm.message} onChange={(e) => updateContact("message", e.target.value)} rows={5} className="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm font-medium" placeholder="Tell us how we can help..." /></div>
                 <button type="submit" disabled={contactSubmitting} className="w-full bg-red-600 text-white py-5 rounded-2xl font-bold uppercase tracking-widest text-xs shadow-2xl active:scale-95 disabled:opacity-60">{contactSubmitting ? t('landing.contact.form.sending') : t('landing.contact.form.submit')}</button>
               </form>
             </div>
           </div>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="bg-white py-24 border-t border-slate-100">
-        <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col md:flex-row justify-between items-center gap-10">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-100"><HeartHandshake className="text-white w-7 h-7" /></div>
-            <div className="text-left"><span className="text-2xl font-bold text-slate-900 block leading-none">Angels Nursing</span><span className="text-xs font-bold text-red-600 uppercase tracking-widest">Agency SL</span></div>
-          </div>
-          <div className="flex flex-col md:items-end gap-2 text-center md:text-right">
-            <p className="text-slate-400 text-[10px] tracking-[0.2em] uppercase">© 2026 Angels Nursing Agency SL. Marbella. Spain.</p>
-            <p className="text-slate-300 text-[9px] tracking-widest uppercase">{t('landing.footer.reg')}</p>
-          </div>
-        </div>
-      </footer>
-
-      {/* Service Detail Modal */}
-      {selectedService && (
-        <div className="fixed inset-0 z-[600] flex items-center justify-center p-4 sm:p-6 md:p-8 animate-in fade-in duration-300">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onClick={() => setSelectedService(null)} />
-          <div className="relative bg-white w-full max-w-2xl rounded-[3rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-            <button onClick={() => setSelectedService(null)} className="absolute top-6 right-6 p-2 bg-slate-100 text-slate-500 rounded-full hover:bg-red-50 hover:text-red-500 transition-all z-10"><X size={20} /></button>
-            <div className="p-8 sm:p-12">
-              <div className="flex items-center gap-4 mb-8">
-                <div className={`w-14 h-14 ${selectedService.color} rounded-2xl flex items-center justify-center shadow-sm shrink-0`}><selectedService.icon className="w-7 h-7" /></div>
-                <div>
-                  <h3 className="text-3xl font-bold text-slate-900 tracking-tight">{selectedService.title}</h3>
-                  <div className="flex items-center gap-2 mt-1"><ShieldCheck size={14} className="text-emerald-500" /><span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Trusted Clinical Standard</span></div>
-                </div>
-              </div>
-              <div className="space-y-8">
-                <p className="text-slate-600 leading-relaxed font-medium">{selectedService.longDescription}</p>
-                <div className="bg-slate-50 rounded-3xl p-6 sm:p-8 border border-slate-100">
-                  <h4 className="text-[10px] font-bold text-slate-900 uppercase tracking-[0.2em] mb-4 flex items-center gap-2"><Zap size={14} className="text-amber-500" /> Key Benefits</h4>
-                  <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-3">{selectedService.benefits.map((benefit, i) => (<li key={i} className="flex items-start gap-2 text-sm text-slate-600 font-medium"><CheckCircle2 size={16} className="text-emerald-500 shrink-0 mt-0.5" /><span>{benefit}</span></li>))}</ul>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4 pt-2">
-                  <Link to="/appointment-request" className="flex-1 bg-red-600 text-white text-center py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-900 transition-all shadow-xl shadow-red-100">Request this Service</Link>
-                  <button onClick={() => setSelectedService(null)} className="flex-1 bg-white border border-slate-200 text-slate-600 py-5 rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-slate-50 transition-all">Back</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

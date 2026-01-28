@@ -5,11 +5,12 @@ import {
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
   Settings, LogOut, Calculator, ChevronRight,
   Menu, X, HeartHandshake, UserCheck, MessageSquare,
-  BadgeEuro, Bot, Sun, Moon, Sparkles
+  BadgeEuro, Bot, Sun, Moon, Sparkles, ImageOff
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { loadDashboardTheme, saveDashboardTheme, DashboardThemeMode, hexToHsl } from '../lib/theme';
+import { api } from '../services/api';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -23,10 +24,20 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const { t, language, setLanguage } = useLanguage();
   
   const [theme, setTheme] = useState(loadDashboardTheme());
+  const [visuals, setVisuals] = useState<any>(null);
 
   useEffect(() => {
-    // Sync with any changes made in settings
-    const handleThemeChange = () => setTheme(loadDashboardTheme());
+    const handleThemeChange = () => {
+        setTheme(loadDashboardTheme());
+        loadVisuals();
+    };
+    
+    const loadVisuals = async () => {
+        const settings = await api.settings.get();
+        setVisuals(settings);
+    };
+
+    loadVisuals();
     window.addEventListener('site-settings-changed', handleThemeChange);
     return () => window.removeEventListener('site-settings-changed', handleThemeChange);
   }, []);
@@ -58,12 +69,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     return true;
   });
 
-  // Calculate branding styles
   const hslValue = hexToHsl(theme.brandColor);
   const brandingStyles = theme.mode === 'system' ? {
     '--primary': hslValue,
     '--ring': hslValue,
   } as React.CSSProperties : {};
+
+  const logoUrl = visuals?.brand_logo_transparent;
 
   return (
     <div 
@@ -83,11 +95,17 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 flex flex-col
       `}>
         <div className="p-6 flex items-center justify-between border-b">
-          <Link to="/" className="brand-logo-lock flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-[#E74C3C] rounded-lg flex items-center justify-center">
-              <HeartHandshake className="text-white h-5 w-5" />
-            </div>
-            <span className="font-bold text-lg tracking-tight">Angels Nursing</span>
+          <Link to="/" className="brand-logo-lock flex items-center gap-3">
+            {logoUrl ? (
+                <img src={logoUrl} alt="Angels" className="h-10 w-auto object-contain" />
+            ) : (
+                <>
+                    <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-lg">
+                        <HeartHandshake className="text-white h-5 w-5" />
+                    </div>
+                    <span className="font-black text-lg tracking-tighter uppercase">Angels Care</span>
+                </>
+            )}
           </Link>
           <button onClick={() => setIsMobileMenuOpen(false)} className="md:hidden text-muted-foreground hover:text-foreground transition-colors">
             <X size={20} />
@@ -103,42 +121,42 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`
-                  flex items-center px-3 py-2 rounded-lg text-sm transition-colors group
+                  flex items-center px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all group
                   ${isActive 
-                    ? 'bg-primary/10 text-primary font-semibold' 
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium'}
+                    ? 'bg-primary/10 text-primary' 
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
                 `}
               >
-                <item.icon className={`mr-2.5 h-4 w-4 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
+                <item.icon className={`mr-3 h-4 w-4 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t space-y-4">
+        <div className="p-4 border-t space-y-4 bg-slate-50/50">
           <div className="flex items-center justify-between px-2 mb-2">
             <button 
               onClick={toggleQuickTheme}
-              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground flex items-center gap-2 w-full justify-start text-xs font-bold uppercase tracking-widest"
+              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground flex items-center gap-2 w-full justify-start text-[10px] font-black uppercase tracking-widest"
             >
               {theme.mode === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-              {theme.mode === 'system' ? 'Branding Active' : 'Toggle Theme'}
+              {theme.mode === 'system' ? 'Identity Context' : 'Toggle Context'}
             </button>
           </div>
           
           <div className="flex items-center gap-3 px-2">
-            <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold border border-border overflow-hidden">
+            <div className="h-10 w-10 rounded-xl bg-white border flex items-center justify-center text-xs font-black shadow-sm overflow-hidden text-slate-400">
                {user.avatarUrl ? <img src={user.avatarUrl} alt="User" className="w-full h-full object-cover" /> : (user?.name || '?').charAt(0)}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold truncate">{user.name}</p>
-              <p className="text-xs text-muted-foreground truncate capitalize">{t(`role.${user.role}`) || user.role}</p>
+              <p className="text-xs font-black uppercase tracking-tight truncate text-slate-900">{user.name}</p>
+              <p className="text-[10px] font-bold text-muted-foreground truncate uppercase tracking-widest">{t(`role.${user.role}`) || user.role}</p>
             </div>
           </div>
           <button 
             onClick={onLogout}
-            className="w-full flex items-center justify-center px-3 py-2 bg-muted text-foreground text-sm font-medium rounded-lg hover:bg-muted/80 transition-colors border"
+            className="w-full flex items-center justify-center px-4 py-3 bg-white text-slate-400 hover:text-red-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-red-50 transition-all border shadow-sm"
           >
             <LogOut className="mr-2 h-4 w-4" /> {t('nav.logout')}
           </button>
@@ -148,10 +166,11 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-muted/30">
         <header className="md:hidden bg-card border-b p-4 flex items-center justify-between shrink-0 z-20 shadow-sm">
           <Link to="/" className="brand-logo-lock flex items-center gap-2">
-            <div className="w-8 h-8 bg-[#E74C3C] rounded-lg flex items-center justify-center text-white">
-              <HeartHandshake size={18} />
-            </div>
-            <span className="font-bold text-lg">Angels Nursing</span>
+            {logoUrl ? (
+                <img src={logoUrl} alt="Angels" className="h-8 w-auto object-contain" />
+            ) : (
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white"><HeartHandshake size={18} /></div>
+            )}
           </Link>
           <div className="flex items-center gap-2">
             <button onClick={toggleQuickTheme} className="text-muted-foreground p-2 bg-muted rounded-lg hover:bg-muted/80 active:scale-90 transition-all">

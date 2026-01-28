@@ -291,6 +291,7 @@ export interface Staff {
     phone: string;
     nif?: string;
     socialSecurityNumber?: string;
+    collegialNumber?: string; // Nursing College Number
     address?: string;
     city?: string;
     startDate: string;
@@ -299,6 +300,7 @@ export interface Staff {
     maxWeeklyHours?: number;
     assignedClientIds: string[];
     uniformSize?: string;
+    trousersSize?: string;
     bankDetails?: {
         bankName: string;
         accountHolder: string;
@@ -312,8 +314,17 @@ export interface Staff {
     };
     vaccinations?: {
         covid: boolean;
+        covidDate?: string;
         flu: boolean;
+        fluDate?: string;
         hepB: boolean;
+        hepBDate?: string;
+    };
+    complianceChecklist?: {
+        deliitosSexuales: boolean;
+        prlTraining: boolean;
+        foodHandlerCert: boolean;
+        rcInsurance: boolean; // Liability insurance for autónomos
     };
     documents: StaffDocument[];
     contracts: Contract[];

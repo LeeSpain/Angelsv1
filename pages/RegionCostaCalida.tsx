@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
@@ -87,7 +88,6 @@ const RegionCostaCalida: React.FC = () => {
         </div>
       </section>
 
-      {/* Service Model, Coverage, Leadership etc. */}
       <section className="py-32 bg-white relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
            <div className="text-center mb-20">

@@ -97,8 +97,8 @@ const AIAssistant: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="Neural Core" 
-            subtitle="Global Command Center • Intelligence Engine"
+            title={t('ai.title')} 
+            subtitle={language === 'es' ? "Núcleo Neural • Gestión de Inteligencia Centralizada" : "Neural Core • Centralized Intelligence Management"}
             actions={
                 <button 
                     onClick={handleSave}
@@ -106,16 +106,16 @@ const AIAssistant: React.FC = () => {
                     className={`px-6 py-2 rounded-lg text-sm font-semibold shadow-sm transition-all flex items-center gap-2 ${isSaved ? 'bg-status-active text-white' : 'bg-primary text-white hover:opacity-90'}`}
                 >
                     {isOptimizing ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <CheckCircle className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-                    {isOptimizing ? 'Optimizing...' : isSaved ? 'Weights Locked' : 'Sync Neural Pattern'}
+                    {isOptimizing ? (language === 'es' ? 'Optimizando...' : 'Optimizing...') : isSaved ? (language === 'es' ? 'Pesos Bloqueados' : 'Weights Locked') : (language === 'es' ? 'Sincronizar Patrón' : 'Sync Neural Pattern')}
                 </button>
             }
         >
             <div className="flex gap-4 border-b mb-6 overflow-x-auto no-scrollbar">
                 {[
-                    { id: 'persona', label: 'Identity & Persona', icon: UserCircle },
-                    { id: 'directives', label: 'Operational Directives', icon: Cpu },
-                    { id: 'knowledge', label: 'RAG Knowledge Base', icon: Database },
-                    { id: 'logs', label: 'Audit Interaction Logs', icon: History }
+                    { id: 'persona', label: t('ai.identity_persona'), icon: UserCircle },
+                    { id: 'directives', label: language === 'es' ? 'Directivas Operativas' : 'Operational Directives', icon: Cpu },
+                    { id: 'knowledge', label: t('ai.tab.knowledge'), icon: Database },
+                    { id: 'logs', label: t('ai.interaction_logs'), icon: History }
                 ].map(tab => (
                     <button 
                         key={tab.id}
@@ -133,24 +133,24 @@ const AIAssistant: React.FC = () => {
                         <div className="lg:col-span-2 space-y-6">
                             <div className="bg-card border rounded-xl p-6 shadow-sm space-y-6">
                                 <div className="flex justify-between items-center border-b pb-4">
-                                    <h3 className="text-lg font-semibold">Entity Configuration</h3>
+                                    <h3 className="text-lg font-semibold">{language === 'es' ? 'Configuración de Entidad' : 'Entity Configuration'}</h3>
                                     <button onClick={resetAvatar} className="text-[10px] font-bold text-primary flex items-center gap-1 hover:underline">
-                                        <RotateCcw size={12}/> Reset to Generated Avatar
+                                        <RotateCcw size={12}/> {t('ai.reset_default')}
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-1.5">
-                                        <label className={labelClasses}>Assistant Identifier</label>
+                                        <label className={labelClasses}>{t('ai.assistant_name')}</label>
                                         <input className={inputClasses} value={aiName} onChange={e => setAiName(e.target.value)} />
                                     </div>
                                     <div className="space-y-1.5">
-                                        <label className={labelClasses}>Avatar Injection</label>
+                                        <label className={labelClasses}>{t('ai.avatar_image')}</label>
                                         <div className="flex gap-2">
                                             <input 
                                                 className={`${inputClasses} flex-1`} 
                                                 value={aiAvatar.startsWith('data:') ? 'Local Image File Active' : aiAvatar} 
                                                 onChange={e => setAiAvatar(e.target.value)} 
-                                                placeholder="Paste Image URL or upload below..." 
+                                                placeholder={t('ai.image_url')} 
                                             />
                                             <button 
                                                 onClick={() => fileInputRef.current?.click()}
@@ -168,7 +168,7 @@ const AIAssistant: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="md:col-span-2 space-y-1.5">
-                                        <label className={labelClasses}>System Instruction Protocol</label>
+                                        <label className={labelClasses}>{t('ai.system_prompt')}</label>
                                         <textarea className="w-full h-40 bg-background border rounded-lg p-4 text-sm font-medium outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none" value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
                                     </div>
                                 </div>
@@ -177,8 +177,12 @@ const AIAssistant: React.FC = () => {
                             <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex gap-4">
                                 <Info className="h-6 w-6 text-primary shrink-0" />
                                 <div className="space-y-1">
-                                    <p className="text-sm font-bold text-primary">Identity Propagation</p>
-                                    <p className="text-xs text-muted-foreground leading-relaxed">Changes to the AI identifier or avatar are propagated in real-time to all admin dashboard headers and internal chat interfaces. This ensures Daisy maintains a consistent presence across the infrastructure.</p>
+                                    <p className="text-sm font-bold text-primary">{language === 'es' ? 'Propagación de Identidad' : 'Identity Propagation'}</p>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                        {language === 'es' 
+                                            ? 'Los cambios en el nombre o avatar se propagan en tiempo real a todos los paneles y chats internos. Esto asegura una presencia consistente de Daisy.'
+                                            : 'Changes to the AI identifier or avatar are propagated in real-time to all admin dashboard headers and internal chat interfaces.'}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -196,11 +200,11 @@ const AIAssistant: React.FC = () => {
                                     </div>
                                 </div>
                                 <h4 className="text-xl font-bold uppercase tracking-tight">{aiName}</h4>
-                                <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mt-1">Active Neural Identity</p>
+                                <p className="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mt-1">{language === 'es' ? 'Identidad Neural Activa' : 'Active Neural Identity'}</p>
                                 
                                 <div className="mt-8 pt-8 border-t border-white/5 w-full space-y-4">
                                     <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                        <span>Status</span>
+                                        <span>{language === 'es' ? 'Estado' : 'Status'}</span>
                                         <span className="text-emerald-400">Online</span>
                                     </div>
                                     <div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
@@ -211,7 +215,7 @@ const AIAssistant: React.FC = () => {
                             </div>
                             <div className="bg-card border rounded-xl p-6 shadow-sm">
                                 <h5 className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-3 flex items-center gap-2"><Lightbulb className="h-4 w-4 text-amber-500" /> Interaction Tip</h5>
-                                <p className="text-xs text-muted-foreground leading-relaxed">Choose an avatar that is friendly but clinical. Professionalism in visual identity reinforces the AI's role as a trusted administrative partner.</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">{language === 'es' ? 'Elija un avatar amable pero clínico. El profesionalismo refuerza el papel de la IA como socio administrativo.' : 'Choose an avatar that is friendly but clinical. Professionalism in visual identity reinforces the AI\'s role as a trusted partner.'}</p>
                             </div>
                         </div>
                     </div>

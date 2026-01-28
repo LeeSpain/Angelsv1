@@ -21,7 +21,8 @@ const INITIAL_SYSTEM_DEFAULTS = {
     invoice_prefix: "ANC-2025-",
     fiscal_year_start: "2025-01-01",
     settings_theme_mode: "light",
-    settings_branding: "default"
+    settings_branding: "default",
+    dashboard_brand_color: "#E74C3C"
 };
 
 const getLocalData = <T>(key: string, defaultValue: T): T => {
@@ -65,6 +66,15 @@ async function request<T = any>(path: string, method: HttpMethod = "GET", body?:
 
     if (path.startsWith('/staff')) {
         const local = getLocalData('staff', mockStaff);
+        
+        // Handle onboarding sub-path
+        if (path.includes('/onboarding')) {
+            const id = path.split('/')[2];
+            const updated = local.map((s: any) => s.id === id ? { ...s, onboardingCompleted: true, status: 'Active' } : s);
+            saveLocalData('staff', updated);
+            return { success: true } as any;
+        }
+
         if (method === 'GET') return local as any;
         if (method === 'POST') {
             const newItem = { ...body, id: 's' + Date.now(), documents: [], contracts: [], training: [], cases: [], auditTrail: [], assignedClientIds: [] };
@@ -164,6 +174,7 @@ export const api = {
     list: () => request("/staff", "GET"),
     create: (data: any) => request("/staff", "POST", data),
     update: (id: string, data: Partial<Staff>) => request(`/staff/${id}`, "PATCH", data),
+    submitOnboarding: (id: string, data: any) => request(`/staff/${id}/onboarding`, "POST", data),
   },
   recruitment: {
     apply: (data: any) => request("/recruitment/apply", "POST", data),

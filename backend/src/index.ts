@@ -21,6 +21,8 @@ let staff: any[] = [
     { id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'compliant', phone: '+34 600 000 001', hourlyRate: 18.5, documents: [], availability: [], employmentType: 'contract' }
 ];
 
+let onboardingSubmissions: any[] = [];
+
 let shifts = [
     { id: 'sh1', date: new Date().toISOString().split('T')[0], startTime: '09:00', endTime: '13:00', type: 'Visit', status: 'Scheduled', staffId: 's1', clientId: 'c1' }
 ];
@@ -113,6 +115,35 @@ app.patch("/api/staff/:id", (req, res) => {
   staff[idx] = { ...staff[idx], ...req.body, updatedAt: new Date().toISOString() };
   staff[idx].complianceStatus = computeComplianceStatus(staff[idx]);
   return res.json(staff[idx]);
+});
+
+// --- ONBOARDING SUBMISSION ---
+app.post("/api/staff/:id/onboarding", (req, res) => {
+  const staffId = req.params.id;
+  const submission = req.body;
+  
+  onboardingSubmissions.push({
+    id: `sub_${Date.now()}`,
+    staffId,
+    ...submission,
+    receivedAt: new Date().toISOString()
+  });
+
+  const idx = staff.findIndex(s => s.id === staffId);
+  if (idx !== -1) {
+    staff[idx] = { 
+      ...staff[idx], 
+      onboardingCompleted: true, 
+      onboardingDate: new Date().toISOString(),
+      // Auto-update common fields from onboarding
+      address: submission.personalDetails?.address || staff[idx].address,
+      city: submission.personalDetails?.city || staff[idx].city,
+      bankDetails: submission.employmentDetails?.bankDetails || staff[idx].bankDetails,
+      availability: submission.availability || staff[idx].availability
+    };
+  }
+
+  res.json({ success: true });
 });
 
 // --- STAFF DOCUMENTS SUB-ROUTES ---

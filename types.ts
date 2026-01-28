@@ -496,3 +496,64 @@ export interface Incident {
     followUpRequired: boolean;
     status: 'Open' | 'Under Review' | 'Closed';
 }
+
+// --- STAFF POLICY AGREEMENT ---
+export interface PolicyAgreement {
+    id: string;
+    staffId: string;
+    policyVersion: string;
+    acceptedPolicies: string[];
+    signatureFullName: string;
+    signatureNieNif: string;
+    signedAt: string;
+    ipAddress?: string;
+    userAgent?: string;
+    pdfUrl?: string;
+}
+
+export interface StaffOnboardingSubmission {
+    staffId: string;
+    personalDetails: {
+        firstName: string;
+        lastName: string;
+        email: string;
+        phone: string;
+        nif: string;
+        address: string;
+        city: string;
+    };
+    employmentDetails: {
+        region: string;
+        role: string;
+        socialSecurityNumber: string;
+        bankDetails: {
+            bankName: string;
+            accountHolder: string;
+            iban: string;
+            swift: string;
+        };
+    };
+    availability: {
+        day: string;
+        isAvailable: boolean;
+        startTime: string;
+        endTime: string;
+    }[];
+    emergencyContact: {
+        name: string;
+        relationship: string;
+        phone: string;
+    };
+    healthInfo: {
+        uniformSize: string;
+        vaccinations: {
+            covid: boolean;
+            flu: boolean;
+            hepB: boolean;
+        };
+    };
+    documents: string[];
+    policyAgreement: PolicyAgreement;
+    submittedAt: string;
+    status: 'Pending Review' | 'Approved' | 'Rejected' | 'Incomplete';
+}

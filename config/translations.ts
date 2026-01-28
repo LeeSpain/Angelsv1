@@ -1,4 +1,3 @@
-
 export type Language = 'en' | 'es';
 
 export const translations = {
@@ -198,7 +197,7 @@ export const translations = {
     "clients.form.keysafe": "Key Safe Code",
     "clients.form.primary_condition": "Primary Clinical Condition",
     "clients.form.access_instr": "Access & Home Instructions",
-    "clients.form.dnr": "DNR Status",
+    "translations.clients.form.dnr": "DNR Status",
     "clients.form.dnr_desc": "Do Not Resuscitate Order in place?",
     "clients.form.gp_name": "Doctor Name",
     "clients.form.gp_clinic": "Clinic/Hospital",
@@ -431,6 +430,32 @@ export const translations = {
     "portal.reschedule_desc": "Please provide a valid clinical or logistical reason. Your request will be reviewed by the Lead Nurse within 24 operational hours.",
     "portal.sync_request": "Synchronize Request",
     "portal.verified_staff": "Verified Staff",
+
+    // --- ONBOARDING POLICIES ---
+    "onboarding.policies.title": "Company Policies Agreement",
+    "onboarding.policies.subtitle": "Please read and accept each policy section to continue.",
+    "onboarding.policies.required": "Required",
+    "onboarding.policies.optional": "Optional",
+    "onboarding.policies.accepted": "Accepted",
+    "onboarding.policies.read_accept": "I have read and accept",
+    "onboarding.policies.digital_signature": "Digital Signature",
+    "onboarding.policies.signature_declaration": "By signing below, I confirm that I have read, understood, and agree to comply with all company policies.",
+    "onboarding.policies.full_name": "Full Legal Name",
+    "onboarding.policies.date_time": "Date & Time",
+    "onboarding.policies.document_version": "Document Version",
+    "onboarding.policies.final_confirmation": "I confirm that the information provided is correct and that I understand that breach of these policies may result in disciplinary action, including termination.",
+    "onboarding.policies.sign_complete": "Sign & Complete",
+    "onboarding.policies.policies_remaining": "policies remaining",
+    "onboarding.policies.accept_all_required": "Please read and accept all required policies.",
+
+    // --- ADDITIONAL ONBOARDING PHASES ---
+    "onboarding.phase.personal": "Phase 01: Clinical Identity",
+    "onboarding.phase.employment": "Phase 02: Fiscal & Roster Range",
+    "onboarding.phase.rota": "Phase 03: Capacity Planning",
+    "onboarding.phase.emergency": "Phase 04: Clinical Safety",
+    "onboarding.phase.health": "Phase 05: Preparation",
+    "onboarding.phase.compliance": "Phase 06: Compliance Vault",
+    "onboarding.phase.legal": "Phase 07: Legal Synchronization"
   },
   es: {
     // --- GENERAL ---
@@ -861,5 +886,31 @@ export const translations = {
     "portal.reschedule_desc": "Proporcione un motivo clínico o logístico válido. Su solicitud será revisada por la enfermera jefa en 24 horas.",
     "portal.sync_request": "Sincronizar Solicitud",
     "portal.verified_staff": "Personal Verificado",
+
+    // --- ONBOARDING POLICIES ---
+    "onboarding.policies.title": "Acuerdo de Políticas de la Empresa",
+    "onboarding.policies.subtitle": "Por favor, lea y acepte cada sección de políticas para continuar.",
+    "onboarding.policies.required": "Obligatorio",
+    "onboarding.policies.optional": "Opcional",
+    "onboarding.policies.accepted": "Aceptado",
+    "onboarding.policies.read_accept": "He leído y acepto",
+    "onboarding.policies.digital_signature": "Firma Digital",
+    "onboarding.policies.signature_declaration": "Al firmar a continuación, confirmo que he leído, entendido y acepto cumplir con todas las políticas de la empresa.",
+    "onboarding.policies.full_name": "Nombre Completo",
+    "onboarding.policies.date_time": "Fecha y Hora",
+    "onboarding.policies.document_version": "Versión del Documento",
+    "onboarding.policies.final_confirmation": "Confirmo que la información proporcionada es correcta y que entiendo que el incumplimiento de estas políticas puede resultar en medidas disciplinarias, incluyendo el despido.",
+    "onboarding.policies.sign_complete": "Firmar y Completar",
+    "onboarding.policies.policies_remaining": "políticas pendientes",
+    "onboarding.policies.accept_all_required": "Por favor, lea y acepte todas las políticas obligatorias.",
+
+    // --- ADDITIONAL ONBOARDING PHASES ---
+    "onboarding.phase.personal": "Fase 01: Identidad Clínica",
+    "onboarding.phase.employment": "Fase 02: Rango Fiscal y Roster",
+    "onboarding.phase.rota": "Fase 03: Planificación de Capacidad",
+    "onboarding.phase.emergency": "Fase 04: Seguridad Clínica",
+    "onboarding.phase.health": "Fase 05: Preparación",
+    "onboarding.phase.compliance": "Fase 06: Bóveda de Cumplimiento",
+    "onboarding.phase.legal": "Fase 07: Sincronización Legal"
   }
 };

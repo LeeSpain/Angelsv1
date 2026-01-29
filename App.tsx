@@ -8,7 +8,6 @@ import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
 import Staff from './pages/Staff';
 import HRManagement from './pages/HRManagement';
-import HRFinanceDashboard from './pages/HRFinanceDashboard';
 import HRPersonnel from './pages/HRPersonnel';
 import FinanceROI from './pages/FinanceROI';
 import Schedule from './pages/Schedule';
@@ -66,12 +65,12 @@ function AppContent() {
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         
-        {/* RESTRUCTURED HR & FINANCE HUB */}
-        <Route path="/joint-overview" element={user ? <Layout user={user} onLogout={handleLogout}><HRFinanceDashboard /></Layout> : <Navigate to="/auth" replace />} />
+        {/* CONSOLIDATED HR & FINANCE MODULES */}
         <Route path="/hr-personnel" element={user ? <Layout user={user} onLogout={handleLogout}><HRPersonnel /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/finance-roi" element={user ? <Layout user={user} onLogout={handleLogout}><FinanceROI /></Layout> : <Navigate to="/auth" replace />} />
         
-        {/* DEPRECATED ROUTES REDIRECTS */}
+        {/* REDIRECTS FOR DEPRECATED PATHS */}
+        <Route path="/joint-overview" element={<Navigate to="/dashboard" replace />} />
         <Route path="/staff" element={<Navigate to="/hr-personnel" replace />} />
         <Route path="/billing" element={<Navigate to="/finance-roi" replace />} />
 

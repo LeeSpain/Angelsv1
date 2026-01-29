@@ -55,12 +55,6 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
     { 
-      path: '/joint-overview', 
-      label: 'Joint Command', 
-      icon: Activity, 
-      permission: 'dashboard:view_hr' 
-    },
-    { 
       path: '/hr-personnel', 
       label: 'HR Personnel', 
       icon: UserCog, 

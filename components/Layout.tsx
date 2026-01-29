@@ -91,10 +91,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-card border-r transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-primary/5 transition-transform duration-300 ease-in-out
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 flex flex-col
       `}>
-        <div className="p-6 flex items-center justify-between border-b">
+        <div className="p-6 flex items-center justify-between border-b border-primary/5">
           <Link to="/" className="brand-logo-lock flex items-center gap-3">
             {logoUrl ? (
                 <img src={logoUrl} alt="Angels" className="h-10 w-auto object-contain" />
@@ -103,7 +103,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                     <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-lg">
                         <HeartHandshake className="text-white h-5 w-5" />
                     </div>
-                    <span className="font-black text-lg tracking-tighter uppercase">Angels Care</span>
+                    <span className="font-black text-xl tracking-tighter uppercase">Angels Care</span>
                 </>
             )}
           </Link>
@@ -121,44 +121,44 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`
-                  flex items-center px-4 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all group
+                  flex items-center px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-tight transition-all group relative
                   ${isActive 
-                    ? 'bg-primary/10 text-primary' 
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'}
+                    ? 'bg-primary/10 text-primary border-l-4 border-primary rounded-l-none' 
+                    : 'text-slate-500 hover:bg-slate-50 hover:text-primary'}
                 `}
               >
-                <item.icon className={`mr-3 h-4 w-4 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
+                <item.icon className={`mr-3 h-4 w-4 transition-colors ${isActive ? 'text-primary' : 'text-primary/40 group-hover:text-primary'}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t space-y-4 bg-slate-50/50">
+        <div className="p-4 border-t border-primary/5 space-y-4 bg-slate-50/50">
           <div className="flex items-center justify-between px-2 mb-2">
             <button 
               onClick={toggleQuickTheme}
-              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground flex items-center gap-2 w-full justify-start text-[10px] font-black uppercase tracking-widest"
+              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-primary flex items-center gap-2 w-full justify-start text-[10px] font-black uppercase tracking-tight"
             >
-              {theme.mode === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {theme.mode === 'dark' ? <Sun size={16} className="text-primary" /> : <Moon size={16} className="text-primary" />}
               {theme.mode === 'system' ? 'Identity Context' : 'Toggle Context'}
             </button>
           </div>
           
           <div className="flex items-center gap-3 px-2">
-            <div className="h-10 w-10 rounded-xl bg-white border flex items-center justify-center text-xs font-black shadow-sm overflow-hidden text-slate-400">
+            <div className="h-10 w-10 rounded-xl bg-white border-2 border-primary/10 flex items-center justify-center text-xs font-black shadow-sm overflow-hidden text-primary">
                {user.avatarUrl ? <img src={user.avatarUrl} alt="User" className="w-full h-full object-cover" /> : (user?.name || '?').charAt(0)}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black uppercase tracking-tight truncate text-slate-900">{user.name}</p>
-              <p className="text-[10px] font-bold text-muted-foreground truncate uppercase tracking-widest">{t(`role.${user.role}`) || user.role}</p>
+              <p className="text-xs font-black uppercase tracking-tighter truncate text-slate-900">{user.name}</p>
+              <p className="text-[10px] font-bold text-primary truncate uppercase tracking-tight">{t(`role.${user.role}`) || user.role}</p>
             </div>
           </div>
           <button 
             onClick={onLogout}
-            className="w-full flex items-center justify-center px-4 py-3 bg-white text-slate-400 hover:text-red-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-red-50 transition-all border shadow-sm"
+            className="w-full flex items-center justify-center px-4 py-3 bg-white text-slate-400 hover:text-primary text-[10px] font-black uppercase tracking-tight rounded-xl hover:bg-primary/5 transition-all border border-primary/5 shadow-sm"
           >
-            <LogOut className="mr-2 h-4 w-4" /> {t('nav.logout')}
+            <LogOut className="mr-2 h-4 w-4 text-primary" /> {t('nav.logout')}
           </button>
         </div>
       </aside>
@@ -174,7 +174,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           </Link>
           <div className="flex items-center gap-2">
             <button onClick={toggleQuickTheme} className="text-muted-foreground p-2 bg-muted rounded-lg hover:bg-muted/80 active:scale-90 transition-all">
-              {theme.mode === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+              {theme.mode === 'dark' ? <Sun size={20} className="text-primary" /> : <Moon size={20} className="text-primary" />}
             </button>
             <button onClick={() => setIsMobileMenuOpen(true)} className="text-muted-foreground p-2 bg-muted rounded-lg hover:bg-muted/80 active:scale-90 transition-all">
               <Menu size={24} />

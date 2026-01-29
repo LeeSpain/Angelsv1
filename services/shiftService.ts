@@ -7,10 +7,22 @@ type Listener = (shifts: Shift[]) => void;
 class ShiftService {
     private shifts: Shift[];
     private listeners: Set<Listener>;
+    private STORAGE_KEY = 'angels_db_shifts';
 
     constructor() {
-        this.shifts = [...mockShifts];
         this.listeners = new Set();
+        const stored = localStorage.getItem(this.STORAGE_KEY);
+        if (stored) {
+            this.shifts = JSON.parse(stored);
+        } else {
+            this.shifts = [...mockShifts];
+            this.persist();
+        }
+    }
+
+    private persist() {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.shifts));
+        this.notify();
     }
 
     getAllShifts(): Shift[] {
@@ -27,9 +39,6 @@ class ShiftService {
 
     // --- ROTA DRAFTING ENGINE ---
 
-    /**
-     * Generates unplaced draft slots for a region based on active client care requirements.
-     */
     generateDraftRota(weekStart: string, region: Region, user: User): number {
         const targetClients = mockClients.filter(c => 
             (region === 'All' || c.region === region) && 
@@ -42,17 +51,15 @@ class ShiftService {
 
         targetClients.forEach(client => {
             const req = client.careRequirement!;
+            if (!req.weeklyPattern) return;
             
-            // Loop through each day in the weekly pattern
             req.weeklyPattern.forEach((slot, dayIndex) => {
                 if (!slot.isActive) return;
 
-                // Calculate the specific date for this slot based on weekStart
                 const slotDate = new Date(weekStartDate);
                 slotDate.setDate(weekStartDate.getDate() + dayIndex);
                 const dateStr = slotDate.toISOString().split('T')[0];
 
-                // Check if a shift already exists for this client on this date/time
                 const existing = this.shifts.find(s => 
                     s.clientId === client.id && 
                     s.date === dateStr && 
@@ -81,11 +88,9 @@ class ShiftService {
             });
         });
 
-        this.notify();
+        this.persist();
         return createdCount;
     }
-
-    // --- VALIDATION ENGINE ---
 
     validateAssignment(shift: Partial<Shift>, staffId: string): { blocks: string[], warnings: string[] } {
         const staff = mockStaff.find(s => s.id === staffId);
@@ -94,17 +99,14 @@ class ShiftService {
 
         if (!staff) return { blocks: ['Staff not found'], warnings: [] };
 
-        // 1. Compliance (Hard Block)
         if (staff.complianceStatus !== 'Compliant') {
             blocks.push(`Staff non-compliant: ${staff.complianceStatus}`);
         }
 
-        // 2. Role Check (Hard Block)
         if (shift.type === 'Nursing Procedure' && staff.role !== 'Registered Nurse' && staff.role !== 'Lead Nurse') {
             blocks.push('Role Mismatch: Specialist procedure requires RN');
         }
 
-        // 3. Overlap (Hard Block)
         const overlaps = this.shifts.find(s => 
             s.staffId === staffId && 
             s.date === shift.date && 
@@ -117,19 +119,8 @@ class ShiftService {
             blocks.push(`Time Conflict: Overlaps with shift for ${mockClients.find(c => c.id === overlaps.clientId)?.firstName}`);
         }
 
-        // 4. Availability (Soft Warning)
-        const dayName = new Date(shift.date!).toLocaleDateString('en-US', { weekday: 'long' });
-        const avail = staff.availability.find(a => a.day === dayName);
-        if (!avail || !avail.isAvailable) {
-            warnings.push(`Staff is marked unavailable on ${dayName}`);
-        } else if (shift.startTime! < avail.startTime || shift.endTime! > avail.endTime) {
-            warnings.push(`Shift falls outside staff availability window (${avail.startTime}-${avail.endTime})`);
-        }
-
         return { blocks, warnings };
     }
-
-    // --- WORKFLOW ACTIONS ---
 
     upsertShift(shift: Shift, user: User, note?: string) {
         const index = this.shifts.findIndex(s => s.id === shift.id);
@@ -155,7 +146,7 @@ class ShiftService {
         } else {
             this.shifts.push(updatedShift);
         }
-        this.notify();
+        this.persist();
     }
 
     publishRota(weekStart: string, region: Region, user: User) {
@@ -177,7 +168,7 @@ class ShiftService {
             }
             return s;
         });
-        this.notify();
+        this.persist();
     }
 
     updateStatus(id: string, newStatus: ShiftStatus, user: User, reason?: string) {
@@ -199,7 +190,7 @@ class ShiftService {
                 notes: reason
             }]
         };
-        this.notify();
+        this.persist();
     }
 
     subscribe(listener: Listener): () => void {

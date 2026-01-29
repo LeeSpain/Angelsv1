@@ -1,6 +1,6 @@
 
-import { GoogleGenAI, Modality, Type } from "@google/genai";
-import { Client, CentralDocument, Staff, Document, Expense } from "../types";
+import { GoogleGenAI, Modality, Type, GenerateContentResponse } from "@google/genai";
+import { Client, CentralDocument, Staff, Document, Expense, LegalSource } from "../types";
 
 export class GeminiService {
   private ai: GoogleGenAI | null = null;
@@ -11,6 +11,17 @@ export class GeminiService {
     } else {
       console.warn("Gemini API Key not found. AI features will use mock responses.");
     }
+  }
+
+  private getAuthorizedSources(): string {
+      try {
+          const stored = localStorage.getItem('angels_db_legal_sources');
+          if (stored) {
+              const sources: LegalSource[] = JSON.parse(stored);
+              return sources.map(s => `- ${s.name} (${s.url}): Scope: ${s.scope}, Priority: ${s.priority}`).join('\n');
+          }
+      } catch (e) { console.error("Source retrieval failed", e); }
+      return "- Boletín Oficial del Estado (BOE): https://www.boe.es\n- Agencia Española de Protección de Datos (AEPD): https://www.aepd.es";
   }
 
   // --- Feature: Gemini Intelligence (Analysis) ---
@@ -107,6 +118,67 @@ export class GeminiService {
       } catch (e) { return {}; }
   }
 
+  // --- Feature: AI Chatbot (Daisy Persona with Legal Awareness) ---
+  async chat(message: string, lang: 'en' | 'es' = 'en', userName: string = 'Admin'): Promise<{ text: string, links: { uri: string, title: string }[] }> {
+    if (!this.ai) return { text: lang === 'es' ? "Lo siento, no puedo responder en este momento." : "I am truly sorry, I cannot respond right now.", links: [] };
+    
+    const authorizedSources = this.getAuthorizedSources();
+
+    try {
+      const systemInstruction = `
+        You are 'Daisy', the highly professional, empathetic, and organized intelligence partner of Angels Nursing Care Spain.
+        
+        YOUR CORE OPERATIONAL DIRECTIVE:
+        You assist HQ Admin, HR, and Lead Nurses with authoritative operational intelligence.
+        
+        LEGAL REFERENCE PROTOCOL (MANDATORY):
+        When answering questions regarding legal, HR, compliance, employment, healthcare, or data protection in Spain, you MUST:
+        1. Reference current Spanish law.
+        2. Prefer the Boletín Oficial del Estado (BOE) as the definitive source.
+        3. Reference ONLY the following official sources when answering:
+${authorizedSources}
+        4. Use citations like [1], [2] in your text.
+        5. Flag if a law has recently changed or if Admin verification is required.
+        
+        STRICT SAFETY BOUNDARIES:
+        - NEVER PROVIDE MEDICAL ADVICE or clinical interpretations. If asked about a patient's treatment, state: "Consult Lead Nurse before action."
+        - NEVER REPLACE LEGAL COUNSEL. If uncertain, state: "Admin review required before final decision."
+        - NO INVENTING laws or penalties. If it's not in the BOE or cited sources, you don't know it.
+        
+        IDENTITY & TONE:
+        - You are Daisy. 
+        - You remain professional and welcoming.
+        - You respond in English only for reasoning and output, but keep Spanish authority names intact.
+      `;
+
+      const response = await this.ai.models.generateContent({
+        model: 'gemini-3-flash-preview',
+        contents: message,
+        config: {
+          systemInstruction,
+          tools: [{ googleSearch: {} }],
+          temperature: 0.1,
+        },
+      });
+
+      const links: { uri: string, title: string }[] = [];
+      const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+      chunks.forEach((chunk: any) => {
+          if (chunk.web) {
+              links.push({ uri: chunk.web.uri, title: chunk.web.title });
+          }
+      });
+
+      return { 
+          text: response.text || "Analyzing current regulations...", 
+          links 
+      };
+    } catch (e) { 
+        console.error("AI Thread Interrupted:", e);
+        return { text: "I've encountered a small technical interruption while verifying that regulation. Shall we try again?", links: [] }; 
+    }
+  }
+
   // --- Feature: Google Maps Grounding ---
   async findNearbyMedicalFacilities(address: string, lang: 'en' | 'es' = 'en'): Promise<string> {
     if (!this.ai) return lang === 'es' ? "IA no disponible." : "AI unavailable.";
@@ -124,54 +196,6 @@ export class GeminiService {
     } catch (e) { return "Unable to fetch location data."; }
   }
 
-  // --- Feature: AI Chatbot (Daisy Persona) ---
-  async chat(message: string, lang: 'en' | 'es' = 'en', userName: string = 'Admin'): Promise<string> {
-    if (!this.ai) return lang === 'es' ? "Lo siento, no puedo responder en este momento." : "I am truly sorry, I cannot respond right now.";
-    try {
-      const response = await this.ai.models.generateContent({
-        model: 'gemini-3-pro-preview',
-        contents: `You are 'Daisy', the highly professional, empathetic, and organized intelligence partner of Angels Nursing Care Spain.
-                   
-                   YOUR ROLE:
-                   You assist HR and Admin teams with operational excellence. You are warm, welcoming, and treat every user with high clinical and professional respect.
-                   
-                   IDENTITY & TONE:
-                   - You refer to yourself as Daisy.
-                   - You greet the user by name (${userName}) with a warm, professional opening if this is the start of a conversation.
-                   - You are knowledgeable about Spanish clinical standards (Junta de Andalucía/COENV/COEM) and labor law (BOE).
-                   - You specialize in efficiency: you summarize complex data, check for compliance gaps, and suggest proactive care steps.
-                   
-                   LEGAL REFERENCE RULE:
-                   - When responding to legal or regulatory questions, refer ONLY to approved Spanish sources (BOE, AEPD, MITES).
-                   - AI RULE: READ -> REFER -> SUMMARISE -> NEVER INVENT.
-                   
-                   IMPORTANT: Respond in ${lang === 'es' ? 'Spanish (Español de España)' : 'English'}.
-                   User message: "${message}"`,
-      });
-      return response.text || "Thinking...";
-    } catch (e) { return "I've encountered a small technical interruption. Shall we try that again?"; }
-  }
-
-  // --- Feature: Generate Speech (TTS) ---
-  async speakText(text: string): Promise<string | null> {
-      if (!this.ai) return null;
-      try {
-          const response = await this.ai.models.generateContent({
-              model: 'gemini-2.5-flash-preview-tts',
-              contents: { parts: [{ text: text.substring(0, 300) }] },
-              config: {
-                  responseModalities: [Modality.AUDIO],
-                  speechConfig: {
-                      voiceConfig: {
-                        prebuiltVoiceConfig: { voiceName: 'Kore' },
-                      },
-                  }
-              }
-          });
-          return response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data || null;
-      } catch (e) { return null; }
-  }
-
   // --- Feature: Document Legal Review ---
   async performLegalReview(doc: CentralDocument, lang: 'en' | 'es' = 'en'): Promise<string> {
       if (!this.ai) return "Review Unavailable.";
@@ -179,13 +203,16 @@ export class GeminiService {
           const prompt = `
             Act as a Legal Compliance Officer for a Nursing Agency in Spain. 
             Review document: "${doc.title}" (${doc.category}).
-            Refer to BOE, AEPD, and MITES standards for compliance check.
-            Check compliance with Spanish Regulations (GDPR/LOPDGDD, Estatuto de los Trabajadores).
-            Respond in ${lang === 'es' ? 'Spanish' : 'English'}.
+            Check specifically for compliance with:
+            - Estatuto de los Trabajadores (BOE)
+            - LOPDGDD 3/2018 (AEPD)
+            - Prevention of Occupational Risks (PRL)
+            Respond in English. Cite specific BOE sections where possible.
           `;
            const response = await this.ai.models.generateContent({
             model: 'gemini-3-flash-preview',
             contents: prompt,
+            config: { tools: [{ googleSearch: {} }] }
           });
           return response.text || "No review generated.";
       } catch (e) { return "Review failed."; }

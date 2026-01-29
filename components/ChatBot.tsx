@@ -4,7 +4,8 @@ import {
     X, Send, Bot, Sparkles, Maximize2, Minimize2, 
     ChevronDown, Search, Paperclip, Mic, ArrowRight,
     User, Briefcase, MapPin, ShieldCheck, Activity,
-    Zap, Loader2, MessageSquare, Heart, GraduationCap
+    Zap, Loader2, MessageSquare, Heart, GraduationCap,
+    ExternalLink, Scale, Shield, Globe
 } from 'lucide-react';
 import { geminiService } from '../services/geminiService';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -12,6 +13,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 interface RichMessage {
     role: 'user' | 'bot';
     text: string;
+    links?: { uri: string, title: string }[];
     entity?: {
         type: 'applicant' | 'patient';
         name: string;
@@ -56,12 +58,12 @@ const ChatBot: React.FC = () => {
       if (hour < 12) timeGreeting = 'Buenos días';
       else if (hour < 20) timeGreeting = 'Buenas tardes';
       else timeGreeting = 'Buenas noches';
-      return `¡${timeGreeting}, ${userName}! Soy ${name} 🌼. He estado monitorizando el panel de control y estoy lista para asistirte con la gestión de hoy. ¿Revisamos los últimos leads o prefieres ayuda con la normativa BOE?`;
+      return `¡${timeGreeting}, ${userName}! Soy ${name} 🌼. Mi núcleo de inteligencia legal (BOE/AEPD) está activo. ¿Revisamos el cumplimiento de los contratos o prefiere ayuda con la normativa laboral?`;
     } else {
       if (hour < 12) timeGreeting = 'Good morning';
       else if (hour < 18) timeGreeting = 'Good afternoon';
       else timeGreeting = 'Good evening';
-      return `${timeGreeting}, ${userName}! I'm ${name} 🌼. I've been keeping an eye on our operational metrics. How can I lighten your administrative load today? I can summarize new leads, check staff compliance, or look up specific BOE regulations for you.`;
+      return `${timeGreeting}, ${userName}! I'm ${name} 🌼. My live Spanish legal core (BOE/AEPD) is active. How can I assist with your compliance or operational queries today?`;
     }
   };
 
@@ -73,7 +75,6 @@ const ChatBot: React.FC = () => {
       
       setMessages([{ role: 'bot', text: greeting }]);
 
-      // Event listeners for neural identity synchronization
       const handleSettingsChange = () => loadSettings();
       const handleNeuralUpdate = (e: any) => {
           if (e.detail) {
@@ -129,7 +130,8 @@ const ChatBot: React.FC = () => {
 
       setMessages(prev => [...prev, { 
           role: 'bot', 
-          text: response,
+          text: response.text,
+          links: response.links,
           entity 
       }]);
       setIsLoading(false);
@@ -139,7 +141,7 @@ const ChatBot: React.FC = () => {
 
   return (
     <div className="relative z-50 w-[240px]" ref={containerRef}>
-      {/* PROFESSIONAL ASSISTANT CARD TRIGGER (Header Card) */}
+      {/* TRIGGER CARD */}
       <div 
         onClick={handleToggle}
         className={`flex items-center gap-3 px-3 py-2 bg-card border rounded-xl shadow-sm cursor-pointer transition-all duration-300 hover:shadow-md hover:border-primary/30 group ${isOpen ? 'ring-2 ring-primary/20 border-primary' : ''}`}
@@ -158,22 +160,15 @@ const ChatBot: React.FC = () => {
         <ChevronDown size={14} className={`text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180 text-primary' : 'group-hover:text-foreground'}`} />
       </div>
 
-      {/* CENTERED POPUP CHAT */}
+      {/* POPUP CHAT */}
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 lg:p-12 animate-in fade-in duration-300">
-          {/* Backdrop */}
-          <div 
-            className="absolute inset-0 bg-slate-950/40 backdrop-blur-md" 
-            onClick={() => setIsOpen(false)}
-          ></div>
+          <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-md" onClick={() => setIsOpen(false)}></div>
 
-          {/* Chat Window Container */}
-          <div 
-            className={`relative bg-card rounded-[2.5rem] shadow-[0_30px_100px_-20px_rgba(0,0,0,0.5)] border-2 border-white/20 flex flex-col overflow-hidden transition-all duration-500 ease-out 
-                ${isExpanded ? 'w-full h-full max-w-7xl' : 'w-full lg:w-[700px] h-[80vh] max-h-[850px]'}`}
-          >
+          <div className={`relative bg-card rounded-[2.5rem] shadow-[0_30px_100px_-20px_rgba(0,0,0,0.5)] border-2 border-white/20 flex flex-col overflow-hidden transition-all duration-500 ease-out 
+                ${isExpanded ? 'w-full h-full max-w-7xl' : 'w-full lg:w-[700px] h-[80vh] max-h-[850px]'}`}>
             
-            {/* PREMIUM HEADER */}
+            {/* HEADER */}
             <div className="p-6 lg:p-8 bg-slate-950 text-white border-b border-white/5 flex justify-between items-center shrink-0 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-12 opacity-10 rotate-12 scale-150"><Sparkles size={120} /></div>
               <div className="flex items-center gap-5 relative z-10">
@@ -183,28 +178,22 @@ const ChatBot: React.FC = () => {
                  <div>
                     <h3 className="text-2xl font-black uppercase tracking-tighter leading-none mb-1.5">{aiName}</h3>
                     <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Operational Intelligence Active</span>
+                        <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Live Spanish Legal Access Enabled</span>
                     </div>
                  </div>
               </div>
               <div className="flex gap-3 relative z-10">
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} 
-                    className="text-slate-400 hover:text-white p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all"
-                  >
+                  <button onClick={(e) => { e.stopPropagation(); setIsExpanded(!isExpanded); }} className="text-slate-400 hover:text-white p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all">
                     {isExpanded ? <Minimize2 size={22} /> : <Maximize2 size={22} />}
                   </button>
-                  <button 
-                    onClick={(e) => { e.stopPropagation(); setIsOpen(false); }} 
-                    className="text-slate-400 hover:text-white p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all"
-                  >
+                  <button onClick={(e) => { e.stopPropagation(); setIsOpen(false); }} className="text-slate-400 hover:text-white p-3 bg-white/5 hover:bg-white/10 rounded-2xl transition-all">
                     <X size={22} />
                   </button>
               </div>
             </div>
 
-            {/* MESSAGE LIST */}
+            {/* MESSAGES */}
             <div className="flex-1 overflow-y-auto p-8 lg:p-12 space-y-8 bg-muted/20 scroll-smooth custom-scrollbar">
               {messages.map((m, i) => (
                 <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'} space-y-4`}>
@@ -214,9 +203,29 @@ const ChatBot: React.FC = () => {
                       : 'bg-card border-slate-200 text-foreground rounded-bl-none'
                   }`}>
                     <div className="whitespace-pre-wrap font-medium">{m.text}</div>
+                    
+                    {/* GROUNDING LINKS */}
+                    {m.links && m.links.length > 0 && (
+                        <div className="mt-6 pt-4 border-t border-slate-100 space-y-2">
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <Globe size={12} className="text-primary" /> Authority Sources (Live Grounding)
+                            </p>
+                            {m.links.map((link, lIdx) => (
+                                <a 
+                                    key={lIdx} 
+                                    href={link.uri} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 rounded-xl hover:border-primary/30 hover:bg-white transition-all group"
+                                >
+                                    <span className="text-[11px] font-bold text-slate-700 truncate pr-4">{link.title || link.uri}</span>
+                                    <ExternalLink size={12} className="text-slate-300 group-hover:text-primary shrink-0" />
+                                </a>
+                            ))}
+                        </div>
+                    )}
                   </div>
 
-                  {/* RICH ENTITY CARD */}
                   {m.entity && (
                       <div className="w-full max-w-[400px] bg-card rounded-[2.5rem] border-2 border-primary/10 shadow-2xl overflow-hidden animate-in slide-in-from-left-6 duration-500">
                           <div className="p-6 bg-primary/5 flex items-center gap-5">
@@ -255,10 +264,10 @@ const ChatBot: React.FC = () => {
               <div ref={bottomRef} />
             </div>
 
-            {/* INPUT AREA */}
+            {/* INPUT */}
             <div className="p-6 lg:p-10 bg-card border-t border-slate-100">
               <div className="flex gap-3 mb-6 overflow-x-auto no-scrollbar pb-1">
-                  {['Summarize Leads', 'Compliance Audit', 'BOE Reference', 'Verify Personnel'].map(chip => (
+                  {['Check BOE Labor Law', 'AEPD GDPR Check', 'Nursing Registry Look-up', 'Verify Recruitment Compliance'].map(chip => (
                       <button 
                           key={chip}
                           onClick={() => setInput(chip)}
@@ -275,25 +284,22 @@ const ChatBot: React.FC = () => {
                       type="text" 
                       value={input} 
                       onChange={e => setInput(e.target.value)} 
-                      placeholder="Ask Daisy anything about operations..." 
-                      className="w-full bg-transparent px-8 py-5 text-base font-bold text-foreground focus:outline-none placeholder:text-muted-foreground/30 placeholder:font-medium" 
+                      placeholder="Ask Daisy about Spanish regulations..." 
+                      className="w-full bg-transparent px-8 py-5 text-base font-bold text-foreground focus:outline-none placeholder:text-muted-foreground/30" 
                     />
                     <div className="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-3 text-muted-foreground/30">
-                      <Mic size={20} className="hover:text-primary cursor-pointer transition-colors" />
-                      <Paperclip size={20} className="hover:text-primary cursor-pointer transition-colors" />
+                      <Mic size={20} className="hover:text-primary cursor-pointer" />
+                      <Paperclip size={20} className="hover:text-primary cursor-pointer" />
                     </div>
                 </div>
                 <button 
                   type="submit" 
                   disabled={isLoading || !input.trim()} 
-                  className="bg-primary text-white p-5 rounded-[1.8rem] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-2xl shadow-primary/30 active:scale-90 shrink-0"
+                  className="bg-primary text-white p-5 rounded-[1.8rem] hover:opacity-90 disabled:opacity-50 transition-all shadow-2xl active:scale-90"
                 >
                   <Send size={24} />
                 </button>
               </form>
-              <p className="mt-4 text-center text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
-                Angels Nursing Intelligence • Multi-Model Verification Active
-              </p>
             </div>
           </div>
         </div>

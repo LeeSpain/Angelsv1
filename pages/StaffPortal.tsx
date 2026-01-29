@@ -8,7 +8,6 @@ import {
     Check, ArrowUpRight, Send as SendIcon, Globe, Award, Activity, Heart,
     LogOut as LogOutIcon, Menu as MenuIcon,
     HeartHandshake, Download, ShieldAlert, BadgeCheck, ExternalLink,
-    // Fix: Added missing Landmark icon import
     Landmark
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -102,18 +101,18 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
         return (
             <button 
                 onClick={() => { setActiveTab(id); setIsSidebarOpen(false); }}
-                className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-[11px] font-black uppercase tracking-tight transition-all ${
                     active 
                     ? 'bg-red-600 text-white shadow-lg shadow-red-200' 
-                    : 'text-slate-600 hover:bg-red-50 hover:text-red-700'
+                    : 'text-slate-500 hover:bg-red-50 hover:text-red-700'
                 }`}
             >
                 <div className="flex items-center gap-3">
-                    <Icon size={18} strokeWidth={active ? 2.5 : 2} />
+                    <Icon size={18} strokeWidth={active ? 3 : 2} className={active ? 'text-white' : 'text-red-600/60'} />
                     <span>{label}</span>
                 </div>
                 {badge ? (
-                    <span className={`${active ? 'bg-white text-red-600' : 'bg-red-600 text-white'} text-[10px] px-2 py-0.5 rounded-full shadow-sm`}>{badge}</span>
+                    <span className={`${active ? 'bg-white text-red-600' : 'bg-red-600 text-white'} text-[9px] font-black px-2 py-0.5 rounded-full shadow-sm`}>{badge}</span>
                 ) : null}
             </button>
         );
@@ -123,28 +122,28 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
         <div className="min-h-screen bg-red-50/40 flex font-sans antialiased text-slate-900 overflow-hidden">
             
             {/* SIDEBAR - DESKTOP */}
-            <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-2xl shadow-red-900/5`}>
-                <div className="p-6 border-b">
+            <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-red-100 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-2xl shadow-red-900/5`}>
+                <div className="p-6 border-b border-red-50">
                     <div className="flex items-center gap-3 mb-1">
                         <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg">
                             <HeartHandshake className="text-white" size={24} />
                         </div>
                         <div>
-                            <h2 className="font-black text-lg leading-none uppercase tracking-tighter text-slate-900">Angels Care</h2>
-                            <p className="text-[10px] font-bold text-red-600 uppercase tracking-widest mt-1">{t('nav.staff_portal')}</p>
+                            <h2 className="font-black text-xl leading-none uppercase tracking-tighter text-slate-900">Angels Care</h2>
+                            <p className="text-[9px] font-black text-red-600 uppercase tracking-widest mt-1.5">{t('nav.staff_portal')}</p>
                         </div>
                     </div>
                 </div>
 
-                <div className="p-4 border-b">
+                <div className="p-4 border-b border-red-50">
                     <div className="flex items-center gap-4 bg-red-50/50 p-4 rounded-2xl border border-red-100 shadow-inner">
                         <div className="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-xl font-black text-white shadow-md border-2 border-white/20 shrink-0">
                             {currentUser.firstName[0]}
                         </div>
                         <div className="min-w-0">
-                            <p className="font-black text-sm uppercase tracking-tight truncate">{currentUser.firstName} {currentUser.lastName}</p>
-                            <p className="text-[9px] font-bold text-slate-500 uppercase tracking-widest truncate mb-2">{currentUser.role}</p>
-                            <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tighter shadow-sm border ${
+                            <p className="font-black text-xs uppercase tracking-tight truncate text-slate-900">{currentUser.firstName} {currentUser.lastName}</p>
+                            <p className="text-[9px] font-bold text-red-500 uppercase tracking-tight truncate mb-2">{currentUser.role}</p>
+                            <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-tight shadow-sm border ${
                                 currentUser.complianceStatus === 'Compliant' ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-amber-500 text-white border-amber-100'
                             }`}>
                                 {currentUser.complianceStatus}
@@ -153,7 +152,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                     </div>
                 </div>
 
-                <nav className="flex-1 p-4 space-y-1 overflow-y-auto custom-scrollbar">
+                <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
                     <NavItem id="home" label={t('nav.dashboard')} icon={Home} badge={pendingShifts.length > 0 ? pendingShifts.length : undefined} />
                     <NavItem id="schedule" label={t('portal.my_schedule')} icon={Calendar} />
                     <NavItem id="clients" label={t('portal.assigned_clients')} icon={Users} />
@@ -162,12 +161,12 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                     <NavItem id="profile" label={t('portal.my_profile')} icon={User} />
                 </nav>
 
-                <div className="p-4 border-t">
+                <div className="p-4 border-t border-red-50">
                     <button 
                         onClick={onLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all"
+                        className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-[11px] font-black uppercase tracking-tight text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all"
                     >
-                        <LogOutIcon size={18} />
+                        <LogOutIcon size={18} className="text-red-600/40" />
                         <span>{t('nav.logout')}</span>
                     </button>
                 </div>
@@ -197,11 +196,11 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
 
                     <div className="flex items-center gap-6">
                         <div className="flex p-0.5 bg-slate-100 rounded-lg border border-slate-200">
-                            <button onClick={() => setLanguage('en')} className={`px-2.5 py-1 rounded text-[10px] font-black transition-all ${language === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>EN</button>
-                            <button onClick={() => setLanguage('es')} className={`px-2.5 py-1 rounded text-[10px] font-black transition-all ${language === 'es' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>ES</button>
+                            <button onClick={() => setLanguage('en')} className={`px-2.5 py-1 rounded text-[9px] font-black transition-all ${language === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>EN</button>
+                            <button onClick={() => setLanguage('es')} className={`px-2.5 py-1 rounded text-[9px] font-black transition-all ${language === 'es' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>ES</button>
                         </div>
                         <button className="relative p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
-                            <Bell size={20} />
+                            <Bell size={20} className="text-red-600/40" />
                             {pendingShifts.length > 0 && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-600 rounded-full border-2 border-white animate-pulse"></span>}
                         </button>
                     </div>
@@ -212,7 +211,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                     {activeTab === 'home' && (
                         <div className="p-8 space-y-10 animate-in fade-in duration-500">
                             <div className="space-y-1">
-                                <h2 className="text-4xl font-black tracking-tight text-slate-900">{t('portal.welcome_back')}, {currentUser.firstName}</h2>
+                                <h2 className="text-4xl font-black tracking-tighter text-slate-900 uppercase">{t('portal.welcome_back')}, {currentUser.firstName}</h2>
                                 <p className="text-slate-500 font-medium text-lg">{t('portal.clinical_overview')}</p>
                             </div>
 

@@ -12,10 +12,10 @@ import {
     BookOpen, Info, Compass, LayoutList, Lightbulb, TrendingUp,
     Phone, Mail, CreditCard, Shirt, Check, Calendar, AlertCircle,
     Eye, Upload, Verified, Pill, HeartPulse, Building2, UserCog, UserCheck,
-    ScanLine, ShieldAlert as ShieldIcon
+    ScanLine, ShieldAlert as ShieldIcon, CheckCircle2
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType } from '../types';
+import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import Modal from '../components/Modal';
 import ContractManager from '../components/ContractManager';
@@ -80,17 +80,36 @@ const HRManagement: React.FC = () => {
                 startDate: new Date().toISOString().split('T')[0],
                 phone: '+34 ',
                 assignedClientIds: [],
-                availability: [],
+                availability: [
+                    { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Tuesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Wednesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Thursday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Friday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Saturday', isAvailable: false, startTime: '09:00', endTime: '17:00' },
+                    { day: 'Sunday', isAvailable: false, startTime: '09:00', endTime: '17:00' }
+                ],
                 documents: [],
                 contracts: [],
                 training: [],
                 cases: [],
+                complianceChecklist: {
+                    prlTraining: false,
+                    deliitosSexuales: false,
+                    foodHandlerCert: false,
+                    rcInsurance: false
+                },
+                vaccinations: {
+                    covid: false,
+                    flu: false,
+                    hepB: false
+                },
                 auditTrail: [{
                     id: `au_${Date.now()}`,
                     timestamp: new Date().toISOString(),
                     user: 'Nicola Wakeman',
                     action: 'Profile Initialized',
-                    details: 'Manual entry via HR CRM'
+                    details: 'Manual entry via HR CRM Gateway'
                 }]
             });
             setStaffList([res, ...staffList]);
@@ -107,8 +126,7 @@ const HRManagement: React.FC = () => {
         setIsAuditing(true);
         setAuditResult(null);
         try {
-            // Simplified call to Daisy for dossier verification
-            const message = `Run a compliance audit for staff member ${selectedStaff.firstName} ${selectedStaff.lastName}. Role: ${selectedStaff.role}. Documents: ${selectedStaff.documents.length}, Compliance: ${selectedStaff.complianceStatus}. Provide a brief safety assessment for the lead nurse.`;
+            const message = `Perform a high-fidelity HR audit for ${selectedStaff.firstName} ${selectedStaff.lastName}. Role: ${selectedStaff.role}. Analyze their compliance Status: ${selectedStaff.complianceStatus}. Document count: ${selectedStaff.documents.length}. Employment: ${selectedStaff.employmentType}. Identify risks related to Spanish labor laws and provide 3 actionable items for the HR manager.`;
             const response = await geminiService.chat(message, language);
             setAuditResult(response.text);
         } catch (e) {
@@ -123,7 +141,8 @@ const HRManagement: React.FC = () => {
             setIsEditing(false);
             setEditData(null);
         } else if (selectedStaff) {
-            setEditData({ ...selectedStaff });
+            // Create a deep copy for editing
+            setEditData(JSON.parse(JSON.stringify(selectedStaff)));
             setIsEditing(true);
         }
     };
@@ -131,7 +150,18 @@ const HRManagement: React.FC = () => {
     const handleSaveEdit = async () => {
         if (!editData) return;
         try {
-            const res = await api.staff.update(editData.id, editData);
+            const auditEntry = {
+                id: `au_${Date.now()}`,
+                timestamp: new Date().toISOString(),
+                user: 'Admin HQ',
+                action: 'Dossier Synchronized',
+                details: `Administrative update to ${activeTab} records.`
+            };
+            const finalData = {
+                ...editData,
+                auditTrail: [auditEntry, ...(editData.auditTrail || [])]
+            };
+            const res = await api.staff.update(editData.id, finalData);
             setStaffList(prev => prev.map(s => s.id === editData.id ? res : s));
             setSelectedStaff(res);
             setIsEditing(false);
@@ -167,22 +197,22 @@ const HRManagement: React.FC = () => {
 
     const getComplianceBadge = (status: ComplianceStatus) => {
         switch(status) {
-            case 'Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">Compliant</span>;
-            case 'Docs Expiring': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest shadow-sm">Expiring Soon</span>;
-            case 'Non-Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest shadow-sm">Non-Compliant</span>;
-            case 'Missing Docs': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-widest shadow-sm">Missing Items</span>;
-            default: return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-muted text-muted-foreground uppercase tracking-widest shadow-sm">Unknown</span>;
+            case 'Compliant': return <span className="px-3 py-1 rounded-full text-[9px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">Compliant</span>;
+            case 'Docs Expiring': return <span className="px-3 py-1 rounded-full text-[9px] font-black bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest shadow-sm">Expiring</span>;
+            case 'Non-Compliant': return <span className="px-3 py-1 rounded-full text-[9px] font-black bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest shadow-sm">Non-Compliant</span>;
+            case 'Missing Docs': return <span className="px-3 py-1 rounded-full text-[9px] font-black bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-widest shadow-sm">Missing Items</span>;
+            default: return <span className="px-3 py-1 rounded-full text-[9px] font-black bg-muted text-muted-foreground uppercase tracking-widest shadow-sm">Unknown</span>;
         }
     };
 
     const inputClasses = "w-full bg-muted/30 border border-input rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-primary/5 focus:border-primary outline-none transition-all";
-    const editInputClasses = "w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none transition-all";
+    const editInputClasses = "w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-red-500/10 focus:border-red-500 outline-none transition-all shadow-sm";
     const labelClasses = "text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] block mb-2 ml-1";
 
     const TabButton = ({ id, label, icon: Icon }: { id: HRTab, label: string, icon: any }) => (
         <button 
-            onClick={() => { setActiveTab(id); setIsEditing(false); setAuditResult(null); }}
-            className={`flex items-center gap-2 px-6 py-4 text-xs font-black uppercase tracking-widest transition-all border-b-2 whitespace-nowrap ${
+            onClick={() => { setActiveTab(id); setAuditResult(null); }}
+            className={`flex items-center gap-2 px-6 py-4 text-[10px] font-black uppercase tracking-widest transition-all border-b-2 whitespace-nowrap ${
                 activeTab === id 
                 ? 'border-primary text-primary bg-primary/5' 
                 : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50'
@@ -218,7 +248,7 @@ const HRManagement: React.FC = () => {
                 </div>
             }
         >
-            <div className="flex h-[calc(100vh-180px)] border rounded-[2rem] bg-card shadow-2xl overflow-hidden relative">
+            <div className="flex h-[calc(100vh-180px)] border rounded-[2rem] bg-card shadow-2xl overflow-hidden relative border-slate-200">
                 {/* DIRECTORY SIDEBAR */}
                 <div className={`w-full md:w-80 border-r flex flex-col shrink-0 transition-all ${selectedStaff ? 'hidden md:flex' : 'flex'}`}>
                     <div className="p-6 border-b bg-slate-50/50">
@@ -294,14 +324,14 @@ const HRManagement: React.FC = () => {
                                                 )}
                                                 {getComplianceBadge(activeStaff.complianceStatus)}
                                             </div>
-                                            <div className="flex items-center gap-6 text-xs font-bold text-slate-400 uppercase tracking-[0.2em]">
+                                            <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
                                                 {isEditing ? (
                                                     <div className="flex gap-4">
-                                                        <select className={`${editInputClasses} !p-1.5 !text-xs`} value={activeStaff.region} onChange={e => updateField('region', e.target.value)}>
+                                                        <select className={`${editInputClasses} !p-1.5 !text-[10px]`} value={activeStaff.region} onChange={e => updateField('region', e.target.value)}>
                                                             <option value="Costa del Sol">Costa del Sol</option>
                                                             <option value="Costa Blanca">Costa Blanca</option>
                                                         </select>
-                                                        <select className={`${editInputClasses} !p-1.5 !text-xs`} value={activeStaff.role} onChange={e => updateField('role', e.target.value)}>
+                                                        <select className={`${editInputClasses} !p-1.5 !text-[10px]`} value={activeStaff.role} onChange={e => updateField('role', e.target.value)}>
                                                             <option value="Registered Nurse">Registered Nurse</option>
                                                             <option value="Lead Nurse">Lead Nurse</option>
                                                             <option value="Care Assistant">Care Assistant</option>
@@ -312,7 +342,7 @@ const HRManagement: React.FC = () => {
                                                     <>
                                                         <span className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600"><MapPin size={12} className="text-primary" /> {activeStaff.region}</span>
                                                         <span className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600"><Briefcase size={12} className="text-primary" /> {activeStaff.role}</span>
-                                                        <span className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600"><History size={12} className="text-primary" /> Joined {new Date(activeStaff.startDate).getFullYear()}</span>
+                                                        <span className="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600"><History size={12} className="text-primary" /> Member since {new Date(activeStaff.startDate).getFullYear()}</span>
                                                     </>
                                                 )}
                                             </div>
@@ -325,10 +355,10 @@ const HRManagement: React.FC = () => {
                                             className="px-4 py-3 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-red-600 hover:text-white transition-all shadow-sm flex items-center gap-2"
                                         >
                                             {isAuditing ? <Loader2 size={14} className="animate-spin" /> : <BrainCircuit size={14} />} 
-                                            Verify Digital Dossier
+                                            Neural Audit
                                         </button>
                                         {isEditing ? (
-                                            <button onClick={handleSaveEdit} className="bg-emerald-600 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg flex items-center gap-2 hover:bg-emerald-700 transition-all"><Save size={16} /> Sync Record</button>
+                                            <button onClick={handleSaveEdit} className="bg-emerald-600 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg flex items-center gap-2 hover:bg-emerald-700 transition-all"><Save size={16} /> Sync Dossier</button>
                                         ) : (
                                             <button onClick={handleEditToggle} className="p-3 bg-slate-50 text-slate-400 rounded-2xl hover:bg-slate-100 hover:text-slate-900 transition-all border border-slate-100 shadow-sm"><Edit size={20} /></button>
                                         )}
@@ -338,10 +368,10 @@ const HRManagement: React.FC = () => {
                                 </div>
 
                                 <div className="flex mt-8 border-b-0 overflow-x-auto no-scrollbar gap-1">
-                                    <TabButton id="overview" label="Dossier" icon={User} />
+                                    <TabButton id="overview" label="Personal" icon={User} />
                                     <TabButton id="employment" label="Employment" icon={Landmark} />
                                     <TabButton id="compliance" label="Compliance" icon={ShieldCheck} />
-                                    <TabButton id="health" label="Clinical & Health" icon={HeartPulse} />
+                                    <TabButton id="health" label="Health & Uniform" icon={HeartPulse} />
                                     <TabButton id="contracts" label="Ledgers" icon={FileSignature} />
                                     <TabButton id="availability" label="Capacity" icon={Clock} />
                                     <TabButton id="audit" label="Log" icon={History} />
@@ -359,14 +389,14 @@ const HRManagement: React.FC = () => {
                                             <button onClick={() => setAuditResult(null)} className="absolute top-6 right-6 text-slate-500 hover:text-white"><X size={20}/></button>
                                             <div className="flex items-center gap-3 mb-6">
                                                 <Sparkles className="text-primary animate-pulse" size={20} />
-                                                <h4 className="text-xs font-black uppercase tracking-[0.4em] text-primary">Neural Compliance Synthesis</h4>
+                                                <h4 className="text-xs font-black uppercase tracking-[0.4em] text-primary">Intelligence Synthesis</h4>
                                             </div>
                                             <div className="prose prose-invert prose-sm max-w-none">
                                                 <p className="text-sm font-medium leading-relaxed text-slate-300 whitespace-pre-wrap">{auditResult}</p>
                                             </div>
                                             <div className="mt-8 flex gap-4 pt-6 border-t border-white/5">
-                                                <button className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline">Download Audit Cert</button>
-                                                <button className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">Flag for Lead Nurse</button>
+                                                <button className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline">Download Report</button>
+                                                <button className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">Flag for Clinical Lead</button>
                                             </div>
                                         </div>
                                     )}
@@ -376,22 +406,22 @@ const HRManagement: React.FC = () => {
                                             <div className="lg:col-span-2 space-y-8">
                                                 <DetailCard title="Personal Identity">
                                                     <div className="grid grid-cols-2 gap-8">
-                                                        <EditInfoBlock isEditing={isEditing} label="Full Legal Name" value={`${activeStaff.firstName} ${activeStaff.lastName}`} editContent={<><input className={editInputClasses} value={activeStaff.firstName} onChange={e => updateField('firstName', e.target.value)} /><input className={`${editInputClasses} mt-2`} value={activeStaff.lastName} onChange={e => updateField('lastName', e.target.value)} /></>} />
-                                                        <EditInfoBlock isEditing={isEditing} label="Legal Identity (NIF/NIE)" value={activeStaff.nif || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.nif} onChange={e => updateField('nif', e.target.value)} />} isAlert={!activeStaff.nif} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Legal Identity (NIF/NIE)" value={activeStaff.nif || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.nif} onChange={e => updateField('nif', e.target.value.toUpperCase())} />} isAlert={!activeStaff.nif} />
                                                         <EditInfoBlock isEditing={isEditing} label="Mobile Contact" value={activeStaff.phone} icon={Phone} editContent={<input className={editInputClasses} value={activeStaff.phone} onChange={e => updateField('phone', e.target.value)} />} />
                                                         <EditInfoBlock isEditing={isEditing} label="Clinical Email" value={activeStaff.email} icon={Mail} editContent={<input className={editInputClasses} value={activeStaff.email} onChange={e => updateField('email', e.target.value)} />} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Start Date" value={new Date(activeStaff.startDate).toLocaleDateString()} icon={Calendar} editContent={<input type="date" className={editInputClasses} value={activeStaff.startDate} onChange={e => updateField('startDate', e.target.value)} />} />
                                                         <div className="col-span-2">
-                                                            <EditInfoBlock isEditing={isEditing} label="Primary Residence" value={`${activeStaff.address || 'Not Registered'}, ${activeStaff.city || ''}`} editContent={<><input className={editInputClasses} value={activeStaff.address} onChange={e => updateField('address', e.target.value)} placeholder="Address" /><input className={`${editInputClasses} mt-2`} value={activeStaff.city} onChange={e => updateField('city', e.target.value)} placeholder="City" /></>} />
+                                                            <EditInfoBlock isEditing={isEditing} label="Residential Address" value={`${activeStaff.address || 'Not Registered'}, ${activeStaff.city || ''}`} editContent={<><input className={editInputClasses} value={activeStaff.address} onChange={e => updateField('address', e.target.value)} placeholder="Address" /><input className={`${editInputClasses} mt-2`} value={activeStaff.city} onChange={e => updateField('city', e.target.value)} placeholder="City" /></>} />
                                                         </div>
                                                     </div>
                                                 </DetailCard>
 
-                                                <DetailCard title="Clinical Emergency Context">
+                                                <DetailCard title="Clinical Emergency Liaison">
                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                                                        <EditInfoBlock isEditing={isEditing} label="Emergency Contact Name" value={activeStaff.emergencyContact?.name || 'N/A'} editContent={<input className={editInputClasses} value={activeStaff.emergencyContact?.name} onChange={e => updateField('emergencyContact.name', e.target.value)} />} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Contact Name" value={activeStaff.emergencyContact?.name || 'N/A'} editContent={<input className={editInputClasses} value={activeStaff.emergencyContact?.name} onChange={e => updateField('emergencyContact.name', e.target.value)} />} />
                                                         <EditInfoBlock isEditing={isEditing} label="Relationship" value={activeStaff.emergencyContact?.relationship || 'N/A'} editContent={<input className={editInputClasses} value={activeStaff.emergencyContact?.relationship} onChange={e => updateField('emergencyContact.relationship', e.target.value)} />} />
                                                         <div className="col-span-2">
-                                                            <EditInfoBlock isEditing={isEditing} label="Direct SOS Phone" value={activeStaff.emergencyContact?.phone || 'N/A'} icon={Phone} editContent={<input className={editInputClasses} value={activeStaff.emergencyContact?.phone} onChange={e => updateField('emergencyContact.phone', e.target.value)} />} />
+                                                            <EditInfoBlock isEditing={isEditing} label="Emergency Phone" value={activeStaff.emergencyContact?.phone || 'N/A'} icon={Phone} editContent={<input className={editInputClasses} value={activeStaff.emergencyContact?.phone} onChange={e => updateField('emergencyContact.phone', e.target.value)} />} />
                                                         </div>
                                                     </div>
                                                 </DetailCard>
@@ -400,34 +430,23 @@ const HRManagement: React.FC = () => {
                                             <div className="space-y-8">
                                                 <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden group">
                                                     <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><ShieldCheck size={100} /></div>
-                                                    <h3 className="text-xs font-black text-primary uppercase tracking-[0.4em] mb-6">Neural Security</h3>
+                                                    <h3 className="text-xs font-black text-primary uppercase tracking-[0.4em] mb-6">Compliance Score</h3>
                                                     <div className="space-y-6">
                                                         <div className="flex justify-between items-center">
-                                                            <span className="text-slate-400 text-[10px] font-bold uppercase">Compliance Score</span>
+                                                            <span className="text-slate-400 text-[10px] font-bold uppercase">Health & Safety Rating</span>
                                                             <span className="text-emerald-400 font-black">94%</span>
                                                         </div>
                                                         <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
                                                             <div className="h-full bg-emerald-500 w-[94%]" />
                                                         </div>
-                                                        <p className="text-xs text-slate-400 leading-relaxed font-medium">Verified for immediate clinical deployment in {activeStaff.region}.</p>
-                                                        <button className="w-full py-4 bg-white/10 hover:bg-white text-white hover:text-slate-900 rounded-2xl font-black uppercase tracking-widest text-[10px] transition-all active:scale-95 shadow-xl">
-                                                            Sync Digital Locker
-                                                        </button>
+                                                        <p className="text-xs text-slate-400 leading-relaxed font-medium">Fully vetted for immediate clinical deployment in {activeStaff.region}.</p>
                                                     </div>
                                                 </div>
-
-                                                <DetailCard title="Clinical Credentials">
-                                                    <div className="space-y-6">
-                                                        <EditInfoBlock isEditing={isEditing} label="Colegiación (Nº)" value={activeStaff.collegialNumber || 'N/A'} icon={GraduationCap} editContent={<input className={editInputClasses} value={activeStaff.collegialNumber} onChange={e => updateField('collegialNumber', e.target.value)} />} isAlert={activeStaff.role.includes('Nurse') && !activeStaff.collegialNumber} />
-                                                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                                            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Verified Documents</p>
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {(activeStaff.documents || []).filter(d => d.status === 'Verified').slice(0, 3).map(d => (
-                                                                    <div key={d.id} className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 border border-emerald-200" title={d.category}><FileText size={14}/></div>
-                                                                ))}
-                                                                {(activeStaff.documents || []).length > 3 && <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400">+{(activeStaff.documents || []).length - 3}</div>}
-                                                            </div>
-                                                        </div>
+                                                <DetailCard title="Core Stats">
+                                                    <div className="space-y-4">
+                                                        <div className="flex justify-between text-xs font-bold border-b pb-2"><span className="text-slate-400 uppercase tracking-widest">Active Cases</span><span className="text-slate-900">{(activeStaff.assignedClientIds || []).length}</span></div>
+                                                        <div className="flex justify-between text-xs font-bold border-b pb-2"><span className="text-slate-400 uppercase tracking-widest">Status</span><span className="text-emerald-600">{activeStaff.status}</span></div>
+                                                        <div className="flex justify-between text-xs font-bold"><span className="text-slate-400 uppercase tracking-widest">Region</span><span className="text-slate-900">{activeStaff.region}</span></div>
                                                     </div>
                                                 </DetailCard>
                                             </div>
@@ -439,16 +458,16 @@ const HRManagement: React.FC = () => {
                                             <DetailCard title="Fiscal Architecture">
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                                     <div className="space-y-8">
-                                                        <EditInfoBlock isEditing={isEditing} label="Employment Classification" value={activeStaff.employmentType} icon={Briefcase} editContent={<select className={editInputClasses} value={activeStaff.employmentType} onChange={e => updateField('employmentType', e.target.value)}><option value="Employee">Employee</option><option value="Autónomo">Autónomo</option></select>} />
-                                                        <EditInfoBlock isEditing={isEditing} label="Spanish SSN (TGSS)" value={activeStaff.socialSecurityNumber || 'Not Logged'} isAlert={!activeStaff.socialSecurityNumber} editContent={<input className={editInputClasses} value={activeStaff.socialSecurityNumber} onChange={e => updateField('socialSecurityNumber', e.target.value)} />} />
-                                                        <EditInfoBlock isEditing={isEditing} label="Operational Yield (€)" value={`${activeStaff.hourlyRate}/hr`} icon={TrendingUp} editContent={<input type="number" className={editInputClasses} value={activeStaff.hourlyRate} onChange={e => updateField('hourlyRate', parseFloat(e.target.value))} />} />
-                                                        <EditInfoBlock isEditing={isEditing} label="Weekly Max Hours" value={`${activeStaff.maxWeeklyHours || 40}h`} icon={Clock} editContent={<input type="number" className={editInputClasses} value={activeStaff.maxWeeklyHours} onChange={e => updateField('maxWeeklyHours', parseInt(e.target.value))} />} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Employment Type" value={activeStaff.employmentType} icon={Briefcase} editContent={<select className={editInputClasses} value={activeStaff.employmentType} onChange={e => updateField('employmentType', e.target.value)}><option value="Employee">Employee</option><option value="Autónomo">Autónomo</option></select>} />
+                                                        <EditInfoBlock isEditing={isEditing} label="SSN (Seguridad Social)" value={activeStaff.socialSecurityNumber || 'Not Logged'} isAlert={!activeStaff.socialSecurityNumber} editContent={<input className={editInputClasses} value={activeStaff.socialSecurityNumber} onChange={e => updateField('socialSecurityNumber', e.target.value)} />} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Hourly Yield (€)" value={`${activeStaff.hourlyRate}/hr`} icon={TrendingUp} editContent={<input type="number" className={editInputClasses} value={activeStaff.hourlyRate} onChange={e => updateField('hourlyRate', parseFloat(e.target.value))} />} />
+                                                        <EditInfoBlock isEditing={isEditing} label="Max Weekly Capacity" value={`${activeStaff.maxWeeklyHours || 40}h`} icon={Clock} editContent={<input type="number" className={editInputClasses} value={activeStaff.maxWeeklyHours} onChange={e => updateField('maxWeeklyHours', parseInt(e.target.value))} />} />
                                                     </div>
                                                     <div className="bg-slate-50 p-8 rounded-[2rem] border-2 border-slate-100 space-y-8">
-                                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2"><CreditCard size={14} className="text-primary" /> Settlement Registry</h4>
+                                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2"><CreditCard size={14} className="text-primary" /> Banking & Settlement</h4>
                                                         <div className="space-y-6">
                                                             <EditInfoBlock isEditing={isEditing} label="Bank Identifier" value={activeStaff.bankDetails?.bankName || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.bankName} onChange={e => updateField('bankDetails.bankName', e.target.value)} />} />
-                                                            <EditInfoBlock isEditing={isEditing} label="IBAN (ES...)" value={activeStaff.bankDetails?.iban || 'Missing'} isAlert={!activeStaff.bankDetails?.iban} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.iban} onChange={e => updateField('bankDetails.iban', e.target.value)} />} />
+                                                            <EditInfoBlock isEditing={isEditing} label="IBAN (Account Number)" value={activeStaff.bankDetails?.iban || 'Missing'} isAlert={!activeStaff.bankDetails?.iban} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.iban} onChange={e => updateField('bankDetails.iban', e.target.value)} />} />
                                                             <EditInfoBlock isEditing={isEditing} label="SWIFT / BIC" value={activeStaff.bankDetails?.swift || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.swift} onChange={e => updateField('bankDetails.swift', e.target.value)} />} />
                                                         </div>
                                                     </div>
@@ -457,23 +476,159 @@ const HRManagement: React.FC = () => {
                                         </div>
                                     )}
 
+                                    {activeTab === 'compliance' && (
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in fade-in duration-500">
+                                            <DetailCard title="Compliance Checklist (Spain)">
+                                                <div className="space-y-3">
+                                                    <ComplianceCheckToggle 
+                                                        isEditing={isEditing} label="PRL Training Complete" 
+                                                        checked={activeStaff.complianceChecklist?.prlTraining} 
+                                                        onChange={v => updateField('complianceChecklist.prlTraining', v)} 
+                                                    />
+                                                    <ComplianceCheckToggle 
+                                                        isEditing={isEditing} label="Criminal Record (Sexual) Verified" 
+                                                        checked={activeStaff.complianceChecklist?.deliitosSexuales} 
+                                                        onChange={v => updateField('complianceChecklist.deliitosSexuales', v)} 
+                                                    />
+                                                    <ComplianceCheckToggle 
+                                                        isEditing={isEditing} label="Food Handler Certificate" 
+                                                        checked={activeStaff.complianceChecklist?.foodHandlerCert} 
+                                                        onChange={v => updateField('complianceChecklist.foodHandlerCert', v)} 
+                                                    />
+                                                    <ComplianceCheckToggle 
+                                                        isEditing={isEditing} label="Public Liability (RC) Insurance" 
+                                                        checked={activeStaff.complianceChecklist?.rcInsurance} 
+                                                        onChange={v => updateField('complianceChecklist.rcInsurance', v)} 
+                                                    />
+                                                </div>
+                                            </DetailCard>
+                                            <DetailCard title="Vetting Timeline">
+                                                <div className="space-y-4">
+                                                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                                        <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><Check size={16}/></div><span className="text-xs font-bold uppercase tracking-tight">Identity Verification</span></div>
+                                                        <span className="text-[10px] font-mono text-slate-400">PASSED</span>
+                                                    </div>
+                                                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                                        <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><Check size={16}/></div><span className="text-xs font-bold uppercase tracking-tight">Right to Work (TIE/NIE)</span></div>
+                                                        <span className="text-[10px] font-mono text-slate-400">PASSED</span>
+                                                    </div>
+                                                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between opacity-50">
+                                                        <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center"><Clock size={16}/></div><span className="text-xs font-bold uppercase tracking-tight">Professional Interview</span></div>
+                                                        <span className="text-[10px] font-mono text-slate-400">PENDING</span>
+                                                    </div>
+                                                </div>
+                                            </DetailCard>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'health' && (
+                                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in fade-in duration-500">
+                                            <DetailCard title="Clinical Vaccinations">
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                    <VaccineEditBlock isEditing={isEditing} label="COVID-19" checked={activeStaff.vaccinations?.covid} date={activeStaff.vaccinations?.covidDate} onCheckChange={(v:any) => updateField('vaccinations.covid', v)} onDateChange={(d:any) => updateField('vaccinations.covidDate', d)} />
+                                                    <VaccineEditBlock isEditing={isEditing} label="Seasonal Flu" checked={activeStaff.vaccinations?.flu} date={activeStaff.vaccinations?.fluDate} onCheckChange={(v:any) => updateField('vaccinations.flu', v)} onDateChange={(d:any) => updateField('vaccinations.fluDate', d)} />
+                                                    <VaccineEditBlock isEditing={isEditing} label="Hepatitis B" checked={activeStaff.vaccinations?.hepB} date={activeStaff.vaccinations?.hepBDate} onCheckChange={(v:any) => updateField('vaccinations.hepB', v)} onDateChange={(d:any) => updateField('vaccinations.hepBDate', d)} />
+                                                </div>
+                                            </DetailCard>
+                                            <DetailCard title="Uniform & Kits">
+                                                <div className="grid grid-cols-2 gap-8">
+                                                    <div>
+                                                        <label className={labelClasses}>Tunic / Top Size</label>
+                                                        {isEditing ? (
+                                                            <select className={editInputClasses} value={activeStaff.uniformSize} onChange={e => updateField('uniformSize', e.target.value)}>
+                                                                <option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                                                            </select>
+                                                        ) : (
+                                                            <div className="h-12 w-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-black border border-red-100">{activeStaff.uniformSize || '-'}</div>
+                                                        )}
+                                                    </div>
+                                                    <div>
+                                                        <label className={labelClasses}>Trouser / Scrub Size</label>
+                                                        {isEditing ? (
+                                                            <select className={editInputClasses} value={activeStaff.trousersSize} onChange={e => updateField('trousersSize', e.target.value)}>
+                                                                <option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                                                            </select>
+                                                        ) : (
+                                                            <div className="h-12 w-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-black border border-red-100">{activeStaff.trousersSize || '-'}</div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </DetailCard>
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'contracts' && (
+                                        <div className="animate-in fade-in duration-500">
+                                            <ContractManager 
+                                                staff={activeStaff} 
+                                                contracts={activeStaff.contracts || []} 
+                                                userRole="admin" 
+                                                onUpdate={(c) => updateField('contracts', c)} 
+                                            />
+                                        </div>
+                                    )}
+
+                                    {activeTab === 'availability' && (
+                                        <div className="space-y-6 animate-in fade-in duration-500">
+                                            <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+                                                <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
+                                                    <div><h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><Clock size={16} className="text-primary" /> Weekly Capacity Matrix</h4><p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Defines deployment windows for the rota engine</p></div>
+                                                </div>
+                                                <div className="divide-y divide-slate-100">
+                                                    {(activeStaff.availability || []).map((slot, idx) => (
+                                                        <div key={idx} className={`p-6 flex items-center justify-between transition-all ${slot.isAvailable ? 'bg-white' : 'bg-slate-50/50 opacity-60'}`}>
+                                                            <div className="flex items-center gap-6 w-48">
+                                                                {isEditing ? (
+                                                                    <input type="checkbox" checked={slot.isAvailable} onChange={e => {
+                                                                        const newAvail = [...(activeStaff.availability || [])];
+                                                                        newAvail[idx] = { ...newAvail[idx], isAvailable: e.target.checked };
+                                                                        updateField('availability', newAvail);
+                                                                    }} className="w-5 h-5 rounded text-red-600 focus:ring-red-500" />
+                                                                ) : (
+                                                                    <div className={`w-3 h-3 rounded-full ${slot.isAvailable ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                                                                )}
+                                                                <span className="text-xs font-black uppercase tracking-widest text-slate-800">{slot.day}</span>
+                                                            </div>
+                                                            {slot.isAvailable ? (
+                                                                <div className="flex items-center gap-4">
+                                                                    {isEditing ? (
+                                                                        <div className="flex items-center gap-2">
+                                                                            <input type="time" className={`${editInputClasses} !p-1.5 !text-xs !w-24 font-mono`} value={slot.startTime} onChange={e => {
+                                                                                const newAvail = [...(activeStaff.availability || [])];
+                                                                                newAvail[idx] = { ...newAvail[idx], startTime: e.target.value };
+                                                                                updateField('availability', newAvail);
+                                                                            }} />
+                                                                            <span className="text-slate-300 font-bold">—</span>
+                                                                            <input type="time" className={`${editInputClasses} !p-1.5 !text-xs !w-24 font-mono`} value={slot.endTime} onChange={e => {
+                                                                                const newAvail = [...(activeStaff.availability || [])];
+                                                                                newAvail[idx] = { ...newAvail[idx], endTime: e.target.value };
+                                                                                updateField('availability', newAvail);
+                                                                            }} />
+                                                                        </div>
+                                                                    ) : (
+                                                                        <span className="text-xs font-black font-mono text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">{slot.startTime} - {slot.endTime}</span>
+                                                                    )}
+                                                                </div>
+                                                            ) : (
+                                                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 italic">Off Duty</span>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {activeTab === 'audit' && (
                                         <div className="space-y-6 animate-in fade-in duration-500">
                                             <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
                                                 <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
-                                                    <div>
-                                                        <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                                                            <History size={16} className="text-primary" /> System Lifecycle Audit
-                                                        </h4>
-                                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Personnel Immutable Log</p>
-                                                    </div>
-                                                    <button className="bg-white border border-slate-200 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-all">Export JSON-L</button>
+                                                    <div><h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><History size={16} className="text-primary" /> Lifecycle Audit Trail</h4><p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Personnel Immutable Log</p></div>
+                                                    <button className="bg-white border border-slate-200 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-all">Export Log</button>
                                                 </div>
                                                 <div className="p-8 space-y-0 relative">
-                                                    {/* Vertical Line */}
                                                     <div className="absolute left-[45px] top-10 bottom-10 w-0.5 bg-slate-100" />
-                                                    
-                                                    {(activeStaff?.auditTrail || []).length > 0 ? [...activeStaff.auditTrail].reverse().map((log, idx) => (
+                                                    {(activeStaff?.auditTrail || []).length > 0 ? [...activeStaff.auditTrail].map((log, idx) => (
                                                         <div key={log.id || idx} className="flex gap-10 pb-10 last:pb-0 relative group">
                                                             <div className="w-10 h-10 rounded-xl bg-white border-2 border-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 z-10 shrink-0 group-hover:border-primary group-hover:text-primary transition-all shadow-sm">
                                                                 {idx + 1}
@@ -491,7 +646,7 @@ const HRManagement: React.FC = () => {
                                                                 <p className="text-xs text-slate-500 font-medium leading-relaxed">{log.details}</p>
                                                                 <div className="mt-6 flex items-center gap-2 pt-4 border-t border-slate-50">
                                                                     <div className="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center text-[8px] font-black text-white">{log.user[0]}</div>
-                                                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Authorized By: {log.user}</p>
+                                                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Signed: {log.user}</p>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -503,17 +658,6 @@ const HRManagement: React.FC = () => {
                                                     )}
                                                 </div>
                                             </div>
-                                        </div>
-                                    )}
-
-                                    {/* Default fallback for other tabs */}
-                                    {activeTab !== 'overview' && activeTab !== 'employment' && activeTab !== 'audit' && (
-                                        <div className="py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100 animate-in fade-in">
-                                            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-200 mx-auto mb-6">
-                                                <Target size={32} />
-                                            </div>
-                                            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Interface Under Calibration</p>
-                                            <p className="text-[10px] font-medium text-slate-300 mt-1 uppercase">Switch to Overview or Log for active features.</p>
                                         </div>
                                     )}
                                 </div>
@@ -588,24 +732,8 @@ const HRManagement: React.FC = () => {
                         </div>
                     </div>
 
-                    <div className="space-y-3">
-                        <label className={labelClasses}>Contractual Classification</label>
-                        <div className="grid grid-cols-2 gap-4">
-                            {['Employee', 'Autónomo'].map(type => (
-                                <button 
-                                    key={type}
-                                    type="button"
-                                    onClick={() => setNewStaff({...newStaff, employmentType: type as any})}
-                                    className={`p-4 rounded-2xl border-2 text-[10px] font-black uppercase tracking-widest transition-all ${newStaff.employmentType === type ? 'bg-primary text-white border-primary shadow-xl shadow-primary/20 scale-105' : 'bg-slate-50 text-slate-400 border-transparent hover:bg-slate-100'}`}
-                                >
-                                    {type}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
                     <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-primary transition-all flex items-center justify-center gap-3 mt-4 active:scale-[0.98]">
-                        <UserPlus size={18} /> Seal & Initiate Roster Record
+                        <UserPlus size={18} /> Initiate Recruitment Cycle
                     </button>
                 </form>
             </Modal>
@@ -615,7 +743,7 @@ const HRManagement: React.FC = () => {
 
 const DetailCard = ({ title, children }: any) => (
     <div className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm space-y-6">
-        <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] border-b border-slate-50 pb-4">{title}</h3>
+        <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b border-slate-50 pb-4">{title}</h3>
         {children}
     </div>
 );
@@ -657,11 +785,11 @@ const VaccineEditBlock = ({ isEditing, label, checked, date, onCheckChange, onDa
         </div>
         {(checked || isEditing) && (
             <div className="animate-in slide-in-from-top-1 duration-300">
-                <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-1">Last Administration</label>
+                <label className="text-[8px] font-black text-slate-400 uppercase tracking-widest block mb-1">Batch Date</label>
                 {isEditing ? (
                     <input type="date" className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-[10px] font-bold" value={date || ''} onChange={e => onDateChange(e.target.value)} />
                 ) : (
-                    <p className="text-[10px] font-black text-emerald-600">{date ? new Date(date).toLocaleDateString() : 'Date Pending'}</p>
+                    <p className="text-[10px] font-black text-emerald-600">{date ? new Date(date).toLocaleDateString() : 'Pending'}</p>
                 )}
             </div>
         )}

@@ -24,10 +24,51 @@ export const mockClients: Client[] = [
  */
 export const mockStaff: Staff[] = [
     { 
-        id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'Registered Nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 001', hourlyRate: 18.5, startDate: '2023-01-10', employmentType: 'contract', availability: [], documents: [], training: [], cases: [], auditTrail: [], assignedClientIds: ['c1'], nif: 'X1122334K'
+        id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'Registered Nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 001', hourlyRate: 18.5, startDate: '2023-01-10', employmentType: 'contract', 
+        availability: [
+            { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+            { day: 'Tuesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+            { day: 'Wednesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+            { day: 'Thursday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
+            { day: 'Friday', isAvailable: true, startTime: '09:00', endTime: '17:00' }
+        ], 
+        documents: [], training: [], cases: [], 
+        auditTrail: [
+            { id: 'a1', timestamp: '2024-01-15T10:00:00Z', user: 'Nicola Wakeman', action: 'Compliance Review', details: 'Dossier fully verified for clinical placement.' },
+            { id: 'a2', timestamp: '2023-01-10T09:00:00Z', user: 'System', action: 'Account Created', details: 'Initial onboarding via Recruitment Hub.' }
+        ], 
+        assignedClientIds: ['c1'], nif: 'X1122334K',
+        complianceChecklist: {
+            prlTraining: true,
+            deliitosSexuales: true,
+            foodHandlerCert: true,
+            rcInsurance: true
+        },
+        vaccinations: {
+            covid: true, covidDate: '2023-12-01',
+            flu: true, fluDate: '2024-10-15',
+            hepB: true, hepBDate: '2022-05-20'
+        },
+        uniformSize: 'M', trousersSize: 'M'
     },
     { 
-        id: 's2', firstName: 'Elena', lastName: 'Rodriguez', email: 'wakemanlee20@gmail.com', role: 'Lead Nurse', region: 'Costa Blanca', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 002', hourlyRate: 22.0, startDate: '2022-05-15', employmentType: 'Employee', availability: [], documents: [], training: [], cases: [], auditTrail: [], assignedClientIds: ['c2'], nif: 'Y9988776M'
+        id: 's2', firstName: 'Sarah', lastName: 'Evans', email: 'wakemanlee20@gmail.com', role: 'Lead Nurse', region: 'Costa Blanca', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 002', hourlyRate: 22.0, startDate: '2022-05-15', employmentType: 'Employee', 
+        availability: [
+            { day: 'Monday', isAvailable: true, startTime: '08:00', endTime: '16:00' },
+            { day: 'Wednesday', isAvailable: true, startTime: '08:00', endTime: '16:00' },
+            { day: 'Friday', isAvailable: true, startTime: '08:00', endTime: '16:00' }
+        ], 
+        documents: [], training: [], cases: [], 
+        auditTrail: [
+            { id: 'a3', timestamp: '2024-02-01T14:20:00Z', user: 'HQ Admin', action: 'Promotion', details: 'Promoted to Lead Nurse for Alicante Region.' }
+        ], 
+        assignedClientIds: ['c2'], nif: 'Y9988776M',
+        complianceChecklist: {
+            prlTraining: true,
+            deliitosSexuales: true,
+            foodHandlerCert: false,
+            rcInsurance: true
+        }
     }
 ];
 

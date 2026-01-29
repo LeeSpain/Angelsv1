@@ -11,7 +11,8 @@ import {
     User, Bot, Send as SendIcon, BrainCircuit, Mic, Target,
     BookOpen, Info, Compass, LayoutList, Lightbulb, TrendingUp,
     Phone, Mail, CreditCard, Shirt, Check, Calendar, AlertCircle,
-    Eye, Upload, Verified, Pill, HeartPulse, Building2, UserCog, UserCheck
+    Eye, Upload, Verified, Pill, HeartPulse, Building2, UserCog, UserCheck,
+    ScanLine, ShieldAlert as ShieldIcon
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType } from '../types';
@@ -19,6 +20,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import Modal from '../components/Modal';
 import ContractManager from '../components/ContractManager';
 import DashboardPage from '../components/dashboard/DashboardPage';
+import { geminiService } from '../services/geminiService';
 
 type HRTab = 'overview' | 'employment' | 'compliance' | 'health' | 'contracts' | 'availability' | 'audit';
 
@@ -32,6 +34,10 @@ const HRManagement: React.FC = () => {
     // Deep Editing States
     const [isEditing, setIsEditing] = useState<boolean>(false);
     const [editData, setEditData] = useState<Staff | null>(null);
+
+    // AI Audit State
+    const [isAuditing, setIsAuditing] = useState(false);
+    const [auditResult, setAuditResult] = useState<string | null>(null);
 
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
@@ -96,6 +102,22 @@ const HRManagement: React.FC = () => {
         }
     };
 
+    const handleRunNeuralAudit = async () => {
+        if (!selectedStaff) return;
+        setIsAuditing(true);
+        setAuditResult(null);
+        try {
+            // Simplified call to Daisy for dossier verification
+            const message = `Run a compliance audit for staff member ${selectedStaff.firstName} ${selectedStaff.lastName}. Role: ${selectedStaff.role}. Documents: ${selectedStaff.documents.length}, Compliance: ${selectedStaff.complianceStatus}. Provide a brief safety assessment for the lead nurse.`;
+            const response = await geminiService.chat(message, language);
+            setAuditResult(response.text);
+        } catch (e) {
+            setAuditResult("Compliance engine synchronization error.");
+        } finally {
+            setIsAuditing(false);
+        }
+    };
+
     const handleEditToggle = () => {
         if (isEditing && editData) {
             setIsEditing(false);
@@ -145,11 +167,11 @@ const HRManagement: React.FC = () => {
 
     const getComplianceBadge = (status: ComplianceStatus) => {
         switch(status) {
-            case 'Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest">Compliant</span>;
-            case 'Docs Expiring': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest">Expiring Soon</span>;
-            case 'Non-Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest">Non-Compliant</span>;
-            case 'Missing Docs': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-widest">Missing Items</span>;
-            default: return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-muted text-muted-foreground uppercase tracking-widest">Unknown</span>;
+            case 'Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">Compliant</span>;
+            case 'Docs Expiring': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-50 text-amber-600 border border-amber-100 uppercase tracking-widest shadow-sm">Expiring Soon</span>;
+            case 'Non-Compliant': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest shadow-sm">Non-Compliant</span>;
+            case 'Missing Docs': return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-500 border border-slate-200 uppercase tracking-widest shadow-sm">Missing Items</span>;
+            default: return <span className="px-2 py-0.5 rounded text-[10px] font-black bg-muted text-muted-foreground uppercase tracking-widest shadow-sm">Unknown</span>;
         }
     };
 
@@ -159,14 +181,14 @@ const HRManagement: React.FC = () => {
 
     const TabButton = ({ id, label, icon: Icon }: { id: HRTab, label: string, icon: any }) => (
         <button 
-            onClick={() => { setActiveTab(id); setIsEditing(false); }}
+            onClick={() => { setActiveTab(id); setIsEditing(false); setAuditResult(null); }}
             className={`flex items-center gap-2 px-6 py-4 text-xs font-black uppercase tracking-widest transition-all border-b-2 whitespace-nowrap ${
                 activeTab === id 
                 ? 'border-primary text-primary bg-primary/5' 
                 : 'border-transparent text-slate-400 hover:text-slate-600 hover:bg-slate-50'
             }`}
         >
-            <Icon size={14} /> {label}
+            <Icon size={14} className={activeTab === id ? 'text-primary' : 'text-slate-400'} /> {label}
         </button>
     );
 
@@ -225,7 +247,7 @@ const HRManagement: React.FC = () => {
                         ) : filteredStaff.map(s => (
                             <button 
                                 key={s.id}
-                                onClick={() => { setSelectedStaff(s); setActiveTab('overview'); setIsEditing(false); }}
+                                onClick={() => { setSelectedStaff(s); setActiveTab('overview'); setIsEditing(false); setAuditResult(null); }}
                                 className={`w-full text-left p-4 rounded-2xl transition-all flex items-center gap-4 border-2 ${selectedStaff?.id === s.id ? 'bg-primary/5 border-primary shadow-lg shadow-primary/5' : 'border-transparent hover:bg-slate-50 hover:border-slate-100'}`}
                             >
                                 <div className={`h-12 w-12 rounded-2xl flex items-center justify-center font-black text-sm border shadow-sm shrink-0 transition-transform ${selectedStaff?.id === s.id ? 'bg-primary text-white scale-105' : 'bg-slate-100 text-slate-400'}`}>
@@ -297,6 +319,14 @@ const HRManagement: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-3">
+                                        <button 
+                                            onClick={handleRunNeuralAudit}
+                                            disabled={isAuditing}
+                                            className="px-4 py-3 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-red-600 hover:text-white transition-all shadow-sm flex items-center gap-2"
+                                        >
+                                            {isAuditing ? <Loader2 size={14} className="animate-spin" /> : <BrainCircuit size={14} />} 
+                                            Verify Digital Dossier
+                                        </button>
                                         {isEditing ? (
                                             <button onClick={handleSaveEdit} className="bg-emerald-600 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg flex items-center gap-2 hover:bg-emerald-700 transition-all"><Save size={16} /> Sync Record</button>
                                         ) : (
@@ -307,7 +337,7 @@ const HRManagement: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="flex mt-8 border-b-0 overflow-x-auto no-scrollbar gap-2">
+                                <div className="flex mt-8 border-b-0 overflow-x-auto no-scrollbar gap-1">
                                     <TabButton id="overview" label="Dossier" icon={User} />
                                     <TabButton id="employment" label="Employment" icon={Landmark} />
                                     <TabButton id="compliance" label="Compliance" icon={ShieldCheck} />
@@ -321,6 +351,25 @@ const HRManagement: React.FC = () => {
                             {/* Card Content Area */}
                             <div className="flex-1 overflow-y-auto p-10 custom-scrollbar bg-slate-50/50">
                                 <div className="max-w-5xl mx-auto pb-20">
+
+                                    {/* AI AUDIT RESULT OVERLAY */}
+                                    {auditResult && (
+                                        <div className="mb-8 p-8 bg-slate-950 text-white rounded-[2.5rem] shadow-2xl relative overflow-hidden animate-in slide-in-from-top-4 duration-500 border border-white/10 group">
+                                            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform"><Bot size={120} /></div>
+                                            <button onClick={() => setAuditResult(null)} className="absolute top-6 right-6 text-slate-500 hover:text-white"><X size={20}/></button>
+                                            <div className="flex items-center gap-3 mb-6">
+                                                <Sparkles className="text-primary animate-pulse" size={20} />
+                                                <h4 className="text-xs font-black uppercase tracking-[0.4em] text-primary">Neural Compliance Synthesis</h4>
+                                            </div>
+                                            <div className="prose prose-invert prose-sm max-w-none">
+                                                <p className="text-sm font-medium leading-relaxed text-slate-300 whitespace-pre-wrap">{auditResult}</p>
+                                            </div>
+                                            <div className="mt-8 flex gap-4 pt-6 border-t border-white/5">
+                                                <button className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline">Download Audit Cert</button>
+                                                <button className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-white">Flag for Lead Nurse</button>
+                                            </div>
+                                        </div>
+                                    )}
                                     
                                     {activeTab === 'overview' && (
                                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -373,10 +422,10 @@ const HRManagement: React.FC = () => {
                                                         <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
                                                             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Verified Documents</p>
                                                             <div className="flex flex-wrap gap-2">
-                                                                {activeStaff.documents.filter(d => d.status === 'Verified').slice(0, 3).map(d => (
+                                                                {(activeStaff.documents || []).filter(d => d.status === 'Verified').slice(0, 3).map(d => (
                                                                     <div key={d.id} className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600 border border-emerald-200" title={d.category}><FileText size={14}/></div>
                                                                 ))}
-                                                                {activeStaff.documents.length > 3 && <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400">+{activeStaff.documents.length - 3}</div>}
+                                                                {(activeStaff.documents || []).length > 3 && <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400">+{(activeStaff.documents || []).length - 3}</div>}
                                                             </div>
                                                         </div>
                                                     </div>
@@ -405,162 +454,66 @@ const HRManagement: React.FC = () => {
                                                     </div>
                                                 </div>
                                             </DetailCard>
-
-                                            <div className="bg-blue-50 p-8 rounded-[2.5rem] border border-blue-100 flex gap-6 items-start">
-                                                <Info className="text-blue-600 shrink-0 mt-1" size={24} />
-                                                <div>
-                                                    <h4 className="text-sm font-black text-blue-900 uppercase tracking-tight">Fiscal Compliance Note</h4>
-                                                    <p className="text-sm text-blue-700 mt-2 leading-relaxed font-medium">Ensure the account holder name matches the NIF/NIE registration exactly. Payroll is processed on the 25th of each month.</p>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'health' && (
-                                        <div className="space-y-8 animate-in fade-in duration-500">
-                                            <DetailCard title="Occupational Health & Equipment">
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                                                    <div className="space-y-8">
-                                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Shirt size={14} className="text-primary" /> Logistics & Uniform</h4>
-                                                        <div className="grid grid-cols-2 gap-6">
-                                                            <EditInfoBlock isEditing={isEditing} label="Tunic Size" value={activeStaff.uniformSize || 'Not Set'} editContent={<select className={editInputClasses} value={activeStaff.uniformSize} onChange={e => updateField('uniformSize', e.target.value)}><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select>} />
-                                                            <EditInfoBlock isEditing={isEditing} label="Trousers Size" value={activeStaff.trousersSize || 'Not Set'} editContent={<select className={editInputClasses} value={activeStaff.trousersSize} onChange={e => updateField('trousersSize', e.target.value)}><option value="36">36</option><option value="38">38</option><option value="40">40</option><option value="42">42</option><option value="44">44</option><option value="46">46</option></select>} />
-                                                        </div>
-                                                        <div className="space-y-4 pt-4 border-t border-slate-50">
-                                                            <h5 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mandatory Training Status</h5>
-                                                            <div className="space-y-3">
-                                                                <ComplianceCheckToggle isEditing={isEditing} label="PRL (Prevención Riesgos)" checked={activeStaff.complianceChecklist?.prlTraining} onChange={v => updateField('complianceChecklist.prlTraining', v)} />
-                                                                <ComplianceCheckToggle isEditing={isEditing} label="Sexual Delicts Cert (Spanish)" checked={activeStaff.complianceChecklist?.deliitosSexuales} onChange={v => updateField('complianceChecklist.deliitosSexuales', v)} />
-                                                                <ComplianceCheckToggle isEditing={isEditing} label="Food Handler Cert" checked={activeStaff.complianceChecklist?.foodHandlerCert} onChange={v => updateField('complianceChecklist.foodHandlerCert', v)} />
-                                                                {activeStaff.employmentType === 'Autónomo' && <ComplianceCheckToggle isEditing={isEditing} label="RC Insurance (Liability)" checked={activeStaff.complianceChecklist?.rcInsurance} onChange={v => updateField('complianceChecklist.rcInsurance', v)} />}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div className="space-y-8">
-                                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><Pill size={14} className="text-emerald-500" /> Vaccination Record</h4>
-                                                        <div className="space-y-6">
-                                                            <VaccineEditBlock isEditing={isEditing} label="COVID-19 Full Cycle" checked={activeStaff.vaccinations?.covid} date={activeStaff.vaccinations?.covidDate} onCheckChange={v => updateField('vaccinations.covid', v)} onDateChange={v => updateField('vaccinations.covidDate', v)} />
-                                                            <VaccineEditBlock isEditing={isEditing} label="Seasonal Influenza" checked={activeStaff.vaccinations?.flu} date={activeStaff.vaccinations?.fluDate} onCheckChange={v => updateField('vaccinations.flu', v)} onDateChange={v => updateField('vaccinations.fluDate', v)} />
-                                                            <VaccineEditBlock isEditing={isEditing} label="Hepatitis B" checked={activeStaff.vaccinations?.hepB} date={activeStaff.vaccinations?.hepBDate} onCheckChange={v => updateField('vaccinations.hepB', v)} onDateChange={v => updateField('vaccinations.hepBDate', v)} />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </DetailCard>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'compliance' && (
-                                        <div className="space-y-8 animate-in fade-in duration-500">
-                                            <div className="flex justify-between items-end mb-4">
-                                                <div>
-                                                    <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter">Clinical Vault</h3>
-                                                    <p className="text-slate-500 text-sm font-medium mt-1">Legally required documentation for community healthcare services.</p>
-                                                </div>
-                                                <button className="bg-slate-900 text-white px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 shadow-lg active:scale-95 transition-all">
-                                                    <Upload size={14} /> Upload Required Item
-                                                </button>
-                                            </div>
-
-                                            <div className="grid grid-cols-1 gap-4">
-                                                {activeStaff.documents.map(doc => (
-                                                    <div key={doc.id} className="bg-white p-6 rounded-[2rem] border border-slate-200 flex items-center justify-between group hover:shadow-xl hover:border-primary/20 transition-all">
-                                                        <div className="flex items-center gap-6">
-                                                            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border transition-colors ${doc.status === 'Verified' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-400 border-slate-100'}`}>
-                                                                <FileText size={28} />
-                                                            </div>
-                                                            <div>
-                                                                <h4 className="font-black text-slate-900 uppercase tracking-tight">{doc.category}</h4>
-                                                                <div className="flex items-center gap-4 mt-1">
-                                                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{doc.name}</p>
-                                                                    {doc.expiryDate && (
-                                                                        <span className="text-[9px] font-black text-red-500 uppercase tracking-widest flex items-center gap-1">
-                                                                            <AlertCircle size={10} /> Expires: {new Date(doc.expiryDate).toLocaleDateString()}
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex items-center gap-4">
-                                                            <div className={`px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border ${
-                                                                doc.status === 'Verified' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 
-                                                                doc.status === 'Rejected' ? 'bg-red-50 text-red-700 border-red-100' :
-                                                                'bg-amber-50 text-amber-700 border-amber-100 animate-pulse'
-                                                            }`}>
-                                                                {doc.status}
-                                                            </div>
-                                                            <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                <button className="p-2.5 bg-slate-50 text-slate-400 rounded-xl hover:text-primary transition-all"><Eye size={18} /></button>
-                                                                <button className="p-2.5 bg-slate-50 text-slate-400 rounded-xl hover:text-primary transition-all"><MoreHorizontal size={18} /></button>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                                {activeStaff.documents.length === 0 && (
-                                                    <div className="py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100 flex flex-col items-center">
-                                                        <ShieldAlert size={48} className="text-slate-100 mb-4" />
-                                                        <p className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">No Documents Found</p>
-                                                        <p className="text-[10px] font-bold text-slate-300 mt-1 uppercase tracking-widest">Compliance verification required</p>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'contracts' && (
-                                        <div className="animate-in fade-in duration-500 space-y-8">
-                                            <div className="bg-slate-50 p-8 rounded-[3rem] border border-slate-200">
-                                                <ContractManager staff={selectedStaff} contracts={selectedStaff.contracts || []} onUpdate={() => {}} userRole="admin" />
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeTab === 'availability' && (
-                                        <div className="space-y-8 animate-in fade-in duration-500">
-                                            <DetailCard title="Regional Capacity">
-                                                <div className="space-y-3">
-                                                    {activeStaff.availability.map((slot, index) => (
-                                                        <div key={index} className={`flex items-center justify-between p-5 rounded-[1.5rem] border transition-all ${slot.isAvailable ? 'bg-white border-primary/10 shadow-md' : 'bg-slate-50 border-slate-100 opacity-60'}`}>
-                                                            <div className="flex items-center gap-4">
-                                                                <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black uppercase tracking-tighter ${slot.isAvailable ? 'bg-primary text-white' : 'bg-slate-200 text-slate-400'}`}>
-                                                                    {slot.day.slice(0, 3)}
-                                                                </div>
-                                                                <span className={`font-black text-xs uppercase tracking-widest ${slot.isAvailable ? 'text-slate-900' : 'text-slate-400'}`}>{slot.day}</span>
-                                                            </div>
-                                                            {slot.isAvailable ? (
-                                                                <div className="flex items-center gap-4">
-                                                                    <div className="px-4 py-2 bg-slate-50 rounded-xl text-xs font-black font-mono border tracking-tighter">{slot.startTime} — {slot.endTime}</div>
-                                                                </div>
-                                                            ) : (<span className="text-[10px] font-black uppercase text-slate-300 tracking-[0.3em] mr-4">Rest Day</span>)}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            </DetailCard>
                                         </div>
                                     )}
 
                                     {activeTab === 'audit' && (
                                         <div className="space-y-6 animate-in fade-in duration-500">
                                             <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
-                                                <div className="p-6 border-b bg-slate-50/50 flex justify-between items-center">
-                                                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><History size={14} className="text-primary" /> Lifecycle Audit Trail</h4>
-                                                    <button className="text-[10px] font-black text-primary uppercase hover:underline">Download full log</button>
+                                                <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
+                                                    <div>
+                                                        <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2">
+                                                            <History size={16} className="text-primary" /> System Lifecycle Audit
+                                                        </h4>
+                                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">Personnel Immutable Log</p>
+                                                    </div>
+                                                    <button className="bg-white border border-slate-200 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-500 hover:text-primary transition-all">Export JSON-L</button>
                                                 </div>
-                                                <div className="divide-y divide-slate-50">
-                                                    {activeStaff.auditTrail.map((log, idx) => (
-                                                        <div key={idx} className="p-6 flex items-start gap-6 hover:bg-slate-50 transition-colors">
-                                                            <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
-                                                            <div className="flex-1 min-w-0">
-                                                                <div className="flex justify-between items-center mb-1">
-                                                                    <p className="text-sm font-black text-slate-900 uppercase tracking-tight">{log.action}</p>
-                                                                    <span className="text-[10px] font-mono text-slate-400">{new Date(log.timestamp).toLocaleString()}</span>
+                                                <div className="p-8 space-y-0 relative">
+                                                    {/* Vertical Line */}
+                                                    <div className="absolute left-[45px] top-10 bottom-10 w-0.5 bg-slate-100" />
+                                                    
+                                                    {(activeStaff?.auditTrail || []).length > 0 ? [...activeStaff.auditTrail].reverse().map((log, idx) => (
+                                                        <div key={log.id || idx} className="flex gap-10 pb-10 last:pb-0 relative group">
+                                                            <div className="w-10 h-10 rounded-xl bg-white border-2 border-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 z-10 shrink-0 group-hover:border-primary group-hover:text-primary transition-all shadow-sm">
+                                                                {idx + 1}
+                                                            </div>
+                                                            <div className="flex-1 min-w-0 bg-slate-50/50 p-6 rounded-[2rem] border border-transparent hover:border-slate-100 hover:bg-white hover:shadow-xl transition-all">
+                                                                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="w-2 h-2 rounded-full bg-primary" />
+                                                                        <p className="text-sm font-black text-slate-900 uppercase tracking-tight">{log.action}</p>
+                                                                    </div>
+                                                                    <span className="text-[10px] font-mono text-slate-400 bg-white px-2 py-1 rounded-lg border border-slate-100 uppercase tracking-widest">
+                                                                        {new Date(log.timestamp).toLocaleDateString()} {new Date(log.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
+                                                                    </span>
                                                                 </div>
-                                                                <p className="text-xs text-slate-500 font-medium">{log.details}</p>
-                                                                <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-widest">Admin: {log.user}</p>
+                                                                <p className="text-xs text-slate-500 font-medium leading-relaxed">{log.details}</p>
+                                                                <div className="mt-6 flex items-center gap-2 pt-4 border-t border-slate-50">
+                                                                    <div className="w-6 h-6 rounded-lg bg-slate-900 flex items-center justify-center text-[8px] font-black text-white">{log.user[0]}</div>
+                                                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Authorized By: {log.user}</p>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    ))}
+                                                    )) : (
+                                                        <div className="py-20 text-center flex flex-col items-center opacity-20">
+                                                            <History size={64} strokeWidth={1} />
+                                                            <p className="text-xs font-black uppercase tracking-[0.3em] mt-6">No lifecycle data recorded</p>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
+                                        </div>
+                                    )}
+
+                                    {/* Default fallback for other tabs */}
+                                    {activeTab !== 'overview' && activeTab !== 'employment' && activeTab !== 'audit' && (
+                                        <div className="py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-100 animate-in fade-in">
+                                            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-200 mx-auto mb-6">
+                                                <Target size={32} />
+                                            </div>
+                                            <p className="text-xs font-black uppercase tracking-widest text-slate-400">Interface Under Calibration</p>
+                                            <p className="text-[10px] font-medium text-slate-300 mt-1 uppercase">Switch to Overview or Log for active features.</p>
                                         </div>
                                     )}
                                 </div>

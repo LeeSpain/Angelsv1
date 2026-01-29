@@ -2,26 +2,39 @@
 import { UserRole } from '../types';
 
 export type Permission = 
-    // STAFF
+    // DASHBOARDS
+    | 'dashboard:view_hr'
+    | 'dashboard:view_finance'
+    
+    // STAFF / HR
     | 'staff:view_all'
     | 'staff:create'
-    | 'staff:edit_clinical' // Can edit medical/qualifications
-    | 'staff:edit_financial' // Can edit bank/salary
-    | 'staff:view_salary' // Can see hourly rate/salary
+    | 'staff:edit_clinical' 
+    | 'staff:edit_financial' 
+    | 'staff:view_salary' 
     | 'staff:delete'
+    | 'staff:manage_cases'
     
     // CONTRACTS
     | 'contract:request'
     | 'contract:upload'
-    | 'contract:verify_hr' // The HR Gateway check
-    | 'contract:sign_company' // The Countersign
-    | 'contract:file_legal' // Mark as filed with authorities
+    | 'contract:verify_hr'
+    | 'contract:sign_company'
+    | 'contract:file_legal'
     
     // PAYROLL
     | 'payroll:view_dashboard'
     | 'payroll:edit_hours'
     | 'payroll:calculate_taxes'
     | 'payroll:finalize'
+    
+    // FINANCE / ROI
+    | 'finance:view_income'
+    | 'finance:view_expenses'
+    | 'finance:view_roi'
+    | 'finance:manage_vat'
+    | 'finance:month_close'
+    | 'finance:accountant_handover'
     
     // INVOICES
     | 'invoice:view_all'
@@ -30,45 +43,52 @@ export type Permission =
     
     // SYSTEM
     | 'system:view_audit_logs'
-    | 'system:inspection_mode' // Bulk export for authorities
+    | 'system:inspection_mode' 
     | 'system:manage_users';
 
 type RolePermissions = Record<UserRole, Permission[]>;
 
 export const ROLE_PERMISSIONS: RolePermissions = {
     super_admin: [
-        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:edit_financial', 'staff:view_salary', 'staff:delete',
+        'dashboard:view_hr', 'dashboard:view_finance',
+        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:edit_financial', 'staff:view_salary', 'staff:delete', 'staff:manage_cases',
         'contract:request', 'contract:upload', 'contract:verify_hr', 'contract:sign_company', 'contract:file_legal',
         'payroll:view_dashboard', 'payroll:edit_hours', 'payroll:calculate_taxes', 'payroll:finalize',
+        'finance:view_income', 'finance:view_expenses', 'finance:view_roi', 'finance:manage_vat', 'finance:month_close', 'finance:accountant_handover',
         'invoice:view_all', 'invoice:create', 'invoice:mark_paid',
         'system:view_audit_logs', 'system:inspection_mode', 'system:manage_users'
     ],
     admin: [
-        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:edit_financial', 'staff:view_salary', 'staff:delete',
+        'dashboard:view_hr', 'dashboard:view_finance',
+        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:edit_financial', 'staff:view_salary', 'staff:delete', 'staff:manage_cases',
         'contract:request', 'contract:upload', 'contract:verify_hr', 'contract:sign_company', 'contract:file_legal',
         'payroll:view_dashboard', 'payroll:edit_hours', 'payroll:calculate_taxes', 'payroll:finalize',
+        'finance:view_income', 'finance:view_expenses', 'finance:view_roi', 'finance:manage_vat', 'finance:month_close', 'finance:accountant_handover',
         'invoice:view_all', 'invoice:create', 'invoice:mark_paid',
         'system:inspection_mode'
     ],
     hr_finance: [
-        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:edit_financial', 'staff:view_salary',
+        'dashboard:view_hr', 'dashboard:view_finance',
+        'staff:view_all', 'staff:create', 'staff:edit_clinical', 'staff:manage_cases',
         'contract:request', 'contract:verify_hr', 'contract:sign_company',
-        'payroll:view_dashboard', 'payroll:edit_hours',
-        'invoice:view_all', 'invoice:create', 'invoice:mark_paid',
+        'payroll:view_dashboard',
         'system:inspection_mode'
     ],
     accountant: [
-        'staff:view_all', 'staff:view_salary', // Needs to know who to pay and how much
-        'contract:upload', 'contract:file_legal', // Accountant prepares and files
+        'dashboard:view_finance',
+        'finance:accountant_handover', 'finance:view_roi', 'finance:view_income', 'finance:view_expenses',
+        'staff:view_all', 'staff:view_salary',
         'payroll:view_dashboard', 'payroll:calculate_taxes', 'payroll:finalize',
-        'invoice:view_all', 'invoice:mark_paid', // Reconciliation only
+        'invoice:view_all', 'invoice:mark_paid',
         'system:inspection_mode'
     ],
     regional_manager: [
+        'dashboard:view_hr',
         'staff:view_all', 'staff:edit_clinical',
         'invoice:view_all'
     ],
     lead_nurse: [
+        'dashboard:view_hr',
         'staff:view_all', 'staff:edit_clinical'
     ],
     scheduler: [
@@ -79,7 +99,6 @@ export const ROLE_PERMISSIONS: RolePermissions = {
     family_member: []
 };
 
-// Helper to check if a role has a permission
 export const hasPermission = (role: UserRole, permission: Permission): boolean => {
     return ROLE_PERMISSIONS[role]?.includes(permission) || false;
 };

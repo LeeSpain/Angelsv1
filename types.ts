@@ -135,6 +135,18 @@ export interface VatSummary {
     netVatPosition: number; 
 }
 
+// Added PnLReport interface to fix import error in services/api.ts
+/**
+ * Profit and Loss report structure.
+ */
+export interface PnLReport {
+    period: string;
+    totalRevenue: number;
+    directCosts: number;
+    grossProfit: number;
+    ebitda: number;
+}
+
 /**
  * Audit log for administrative overrides on locked periods.
  */
@@ -536,6 +548,7 @@ export interface Conversation {
     title: string;
     clientId?: string;
     unreadCount: number;
+    unreadUrgentCount?: number;
     participantIds: string[];
     sensitivity?: 'MEDICAL' | 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'LEGAL';
     lastMessage?: Message;

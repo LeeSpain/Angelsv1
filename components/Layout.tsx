@@ -3,14 +3,15 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, UserCog, Calendar, FileText, 
-  Settings, LogOut, Calculator, ChevronRight,
-  Menu, X, HeartHandshake, UserCheck, MessageSquare,
-  BadgeEuro, Bot, Sun, Moon, Sparkles, ImageOff
+  Settings, LogOut, ChevronRight, Menu, X, HeartHandshake, 
+  MessageSquare, BadgeEuro, Bot, Sun, Moon, Activity, 
+  ShieldCheck, Calculator
 } from 'lucide-react';
 import { User } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { loadDashboardTheme, saveDashboardTheme, DashboardThemeMode, hexToHsl } from '../lib/theme';
 import { api } from '../services/api';
+import { usePermissions } from '../hooks/usePermissions';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -22,6 +23,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { t, language, setLanguage } = useLanguage();
+  const { can } = usePermissions();
   
   const [theme, setTheme] = useState(loadDashboardTheme());
   const [visuals, setVisuals] = useState<any>(null);
@@ -49,23 +51,35 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     saveDashboardTheme(nextSettings);
   };
 
-  const isAdmin = user.role === 'super_admin' || user.role === 'admin';
-  const isHR = user.role === 'hr_finance' || isAdmin;
-
   const navItems = [
     { path: '/dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
-    { path: '/staff', label: 'Personnel & HR', icon: UserCog }, 
-    { path: '/billing', label: 'Finance & ROI', icon: BadgeEuro, hrOnly: true },
+    { 
+      path: '/joint-overview', 
+      label: 'Joint Command', 
+      icon: Activity, 
+      permission: 'dashboard:view_hr' 
+    },
+    { 
+      path: '/hr-personnel', 
+      label: 'HR Personnel', 
+      icon: UserCog, 
+      permission: 'staff:view_all' 
+    },
+    { 
+      path: '/finance-roi', 
+      label: 'Finance & ROI', 
+      icon: Calculator, 
+      permission: 'dashboard:view_finance' 
+    },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
     { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },
   ].filter(item => {
-    if (item.adminOnly && !isAdmin) return false;
-    // @ts-ignore
-    if (item.hrOnly && !isHR) return false;
+    if (item.adminOnly && user.role !== 'super_admin' && user.role !== 'admin') return false;
+    if (item.permission && !can(item.permission as any)) return false;
     return true;
   });
 
@@ -123,7 +137,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                 className={`
                   flex items-center px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-tight transition-all group relative
                   ${isActive 
-                    ? 'bg-primary/10 text-primary border-l-4 border-primary rounded-l-none' 
+                    ? 'bg-primary/10 text-primary border-l-4 border-primary rounded-l-none shadow-sm' 
                     : 'text-slate-500 hover:bg-slate-50 hover:text-primary'}
                 `}
               >
@@ -141,7 +155,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
               className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-primary flex items-center gap-2 w-full justify-start text-[10px] font-black uppercase tracking-tight"
             >
               {theme.mode === 'dark' ? <Sun size={16} className="text-primary" /> : <Moon size={16} className="text-primary" />}
-              {theme.mode === 'system' ? 'Identity Context' : 'Toggle Context'}
+              Context Mode
             </button>
           </div>
           

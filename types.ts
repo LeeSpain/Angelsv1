@@ -1,23 +1,16 @@
 
-// ... existing code ...
-
 /**
- * Defines available user roles within the system.
+ * Global operational regions.
  */
-export type UserRole = 
-  | 'super_admin' 
-  | 'admin' 
-  | 'hr_finance' 
-  | 'accountant' 
-  | 'nurse' 
-  | 'carer' 
-  | 'regional_manager' 
-  | 'lead_nurse' 
-  | 'scheduler' 
-  | 'family_member';
+export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
 
 /**
- * Represents an authenticated user of the platform.
+ * System user roles.
+ */
+export type UserRole = 'super_admin' | 'admin' | 'hr_finance' | 'accountant' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member';
+
+/**
+ * System user identity.
  */
 export interface User {
     id: string;
@@ -28,33 +21,376 @@ export interface User {
 }
 
 /**
- * Geographical regions where the agency operates.
+ * Professional finance categories for the Chart of Accounts (CoA).
  */
-export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
+export type LedgerCategory = 
+    | 'Revenue: Care Services'
+    | 'Revenue: Nursing Services'
+    | 'Direct Cost: Staff Wages'
+    | 'Direct Cost: Clinical Supplies'
+    | 'OpEx: Travel & Mileage'
+    | 'OpEx: Admin & Software'
+    | 'OpEx: Marketing'
+    | 'Tax: VAT/IVA Collected'
+    | 'Tax: VAT/IVA Paid';
 
 /**
- * Compliance standing for clinical staff.
+ * Cost centres for regional and departmental attribution.
  */
-export type ComplianceStatus = 'Compliant' | 'Docs Expiring' | 'Non-Compliant' | 'Missing Docs';
-
-/**
- * Professional employment classifications.
- */
-export type EmploymentType = 'Employee' | 'Autónomo' | 'contract';
-
-/**
- * Daily availability window for staff members.
- */
-export interface StaffAvailability {
-    day: string;
-    isAvailable: boolean;
-    startTime: string;
-    endTime: string;
+export interface CostCentre {
+    region: Region;
+    department: 'Operations' | 'HR' | 'Admin' | 'Sales';
+    serviceType: 'Home Care' | 'Nursing' | 'Night Care' | 'Live-in';
 }
 
 /**
- * Represents a clinical or professional training certification.
+ * Represents a Supplier/Vendor for the agency.
  */
+export interface Supplier {
+    id: string;
+    name: string;
+    vatNumber: string;
+    email: string;
+    phone: string;
+    address: string;
+    paymentTermsDays: number;
+    defaultCategory: LedgerCategory;
+    region: Region;
+}
+
+/**
+ * Log for expense approval workflow.
+ */
+export interface ApprovalLog {
+    id: string;
+    timestamp: string;
+    userId: string;
+    userName: string;
+    action: 'Submitted' | 'Approved' | 'Rejected' | 'Paid';
+    notes?: string;
+}
+
+export type ExpenseStatus = 'Draft' | 'Submitted' | 'Approved' | 'Paid' | 'Rejected';
+
+/**
+ * Represents a business expense with full lifecycle control.
+ */
+export interface Expense {
+    id: string;
+    supplierId: string;
+    supplierName: string;
+    category: LedgerCategory;
+    description: string;
+    netAmount: number;
+    taxAmount: number;
+    taxRate: number;
+    totalAmount: number;
+    date: string;
+    dueDate: string;
+    status: ExpenseStatus;
+    region: Region;
+    costCentre: CostCentre;
+    receiptUrl?: string;
+    approvalLog: ApprovalLog[];
+    paymentReference?: string;
+    isLocked?: boolean;
+}
+
+/**
+ * Represents a payroll entry derived from the Rota.
+ */
+export interface PayrollEntry {
+    staffId: string;
+    staffName: string;
+    employmentType: 'Employee' | 'Autónomo';
+    hourlyRate: number;
+    confirmedHours: number;
+    unconfirmedHours: number;
+    grossPay: number;
+    iban: string;
+    region: Region;
+}
+
+/**
+ * Represents a full payroll period.
+ */
+export interface PayrollPeriod {
+    id: string;
+    month: string;
+    year: number;
+    status: 'Open' | 'Locked' | 'Paid';
+    totalLiability: number;
+    entries: PayrollEntry[];
+    lockedAt?: string;
+    lockedBy?: string;
+}
+
+/**
+ * VAT Summary for a specific period.
+ */
+export interface VatSummary {
+    period: string;
+    vatCollected: number;
+    vatPaid: number;
+    netVatPosition: number; 
+}
+
+/**
+ * Audit log for administrative overrides on locked periods.
+ */
+export interface FinancialOverride {
+    id: string;
+    timestamp: string;
+    adminName: string;
+    reason: string;
+    action: 'Unlock' | 'Manual Adjust';
+}
+
+/**
+ * Controls for the month-end closing protocol.
+ */
+export interface FinancialPeriod {
+    id: string;
+    month: string;
+    isLocked: boolean;
+    lockedAt?: string;
+    lockedBy?: string;
+    overrides: FinancialOverride[];
+    checklist: {
+        invoicesValidated: boolean;
+        paymentsRecorded: boolean;
+        expensesSettled: boolean;
+        payrollFinalized: boolean;
+        vatGenerated: boolean;
+        accountantPackSent: boolean;
+    };
+}
+
+/**
+ * Global finance configuration for the agency.
+ */
+export interface FinanceSettings {
+    companyLegalName: string;
+    cif: string;
+    currency: 'EUR';
+    invoicePrefix: string;
+    nextInvoiceNumber: number;
+    defaultPaymentTermsDays: number;
+    standardIvaRate: number;
+    bankAccountIban: string;
+    bankAccountSwift: string;
+    fiscalYearStart: string;
+    monthLockDay: number; 
+}
+
+/**
+ * Represents a Customer Account (B2C or B2B).
+ */
+export interface CustomerAccount {
+    id: string;
+    type: 'Individual' | 'B2B';
+    legalName: string;
+    vatNumber: string;
+    email: string;
+    phone: string;
+    address: string;
+    billingRegion: Region;
+    associatedClientId?: string;
+}
+
+/**
+ * Payment record associated with an invoice.
+ */
+export interface PaymentRecord {
+    id: string;
+    date: string;
+    amount: number;
+    method: 'Bank Transfer' | 'Card' | 'Cash' | 'Direct Debit';
+    reference: string;
+    recordedBy: string;
+}
+
+/**
+ * Invoice Attachment (PO, Signed Agreement, etc.)
+ */
+export interface InvoiceAttachment {
+    id: string;
+    name: string;
+    url: string;
+    type: 'PO' | 'Agreement' | 'Signed Timesheet' | 'Other';
+    uploadedAt: string;
+}
+
+/**
+ * Represents a record in the general ledger.
+ */
+export interface LedgerEntry {
+    id: string;
+    date: string;
+    category: LedgerCategory;
+    amount: number;
+    description: string;
+    costCentre: CostCentre;
+    referenceId: string; 
+    status: 'Draft' | 'Posted' | 'Locked';
+    auditTrail: {
+        timestamp: string;
+        user: string;
+        action: string;
+        reason?: string;
+    }[];
+}
+
+export interface InvoiceLineItem {
+    description: string;
+    quantity: number;
+    unitPrice: number;
+    taxRate: number;
+    total: number;
+    category: LedgerCategory;
+}
+
+export interface Invoice {
+    id: string;
+    number: string;
+    accountId?: string; 
+    clientId?: string;
+    accountName?: string;
+    clientName?: string;
+    accountRegion?: Region;
+    clientRegion?: Region;
+    date: string;
+    dueDate: string;
+    status: 'Draft' | 'Sent' | 'Overdue' | 'Paid' | 'Void' | 'Partially Paid';
+    costCentre?: CostCentre;
+    subtotal: number;
+    taxTotal?: number;
+    taxAmount?: number;
+    taxRate?: number;
+    total: number;
+    balanceRemaining: number; 
+    lineItems: InvoiceLineItem[];
+    payments?: PaymentRecord[];
+    attachments?: InvoiceAttachment[];
+    type?: 'Service' | 'Credit Note' | 'Correction';
+    isLocked?: boolean; 
+}
+
+// --- CLINICAL TYPES ---
+
+export interface MedicalCondition {
+    name: string;
+    status: 'Active' | 'Resolved';
+    severity?: 'Low' | 'Medium' | 'High';
+}
+
+export interface Medication {
+    name: string;
+    dosage: string;
+    frequency: string;
+    active: boolean;
+}
+
+export type CareNoteCategory = 'Clinical' | 'General' | 'Emergency' | 'Administrative';
+
+export interface CareNote {
+    id: string;
+    date: string;
+    category: CareNoteCategory;
+    content: string;
+    isFlagged: boolean;
+    createdBy: string;
+}
+
+export interface CareSlot {
+    day: string;
+    startTime?: string;
+    endTime?: string;
+    isActive: boolean;
+}
+
+export interface CareRequirement {
+    serviceType: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
+    startDate: string;
+    weeklyPattern: CareSlot[];
+}
+
+export interface FamilyMemberAccess {
+    id: string;
+    userId: string;
+    name: string;
+    email: string;
+    relationship: 'Spouse' | 'Child' | 'Sibling' | 'Legal Rep' | 'Other' | 'Relative';
+    accessLevel: 'View Only' | 'Clinical Access' | 'Full Access';
+}
+
+export interface CareTask {
+    id: string;
+    title: string;
+    category: string;
+    isRequired: boolean;
+    isCompleted: boolean;
+    completedAt?: string;
+}
+
+export interface Document {
+    id: string;
+    name: string;
+    type: string;
+    url: string;
+    date: string;
+}
+
+export interface Client {
+    id: string;
+    firstName: string;
+    lastName: string;
+    region: Region;
+    city: string;
+    status: 'Active' | 'Assessment' | 'Inactive' | 'Lead';
+    careLevel: 'Low' | 'Medium' | 'High' | 'Standard' | 'Pending';
+    primaryCondition: string;
+    address: string;
+    postalCode: string;
+    dob: string;
+    nationality: string;
+    nie: string;
+    email: string; 
+    phone: string; 
+    billingType: 'Private' | 'Insurance' | 'Subsidized';
+    medicalConditions: MedicalCondition[];
+    medications: Medication[];
+    allergies: string[];
+    dnrStatus: boolean;
+    emergencyContacts: any[];
+    familyAccess: FamilyMemberAccess[];
+    recentNotes: CareNote[];
+    documents: Document[];
+    careTasks: CareTask[];
+    invoices: Invoice[];
+    gpName?: string;
+    gpClinic?: string;
+    gpPhone?: string;
+    keySafeCode?: string;
+    accessInstructions?: string;
+    careRequirement?: CareRequirement;
+}
+
+export type ComplianceStatus = 'Compliant' | 'Docs Expiring' | 'Non-Compliant' | 'Missing Docs' | 'Unknown';
+
+export interface StaffDocument {
+    id: string;
+    type: string;
+    name: string;
+    status: 'pending' | 'verified' | 'rejected';
+    issueDate?: string;
+    expiryDate?: string;
+    fileUrl?: string;
+    verifiedBy?: string;
+    verifiedAt?: string;
+    notes?: string;
+}
+
 export interface Training {
     id: string;
     name: string;
@@ -62,40 +398,13 @@ export interface Training {
     expiryDate?: string;
 }
 
-/**
- * A compliance-related document uploaded by a staff member.
- */
-export interface StaffDocument {
-    id: string;
-    category: string;
-    name: string;
-    status: 'Verified' | 'Pending' | 'Rejected';
-    expiryDate?: string;
-}
-
-/**
- * Represents a professional employment agreement.
- */
-export interface Contract {
-    id: string;
-    createdAt: string;
-    status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED';
-    meta: any;
-    signature?: any;
-}
-
-/**
- * An internal HR case or disciplinary matter.
- */
 export interface HRCase {
     id: string;
-    title: string;
+    type: string;
     status: string;
+    description: string;
 }
 
-/**
- * Single entry in the staff lifecycle audit log.
- */
 export interface StaffAuditEntry {
     id: string;
     timestamp: string;
@@ -104,9 +413,26 @@ export interface StaffAuditEntry {
     details: string;
 }
 
-/**
- * Detailed professional profile for nursing and care staff.
- */
+export type EmploymentType = 'contract' | 'Employee' | 'Autónomo' | 'autonomo';
+
+export interface StaffAvailability {
+    day: string;
+    isAvailable: boolean;
+    startTime: string;
+    endTime: string;
+}
+
+export interface Contract {
+    id: string;
+    createdAt: string;
+    status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED';
+    meta: {
+        contractType: string;
+        [key: string]: any;
+    };
+    signature?: any;
+}
+
 export interface Staff {
     id: string;
     firstName: string;
@@ -114,16 +440,24 @@ export interface Staff {
     email: string;
     role: string;
     region: Region;
-    status: string;
+    status: 'Active' | 'Inactive';
     complianceStatus: ComplianceStatus;
     phone: string;
     hourlyRate: number;
     startDate: string;
-    address?: string;
-    city?: string;
+    employmentType: EmploymentType;
+    availability: StaffAvailability[];
+    documents: StaffDocument[];
+    training: Training[];
+    cases: HRCase[];
+    auditTrail: StaffAuditEntry[];
+    assignedClientIds: string[];
     nif?: string;
     socialSecurityNumber?: string;
-    employmentType: EmploymentType;
+    address?: string;
+    city?: string;
+    onboardingCompleted?: boolean;
+    onboardingDate?: string;
     bankDetails?: {
         bankName: string;
         accountHolder: string;
@@ -149,126 +483,14 @@ export interface Staff {
         prlTraining: boolean;
         deliitosSexuales: boolean;
         foodHandlerCert: boolean;
-        rcInsurance?: boolean;
+        rcInsurance: boolean;
     };
-    availability: StaffAvailability[];
-    documents: StaffDocument[];
+    maxWeeklyHours?: number;
     contracts?: Contract[];
-    training: Training[];
-    cases: HRCase[];
-    auditTrail: StaffAuditEntry[];
-    assignedClientIds?: string[];
-    onboardingCompleted?: boolean;
-    onboardingDate?: string;
 }
 
-/**
- * A time slot within a patient's weekly care requirement.
- */
-export interface CareSlot {
-    day: string;
-    startTime: string;
-    endTime: string;
-    isActive: boolean;
-}
+export type ShiftStatus = 'Scheduled' | 'Confirmed' | 'Sent' | 'Draft' | 'Completed' | 'In Progress' | 'Cancelled' | 'ChangeRequested';
 
-/**
- * Access credentials and level for authorized family members.
- */
-export interface FamilyMemberAccess {
-    id: string;
-    userId: string;
-    name: string;
-    email: string;
-    relationship: string;
-    accessLevel: 'View Only' | 'Clinical Access' | 'Full Access';
-}
-
-/**
- * Categories for clinical and administrative notes.
- */
-export type CareNoteCategory = 'Clinical' | 'General' | 'Emergency' | 'Administrative';
-
-/**
- * A structured note within a patient's clinical history.
- */
-export interface CareNote {
-    id: string;
-    date: string;
-    category: CareNoteCategory;
-    content: string;
-    isFlagged: boolean;
-    createdBy: string;
-}
-
-/**
- * General purpose document reference.
- */
-export interface Document {
-    id: string;
-    name: string;
-    url: string;
-}
-
-/**
- * A specific task within a patient care plan.
- */
-export interface CareTask {
-    id: string;
-    title: string;
-    isCompleted: boolean;
-}
-
-/**
- * Detailed medical and administrative profile for a patient.
- */
-export interface Client {
-    id: string;
-    firstName: string;
-    lastName: string;
-    region: Region;
-    city: string;
-    status: string;
-    careLevel: string;
-    primaryCondition: string;
-    dob?: string;
-    email?: string;
-    phone?: string;
-    address?: string;
-    postalCode?: string;
-    nationality?: string;
-    nie?: string;
-    billingType?: 'Private' | 'Insurance' | 'Subsidized';
-    keySafeCode?: string;
-    accessInstructions?: string;
-    dnrStatus?: boolean;
-    gpName?: string;
-    gpClinic?: string;
-    gpPhone?: string;
-    medicalConditions: { name: string; status: string; severity?: string }[];
-    medications: { name: string; dosage: string; frequency: string; active: boolean }[];
-    allergies?: string[];
-    emergencyContacts?: any[];
-    familyAccess?: FamilyMemberAccess[];
-    recentNotes?: CareNote[];
-    documents?: Document[];
-    careRequirement?: {
-        serviceType: 'Visit' | 'Night Shift' | 'Live-in' | 'Nursing Procedure';
-        startDate: string;
-        weeklyPattern: CareSlot[];
-    };
-    careTasks?: CareTask[];
-    invoices?: Invoice[];
-}
-
-/**
- * Status lifecycle for a clinical shift.
- */
-export type ShiftStatus = 'Draft' | 'Sent' | 'Confirmed' | 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled' | 'ChangeRequested';
-
-/**
- * Represents a scheduled or recorded clinical visit.
- */
 export interface Shift {
     id: string;
     date: string;
@@ -276,61 +498,27 @@ export interface Shift {
     endTime: string;
     type: string;
     status: ShiftStatus;
-    staffId?: string;
+    staffId: string;
     clientId: string;
     auditLog: any[];
     changeReason?: string;
 }
 
-/**
- * Business expense recorded for auditing or reimbursement.
- */
-export interface Expense {
+export interface AIAuditLog {
     id: string;
-    category: string;
-    description: string;
-    amount: number;
-    taxRate: number;
-    date: string;
-    status: string;
-    region: Region;
+    timestamp: string;
+    userId: string;
+    userName: string;
+    query: string;
+    action: string;
 }
 
-/**
- * Sales ledger item for billing patients.
- */
-export interface Invoice {
+export interface MessageAttachment {
     id: string;
-    number: string;
-    clientId: string;
-    clientName?: string;
-    clientRegion?: Region;
-    date: string;
-    dueDate: string;
-    status: 'Draft' | 'Sent' | 'Paid' | 'Overdue';
-    type: string;
-    taxRate: number;
-    subtotal: number;
-    taxAmount: number;
-    total: number;
-    lineItems: any[];
+    filename: string;
+    url: string;
 }
 
-/**
- * Global system or platform alert.
- */
-export interface PlatformNotification {
-    id: string;
-    title: string;
-    message: string;
-    type: string;
-    createdAt: string;
-    isRead: boolean;
-}
-
-/**
- * A single message within a communication thread.
- */
 export interface Message {
     id: string;
     body: string;
@@ -339,64 +527,35 @@ export interface Message {
     senderUserId?: string;
     senderName?: string;
     isUrgent?: boolean;
-    attachments?: any[];
+    attachments?: MessageAttachment[];
 }
 
-/**
- * A messaging thread between users or regarding a patient.
- */
 export interface Conversation {
     id: string;
-    type: 'DM' | 'CLIENT' | 'GROUP';
+    type: 'CLIENT' | 'GROUP' | 'DM' | 'DIRECT';
     title: string;
     clientId?: string;
     unreadCount: number;
-    hasUrgentUnread?: boolean;
-    lastMessage?: Message;
-    sensitivity?: 'GENERAL' | 'MEDICAL';
     participantIds: string[];
+    sensitivity?: 'MEDICAL' | 'GENERAL' | 'INTERNAL' | 'FINANCE' | 'HR' | 'LEGAL';
+    lastMessage?: Message;
+    hasUrgentUnread?: boolean;
 }
 
-/**
- * Corporate document stored in the central resource repository.
- */
 export interface CentralDocument {
     id: string;
     name: string;
-    title?: string;
-    type: string;
+    title: string;
+    type: 'PDF' | 'DOCX';
     size: number;
     date: string;
     category: string;
     categoryKey: string;
-    status: string;
-    visibility: string;
-    region: Region;
+    status: 'Verified' | 'Pending';
+    visibility: 'Internal' | 'Public';
+    region: Region | 'All';
 }
 
-/**
- * Audit log entry for AI assistant interactions.
- */
-export interface AIAuditLog {
-    id: string;
-    timestamp: string;
-    user: string;
-    query: string;
-    responseTime: number;
-}
-
-/**
- * Example used for AI assistant few-shot prompting or testing.
- */
-export interface AITrainingExample {
-    id: string;
-    userInput: string;
-    idealResponse: string;
-}
-
-/**
- * Authoritative legal source reference for the AI grounding engine.
- */
 export interface LegalSource {
     id: string;
     name: string;
@@ -406,22 +565,26 @@ export interface LegalSource {
     lastSynced?: string;
 }
 
-/**
- * Access policy for AI features based on role.
- */
-export interface AIAccessControl {
-    role: UserRole;
-    accessLevel: string;
+export interface AITrainingExample {
+    id: string;
+    userInput: string;
+    idealResponse: string;
 }
 
-/**
- * Overall status of a specific clinical visit app session.
- */
-export type VisitStatus = 'Scheduled' | 'In Progress' | 'Completed' | 'Cancelled';
+export interface AIAccessControl {
+    role: UserRole;
+    sensitivityLevels: string[];
+}
 
-/**
- * Individual checklist item within a clinical visit.
- */
+export interface PlatformNotification {
+    id: string;
+    title: string;
+    body: string;
+    type: 'URGENT' | 'INFO' | 'SUCCESS';
+    createdAt: string;
+    isRead: boolean;
+}
+
 export interface VisitTaskItem {
     id: string;
     title: string;
@@ -431,14 +594,8 @@ export interface VisitTaskItem {
     completedAt?: string;
 }
 
-/**
- * Standard medication administration statuses.
- */
 export type MARStatus = 'Given' | 'Refused' | 'Not Available' | 'Omitted';
 
-/**
- * Entry in the Medication Administration Record for a visit.
- */
 export interface MAREntry {
     id: string;
     visitsId: string;
@@ -452,9 +609,6 @@ export interface MAREntry {
     createdAt: string;
 }
 
-/**
- * Clinical or handover note recorded during a visit.
- */
 export interface VisitNote {
     id: string;
     visitsId: string;
@@ -465,9 +619,8 @@ export interface VisitNote {
     createdAt: string;
 }
 
-/**
- * Mobile app context for an active clinical visit.
- */
+export type VisitStatus = 'In Progress' | 'Completed' | 'Scheduled';
+
 export interface Visit {
     id: string;
     shiftId: string;
@@ -480,12 +633,15 @@ export interface Visit {
     tasks: VisitTaskItem[];
     notes: VisitNote[];
     marEntries: MAREntry[];
-    checkIn?: { timestamp: string; method: string };
-    checkOut?: { timestamp: string; method: string };
+    checkIn?: {
+        timestamp: string;
+        method: string;
+    };
+    checkOut?: {
+        timestamp: string;
+        method: string;
+    };
 }
 
-/**
- * Incident classification for safety reporting.
- */
 export type IncidentSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
-export type IncidentCategory = 'Clinical' | 'Fall' | 'Medication' | 'Behavioral' | 'Other';
+export type IncidentCategory = 'Clinical' | 'Behavioral' | 'Fall' | 'Medication' | 'Environmental' | 'Other';

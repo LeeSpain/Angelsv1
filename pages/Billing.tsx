@@ -62,6 +62,8 @@ const Billing: React.FC = () => {
             subtotal: newInvoice.total / 1.21,
             taxAmount: (newInvoice.total / 1.21) * 0.21,
             total: newInvoice.total,
+            // Fix: Added missing required property balanceRemaining
+            balanceRemaining: newInvoice.status === 'Paid' ? 0 : newInvoice.total,
             lineItems: []
         };
         setInvoices([inv, ...invoices]);
@@ -74,7 +76,8 @@ const Billing: React.FC = () => {
         const regionExpenses = selectedRegion === 'All' ? expenses : expenses.filter(e => e.region === selectedRegion);
         const totalRevenue = regionInvoices.filter(i => i.status === 'Paid').reduce((sum, i) => sum + i.total, 0);
         const outstanding = regionInvoices.filter(i => i.status === 'Sent' || i.status === 'Overdue').reduce((sum, i) => sum + i.total, 0);
-        const totalExpenses = regionExpenses.reduce((sum, e) => sum + e.amount, 0);
+        // Fix: Use totalAmount instead of amount to align with Expense interface
+        const totalExpenses = regionExpenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
         const netIncome = totalRevenue - totalExpenses;
         const profitMargin = totalRevenue > 0 ? (netIncome / totalRevenue) * 100 : 0;
         return { totalRevenue, outstanding, totalExpenses, netIncome, profitMargin };

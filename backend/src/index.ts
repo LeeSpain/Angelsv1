@@ -1,3 +1,4 @@
+
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -28,7 +29,24 @@ let shifts = [
 ];
 
 let expenses = [
-    { id: 'ex1', category: 'Supplies', description: 'Medical Gloves', amount: 45.50, taxRate: 21, date: '2023-10-20', status: 'Paid', region: 'Costa del Sol' }
+    // Fix: Aligning with Expense type and corrected LedgerCategory
+    { 
+        id: 'ex1', 
+        supplierId: 'sup1',
+        supplierName: 'Clinical Supplies S.L.',
+        category: 'Direct Cost: Clinical Supplies', 
+        description: 'Medical Gloves', 
+        netAmount: 37.60,
+        taxAmount: 7.90,
+        taxRate: 21, 
+        totalAmount: 45.50,
+        date: '2023-10-20', 
+        dueDate: '2023-11-20',
+        status: 'Paid', 
+        region: 'Costa del Sol',
+        costCentre: { region: 'Costa del Sol', department: 'Operations', serviceType: 'Home Care' },
+        approvalLog: []
+    }
 ];
 
 let settings = {

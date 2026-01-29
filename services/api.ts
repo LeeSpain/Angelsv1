@@ -1,262 +1,125 @@
 
-import { mockStaff, mockClients, mockShifts, mockExpenses, ALL_INVOICES, mockConversations, mockMessages, mockCompanyDocs } from './mockData';
-import { PlatformNotification, Invoice, Expense, Staff, Client } from '../types';
+import { 
+    User, Staff, Client, Shift, Invoice, Expense, 
+    Conversation, Message, PlatformNotification, 
+    CentralDocument, Contract, CustomerAccount, PaymentRecord,
+    Supplier, PayrollPeriod, FinancialPeriod
+} from '../types';
 
-const API_BASE = (import.meta as any).env?.VITE_API_BASE_URL || "http://localhost:3001/api";
+const BASE_URL = 'http://localhost:3001/api';
 
-type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
-
-const INITIAL_SYSTEM_DEFAULTS = {
-    // GLOBAL BRAND
-    brand_logo_transparent: "", // Base64 PNG
-    site_login_bg: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000",
-    
-    // LANDING & GLOBAL
-    site_hero_bg: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200",
-    site_hero_bg_opacity: 70,
-    site_hero_secondary: "https://images.unsplash.com/photo-1576765608596-b2042ad8be0a?auto=format&fit=crop&q=80&w=1000",
-    site_careers_img: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000",
-    product_pendant_img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=1000",
-    
-    // REGIONAL: COSTA DEL SOL
-    region_sol_bg: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1200",
-    region_sol_card: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1000",
-    region_sol_portrait: "https://images.unsplash.com/photo-1559839734-2b71f1536783?auto=format&fit=crop&q=80&w=1000",
-
-    // REGIONAL: COSTA BLANCA
-    region_blanca_bg: "https://images.unsplash.com/photo-1544910403-1a48c48a7b68?auto=format&fit=crop&q=80&w=1200",
-    region_blanca_card: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1000",
-    region_blanca_portrait: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&q=80&w=1000",
-
-    // REGIONAL: COSTA ALMERIA
-    region_almeria_bg: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=1200",
-    region_almeria_card: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1000",
-    region_almeria_portrait: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=1000",
-
-    // REGIONAL: COSTA CALIDA
-    region_calida_bg: "https://images.unsplash.com/photo-1544435201-945761a29959?auto=format&fit=crop&q=80&w=1200",
-    region_calida_card: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1000",
-    region_calida_portrait: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000",
-
-    // AGENCY DETAILS
-    agency_name: "Angels Nursing Care S.L.",
-    agency_nif: "B-12345678",
-    agency_address: "Nueva Andalucia, Marbella",
-    agency_email: "office@angelsnursing.es",
-    default_iva: 21,
-    default_irpf: 15,
-    invoice_prefix: "ANC-2025-",
-    fiscal_year_start: "2025-01-01",
-    settings_theme_mode: "light",
-    settings_branding: "default",
-    dashboard_brand_color: "#E74C3C"
-};
-
-const getLocalData = <T>(key: string, defaultValue: T): T => {
-    try {
-        const stored = localStorage.getItem(`angels_db_${key}`);
-        return stored ? JSON.parse(stored) : defaultValue;
-    } catch (e) { return defaultValue; }
-};
-
-const saveLocalData = (key: string, data: any) => {
-    localStorage.setItem(`angels_db_${key}`, JSON.stringify(data));
-};
-
-if (!localStorage.getItem('angels_db_clients')) saveLocalData('clients', mockClients);
-if (!localStorage.getItem('angels_db_staff')) saveLocalData('staff', mockStaff);
-if (!localStorage.getItem('angels_db_invoices')) saveLocalData('invoices', ALL_INVOICES);
-if (!localStorage.getItem('angels_db_expenses')) saveLocalData('expenses', mockExpenses);
-if (!localStorage.getItem('angels_db_settings')) saveLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
-
-async function request<T = any>(path: string, method: HttpMethod = "GET", body?: any): Promise<T> {
-  const token = localStorage.getItem("token");
-  const isBypass = token === "dev-session-bypass";
-
-  if (isBypass) {
-    await new Promise(resolve => setTimeout(resolve, 50));
-    
-    if (path.startsWith('/settings')) {
-        if (path === '/settings/reset') {
-            saveLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
-            window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: INITIAL_SYSTEM_DEFAULTS }));
-            return INITIAL_SYSTEM_DEFAULTS as any;
-        }
-        const local = getLocalData('settings', INITIAL_SYSTEM_DEFAULTS);
-        if (method === 'GET') return local as any;
-        if (method === 'POST') {
-            saveLocalData('settings', body);
-            window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: body }));
-            return body as any;
-        }
+/**
+ * Standard fetch request wrapper with Bearer token authentication.
+ */
+const request = async (path: string, method: string = 'GET', body?: any) => {
+    const token = localStorage.getItem('token');
+    const options: RequestInit = {
+        method,
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+    };
+    const res = await fetch(`${BASE_URL}${path}`, options);
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(err.error || 'API Request failed');
     }
-
-    if (path.startsWith('/staff')) {
-        const local = getLocalData('staff', mockStaff);
-        
-        if (path.includes('/onboarding')) {
-            const id = path.split('/')[2];
-            const updated = local.map((s: any) => s.id === id ? { ...s, onboardingCompleted: true, status: 'Active' } : s);
-            saveLocalData('staff', updated);
-            return { success: true } as any;
-        }
-
-        if (method === 'GET') return local as any;
-        if (method === 'POST') {
-            const newItem = { ...body, id: 's' + Date.now(), documents: [], contracts: [], training: [], cases: [], auditTrail: [], assignedClientIds: [] };
-            saveLocalData('staff', [newItem, ...local]);
-            return newItem as any;
-        }
-        if (method === 'PATCH') {
-            const id = path.split('/')[2];
-            const updated = local.map((s: any) => s.id === id ? { ...s, ...body } : s);
-            saveLocalData('staff', updated);
-            return updated.find((s: any) => s.id === id) as any;
-        }
-    }
-    
-    if (path.startsWith('/clients') || path === '/public/appointment-request') {
-        const local = getLocalData('clients', mockClients);
-        if (method === 'GET') return local as any;
-        if (method === 'POST') {
-            const newItem = { 
-                ...body, 
-                id: (path.includes('public') ? 'c_lead_' : 'c') + Date.now(), 
-                firstName: body.patientFirstName || body.firstName || 'New',
-                lastName: body.patientLastName || body.lastName || 'Client',
-                city: body.patientCity || body.city || 'Marbella',
-                region: body.patientRegion || body.region || 'Costa del Sol',
-                status: 'Assessment',
-                invoices: [], 
-                recentNotes: [], 
-                medicalConditions: [], 
-                medications: [], 
-                careTasks: [], 
-                familyAccess: [],
-                careRequirement: body.careRequirement || { 
-                    serviceType: body.careType || 'Home Care', 
-                    weeklyPattern: [], 
-                    startDate: body.preferredStartDate || new Date().toISOString().split('T')[0] 
-                }
-            };
-            saveLocalData('clients', [newItem, ...local]);
-            return newItem as any;
-        }
-    }
-
-    if (path.startsWith('/invoices')) {
-        const local = getLocalData('invoices', ALL_INVOICES);
-        if (method === 'GET') return local as any;
-        if (method === 'POST') {
-            const newItem = { ...body, id: 'inv' + Date.now() };
-            saveLocalData('invoices', [newItem, ...local]);
-            return newItem as any;
-        }
-    }
-
-    if (path.startsWith('/expenses')) {
-        const local = getLocalData('expenses', mockExpenses);
-        if (method === 'GET') return local as any;
-        if (method === 'POST') {
-            const newItem = { ...body, id: 'ex' + Date.now() };
-            saveLocalData('expenses', [newItem, ...local]);
-            return newItem as any;
-        }
-    }
-
-    if (path === '/shifts') return mockShifts as any;
-    if (path === '/notifications') return [] as any;
-    if (path === '/recruitment/apply') return { success: true } as any;
-    return [] as unknown as T;
-  }
-
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers: {
-        ...(body instanceof FormData ? {} : { "Content-Type": "application/json" }),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: body ? (body instanceof FormData ? body : JSON.stringify(body)) : undefined,
-    });
-    if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     return res.json();
-  } catch (error) {
-    if (path.startsWith('/settings')) return getLocalData('settings', INITIAL_SYSTEM_DEFAULTS) as any;
-    if (path.startsWith('/clients')) return getLocalData('clients', mockClients) as any;
-    if (path.startsWith('/staff')) return getLocalData('staff', mockStaff) as any;
-    if (path.startsWith('/invoices')) return getLocalData('invoices', ALL_INVOICES) as any;
-    if (path.startsWith('/expenses')) return getLocalData('expenses', mockExpenses) as any;
-    return [] as any;
-  }
-}
+};
 
 export const api = {
-  auth: {
-    login: (email: string, password: string) => request("/auth/login", "POST", { email, password }),
-    setup: (data: any) => request("/auth/setup", "POST", data),
-  },
-  staff: {
-    list: () => request("/staff", "GET"),
-    create: (data: any) => request("/staff", "POST", data),
-    update: (id: string, data: Partial<Staff>) => request(`/staff/${id}`, "PATCH", data),
-    submitOnboarding: (id: string, data: any) => request(`/staff/${id}/onboarding`, "POST", data),
-  },
-  recruitment: {
-    apply: (data: any) => request("/recruitment/apply", "POST", data),
-    list: () => request("/recruitment", "GET"),
-  },
-  clients: {
-    list: () => request("/clients", "GET"),
-    create: (data: any) => request("/clients", "POST", data),
-    update: (id: string, data: Partial<Client>) => request(`/clients/${id}`, "PATCH", data),
-  },
-  shifts: { list: () => request("/shifts", "GET") },
-  invoices: {
-    list: () => request("/invoices", "GET"),
-    create: (data: any) => request("/invoices", "POST", data),
-    delete: (id: string) => request(`/invoices/${id}`, "DELETE"),
-  },
-  expenses: {
-    list: () => request("/expenses", "GET"),
-    create: (data: any) => request("/expenses", "POST", data),
-    delete: (id: string) => request(`/expenses/${id}`, "DELETE"),
-  },
-  settings: {
-    get: () => request("/settings", "GET"),
-    save: (data: any) => request("/settings", "POST", data),
-    reset: () => request("/settings/reset", "POST"),
-  },
-  messages: {
-    listConversations: (filter?: string) => request(`/messages${filter ? `?filter=${filter}` : ''}`, "GET"),
-    getConversation: (id: string) => request(`/messages/${id}`, "GET"),
-    sendMessage: (id: string, text: string, isUrgent: boolean) => request(`/messages/${id}/send`, "POST", { text, isUrgent }),
-    markRead: (id: string) => request(`/messages/${id}/read`, "POST"),
-    createConversation: (data: any) => request("/messages", "POST", data),
-  },
-  notifications: {
-    list: () => request("/notifications", "GET"),
-  },
-  appointment: {
-    create: (data: any) => request("/public/appointment-request", "POST", data),
-  },
-  documents: {
-    list: (folder: string) => request(`/documents?folder=${folder}`, "GET"),
-  },
-  contracts: {
-    upload: (staffId: string, file: File) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return request(`/contracts/upload/${staffId}`, "POST", formData);
+    auth: {
+        login: (email: string, password: any) => request("/auth/login", "POST", { email, password }),
+        setup: (data: any) => request("/auth/setup", "POST", data),
     },
-    confirm: (id: string, meta: any) => request(`/contracts/${id}/confirm`, "POST", meta),
-    approve: (id: string) => request(`/contracts/${id}/approve`, "POST"),
-    finalize: (id: string) => request(`/contracts/${id}/finalize`, "POST"),
-    sendOtp: (id: string) => request(`/contracts/${id}/otp`, "POST"),
-    verifyOtp: (id: string, otp: string) => request(`/contracts/${id}/verify`, "POST", { otp }),
-    completeSign: (id: string, signature: string, name: string) => request(`/contracts/${id}/sign`, "POST", { signature, name }),
-  },
-  public: {
-    contact: (data: any) => request("/public/contact", "POST", data),
-  }
+    clients: {
+        list: () => request("/clients"),
+        create: (data: any) => request("/clients", "POST", data),
+        update: (id: string, data: any) => request(`/clients/${id}`, "PATCH", data),
+    },
+    staff: {
+        list: () => request("/staff"),
+        create: (data: any) => request("/staff", "POST", data),
+        update: (id: string, data: any) => request(`/staff/${id}`, "PATCH", data),
+    },
+    shifts: {
+        list: () => request("/shifts"),
+        create: (data: any) => request("/shifts", "POST", data),
+    },
+    expenses: {
+        list: () => request("/expenses"),
+        create: (data: any) => request("/expenses", "POST", data),
+        updateStatus: (id: string, status: string, notes?: string) => request(`/expenses/${id}/status`, "PATCH", { status, notes }),
+    },
+    suppliers: {
+        list: () => request("/suppliers"),
+        create: (data: any) => request("/suppliers", "POST", data),
+    },
+    payroll: {
+        getReady: (month: string, year: number) => request(`/finance/payroll/ready?month=${month}&year=${year}`),
+        finalize: (data: any) => request("/finance/payroll/finalize", "POST", data),
+    },
+    invoices: {
+        list: () => request("/invoices"),
+    },
+    settings: {
+        get: () => request("/settings"),
+        save: (data: any) => request("/settings", "POST", data),
+        reset: () => request("/settings/reset", "POST"),
+    },
+    messages: {
+        listConversations: (filter?: string) => request(`/messages${filter ? `?type=${filter}` : ''}`),
+        getConversation: (id: string) => request(`/messages/${id}`),
+        sendMessage: (id: string, text: string, isUrgent: boolean) => request(`/messages/${id}/send`, "POST", { text, isUrgent }),
+        markRead: (id: string) => request(`/messages/${id}/read`, "POST"),
+        createConversation: (data: any) => request("/messages", "POST", data),
+    },
+    notifications: {
+        list: () => request("/notifications"),
+    },
+    documents: {
+        list: (category: string) => request(`/documents?category=${category}`),
+        download: (id: string) => request(`/documents/${id}/download`),
+    },
+    contracts: {
+        upload: (staffId: string, file: File) => {
+            const formData = new FormData();
+            formData.append('file', file);
+            return fetch(`${BASE_URL}/contracts/upload/${staffId}`, {
+                method: 'POST',
+                body: formData
+            }).then(r => r.json());
+        },
+        sendOtp: (id: string) => request(`/contracts/${id}/otp`, "POST"),
+        verifyOtp: (id: string, otp: string) => request(`/contracts/${id}/verify`, "POST", { otp }),
+        completeSign: (id: string, signatureImage: string, signerName: string) => request(`/contracts/${id}/sign`, "POST", { signatureImage, signerName }),
+        confirm: (id: string, meta: any) => request(`/contracts/${id}/confirm`, "POST", { meta }),
+        approve: (id: string) => request(`/contracts/${id}/approve`, "POST"),
+        finalize: (id: string) => request(`/contracts/${id}/finalize`, "POST"),
+    },
+    recruitment: {
+        list: () => request("/recruitment"),
+        apply: (data: any) => request("/public/job-application", "POST", data),
+    },
+    appointment: {
+        create: (data: any) => request("/public/appointment-request", "POST", data),
+    },
+    public: {
+        contact: (data: any) => request("/public/contact", "POST", data),
+    },
+    finance: {
+        getSettings: () => request("/finance/settings", "GET"),
+        saveSettings: (data: any) => request("/finance/settings", "POST", data),
+        getAccounts: () => request("/finance/accounts", "GET"),
+        createAccount: (data: any) => request("/finance/accounts", "POST", data),
+        recordPayment: (invoiceId: string, payment: Partial<PaymentRecord>) => request(`/finance/invoices/${invoiceId}/payments`, "POST", payment),
+        getLedger: (filter?: any) => request("/finance/ledger", "GET"),
+        postToLedger: (entry: any) => request("/finance/ledger", "POST", entry),
+        getPeriods: () => request("/finance/periods", "GET"),
+        lockPeriod: (periodId: string) => request(`/finance/periods/${periodId}/lock`, "POST"),
+        getROIReport: (period: string) => request(`/finance/reports/roi?period=${period}`),
+        getVatReport: (period: string) => request(`/finance/reports/vat?period=${period}`),
+    },
 };

@@ -9,13 +9,17 @@ export const mockClients: Client[] = [
         id: 'c1', firstName: 'Arthur', lastName: 'Thompson', region: 'Costa del Sol', city: 'Marbella', status: 'Active', careLevel: 'High', primaryCondition: 'Dementia',
         address: 'Villa Rosa, Calle 5', postalCode: '29600', dob: '1945-06-15', nationality: 'British', nie: 'X1234567A', billingType: 'Private',
         medicalConditions: [{ name: 'Hypertension', status: 'Active' }], medications: [], allergies: ['Penicillin'], dnrStatus: true,
-        emergencyContacts: [], familyAccess: [], recentNotes: [], documents: [], careTasks: [], invoices: []
+        emergencyContacts: [], familyAccess: [], recentNotes: [], documents: [], careTasks: [], invoices: [],
+        // Fix: Added missing required fields email and phone
+        email: 'arthur.t@example.com', phone: '+34 600 001'
     },
     {
         id: 'c2', firstName: 'Margaret', lastName: 'Smith', region: 'Costa Blanca', city: 'Alicante', status: 'Active', careLevel: 'Medium', primaryCondition: 'Post-Op Recovery',
         address: 'Apt 4B, Res. Palmeras', postalCode: '03001', dob: '1952-11-22', nationality: 'British', nie: 'Y7654321B', billingType: 'Insurance',
         medicalConditions: [{ name: 'Diabetes Type 2', status: 'Active' }], medications: [], allergies: [], dnrStatus: false,
-        emergencyContacts: [], familyAccess: [], recentNotes: [], documents: [], careTasks: [], invoices: []
+        emergencyContacts: [], familyAccess: [], recentNotes: [], documents: [], careTasks: [], invoices: [],
+        // Fix: Added missing required fields email and phone
+        email: 'margaret.s@example.com', phone: '+34 600 002'
     }
 ];
 
@@ -32,7 +36,8 @@ export const mockStaff: Staff[] = [
             { day: 'Thursday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
             { day: 'Friday', isAvailable: true, startTime: '09:00', endTime: '17:00' }
         ], 
-        documents: [], training: [], cases: [], 
+        // Fix: Removed Proxycases which does not exist on type Staff
+        documents: [], training: [], 
         auditTrail: [
             { id: 'a1', timestamp: '2024-01-15T10:00:00Z', user: 'Nicola Wakeman', action: 'Compliance Review', details: 'Dossier fully verified for clinical placement.' },
             { id: 'a2', timestamp: '2023-01-10T09:00:00Z', user: 'System', action: 'Account Created', details: 'Initial onboarding via Recruitment Hub.' }
@@ -49,7 +54,8 @@ export const mockStaff: Staff[] = [
             flu: true, fluDate: '2024-10-15',
             hepB: true, hepBDate: '2022-05-20'
         },
-        uniformSize: 'M', trousersSize: 'M'
+        uniformSize: 'M', trousersSize: 'M',
+        cases: []
     },
     { 
         id: 's2', firstName: 'Sarah', lastName: 'Evans', email: 'wakemanlee20@gmail.com', role: 'Lead Nurse', region: 'Costa Blanca', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 002', hourlyRate: 22.0, startDate: '2022-05-15', employmentType: 'Employee', 
@@ -58,7 +64,8 @@ export const mockStaff: Staff[] = [
             { day: 'Wednesday', isAvailable: true, startTime: '08:00', endTime: '16:00' },
             { day: 'Friday', isAvailable: true, startTime: '08:00', endTime: '16:00' }
         ], 
-        documents: [], training: [], cases: [], 
+        // Fix: Removed Proxycases which does not exist on type Staff
+        documents: [], training: [], 
         auditTrail: [
             { id: 'a3', timestamp: '2024-02-01T14:20:00Z', user: 'HQ Admin', action: 'Promotion', details: 'Promoted to Lead Nurse for Alicante Region.' }
         ], 
@@ -68,7 +75,8 @@ export const mockStaff: Staff[] = [
             deliitosSexuales: true,
             foodHandlerCert: false,
             rcInsurance: true
-        }
+        },
+        cases: []
     }
 ];
 
@@ -83,14 +91,32 @@ export const mockShifts: Shift[] = [
  * Mock business expenses.
  */
 export const mockExpenses: Expense[] = [
-    { id: 'ex1', category: 'Supplies', description: 'Medical Gloves', amount: 45.50, taxRate: 21, date: '2023-10-20', status: 'Paid', region: 'Costa del Sol' }
+    // Fix: Corrected category 'Supplies' to 'Direct Cost: Clinical Supplies' and added missing required fields for Expense type
+    { 
+        id: 'ex1', 
+        supplierId: 'sup1',
+        supplierName: 'Clinical Supplies S.L.',
+        category: 'Direct Cost: Clinical Supplies', 
+        description: 'Medical Gloves', 
+        netAmount: 37.60,
+        taxAmount: 7.90,
+        taxRate: 21, 
+        totalAmount: 45.50,
+        date: '2023-10-20', 
+        dueDate: '2023-11-20',
+        status: 'Paid', 
+        region: 'Costa del Sol',
+        costCentre: { region: 'Costa del Sol', department: 'Operations', serviceType: 'Home Care' },
+        approvalLog: []
+    }
 ];
 
 /**
  * Master invoice history.
  */
 export const ALL_INVOICES: Invoice[] = [
-    { id: 'inv1', number: 'ANC-2025-1001', clientId: 'c1', clientName: 'Arthur Thompson', clientRegion: 'Costa del Sol', date: '2025-01-01', dueDate: '2025-01-15', status: 'Paid', type: 'Service', taxRate: 21, subtotal: 100, taxAmount: 21, total: 121, lineItems: [] }
+    // Fix: Added missing required property balanceRemaining
+    { id: 'inv1', number: 'ANC-2025-1001', clientId: 'c1', clientName: 'Arthur Thompson', clientRegion: 'Costa del Sol', date: '2025-01-01', dueDate: '2025-01-15', status: 'Paid', type: 'Service', taxRate: 21, subtotal: 100, taxAmount: 21, total: 121, balanceRemaining: 0, lineItems: [] }
 ];
 
 /**

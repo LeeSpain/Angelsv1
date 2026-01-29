@@ -75,6 +75,7 @@ class ShiftService {
                         type: req.serviceType,
                         status: 'Draft',
                         clientId: client.id,
+                        staffId: '', // Fix: added required staffId property
                         auditLog: [{
                             action: 'System Draft Created from Care Plan Pattern',
                             userId: user.id,

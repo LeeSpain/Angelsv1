@@ -98,11 +98,9 @@ const HRManagement: React.FC = () => {
 
     const handleEditToggle = () => {
         if (isEditing && editData) {
-            // Cancel edit
             setIsEditing(false);
             setEditData(null);
         } else if (selectedStaff) {
-            // Start edit
             setEditData({ ...selectedStaff });
             setIsEditing(true);
         }

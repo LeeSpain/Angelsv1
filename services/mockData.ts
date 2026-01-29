@@ -46,31 +46,6 @@ export const mockClients: Client[] = [
         documents: [],
         careTasks: [],
         invoices: []
-    },
-    {
-        id: 'c2',
-        firstName: 'Maria',
-        lastName: 'Garcia',
-        region: 'Costa Blanca',
-        city: 'Alicante',
-        status: 'Active',
-        careLevel: 'Medium',
-        primaryCondition: 'Post-Op Recovery',
-        careRequirement: {
-            serviceType: 'Nursing Procedure',
-            weeklyPattern: defaultWeeklyPattern.map(s => s.day === 'Monday' || s.day === 'Wednesday' || s.day === 'Friday' ? { ...s, isActive: true } : { ...s, isActive: false }),
-            startDate: '2025-02-15'
-        },
-        medicalConditions: [{ name: 'Hip Replacement', status: 'Active' }],
-        medications: [],
-        allergies: [],
-        dnrStatus: false,
-        address: 'Calle Mayor 12',
-        familyAccess: [],
-        recentNotes: [],
-        documents: [],
-        careTasks: [],
-        invoices: []
     }
 ];
 
@@ -97,77 +72,83 @@ export const mockStaff: Staff[] = [
         employmentType: 'Employee',
         phone: '+34 600 000 001',
         nif: 'X1234567A',
-        socialSecurityNumber: '291234567890',
-        startDate: '2024-01-10',
+        socialSecurityNumber: '29/1234567890',
+        collegialNumber: 'COEM-282828',
+        address: 'Av. Ricardo Soriano 12',
         city: 'Marbella',
+        startDate: '2024-01-10',
         availability: defaultAvailability,
         hourlyRate: 22,
         maxWeeklyHours: 40,
         assignedClientIds: ['c1'],
+        uniformSize: 'M',
+        trousersSize: '40',
+        bankDetails: {
+            bankName: 'CaixaBank',
+            accountHolder: 'Elena Rodriguez',
+            iban: 'ES91 2100 0456 1200 9876 5432',
+            swift: 'CAIXESMM'
+        },
+        emergencyContact: {
+            name: 'Carlos Rodriguez',
+            relationship: 'Spouse',
+            phone: '+34 611 222 333'
+        },
+        vaccinations: {
+            covid: true,
+            covidDate: '2024-11-15',
+            flu: true,
+            fluDate: '2024-12-01',
+            hepB: true,
+            hepBDate: '2023-05-20'
+        },
+        complianceChecklist: {
+            deliitosSexuales: true,
+            prlTraining: true,
+            foodHandlerCert: true,
+            rcInsurance: false
+        },
         documents: [
             { id: 'd1', name: 'NIE_Elena.pdf', type: 'PDF', date: '2024-01-01', category: 'ID (DNI/NIE)', status: 'Verified', visibility: 'Internal' },
-            { id: 'd2', name: 'Nursing_Degree.pdf', type: 'PDF', date: '2024-01-01', category: 'Nursing Degree', status: 'Verified', visibility: 'Internal' }
+            { id: 'd2', name: 'Nursing_Degree_Verified.pdf', type: 'PDF', date: '2024-01-01', category: 'Nursing Degree', status: 'Verified', visibility: 'Internal' }
         ],
-        contracts: [
-            { id: 'con1', staffId: 's1', createdAt: '2024-01-05', status: 'Active', type: 'Employee', startDate: '2024-01-10', meta: { contractType: 'Indefinido', startDate: '2024-01-10', grossSalaryYearly: 28000 } }
-        ],
+        contracts: [],
         training: [
-            { id: 't1', name: 'BLS & CPR Refresh', completionDate: '2024-05-15', expiryDate: '2025-05-15', status: 'Completed' }
+            { id: 't1', name: 'Advanced Life Support', completionDate: '2024-05-15', expiryDate: '2025-05-15', status: 'Completed' }
         ],
         cases: [],
         auditTrail: [
-            { id: 'au1', timestamp: '2024-01-01', user: 'Nicola Wakeman', action: 'Account Created', details: 'Initial onboarding via recruitment hub.' }
-        ]
-    },
-    {
-        id: 's2',
-        firstName: 'David',
-        lastName: 'Miller',
-        email: 'david.m@angels.es',
-        role: 'Care Assistant',
-        region: 'Costa Blanca',
-        status: 'Active',
-        complianceStatus: 'Non-Compliant',
-        employmentType: 'Autónomo',
-        phone: '+34 600 000 002',
-        nif: 'Y9876543B',
-        socialSecurityNumber: '031234567890',
-        startDate: '2024-03-20',
-        city: 'Alicante',
-        availability: defaultAvailability,
-        hourlyRate: 15,
-        maxWeeklyHours: 20,
-        assignedClientIds: ['c2'],
-        documents: [],
-        contracts: [],
-        training: [],
-        cases: [
-            { id: 'case1', type: 'Absence', title: 'Unplanned Absence', description: 'Failed to attend shift for Maria Garcia without prior notice.', status: 'Open', date: '2025-02-10', owner: 'Nicola Wakeman', attachments: [], notes: ['Investigating transport issues.'] }
-        ],
-        auditTrail: []
-    }
-];
-
-export const mockShifts: Shift[] = [
-    { 
-        id: 'sh1', 
-        date: new Date().toISOString().split('T')[0], 
-        startTime: '09:00', 
-        endTime: '11:00', 
-        type: 'Visit', 
-        status: 'Confirmed', 
-        staffId: 's1', 
-        clientId: 'c1',
-        auditLog: [
-            { action: 'Created', userId: 'u1', userName: 'Admin', timestamp: new Date().toISOString() }
+            { id: 'au1', timestamp: '2024-01-01', user: 'Nicola Wakeman', action: 'Account Created', details: 'Profile initialized via HQ' }
         ]
     }
 ];
 
+export const mockShifts: Shift[] = [];
 export const mockConversations: Conversation[] = [];
 export const mockMessages: Record<string, Message[]> = {};
-export const mockCompanyDocs: CentralDocument[] = [];
-export const getMockCentralDocuments = (): CentralDocument[] => [];
+
+// --- COMPREHENSIVE RESOURCE VAULT ---
+export const mockCompanyDocs: CentralDocument[] = [
+    // HR & POLICIES
+    { id: 'doc_pol_1', name: 'Angels_Code_of_Conduct_2025.pdf', title: 'Professional Code of Conduct', type: 'PDF', size: 1200000, date: '2025-01-10', category: 'HR & Personnel', categoryKey: 'hr', status: 'Official', visibility: 'Internal', region: 'All' },
+    { id: 'doc_pol_2', name: 'GDPR_Data_Protection_Policy.pdf', title: 'GDPR & LOPDGDD Compliance', type: 'PDF', size: 850000, date: '2025-01-05', category: 'HR & Personnel', categoryKey: 'hr', status: 'Official', visibility: 'Internal', region: 'All' },
+    { id: 'doc_pol_3', name: 'Staff_Handbook_V4.pdf', title: 'Angels Staff Handbook', type: 'PDF', size: 4500000, date: '2025-01-01', category: 'HR & Personnel', categoryKey: 'hr', status: 'Official', visibility: 'Internal', region: 'All' },
+    
+    // CLINICAL TEMPLATES
+    { id: 'doc_clin_1', name: 'Care_Plan_Template_Blank.docx', title: 'Master Care Plan Template', type: 'DOCX', size: 45000, date: '2024-12-15', category: 'Clinical Records', categoryKey: 'clinical', status: 'Template', visibility: 'Internal', region: 'All' },
+    { id: 'doc_clin_2', name: 'Incident_Report_Form_Digital.pdf', title: 'Incident Reporting Protocol', type: 'PDF', size: 210000, date: '2025-01-20', category: 'Clinical Records', categoryKey: 'clinical', status: 'Official', visibility: 'Internal', region: 'All' },
+    { id: 'doc_clin_3', name: 'Medication_MAR_Chart_Sample.pdf', title: 'MAR Chart Standard', type: 'PDF', size: 150000, date: '2024-11-20', category: 'Clinical Records', categoryKey: 'clinical', status: 'Guidance', visibility: 'Internal', region: 'All' },
+
+    // LEGAL & CORPORATE
+    { id: 'doc_leg_1', name: 'Angels_Nursing_CIF_Verification.pdf', title: 'Agency Tax ID (CIF)', type: 'PDF', size: 320000, date: '2024-01-01', category: 'Corporate Legal', categoryKey: 'legal', status: 'Official', visibility: 'Internal', region: 'All' },
+    { id: 'doc_leg_2', name: 'Liability_Insurance_Certificate_2025.pdf', title: 'Professional Liability Policy', type: 'PDF', size: 540000, date: '2025-01-01', category: 'Corporate Legal', categoryKey: 'legal', status: 'Official', visibility: 'Internal', region: 'All' },
+    
+    // REGIONAL SPECIFIC
+    { id: 'doc_reg_1', name: 'Malaga_Health_Authority_License.pdf', title: 'Junta de Andalucía License', type: 'PDF', size: 1100000, date: '2024-05-15', category: 'Corporate Legal', categoryKey: 'legal', status: 'Official', visibility: 'Internal', region: 'Costa del Sol' },
+    { id: 'doc_reg_2', name: 'Alicante_Regional_Contact_List.pdf', title: 'Costa Blanca Emergency POCs', type: 'PDF', size: 85000, date: '2025-02-01', category: 'Internal Administration', categoryKey: 'policies', status: 'Official', visibility: 'Internal', region: 'Costa Blanca' }
+];
+
+export const getMockCentralDocuments = (): CentralDocument[] => mockCompanyDocs;
 export const mockExpenses: Expense[] = [];
 export const ALL_INVOICES: Invoice[] = [];
 export const mockAnnouncements: any[] = [];

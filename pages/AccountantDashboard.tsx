@@ -30,11 +30,11 @@ const AccountantDashboard: React.FC = () => {
                 
                 // Mock periods for accountant
                 setPeriods([{
-                    id: '2025-01', month: 'January 2025', isLocked: true,
-                    checklist: { invoicesValidated: true, paymentsRecorded: true, expensesSettled: true, payrollFinalized: true, vatGenerated: true }
+                    id: '2025-01', month: 'January 2025', isLocked: true, overrides: [],
+                    checklist: { invoicesValidated: true, paymentsRecorded: true, expensesSettled: true, payrollFinalized: true, vatGenerated: true, accountantPackSent: true }
                 }, {
-                    id: '2025-02', month: 'February 2025', isLocked: false,
-                    checklist: { invoicesValidated: true, paymentsRecorded: true, expensesSettled: true, payrollFinalized: false, vatGenerated: false }
+                    id: '2025-02', month: 'February 2025', isLocked: false, overrides: [],
+                    checklist: { invoicesValidated: true, paymentsRecorded: true, expensesSettled: true, payrollFinalized: false, vatGenerated: false, accountantPackSent: false }
                 }]);
             } finally { setLoading(false); }
         };

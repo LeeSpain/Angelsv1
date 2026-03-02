@@ -1,1 +1,629 @@
-��ޭ�h�
+// ──────────────────────────────────────────────────────────────
+// Angels Care Platform — Prisma Schema
+// Database: PostgreSQL with pgvector extension
+// ──────────────────────────────────────────────────────────────
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pgvector(map: "vector")]
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// ENUMS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+enum Region {
+  COSTA_DEL_SOL @map("Costa del Sol")
+  COSTA_BLANCA  @map("Costa Blanca")
+  COSTA_ALMERIA @map("Costa Almeria")
+  COSTA_CALIDA  @map("Costa Calida")
+  ALL           @map("All")
+}
+
+enum UserRole {
+  SUPER_ADMIN      @map("super_admin")
+  ADMIN            @map("admin")
+  HR_FINANCE       @map("hr_finance")
+  ACCOUNTANT       @map("accountant")
+  REGIONAL_MANAGER @map("regional_manager")
+  LEAD_NURSE       @map("lead_nurse")
+  SCHEDULER        @map("scheduler")
+  NURSE            @map("nurse")
+  CARER            @map("carer")
+  FAMILY_MEMBER    @map("family_member")
+}
+
+enum ComplianceStatus {
+  COMPLIANT     @map("Compliant")
+  DOCS_EXPIRING @map("Docs Expiring")
+  NON_COMPLIANT @map("Non-Compliant")
+  MISSING_DOCS  @map("Missing Docs")
+  UNKNOWN       @map("Unknown")
+}
+
+enum ShiftStatus {
+  SCHEDULED        @map("Scheduled")
+  CONFIRMED        @map("Confirmed")
+  SENT             @map("Sent")
+  DRAFT            @map("Draft")
+  COMPLETED        @map("Completed")
+  IN_PROGRESS      @map("In Progress")
+  CANCELLED        @map("Cancelled")
+  CHANGE_REQUESTED @map("ChangeRequested")
+}
+
+enum ExpenseStatus {
+  DRAFT     @map("Draft")
+  SUBMITTED @map("Submitted")
+  APPROVED  @map("Approved")
+  PAID      @map("Paid")
+  REJECTED  @map("Rejected")
+}
+
+enum InvoiceStatus {
+  DRAFT          @map("Draft")
+  SENT           @map("Sent")
+  OVERDUE        @map("Overdue")
+  PAID           @map("Paid")
+  VOID           @map("Void")
+  PARTIALLY_PAID @map("Partially Paid")
+}
+
+enum VisitStatus {
+  IN_PROGRESS @map("In Progress")
+  COMPLETED   @map("Completed")
+  SCHEDULED   @map("Scheduled")
+}
+
+enum MARStatus {
+  GIVEN         @map("Given")
+  REFUSED       @map("Refused")
+  NOT_AVAILABLE @map("Not Available")
+  OMITTED       @map("Omitted")
+}
+
+enum EmploymentType {
+  CONTRACT @map("contract")
+  EMPLOYEE @map("Employee")
+  AUTONOMO @map("Autónomo")
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// MODELS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// ── User ────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      UserRole
+  avatarUrl String?  @map("avatar_url")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ── Client ──────────────────────────────────────────────────
+
+model Client {
+  id               String  @id @default(uuid())
+  firstName        String  @map("first_name")
+  lastName         String  @map("last_name")
+  region           Region
+  city             String
+  status           String  @default("Active") // Active | Assessment | Inactive | Lead
+  careLevel        String  @default("Pending") // Low | Medium | High | Standard | Pending
+  primaryCondition String  @map("primary_condition")
+  address          String
+  postalCode       String  @map("postal_code")
+  dob              String
+  nationality      String
+  nie              String
+  email            String
+  phone            String
+  billingType      String  @map("billing_type") // Private | Insurance | Subsidized
+  dnrStatus        Boolean @default(false) @map("dnr_status")
+
+  // GP details
+  gpName             String? @map("gp_name")
+  gpClinic           String? @map("gp_clinic")
+  gpPhone            String? @map("gp_phone")
+  keySafeCode        String? @map("key_safe_code")
+  accessInstructions String? @map("access_instructions")
+
+  // Complex nested data stored as JSON
+  medicalConditions Json  @default("[]") @map("medical_conditions") // MedicalCondition[]
+  medications       Json  @default("[]") // Medication[]
+  allergies         Json  @default("[]") // string[]
+  emergencyContacts Json  @default("[]") @map("emergency_contacts") // any[]
+  familyAccess      Json  @default("[]") @map("family_access") // FamilyMemberAccess[]
+  recentNotes       Json  @default("[]") @map("recent_notes") // CareNote[]
+  documents         Json  @default("[]") // Document[]
+  careTasks         Json  @default("[]") @map("care_tasks") // CareTask[]
+  careRequirement   Json? @map("care_requirement") // CareRequirement
+
+  // Relations
+  shifts   Shift[]
+  invoices Invoice[]
+  visits   Visit[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([region])
+  @@index([status])
+  @@index([city])
+  @@map("clients")
+}
+
+// ── Staff ───────────────────────────────────────────────────
+
+model Staff {
+  id               String           @id @default(uuid())
+  firstName        String           @map("first_name")
+  lastName         String           @map("last_name")
+  email            String           @unique
+  role             String
+  region           Region
+  status           String           @default("Active") // Active | Inactive
+  complianceStatus ComplianceStatus @default(UNKNOWN) @map("compliance_status")
+  phone            String
+  hourlyRate       Float            @map("hourly_rate")
+  startDate        String           @map("start_date")
+  employmentType   EmploymentType   @map("employment_type")
+
+  // Optional personal details
+  nif                  String?  @map("nif")
+  socialSecurityNumber String?  @map("social_security_number")
+  address              String?
+  city                 String?
+  onboardingCompleted  Boolean? @default(false) @map("onboarding_completed")
+  onboardingDate       String?  @map("onboarding_date")
+  uniformSize          String?  @map("uniform_size")
+  trousersSize         String?  @map("trousers_size")
+  maxWeeklyHours       Int?     @map("max_weekly_hours")
+
+  // Complex nested data stored as JSON
+  bankDetails         Json? @map("bank_details") // { bankName, accountHolder, iban, swift }
+  emergencyContact    Json? @map("emergency_contact") // { name, relationship, phone }
+  vaccinations        Json? // { covid, covidDate, flu, fluDate, hepB, hepBDate }
+  complianceChecklist Json? @map("compliance_checklist") // { prlTraining, deliitosSexuales, ... }
+  availability        Json  @default("[]") // StaffAvailability[]
+  documents           Json  @default("[]") // StaffDocument[]
+  training            Json  @default("[]") // Training[]
+  cases               Json  @default("[]") // HRCase[]
+  auditTrail          Json  @default("[]") @map("audit_trail") // StaffAuditEntry[]
+  assignedClientIds   Json  @default("[]") @map("assigned_client_ids") // string[]
+
+  // Relations
+  shifts                Shift[]
+  contracts             Contract[]
+  visits                Visit[]
+  onboardingSubmissions OnboardingSubmission[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([region])
+  @@index([status])
+  @@index([complianceStatus])
+  @@map("staff")
+}
+
+// ── Shift ───────────────────────────────────────────────────
+
+model Shift {
+  id           String      @id @default(uuid())
+  date         String
+  startTime    String      @map("start_time")
+  endTime      String      @map("end_time")
+  type         String
+  status       ShiftStatus @default(DRAFT)
+  changeReason String?     @map("change_reason")
+
+  // Audit log stored as JSON
+  auditLog Json @default("[]") @map("audit_log") // any[]
+
+  // Relations
+  staffId  String  @map("staff_id")
+  staff    Staff   @relation(fields: [staffId], references: [id])
+  clientId String  @map("client_id")
+  client   Client  @relation(fields: [clientId], references: [id])
+  visits   Visit[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([staffId])
+  @@index([clientId])
+  @@index([date])
+  @@index([status])
+  @@map("shifts")
+}
+
+// ── Invoice ─────────────────────────────────────────────────
+
+model Invoice {
+  id               String        @id @default(uuid())
+  number           String        @unique
+  accountId        String?       @map("account_id")
+  accountName      String?       @map("account_name")
+  accountRegion    Region?       @map("account_region")
+  clientName       String?       @map("client_name")
+  clientRegion     Region?       @map("client_region")
+  date             String
+  dueDate          String        @map("due_date")
+  status           InvoiceStatus @default(DRAFT)
+  subtotal         Float
+  taxTotal         Float?        @map("tax_total")
+  taxAmount        Float?        @map("tax_amount")
+  taxRate          Float?        @map("tax_rate")
+  total            Float
+  balanceRemaining Float         @map("balance_remaining")
+  type             String? // Service | Credit Note | Correction
+  isLocked         Boolean?      @default(false) @map("is_locked")
+
+  // Complex nested data stored as JSON
+  lineItems   Json  @default("[]") @map("line_items") // InvoiceLineItem[]
+  payments    Json? // PaymentRecord[]
+  attachments Json? // InvoiceAttachment[]
+  costCentre  Json? @map("cost_centre") // CostCentre
+
+  // Relation to Client (nullable — some invoices go to B2B accounts)
+  clientId String? @map("client_id")
+  client   Client? @relation(fields: [clientId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([clientId])
+  @@index([status])
+  @@index([date])
+  @@index([dueDate])
+  @@map("invoices")
+}
+
+// ── Expense ─────────────────────────────────────────────────
+
+model Expense {
+  id               String        @id @default(uuid())
+  supplierName     String        @map("supplier_name")
+  category         String // LedgerCategory
+  description      String
+  netAmount        Float         @map("net_amount")
+  taxAmount        Float         @map("tax_amount")
+  taxRate          Float         @map("tax_rate")
+  totalAmount      Float         @map("total_amount")
+  date             String
+  dueDate          String        @map("due_date")
+  status           ExpenseStatus @default(DRAFT)
+  region           Region
+  receiptUrl       String?       @map("receipt_url")
+  paymentReference String?       @map("payment_reference")
+  isLocked         Boolean?      @default(false) @map("is_locked")
+
+  // Complex nested data stored as JSON
+  costCentre  Json @map("cost_centre") // CostCentre
+  approvalLog Json @default("[]") @map("approval_log") // ApprovalLog[]
+
+  // Relation to Supplier (optional)
+  supplierId String?   @map("supplier_id")
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([supplierId])
+  @@index([status])
+  @@index([region])
+  @@index([date])
+  @@map("expenses")
+}
+
+// ── Supplier ────────────────────────────────────────────────
+
+model Supplier {
+  id               String @id @default(uuid())
+  name             String
+  vatNumber        String @map("vat_number")
+  email            String
+  phone            String
+  address          String
+  paymentTermsDays Int    @map("payment_terms_days")
+  defaultCategory  String @map("default_category") // LedgerCategory
+  region           Region
+
+  // Relations
+  expenses Expense[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([region])
+  @@map("suppliers")
+}
+
+// ── Conversation ────────────────────────────────────────────
+
+model Conversation {
+  id                String   @id @default(uuid())
+  type              String // CLIENT | GROUP | DM | DIRECT
+  title             String
+  clientId          String?  @map("client_id")
+  unreadCount       Int      @default(0) @map("unread_count")
+  unreadUrgentCount Int?     @map("unread_urgent_count")
+  sensitivity       String? // MEDICAL | GENERAL | INTERNAL | FINANCE | HR | LEGAL
+  hasUrgentUnread   Boolean? @default(false) @map("has_urgent_unread")
+
+  // Complex nested data stored as JSON
+  participantIds Json  @map("participant_ids") // string[]
+  lastMessage    Json? @map("last_message") // Message snapshot
+
+  // Relations
+  messages Message[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([clientId])
+  @@index([type])
+  @@map("conversations")
+}
+
+// ── Message ─────────────────────────────────────────────────
+
+model Message {
+  id           String   @id @default(uuid())
+  body         String
+  type         String // USER | SYSTEM
+  senderUserId String?  @map("sender_user_id")
+  senderName   String?  @map("sender_name")
+  isUrgent     Boolean? @default(false) @map("is_urgent")
+
+  // Complex nested data stored as JSON
+  attachments Json? // MessageAttachment[]
+
+  // Relation to Conversation
+  conversationId String       @map("conversation_id")
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([conversationId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+// ── CentralDocument ─────────────────────────────────────────
+
+model CentralDocument {
+  id          String @id @default(uuid())
+  name        String
+  title       String
+  type        String // PDF | DOCX
+  size        Int
+  date        String
+  category    String
+  categoryKey String @map("category_key")
+  status      String @default("Pending") // Verified | Pending
+  visibility  String @default("Internal") // Internal | Public
+  region      String // Region or 'All'
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@index([region])
+  @@index([status])
+  @@map("central_documents")
+}
+
+// ── Contract ────────────────────────────────────────────────
+
+model Contract {
+  id     String @id @default(uuid())
+  status String // UPLOADED_PARSED | READY_TO_SIGN | SIGNED_PENDING_APPROVAL | AWAITING_ACCOUNTANT_CONFIRMATION | FILED_COMPLETED | ARCHIVED
+
+  // Complex nested data stored as JSON
+  meta      Json // { contractType, ... }
+  signature Json? // signature blob
+
+  // Relation to Staff
+  staffId String @map("staff_id")
+  staff   Staff  @relation(fields: [staffId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([staffId])
+  @@index([status])
+  @@map("contracts")
+}
+
+// ── PayrollPeriod ───────────────────────────────────────────
+
+model PayrollPeriod {
+  id             String  @id @default(uuid())
+  month          String
+  year           Int
+  status         String  @default("Open") // Open | Locked | Paid
+  totalLiability Float   @map("total_liability")
+  lockedAt       String? @map("locked_at")
+  lockedBy       String? @map("locked_by")
+
+  // Complex nested data stored as JSON
+  entries Json @default("[]") // PayrollEntry[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([month, year])
+  @@index([status])
+  @@map("payroll_periods")
+}
+
+// ── FinancialPeriod ─────────────────────────────────────────
+
+model FinancialPeriod {
+  id       String  @id @default(uuid())
+  month    String  @unique
+  isLocked Boolean @default(false) @map("is_locked")
+  lockedAt String? @map("locked_at")
+  lockedBy String? @map("locked_by")
+
+  // Complex nested data stored as JSON
+  overrides Json @default("[]") // FinancialOverride[]
+  checklist Json // { invoicesValidated, paymentsRecorded, ... }
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isLocked])
+  @@map("financial_periods")
+}
+
+// ── CustomerAccount ─────────────────────────────────────────
+
+model CustomerAccount {
+  id                 String  @id @default(uuid())
+  type               String // Individual | B2B
+  legalName          String  @map("legal_name")
+  vatNumber          String  @map("vat_number")
+  email              String
+  phone              String
+  address            String
+  billingRegion      Region  @map("billing_region")
+  associatedClientId String? @map("associated_client_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([billingRegion])
+  @@index([type])
+  @@map("customer_accounts")
+}
+
+// ── Visit ───────────────────────────────────────────────────
+
+model Visit {
+  id             String      @id @default(uuid())
+  date           String
+  scheduledStart String      @map("scheduled_start")
+  scheduledEnd   String      @map("scheduled_end")
+  status         VisitStatus @default(SCHEDULED)
+
+  // Complex nested data stored as JSON
+  tasks      Json  @default("[]") // VisitTaskItem[]
+  notes      Json  @default("[]") // VisitNote[]
+  marEntries Json  @default("[]") @map("mar_entries") // MAREntry[]
+  checkIn    Json? @map("check_in") // { timestamp, method }
+  checkOut   Json? @map("check_out") // { timestamp, method }
+
+  // Relations
+  shiftId  String @map("shift_id")
+  shift    Shift  @relation(fields: [shiftId], references: [id])
+  clientId String @map("client_id")
+  client   Client @relation(fields: [clientId], references: [id])
+  staffId  String @map("staff_id")
+  staff    Staff  @relation(fields: [staffId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([shiftId])
+  @@index([clientId])
+  @@index([staffId])
+  @@index([date])
+  @@index([status])
+  @@map("visits")
+}
+
+// ── OnboardingSubmission ────────────────────────────────────
+
+model OnboardingSubmission {
+  id         String   @id @default(uuid())
+  data       Json // Full onboarding form payload
+  receivedAt DateTime @default(now()) @map("received_at")
+
+  // Relation to Staff
+  staffId String @map("staff_id")
+  staff   Staff  @relation(fields: [staffId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([staffId])
+  @@map("onboarding_submissions")
+}
+
+// ── ContactSubmission ───────────────────────────────────────
+
+model ContactSubmission {
+  id              String  @id @default(uuid())
+  fullName        String  @map("full_name")
+  email           String
+  phone           String?
+  region          String? // free-text region from landing page
+  serviceInterest String? @map("service_interest")
+  message         String
+  source          String? // e.g. "landing_page", "referral"
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("contact_submissions")
+}
+
+// ── Setting ─────────────────────────────────────────────────
+
+model Setting {
+  key   String @id
+  value Json
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// AI / RAG SYSTEM
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/// Knowledge chunks for the Retrieval-Augmented Generation system.
+/// Uses pgvector for cosine-similarity search on embeddings.
+model AIKnowledgeChunk {
+  id          String   @id @default(uuid())
+  entityType  String   @map("entityType") // CLIENT | STAFF | DOCUMENT | INVOICE | SHIFT | POLICY | CONTRACT
+  entityId    String?  @map("entityId")
+  title       String
+  chunkText   String   @map("chunkText") @db.Text
+  snippet     String   @db.Text
+  url         String?  @map("url")
+  language    String   @default("en")
+  sensitivity String // GENERAL | INTERNAL | FINANCE | HR | MEDICAL | LEGAL
+  aclRoles    String[] @map("aclRoles") // roles allowed to access this chunk
+  ownerUserId String?  @map("ownerUserId")
+  staffId     String?  @map("staffId")
+
+  // pgvector embedding — dimension depends on the model (e.g. 768 for Gemini)
+  // Using Unsupported for the vector type; raw SQL manages the column.
+  embedding Unsupported("vector")?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entityType])
+  @@index([entityId])
+  @@index([sensitivity])
+  @@map("ai_knowledge_chunks")
+}

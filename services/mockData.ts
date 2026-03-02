@@ -131,7 +131,7 @@ export const mockMessages: Message[] = [];
 /**
  * Corporate document reference list.
  */
-export const mockCompanyDocs: any[] = [];
+export const mockCompanyDocs: CentralDocument[] = [];
 
 /**
  * AI interaction audit logs.

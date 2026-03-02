@@ -57,7 +57,7 @@ const FinanceROI: React.FC = () => {
             setExpenses(exp);
             setPeriods(per);
             setSuppliers(sup);
-            setAccounts(acc);
+            setAccounts(acc as CustomerAccount[]);
         } finally { setLoading(false); }
     };
 

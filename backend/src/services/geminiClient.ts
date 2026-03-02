@@ -28,10 +28,10 @@ export async function embedText(text: string): Promise<number[]> {
   try {
     const response = await ai.models.embedContent({
       model: MODEL_EMBED,
-      content: { parts: [{ text }] },
+      contents: { parts: [{ text }] },
     });
 
-    const values = response.embedding?.values;
+    const values = (response as any).embedding?.values ?? (response as any).embeddings?.values;
     if (!values) {
       throw new Error("Received empty embedding from Gemini API.");
     }

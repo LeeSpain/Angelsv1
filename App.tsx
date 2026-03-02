@@ -1,19 +1,17 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
+import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
 import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
-import Staff from './pages/Staff';
-import HRManagement from './pages/HRManagement';
 import HRPersonnel from './pages/HRPersonnel';
 import FinanceROI from './pages/FinanceROI';
 import Schedule from './pages/Schedule';
 import Messages from './pages/Messages';
 import Login from './pages/Login';
-import Billing from './pages/Billing';
 import Settings from './pages/Settings';
 import Documents from './pages/Documents';
 import AIAssistant from './pages/AIAssistant';
@@ -24,6 +22,7 @@ import StaffOnboarding from './pages/StaffOnboarding';
 import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
 import PublicJobApplication from './pages/PublicJobApplication';
 import LandingPage from './pages/LandingPage';
+import NotFound from './pages/NotFound';
 import RegionCostaDelSol from './pages/RegionCostaDelSol';
 import RegionCostaBlanca from './pages/RegionCostaBlanca';
 import RegionCostaAlmeria from './pages/RegionCostaAlmeria';
@@ -55,6 +54,7 @@ function AppContent() {
   return (
     <HashRouter>
       <ScrollToTop />
+      <ErrorBoundary>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
@@ -70,7 +70,6 @@ function AppContent() {
         <Route path="/finance-roi" element={user ? <Layout user={user} onLogout={handleLogout}><FinanceROI /></Layout> : <Navigate to="/auth" replace />} />
         
         {/* REDIRECTS FOR DEPRECATED PATHS */}
-        <Route path="/joint-overview" element={<Navigate to="/dashboard" replace />} />
         <Route path="/staff" element={<Navigate to="/hr-personnel" replace />} />
         <Route path="/billing" element={<Navigate to="/finance-roi" replace />} />
 
@@ -91,8 +90,9 @@ function AppContent() {
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
         
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
+      </ErrorBoundary>
     </HashRouter>
   );
 }

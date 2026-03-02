@@ -26,7 +26,7 @@ const Clients: React.FC = () => {
       lastName: '',
       region: 'Costa del Sol' as Region,
       city: '',
-      careLevel: 'Medium'
+      careLevel: 'Medium' as Client['careLevel']
   });
 
   useEffect(() => { loadClients(); }, []);
@@ -65,7 +65,7 @@ const Clients: React.FC = () => {
           });
           setClients([res, ...clients]);
           setIsAddModalOpen(false);
-          setNewClient({ firstName: '', lastName: '', region: 'Costa del Sol', city: '', careLevel: 'Medium' });
+          setNewClient({ firstName: '', lastName: '', region: 'Costa del Sol' as Region, city: '', careLevel: 'Medium' as Client['careLevel'] });
           setSelectedClient(res);
       } catch (e) {
           alert("Admission Protocol Failed.");
@@ -220,7 +220,7 @@ const Clients: React.FC = () => {
                           <button 
                             key={level}
                             type="button"
-                            onClick={() => setNewClient({...newClient, careLevel: level})}
+                            onClick={() => setNewClient({...newClient, careLevel: level as Client['careLevel']})}
                             className={`p-2.5 rounded-lg border-2 text-[10px] font-black uppercase tracking-widest transition-all ${newClient.careLevel === level ? 'bg-primary text-white border-primary shadow-lg' : 'bg-muted/30 text-muted-foreground border-transparent hover:bg-muted'}`}
                           >
                               {level}

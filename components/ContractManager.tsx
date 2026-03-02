@@ -42,7 +42,7 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                 ...newContract,
                 meta: (newContract as any).extractedJson || newContract.meta
             };
-            onUpdate([...contracts, mappedContract]);
+            onUpdate([...contracts, mappedContract as Contract]);
             setIsUploadOpen(false);
         } catch (error) {
             alert("Upload failed. Ensure backend is running.");

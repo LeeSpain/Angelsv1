@@ -244,7 +244,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
           userId: `u_fam_${Date.now()}`,
           name: newFamilyMember.name || '',
           email: newFamilyMember.email || '',
-          relationship: newFamilyMember.relationship || 'Relative',
+          relationship: (newFamilyMember.relationship || 'Relative') as FamilyMemberAccess['relationship'],
           accessLevel: (newFamilyMember.accessLevel || 'View Only') as any
       };
       
@@ -878,7 +878,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 <div>
                                     <label className={labelClasses}>Care Level</label>
                                     {isEditing ? (
-                                        <select className={editInputClasses} value={editedClient.careLevel} onChange={e => setEditedClient({...editedClient, careLevel: e.target.value})}>
+                                        <select className={editInputClasses} value={editedClient.careLevel} onChange={e => setEditedClient({...editedClient, careLevel: e.target.value as Client['careLevel']})}>
                                             <option value="Low">Low (Companionship)</option>
                                             <option value="Medium">Medium (Personal Care)</option>
                                             <option value="High">High (Nursing/Dementia)</option>

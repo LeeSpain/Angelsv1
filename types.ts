@@ -288,6 +288,32 @@ export interface Invoice {
     isLocked?: boolean; 
 }
 
+// --- SHARED TYPES ---
+
+/**
+ * Emergency contact details for a client or staff member.
+ */
+export interface EmergencyContact {
+    name: string;
+    relationship: string;
+    phone: string;
+    email?: string;
+}
+
+/**
+ * Audit log entry for shift changes and actions.
+ */
+export interface ShiftAuditEntry {
+    timestamp: string;
+    action: string;
+    userId?: string;
+    userName?: string;
+    details?: string;
+    previousStatus?: string;
+    newStatus?: string;
+    notes?: string;
+}
+
 // --- CLINICAL TYPES ---
 
 export interface MedicalCondition {
@@ -365,16 +391,17 @@ export interface Client {
     address: string;
     postalCode: string;
     dob: string;
+    gender?: string;
     nationality: string;
     nie: string;
-    email: string; 
-    phone: string; 
+    email: string;
+    phone: string;
     billingType: 'Private' | 'Insurance' | 'Subsidized';
     medicalConditions: MedicalCondition[];
     medications: Medication[];
     allergies: string[];
     dnrStatus: boolean;
-    emergencyContacts: any[];
+    emergencyContacts: EmergencyContact[];
     familyAccess: FamilyMemberAccess[];
     recentNotes: CareNote[];
     documents: Document[];
@@ -440,9 +467,16 @@ export interface Contract {
     status: 'UPLOADED_PARSED' | 'READY_TO_SIGN' | 'SIGNED_PENDING_APPROVAL' | 'AWAITING_ACCOUNTANT_CONFIRMATION' | 'FILED_COMPLETED' | 'ARCHIVED';
     meta: {
         contractType: string;
-        [key: string]: any;
+        startDate?: string;
+        endDate?: string;
+        hoursPerWeek?: number;
+        salary?: number;
     };
-    signature?: any;
+    signature?: {
+        image: string;
+        signerName: string;
+        signedAt: string;
+    };
 }
 
 export interface Staff {
@@ -464,6 +498,7 @@ export interface Staff {
     cases: HRCase[];
     auditTrail: StaffAuditEntry[];
     assignedClientIds: string[];
+    dob?: string;
     nif?: string;
     socialSecurityNumber?: string;
     address?: string;
@@ -512,7 +547,7 @@ export interface Shift {
     status: ShiftStatus;
     staffId: string;
     clientId: string;
-    auditLog: any[];
+    auditLog: ShiftAuditEntry[];
     changeReason?: string;
 }
 

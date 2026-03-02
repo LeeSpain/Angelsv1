@@ -1,9 +1,10 @@
 
-import { 
-    User, Staff, Client, Shift, Invoice, Expense, 
-    Conversation, Message, PlatformNotification, 
+import {
+    User, Staff, Client, Shift, Invoice, Expense, ApprovalLog,
+    Conversation, Message, PlatformNotification,
     CentralDocument, Contract, CustomerAccount, PaymentRecord,
-    Supplier, PayrollPeriod, FinancialPeriod, VatSummary, PnLReport
+    Supplier, PayrollPeriod, FinancialPeriod, FinanceSettings,
+    VatSummary, PnLReport, LedgerEntry
 } from '../types';
 import { mockClients, mockStaff, ALL_INVOICES, mockExpenses, mockConversations } from './mockData';
 
@@ -20,7 +21,7 @@ const db = {
             return defaultValue;
         }
     },
-    set: (key: string, value: any) => {
+    set: (key: string, value: unknown) => {
         localStorage.setItem(`angels_db_${key}`, JSON.stringify(value));
     }
 };
@@ -30,17 +31,17 @@ const delay = (ms: number = 200) => new Promise(resolve => setTimeout(resolve, m
 
 export const api = {
     auth: {
-        login: async (email: string, password: any) => {
+        login: async (email: string, password: string) => {
             await delay();
             const users = db.get('users', [{ id: 'u1', name: 'Nicola Wakeman', email: 'wakemanlee20@gmail.com', role: 'super_admin' }]);
             const user = users.find(u => u.email === email);
             if (!user) throw new Error('User not found');
             return { token: 'mock_session_token', user };
         },
-        setup: async (data: any) => {
+        setup: async (data: { name: string; email: string; password: string }) => {
             await delay();
             const users = db.get('users', []);
-            const newUser = { ...data, id: `u${Date.now()}`, role: 'super_admin' };
+            const newUser = { ...data, id: `u${Date.now()}`, role: 'super_admin' as const };
             db.set('users', [...users, newUser]);
             return { success: true, user: newUser };
         },
@@ -51,14 +52,14 @@ export const api = {
             await delay();
             return db.get('clients', mockClients);
         },
-        create: async (data: any): Promise<Client> => {
+        create: async (data: Partial<Client>): Promise<Client> => {
             await delay();
             const current = db.get('clients', mockClients);
             const newItem = { ...data, id: `c${Date.now()}`, recentNotes: [], invoices: [], medications: [], medicalConditions: [] };
             db.set('clients', [newItem, ...current]);
-            return newItem;
+            return newItem as Client;
         },
-        update: async (id: string, data: any): Promise<Client> => {
+        update: async (id: string, data: Partial<Client>): Promise<Client> => {
             await delay();
             const current = db.get('clients', mockClients);
             const updated = current.map(c => c.id === id ? { ...c, ...data } : c);
@@ -74,14 +75,14 @@ export const api = {
             await delay();
             return db.get('staff', mockStaff);
         },
-        create: async (data: any): Promise<Staff> => {
+        create: async (data: Partial<Staff>): Promise<Staff> => {
             await delay();
             const current = db.get('staff', mockStaff);
             const newItem = { ...data, id: `s${Date.now()}`, documents: [], contracts: [], training: [], auditTrail: [] };
             db.set('staff', [newItem, ...current]);
-            return newItem;
+            return newItem as Staff;
         },
-        update: async (id: string, data: any): Promise<Staff> => {
+        update: async (id: string, data: Partial<Staff>): Promise<Staff> => {
             await delay();
             const current = db.get('staff', mockStaff);
             const updated = current.map(s => s.id === id ? { ...s, ...data } : s);
@@ -97,10 +98,10 @@ export const api = {
             await delay();
             return db.get('shifts', []);
         },
-        create: async (data: any): Promise<Shift> => {
+        create: async (data: Partial<Shift>): Promise<Shift> => {
             await delay();
             const current = db.get('shifts', []);
-            const newItem = { ...data, id: `sh${Date.now()}`, auditLog: [] };
+            const newItem = { ...data, id: `sh${Date.now()}`, auditLog: [] } as Shift;
             db.set('shifts', [newItem, ...current]);
             return newItem;
         },
@@ -111,17 +112,17 @@ export const api = {
             await delay();
             return db.get('expenses', mockExpenses);
         },
-        create: async (data: any): Promise<Expense> => {
+        create: async (data: Partial<Expense>): Promise<Expense> => {
             await delay();
             const current = db.get('expenses', mockExpenses);
             const newItem = { ...data, id: `ex${Date.now()}`, approvalLog: [] };
             db.set('expenses', [newItem, ...current]);
-            return newItem;
+            return newItem as Expense;
         },
-        updateStatus: async (id: string, status: string, notes?: string): Promise<Expense> => {
+        updateStatus: async (id: string, status: Expense['status'], notes?: string): Promise<Expense> => {
             await delay();
             const current = db.get('expenses', mockExpenses);
-            const updated = current.map(e => e.id === id ? { ...e, status: status as any, approvalLog: [...e.approvalLog, { id: `log${Date.now()}`, timestamp: new Date().toISOString(), userId: 'u1', userName: 'Admin', action: status as any, notes }] } : e);
+            const updated = current.map(e => e.id === id ? { ...e, status, approvalLog: [...e.approvalLog, { id: `log${Date.now()}`, timestamp: new Date().toISOString(), userId: 'u1', userName: 'Admin', action: status as ApprovalLog['action'], notes }] } : e);
             db.set('expenses', updated);
             return updated.find(e => e.id === id)!;
         },
@@ -135,12 +136,12 @@ export const api = {
                 { id: 'sup2', name: 'Digital Solutions Spain', vatNumber: 'B87654321', email: 'billing@digitalsolutions.es', phone: '+34 912 000 002', address: 'Madrid', paymentTermsDays: 14, defaultCategory: 'OpEx: Admin & Software', region: 'All' }
             ]);
         },
-        create: async (data: any): Promise<Supplier> => {
+        create: async (data: Partial<Supplier>): Promise<Supplier> => {
             await delay();
             const current = db.get('suppliers', []);
             const newItem = { ...data, id: `sup${Date.now()}` };
             db.set('suppliers', [newItem, ...current]);
-            return newItem;
+            return newItem as Supplier;
         },
     },
 
@@ -149,7 +150,7 @@ export const api = {
             await delay();
             return db.get(`payroll_ready_${month}_${year}`, []);
         },
-        finalize: async (data: any) => {
+        finalize: async (data: Partial<PayrollPeriod>) => {
             await delay();
             return { success: true };
         },
@@ -172,7 +173,7 @@ export const api = {
                 site_hero_bg_opacity: 70
             });
         },
-        save: async (data: any) => {
+        save: async (data: Record<string, string | number>) => {
             await delay();
             db.set('settings', data);
             return data;
@@ -219,10 +220,10 @@ export const api = {
             db.set('conversations', convs.map(c => c.id === id ? { ...c, unreadCount: 0 } : c));
             return { success: true };
         },
-        createConversation: async (data: any): Promise<Conversation> => {
+        createConversation: async (data: Partial<Conversation>): Promise<Conversation> => {
             await delay();
             const convs = db.get('conversations', mockConversations);
-            const newConv = { ...data, id: `conv${Date.now()}`, unreadCount: 0 };
+            const newConv = { ...data, id: `conv${Date.now()}`, unreadCount: 0 } as Conversation;
             db.set('conversations', [newConv, ...convs]);
             return newConv;
         },
@@ -254,14 +255,14 @@ export const api = {
         sendOtp: async (id: string) => { await delay(); return { success: true }; },
         verifyOtp: async (id: string, otp: string) => { await delay(); return { success: true }; },
         completeSign: async (id: string, signatureImage: string, signerName: string) => { await delay(); return { success: true }; },
-        confirm: async (id: string, meta: any) => { await delay(); return { success: true }; },
+        confirm: async (id: string, meta: Contract['meta']) => { await delay(); return { success: true }; },
         approve: async (id: string) => { await delay(); return { success: true }; },
         finalize: async (id: string) => { await delay(); return { success: true }; },
     },
 
     recruitment: {
         list: async () => { await delay(); return db.get('applications', []); },
-        apply: async (data: any) => {
+        apply: async (data: Record<string, unknown>) => {
             await delay();
             const current = db.get('applications', []);
             db.set('applications', [...current, { ...data, id: `app${Date.now()}` }]);
@@ -270,7 +271,7 @@ export const api = {
     },
 
     appointment: {
-        create: async (data: any) => {
+        create: async (data: Record<string, unknown>) => {
             await delay();
             const leads = db.get('leads', []);
             db.set('leads', [...leads, { ...data, id: `lead${Date.now()}` }]);
@@ -279,7 +280,7 @@ export const api = {
     },
 
     public: {
-        contact: async (data: any) => { await delay(); return { success: true }; },
+        contact: async (data: Record<string, unknown>) => { await delay(); return { success: true }; },
     },
 
     finance: {
@@ -295,7 +296,7 @@ export const api = {
                 standardIvaRate: 21
             });
         },
-        saveSettings: async (data: any) => { await delay(); db.set('finance_settings', data); return data; },
+        saveSettings: async (data: Partial<FinanceSettings>) => { await delay(); db.set('finance_settings', data); return data; },
         getAccounts: async () => { 
             await delay(); 
             return db.get('customer_accounts', [
@@ -303,7 +304,7 @@ export const api = {
                 { id: 'acc2', type: 'Individual', legalName: 'Arthur Thompson', vatNumber: 'X1234567A', email: 'arthur.t@example.com', phone: '+34 600 000 001', address: 'Villa Rosa, Marbella', billingRegion: 'Costa del Sol', associatedClientId: 'c1' }
             ]); 
         },
-        createAccount: async (data: any) => {
+        createAccount: async (data: Partial<CustomerAccount>) => {
             await delay();
             const current = db.get('customer_accounts', []);
             const newItem = { ...data, id: `acc${Date.now()}` };
@@ -314,8 +315,8 @@ export const api = {
             await delay();
             return { success: true };
         },
-        getLedger: async (filter?: any) => { await delay(); return db.get('ledger_entries', []); },
-        postToLedger: async (entry: any) => {
+        getLedger: async (filter?: Record<string, string>) => { await delay(); return db.get('ledger_entries', []); },
+        postToLedger: async (entry: Partial<LedgerEntry>) => {
             await delay();
             const current = db.get('ledger_entries', []);
             db.set('ledger_entries', [...current, entry]);

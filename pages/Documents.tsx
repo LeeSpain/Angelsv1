@@ -66,7 +66,7 @@ const Documents: React.FC = () => {
             category: newDoc.category,
             categoryKey: newDoc.category.toLowerCase().split(' ')[0],
             status: 'Verified',
-            visibility: newDoc.visibility,
+            visibility: newDoc.visibility as 'Internal' | 'Public',
             region: newDoc.region
         };
         setDocuments([doc, ...documents]);

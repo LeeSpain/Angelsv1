@@ -1,9 +1,9 @@
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
-  HeartHandshake, AlertCircle, ArrowRight, Loader2, Info, 
-  Key, TrendingUp, Zap, Calculator, UserCheck, Shield, Globe 
+import {
+  HeartHandshake, AlertCircle, ArrowRight, Loader2, Info,
+  Key, TrendingUp, Calculator, UserCheck, Shield
 } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { api } from '../services/api';
@@ -17,9 +17,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   const { t, setLanguage, language } = useLanguage();
   const navigate = useNavigate();
   const [isSetupMode, setIsSetupMode] = useState(false);
-  const [email, setEmail] = useState('wakemanlee20@gmail.com');
-  const [password, setPassword] = useState('password');
-  const [name, setName] = useState('Nicola Wakeman');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,10 +32,10 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
     try {
       if (isSetupMode) {
-        await api.auth.setup({ 
-          name: name || 'Nicola Wakeman', 
-          email, 
-          password 
+        await api.auth.setup({
+          name,
+          email,
+          password
         });
       }
 
@@ -43,7 +43,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       localStorage.setItem("token", res.token);
       localStorage.setItem("angels_platform_user", JSON.stringify(res.user));
       
-      onLogin(res.user);
+      onLogin(res.user as User);
       navigate("/dashboard");
     } catch (err: any) {
       setError(err.message || 'Invalid credentials.');
@@ -52,20 +52,9 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     }
   };
 
-  const handleDirectLogin = (role: UserRole, userName: string, userEmail: string) => {
-    setIsLoading(true);
-    const mockUser: User = { id: `dev_${role}`, name: userName, email: userEmail, role: role };
-    localStorage.setItem("token", "dev-session-bypass");
-    localStorage.setItem("angels_platform_user", JSON.stringify(mockUser));
-    
-    if (role === 'accountant' || role === 'hr_finance') setLanguage('es');
-    else setLanguage('en');
-
-    setTimeout(() => {
-        onLogin(mockUser);
-        navigate("/dashboard");
-        setIsLoading(false);
-    }, 400);
+  const handleQuickSelect = (userEmail: string) => {
+    setEmail(userEmail);
+    setError(null);
   };
 
   return (
@@ -165,39 +154,32 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2 text-foreground font-bold text-sm">
                     <Key size={16} className="text-status-warning" />
-                    Neural Quick-Access
+                    Quick Access
                 </div>
-                <span className="text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-black uppercase tracking-widest">Dev Protocol</span>
               </div>
-              
-              <div className="grid grid-cols-1 gap-3">
+
+              <div className="grid grid-cols-2 gap-3">
                   {[
-                    { role: 'super_admin', label: 'Super Admin (HQ)', name: 'Nicola Wakeman', email: 'wakemanlee20@gmail.com', icon: Shield, color: 'text-primary' },
-                    { role: 'hr_finance', label: 'HR Manager', name: 'HR Director', email: 'hr@angelsnursing.es', icon: TrendingUp, color: 'text-blue-500' },
-                    { role: 'nurse', label: 'Clinical Staff', name: 'Elena Rodriguez', email: 'elena.r@angels.es', icon: UserCheck, color: 'text-status-warning' },
-                    { role: 'accountant', label: 'Auditor View', name: 'External Accountant', email: 'billing@external.es', icon: Calculator, color: 'text-status-active' }
+                    { label: 'Admin', email: 'admin@angelsnursing.es', icon: Shield },
+                    { label: 'HR Manager', email: 'hr@angelsnursing.es', icon: TrendingUp },
+                    { label: 'Clinical Staff', email: 'elena.r@angels.es', icon: UserCheck },
+                    { label: 'Accountant', email: 'billing@external.es', icon: Calculator }
                   ].map(p => (
-                    <button 
-                        key={p.role}
-                        onClick={() => handleDirectLogin(p.role as UserRole, p.name, p.email)} 
-                        className="w-full flex items-center justify-between p-3 rounded-lg border border-border hover:bg-muted/50 transition-all text-left group"
+                    <button
+                        key={p.email}
+                        onClick={() => handleQuickSelect(p.email)}
+                        className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-all text-left group"
                     >
-                        <div className="flex items-center gap-4">
-                            <div className={`p-2 bg-muted rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-colors`}>
-                                <p.icon size={16}/>
-                            </div>
-                            <div>
-                                <p className="text-xs font-bold text-foreground">{p.label}</p>
-                                <p className="text-[9px] text-muted-foreground font-black uppercase tracking-tighter">{p.name}</p>
-                            </div>
+                        <div className="p-1.5 bg-muted rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                            <p.icon size={14}/>
                         </div>
-                        <Zap size={14} className="text-muted opacity-20 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                        <p className="text-xs font-bold text-foreground">{p.label}</p>
                     </button>
                   ))}
               </div>
 
               <p className="mt-4 text-[10px] text-muted-foreground italic flex items-center gap-2 justify-center text-center">
-                  <Info size={12} /> Bypassing standard authentication logic for rapid testing.
+                  <Info size={12} /> Select a role to pre-fill your email, then enter your password.
               </p>
           </div>
       )}

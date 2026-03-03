@@ -56,24 +56,56 @@ const StaffVisitApp: React.FC = () => {
     const [newIncident, setNewIncident] = useState({ category: 'Clinical' as IncidentCategory, severity: 'Low' as IncidentSeverity, description: '', actionTaken: '', witnessName: '' });
     const [timer, setTimer] = useState('0h 00m');
     const [startTime] = useState(new Date());
+    const [gpsStatus, setGpsStatus] = useState<'pending' | 'acquired' | 'denied' | 'unavailable'>('pending');
+    const [gpsCoords, setGpsCoords] = useState<{ lat: number; lng: number } | null>(null);
 
-    // Load Visit Context
+    // Load Visit Context with GPS check-in
     useEffect(() => {
         const client = mockClients[0];
-        setVisit({
-            id: visitsId || 'v1',
-            shiftId: 'sh1',
-            clientId: client.id,
-            staffId: 's1',
-            date: new Date().toISOString().split('T')[0],
-            scheduledStart: '09:00',
-            scheduledEnd: '11:00',
-            status: 'In Progress',
-            tasks: MOCK_TASKS,
-            notes: [],
-            marEntries: MOCK_MAR,
-            checkIn: { timestamp: new Date().toISOString(), method: 'Manual' }
-        });
+
+        // Attempt GPS geolocation for check-in
+        let checkInMethod = 'Manual';
+        let geoData: { lat?: number; lng?: number } = {};
+
+        const initVisit = (method: string, coords?: { lat: number; lng: number }) => {
+            setVisit({
+                id: visitsId || 'v1',
+                shiftId: 'sh1',
+                clientId: client.id,
+                staffId: 's1',
+                date: new Date().toISOString().split('T')[0],
+                scheduledStart: '09:00',
+                scheduledEnd: '11:00',
+                status: 'In Progress',
+                tasks: MOCK_TASKS,
+                notes: [],
+                marEntries: MOCK_MAR,
+                checkIn: {
+                    timestamp: new Date().toISOString(),
+                    method,
+                    ...(coords ? { latitude: coords.lat, longitude: coords.lng } : {})
+                } as any
+            });
+        };
+
+        if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const coords = { lat: position.coords.latitude, lng: position.coords.longitude };
+                    setGpsCoords(coords);
+                    setGpsStatus('acquired');
+                    initVisit('GPS', coords);
+                },
+                (error) => {
+                    setGpsStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'unavailable');
+                    initVisit('Manual');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        } else {
+            setGpsStatus('unavailable');
+            initVisit('Manual');
+        }
     }, [visitsId]);
 
     // Timer Logic
@@ -145,8 +177,8 @@ const StaffVisitApp: React.FC = () => {
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="px-3 py-1.5 bg-emerald-500/20 text-emerald-400 rounded-lg text-[10px] font-black uppercase tracking-widest border border-emerald-500/30">
-                        In Progress
+                    <div className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border ${gpsStatus === 'acquired' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : gpsStatus === 'denied' ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
+                        {gpsStatus === 'acquired' ? 'GPS Locked' : gpsStatus === 'denied' ? 'GPS Denied' : 'In Progress'}
                     </div>
                     <button className="w-11 h-11 rounded-full bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/30 animate-pulse active:scale-95">
                         <Phone size={22} fill="currentColor" />
@@ -583,7 +615,11 @@ const StaffVisitApp: React.FC = () => {
                                         clientCondition,
                                         handoverNotes,
                                         familyNotified,
-                                        checkOut: { timestamp: new Date().toISOString(), method: 'Manual' },
+                                        checkOut: {
+                                            timestamp: new Date().toISOString(),
+                                            method: gpsCoords ? 'GPS' : 'Manual',
+                                            ...(gpsCoords ? { latitude: gpsCoords.lat, longitude: gpsCoords.lng } : {})
+                                        },
                                     };
                                     await api.visits.save(completedVisit);
                                     navigate('/staff-portal');

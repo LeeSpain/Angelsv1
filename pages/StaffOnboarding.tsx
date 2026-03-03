@@ -96,7 +96,12 @@ const StaffOnboarding: React.FC = () => {
         setAvailability(newAvail);
     };
 
-    const handleFileUpload = (category: string) => {
+    const [uploadedFiles, setUploadedFiles] = useState<Record<string, { name: string; size: number }>>({});
+
+    const handleFileUpload = (category: string, file?: File) => {
+        if (file) {
+            setUploadedFiles(prev => ({ ...prev, [category]: { name: file.name, size: file.size } }));
+        }
         setUploadedDocs(prev => new Set(prev).add(category));
     };
 
@@ -160,7 +165,7 @@ const StaffOnboarding: React.FC = () => {
                 uniformSize: formData.uniformSize,
                 vaccinations: formData.vaccinations,
             },
-            documents: Array.from(uploadedDocs),
+            documents: Array.from(uploadedDocs).map(cat => ({ category: cat, ...(uploadedFiles[cat] || {}) })),
             policyAgreement: {
                 id: `pa_${Date.now()}`,
                 staffId: id,
@@ -408,8 +413,9 @@ const StaffOnboarding: React.FC = () => {
                             <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
                                 <div className="border-b pb-6"><h2 className="text-2xl font-black text-slate-900 tracking-tight uppercase">{t('onboarding.phase.compliance').split(':')[1]}</h2><p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">{t('onboarding.phase.compliance').split(':')[0]}</p></div>
                                 <div className="grid grid-cols-1 gap-4">
-                                    {['ID / Passport', 'NIE/TIE Scan', 'Social Security Proof', 'Criminal Record Check', 'Qualifications'].map((docType) => { 
-                                        const isUploaded = uploadedDocs.has(docType); 
+                                    {['ID / Passport', 'NIE/TIE Scan', 'Social Security Proof', 'Criminal Record Check', 'Qualifications'].map((docType) => {
+                                        const isUploaded = uploadedDocs.has(docType);
+                                        const fileInfo = uploadedFiles[docType];
                                         return (
                                             <div key={docType} className={`flex items-center justify-between p-6 rounded-3xl border-2 transition-all ${isUploaded ? 'border-emerald-200 bg-emerald-50/50' : 'border-dashed border-slate-300 bg-slate-50 hover:bg-white hover:border-red-200'}`}>
                                                 <div className="flex items-center">
@@ -418,14 +424,24 @@ const StaffOnboarding: React.FC = () => {
                                                     </div>
                                                     <div>
                                                         <h4 className={`font-black text-sm uppercase tracking-tight ${isUploaded ? 'text-emerald-900' : 'text-slate-700'}`}>{docType}</h4>
-                                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{isUploaded ? 'Dossier Loaded' : 'Action Required'}</p>
+                                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                            {isUploaded && fileInfo ? `${fileInfo.name} (${(fileInfo.size / 1024).toFixed(0)}KB)` : isUploaded ? 'Dossier Loaded' : 'Action Required'}
+                                                        </p>
                                                     </div>
                                                 </div>
-                                                <button type="button" onClick={() => handleFileUpload(docType)} disabled={isUploaded} className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${isUploaded ? 'bg-white text-emerald-600 shadow-sm' : 'bg-slate-900 text-white hover:bg-red-600'}`}>
-                                                    {isUploaded ? t('common.done') : <><Upload size={14} className="mr-2 inline" /> {language === 'es' ? 'Seleccionar' : 'Select Scan'}</>}
-                                                </button>
+                                                {isUploaded ? (
+                                                    <span className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-white text-emerald-600 shadow-sm">{t('common.done')}</span>
+                                                ) : (
+                                                    <label className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white hover:bg-red-600 transition-all cursor-pointer flex items-center gap-2">
+                                                        <Upload size={14} /> {language === 'es' ? 'Seleccionar' : 'Select File'}
+                                                        <input type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={(e) => {
+                                                            const file = e.target.files?.[0];
+                                                            if (file) handleFileUpload(docType, file);
+                                                        }} />
+                                                    </label>
+                                                )}
                                             </div>
-                                        ); 
+                                        );
                                     })}
                                 </div>
                             </div>

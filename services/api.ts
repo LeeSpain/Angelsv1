@@ -4,7 +4,8 @@ import {
     Conversation, Message, PlatformNotification,
     CentralDocument, Contract, CustomerAccount, PaymentRecord,
     Supplier, PayrollPeriod, FinancialPeriod, FinanceSettings,
-    VatSummary, PnLReport, LedgerEntry
+    VatSummary, PnLReport, LedgerEntry,
+    LeaveRequest, IncidentReport, TimesheetEntry
 } from '../types';
 import { mockClients, mockStaff, ALL_INVOICES, mockExpenses, mockConversations } from './mockData';
 
@@ -253,6 +254,19 @@ export const api = {
             await delay();
             return db.get('notifications', []);
         },
+        create: async (notification: Partial<PlatformNotification>) => {
+            await delay();
+            const current = db.get('notifications', []);
+            const item = { ...notification, id: `notif_${Date.now()}`, createdAt: new Date().toISOString(), isRead: false };
+            db.set('notifications', [item, ...current]);
+            return item;
+        },
+        markRead: async (id: string) => {
+            await delay();
+            const current = db.get('notifications', []);
+            db.set('notifications', current.map((n: any) => n.id === id ? { ...n, isRead: true } : n));
+            return { success: true };
+        },
     },
 
     documents: {
@@ -260,9 +274,63 @@ export const api = {
             await delay();
             return db.get('documents', []);
         },
+        create: async (doc: CentralDocument) => {
+            await delay();
+            const current = db.get('documents', []);
+            db.set('documents', [doc, ...current]);
+            return doc;
+        },
         download: async (id: string) => {
             await delay();
             return "mock_file_content";
+        },
+    },
+
+    leaveRequests: {
+        list: async (staffId?: string): Promise<LeaveRequest[]> => {
+            await delay();
+            const all = db.get('leave_requests', []);
+            return staffId ? all.filter((r: LeaveRequest) => r.staffId === staffId) : all;
+        },
+        create: async (data: Partial<LeaveRequest>): Promise<LeaveRequest> => {
+            await delay();
+            const current = db.get('leave_requests', []);
+            const item = { ...data, id: `lr_${Date.now()}`, status: 'Pending', createdAt: new Date().toISOString() } as LeaveRequest;
+            db.set('leave_requests', [item, ...current]);
+            return item;
+        },
+        updateStatus: async (id: string, status: LeaveRequest['status'], reviewedBy: string) => {
+            await delay();
+            const current = db.get('leave_requests', []);
+            const updated = current.map((r: LeaveRequest) => r.id === id ? { ...r, status, reviewedBy, reviewedAt: new Date().toISOString() } : r);
+            db.set('leave_requests', updated);
+            return updated.find((r: LeaveRequest) => r.id === id);
+        },
+    },
+
+    incidents: {
+        list: async (): Promise<IncidentReport[]> => {
+            await delay();
+            return db.get('incidents', []);
+        },
+        create: async (data: Partial<IncidentReport>): Promise<IncidentReport> => {
+            await delay();
+            const current = db.get('incidents', []);
+            const item = { ...data, id: `inc_${Date.now()}`, reportedAt: new Date().toISOString() } as IncidentReport;
+            db.set('incidents', [item, ...current]);
+            return item;
+        },
+    },
+
+    timesheets: {
+        list: async (staffId: string): Promise<TimesheetEntry[]> => {
+            await delay();
+            return db.get(`timesheet_${staffId}`, []);
+        },
+        save: async (staffId: string, entries: TimesheetEntry[]) => {
+            await delay();
+            db.set(`timesheet_${staffId}`, entries);
+            return entries;
         },
     },
 

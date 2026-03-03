@@ -15,7 +15,7 @@ import {
     ScanLine, ShieldAlert as ShieldIcon, CheckCircle2
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability } from '../types';
+import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability, LeaveRequest } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePermissions } from '../hooks/usePermissions';
 import Modal from '../components/Modal';
@@ -41,6 +41,9 @@ const HRPersonnel: React.FC = () => {
     const [isAuditing, setIsAuditing] = useState(false);
     const [auditResult, setAuditResult] = useState<string | null>(null);
 
+    // Leave Requests
+    const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
+
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
 
@@ -58,6 +61,12 @@ const HRPersonnel: React.FC = () => {
     useEffect(() => {
         loadStaff();
     }, []);
+
+    useEffect(() => {
+        if (selectedStaff) {
+            api.leaveRequests.list(selectedStaff.id).then(setLeaveRequests).catch(() => {});
+        }
+    }, [selectedStaff?.id]);
 
     const loadStaff = async () => {
         setLoading(true);
@@ -398,10 +407,34 @@ const HRPersonnel: React.FC = () => {
                                                     <ComplianceToggle label="RC Insurance" checked={activeStaff.complianceChecklist?.rcInsurance} isEditing={isEditing} onChange={v => updateField('complianceChecklist.rcInsurance', v)} />
                                                 </div>
                                             </DetailCard>
-                                            <div className="bg-white border border-slate-200 rounded-[2.5rem] p-10 shadow-sm flex flex-col justify-center items-center opacity-40">
-                                                <ShieldIcon size={64} strokeWidth={1} />
-                                                <p className="text-[10px] font-black uppercase tracking-[0.4em] mt-6">Compliance History</p>
-                                            </div>
+                                            <DetailCard title="Leave Requests">
+                                                <div className="space-y-3">
+                                                    {leaveRequests.length === 0 ? (
+                                                        <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest text-center py-8">No leave requests</p>
+                                                    ) : leaveRequests.map(lr => (
+                                                        <div key={lr.id} className="flex items-center justify-between p-4 rounded-xl border border-slate-100 hover:bg-slate-50 transition-all">
+                                                            <div>
+                                                                <p className="text-xs font-black text-slate-800 uppercase">{lr.type} Leave</p>
+                                                                <p className="text-[10px] text-slate-400 mt-0.5">{lr.startDate} — {lr.endDate}</p>
+                                                            </div>
+                                                            {lr.status === 'Pending' ? (
+                                                                <div className="flex gap-2">
+                                                                    <button onClick={async () => {
+                                                                        const updated = await api.leaveRequests.updateStatus(lr.id, 'Approved', 'HR Admin');
+                                                                        setLeaveRequests(prev => prev.map(r => r.id === lr.id ? (updated || {...r, status: 'Approved'}) : r));
+                                                                    }} className="px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-black uppercase hover:bg-emerald-600 hover:text-white transition-all">Approve</button>
+                                                                    <button onClick={async () => {
+                                                                        const updated = await api.leaveRequests.updateStatus(lr.id, 'Rejected', 'HR Admin');
+                                                                        setLeaveRequests(prev => prev.map(r => r.id === lr.id ? (updated || {...r, status: 'Rejected'}) : r));
+                                                                    }} className="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-[9px] font-black uppercase hover:bg-red-600 hover:text-white transition-all">Reject</button>
+                                                                </div>
+                                                            ) : (
+                                                                <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase ${lr.status === 'Approved' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}`}>{lr.status}</span>
+                                                            )}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </DetailCard>
                                         </div>
                                     )}
 

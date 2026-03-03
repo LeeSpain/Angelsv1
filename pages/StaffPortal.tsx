@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { api } from '../services/api';
-import { Shift, Client, StaffAvailability, Conversation, ShiftStatus, CentralDocument } from '../types';
+import { Shift, Client, StaffAvailability, Conversation, ShiftStatus, CentralDocument, LeaveRequest, LeaveType, TimesheetEntry } from '../types';
 import Modal from '../components/Modal';
 import { useLanguage } from '../contexts/LanguageContext';
 import ConversationList from '../components/messages/ConversationList';
@@ -39,7 +39,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
         return mockStaff[0];
     }, []);
 
-    const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'messages' | 'resources' | 'profile'>('home');
+    const [activeTab, setActiveTab] = useState<'home' | 'schedule' | 'clients' | 'messages' | 'resources' | 'profile' | 'leave' | 'timesheet'>('home');
     const [myShifts, setMyShifts] = useState<Shift[]>([]);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
@@ -49,6 +49,22 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
     const [isChangeModalOpen, setIsChangeModalOpen] = useState(false);
     const [changeShiftId, setChangeShiftId] = useState<string | null>(null);
     const [changeReason, setChangeReason] = useState('');
+
+    // Leave Request State
+    const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
+    const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+    const [newLeave, setNewLeave] = useState({ type: 'Annual' as LeaveType, startDate: '', endDate: '', reason: '' });
+
+    // Timesheet State
+    const [timesheetEntries, setTimesheetEntries] = useState<TimesheetEntry[]>([]);
+
+    // Availability Edit State
+    const [isEditingAvailability, setIsEditingAvailability] = useState(false);
+    const [editAvailability, setEditAvailability] = useState<StaffAvailability[]>(currentUser.availability || []);
+
+    // Notifications State
+    const [notifications, setNotifications] = useState<any[]>([]);
+    const [showNotifications, setShowNotifications] = useState(false);
 
     useEffect(() => {
         const loadPortalData = async () => {
@@ -63,6 +79,24 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
             } catch (e) {
                 console.error("Comms failed to sync");
             }
+
+            // Load Leave Requests
+            try {
+                const lr = await api.leaveRequests.list(currentUser.id);
+                setLeaveRequests(lr);
+            } catch (e) { /* ignore */ }
+
+            // Load Timesheet
+            try {
+                const ts = await api.timesheets.list(currentUser.id);
+                setTimesheetEntries(ts);
+            } catch (e) { /* ignore */ }
+
+            // Load Notifications
+            try {
+                const notifs = await api.notifications.list();
+                setNotifications(notifs);
+            } catch (e) { /* ignore */ }
         };
 
         loadPortalData();
@@ -155,6 +189,8 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                 <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
                     <NavItem id="home" label={t('nav.dashboard')} icon={Home} badge={pendingShifts.length > 0 ? pendingShifts.length : undefined} />
                     <NavItem id="schedule" label={t('portal.my_schedule')} icon={Calendar} />
+                    <NavItem id="timesheet" label="Timesheet" icon={Clock} />
+                    <NavItem id="leave" label="Leave" icon={Calendar} badge={leaveRequests.filter(l => l.status === 'Pending').length || undefined} />
                     <NavItem id="clients" label={t('portal.assigned_clients')} icon={Users} />
                     <NavItem id="messages" label={t('nav.messages')} icon={MessageSquare} />
                     <NavItem id="resources" label={t('portal.resources')} icon={FileText} />
@@ -187,6 +223,8 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                         <h1 className="text-xl font-black uppercase tracking-tighter text-slate-800">
                             {activeTab === 'home' && t('nav.dashboard')}
                             {activeTab === 'schedule' && t('portal.my_schedule')}
+                            {activeTab === 'timesheet' && 'Timesheet'}
+                            {activeTab === 'leave' && 'Leave Requests'}
                             {activeTab === 'clients' && t('portal.assigned_clients')}
                             {activeTab === 'messages' && t('nav.messages')}
                             {activeTab === 'resources' && t('portal.resources')}
@@ -199,10 +237,40 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                             <button onClick={() => setLanguage('en')} className={`px-2.5 py-1 rounded text-[9px] font-black transition-all ${language === 'en' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>EN</button>
                             <button onClick={() => setLanguage('es')} className={`px-2.5 py-1 rounded text-[9px] font-black transition-all ${language === 'es' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>ES</button>
                         </div>
-                        <button className="relative p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
-                            <Bell size={20} className="text-red-600/40" />
-                            {pendingShifts.length > 0 && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-600 rounded-full border-2 border-white animate-pulse"></span>}
-                        </button>
+                        <div className="relative">
+                            <button onClick={() => setShowNotifications(!showNotifications)} className="relative p-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all">
+                                <Bell size={20} className="text-red-600/40" />
+                                {(pendingShifts.length > 0 || notifications.filter(n => !n.isRead).length > 0) && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-600 rounded-full border-2 border-white animate-pulse"></span>}
+                            </button>
+                            {showNotifications && (
+                                <div className="absolute right-0 top-12 w-80 bg-white rounded-2xl border border-red-100 shadow-2xl z-50 overflow-hidden">
+                                    <div className="p-4 border-b bg-red-50/30 flex justify-between items-center">
+                                        <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest">Notifications</h4>
+                                        <button onClick={() => setShowNotifications(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
+                                    </div>
+                                    <div className="max-h-64 overflow-y-auto divide-y divide-red-50">
+                                        {notifications.length === 0 && pendingShifts.length === 0 ? (
+                                            <div className="p-6 text-center text-slate-300 text-[10px] font-black uppercase tracking-widest">No notifications</div>
+                                        ) : (
+                                            <>
+                                                {pendingShifts.map(s => (
+                                                    <div key={s.id} className="p-4 hover:bg-red-50/30 transition-all cursor-pointer" onClick={() => { setActiveTab('schedule'); setShowNotifications(false); }}>
+                                                        <p className="text-xs font-bold text-slate-800">Shift pending confirmation</p>
+                                                        <p className="text-[10px] text-slate-400 mt-1">{s.startTime} - {s.endTime} on {s.date}</p>
+                                                    </div>
+                                                ))}
+                                                {notifications.map((n: any) => (
+                                                    <div key={n.id} className={`p-4 hover:bg-red-50/30 transition-all ${!n.isRead ? 'bg-red-50/20' : ''}`} onClick={async () => { await api.notifications.markRead(n.id); setNotifications(prev => prev.map(p => p.id === n.id ? {...p, isRead: true} : p)); }}>
+                                                        <p className="text-xs font-bold text-slate-800">{n.title}</p>
+                                                        <p className="text-[10px] text-slate-400 mt-1">{n.body}</p>
+                                                    </div>
+                                                ))}
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </header>
 
@@ -412,6 +480,127 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                         </div>
                     )}
 
+                    {/* TIMESHEET TAB */}
+                    {activeTab === 'timesheet' && (
+                        <div className="p-8 space-y-10 animate-in fade-in duration-500">
+                            <div className="space-y-1">
+                                <h2 className="text-4xl font-black tracking-tight text-slate-900">Timesheet</h2>
+                                <p className="text-slate-500 font-medium text-lg">Hours logged from completed visits.</p>
+                            </div>
+
+                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                                <div className="p-8 border-b bg-red-50/30 flex justify-between items-center">
+                                    <h3 className="font-black text-sm uppercase tracking-widest text-red-600 flex items-center gap-3"><Clock className="text-red-600" size={18} /> Completed Visits</h3>
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                                        Total: {myShifts.filter(s => s.status === 'Completed').reduce((sum, s) => {
+                                            const start = s.startTime.split(':').map(Number);
+                                            const end = s.endTime.split(':').map(Number);
+                                            return sum + ((end[0] * 60 + end[1]) - (start[0] * 60 + start[1])) / 60;
+                                        }, 0).toFixed(1)}h
+                                    </span>
+                                </div>
+                                <div className="divide-y divide-red-50">
+                                    {myShifts.filter(s => s.status === 'Completed').length === 0 ? (
+                                        <div className="py-20 text-center text-slate-300">
+                                            <Clock size={48} className="mx-auto mb-4 opacity-20" />
+                                            <p className="text-[10px] font-black uppercase tracking-[0.2em]">No completed visits yet</p>
+                                        </div>
+                                    ) : myShifts.filter(s => s.status === 'Completed').map(shift => {
+                                        const client = mockClients.find(c => c.id === shift.clientId);
+                                        const start = shift.startTime.split(':').map(Number);
+                                        const end = shift.endTime.split(':').map(Number);
+                                        const hours = ((end[0] * 60 + end[1]) - (start[0] * 60 + start[1])) / 60;
+                                        return (
+                                            <div key={shift.id} className="p-6 flex items-center justify-between hover:bg-red-50/20 transition-all">
+                                                <div className="flex items-center gap-6">
+                                                    <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-red-400 border border-red-100">
+                                                        <CheckCircle size={20} />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-sm text-slate-900 uppercase tracking-tight">{client?.firstName} {client?.lastName}</p>
+                                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{new Date(String(shift.date)).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-GB', { day:'numeric', month:'short' })} • {shift.startTime} - {shift.endTime}</p>
+                                                    </div>
+                                                </div>
+                                                <span className="text-lg font-black text-red-600 font-mono">{hours.toFixed(1)}h</span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            {/* Also show all upcoming shifts as timesheet preview */}
+                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                                <div className="p-8 border-b bg-slate-50/50">
+                                    <h3 className="font-black text-sm uppercase tracking-widest text-slate-600 flex items-center gap-3"><Calendar size={18} className="text-blue-500" /> Scheduled Hours</h3>
+                                </div>
+                                <div className="divide-y divide-red-50">
+                                    {myShifts.filter(s => s.status !== 'Completed' && s.status !== 'Cancelled').map(shift => {
+                                        const client = mockClients.find(c => c.id === shift.clientId);
+                                        const start = shift.startTime.split(':').map(Number);
+                                        const end = shift.endTime.split(':').map(Number);
+                                        const hours = ((end[0] * 60 + end[1]) - (start[0] * 60 + start[1])) / 60;
+                                        return (
+                                            <div key={shift.id} className="p-6 flex items-center justify-between hover:bg-slate-50/50 transition-all">
+                                                <div className="flex items-center gap-6">
+                                                    <div className="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 border border-slate-100">
+                                                        <Clock size={20} />
+                                                    </div>
+                                                    <div>
+                                                        <p className="font-black text-sm text-slate-800 uppercase tracking-tight">{client?.firstName} {client?.lastName}</p>
+                                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{new Date(String(shift.date)).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-GB', { day:'numeric', month:'short' })} • {shift.startTime} - {shift.endTime}</p>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className="text-sm font-black text-slate-400 font-mono">{hours.toFixed(1)}h</span>
+                                                    <span className={`block text-[9px] font-black uppercase tracking-widest mt-1 ${shift.status === 'Confirmed' ? 'text-emerald-500' : 'text-amber-500'}`}>{shift.status}</span>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* LEAVE REQUESTS TAB */}
+                    {activeTab === 'leave' && (
+                        <div className="p-8 space-y-10 animate-in fade-in duration-500">
+                            <div className="flex justify-between items-end">
+                                <div className="space-y-1">
+                                    <h2 className="text-4xl font-black tracking-tight text-slate-900">Leave Requests</h2>
+                                    <p className="text-slate-500 font-medium text-lg">Manage your time off requests.</p>
+                                </div>
+                                <button onClick={() => setIsLeaveModalOpen(true)} className="bg-red-600 text-white px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:bg-slate-900 transition-all active:scale-95 flex items-center gap-2">
+                                    <Calendar size={16} /> Request Leave
+                                </button>
+                            </div>
+
+                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                                <div className="divide-y divide-red-50">
+                                    {leaveRequests.length === 0 ? (
+                                        <div className="py-20 text-center text-slate-300">
+                                            <Calendar size={48} className="mx-auto mb-4 opacity-20" />
+                                            <p className="text-[10px] font-black uppercase tracking-[0.2em]">No leave requests</p>
+                                        </div>
+                                    ) : leaveRequests.map(lr => (
+                                        <div key={lr.id} className="p-6 flex items-center justify-between hover:bg-red-50/20 transition-all">
+                                            <div className="flex items-center gap-6">
+                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${lr.status === 'Approved' ? 'bg-emerald-50 text-emerald-500 border-emerald-100' : lr.status === 'Rejected' ? 'bg-red-50 text-red-500 border-red-100' : 'bg-amber-50 text-amber-500 border-amber-100'}`}>
+                                                    {lr.status === 'Approved' ? <CheckCircle size={20} /> : lr.status === 'Rejected' ? <X size={20} /> : <Clock size={20} />}
+                                                </div>
+                                                <div>
+                                                    <p className="font-black text-sm text-slate-900 uppercase tracking-tight">{lr.type} Leave</p>
+                                                    <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{new Date(lr.startDate).toLocaleDateString()} — {new Date(lr.endDate).toLocaleDateString()}</p>
+                                                    <p className="text-[10px] text-slate-500 mt-1">{lr.reason}</p>
+                                                </div>
+                                            </div>
+                                            <span className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest border ${lr.status === 'Approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : lr.status === 'Rejected' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>{lr.status}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* RESOURCES TAB */}
                     {activeTab === 'resources' && (
                         <div className="p-8 space-y-10 animate-in fade-in duration-500">
@@ -487,6 +676,66 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Availability Editor */}
+                            <div className="bg-white rounded-[3rem] border border-red-100 shadow-xl overflow-hidden">
+                                <div className="p-8 border-b bg-red-50/30 flex justify-between items-center">
+                                    <h3 className="font-black text-sm uppercase tracking-widest text-red-600 flex items-center gap-3"><Clock size={18} /> Weekly Availability</h3>
+                                    {isEditingAvailability ? (
+                                        <div className="flex items-center gap-2">
+                                            <button onClick={async () => {
+                                                try {
+                                                    await api.staff.update(currentUser.id, { availability: editAvailability });
+                                                    setIsEditingAvailability(false);
+                                                    alert(language === 'es' ? 'Disponibilidad actualizada.' : 'Availability saved.');
+                                                } catch (e) { alert('Failed to save.'); }
+                                            }} className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg flex items-center gap-2"><Check size={14} /> Save</button>
+                                            <button onClick={() => { setEditAvailability(currentUser.availability || []); setIsEditingAvailability(false); }} className="bg-slate-100 text-slate-500 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Cancel</button>
+                                        </div>
+                                    ) : (
+                                        <button onClick={() => setIsEditingAvailability(true)} className="bg-red-50 text-red-600 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-red-600 hover:text-white transition-all flex items-center gap-2"><Edit size={14} /> Edit</button>
+                                    )}
+                                </div>
+                                <div className="divide-y divide-red-50">
+                                    {(isEditingAvailability ? editAvailability : (currentUser.availability || [])).map((slot, idx) => (
+                                        <div key={idx} className={`p-5 flex items-center justify-between transition-all ${slot.isAvailable ? 'bg-white' : 'bg-slate-50/50 opacity-60'}`}>
+                                            <div className="flex items-center gap-5 w-40">
+                                                {isEditingAvailability ? (
+                                                    <input type="checkbox" checked={slot.isAvailable} onChange={e => {
+                                                        const newAvail = [...editAvailability];
+                                                        newAvail[idx] = { ...newAvail[idx], isAvailable: e.target.checked };
+                                                        setEditAvailability(newAvail);
+                                                    }} className="w-5 h-5 rounded text-red-600" />
+                                                ) : (
+                                                    <div className={`w-3 h-3 rounded-full ${slot.isAvailable ? 'bg-emerald-500' : 'bg-slate-300'}`} />
+                                                )}
+                                                <span className="text-xs font-black uppercase tracking-widest text-slate-800">{slot.day}</span>
+                                            </div>
+                                            {slot.isAvailable ? (
+                                                isEditingAvailability ? (
+                                                    <div className="flex items-center gap-2">
+                                                        <input type="time" className="bg-slate-50 border rounded-lg px-3 py-1.5 text-xs font-black font-mono" value={slot.startTime} onChange={e => {
+                                                            const newAvail = [...editAvailability];
+                                                            newAvail[idx] = { ...newAvail[idx], startTime: e.target.value };
+                                                            setEditAvailability(newAvail);
+                                                        }} />
+                                                        <span className="text-slate-300">—</span>
+                                                        <input type="time" className="bg-slate-50 border rounded-lg px-3 py-1.5 text-xs font-black font-mono" value={slot.endTime} onChange={e => {
+                                                            const newAvail = [...editAvailability];
+                                                            newAvail[idx] = { ...newAvail[idx], endTime: e.target.value };
+                                                            setEditAvailability(newAvail);
+                                                        }} />
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-xs font-black font-mono text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border">{slot.startTime} - {slot.endTime}</span>
+                                                )
+                                            ) : (
+                                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 italic">Off Duty</span>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
                         </div>
                     )}
                 </main>
@@ -510,6 +759,60 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                         <button type="button" onClick={() => setIsChangeModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-2xl text-[10px] uppercase tracking-widest">Cancel</button>
                         <button type="submit" className="flex-[2] py-4 bg-red-600 text-white font-black rounded-2xl shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest"><SendIcon size={16} /> Sync Request</button>
                     </div>
+                </form>
+            </Modal>
+
+            {/* LEAVE REQUEST MODAL */}
+            <Modal isOpen={isLeaveModalOpen} onClose={() => setIsLeaveModalOpen(false)} title={language === 'es' ? "Solicitar Permiso" : "Request Leave"}>
+                <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                        const lr = await api.leaveRequests.create({
+                            staffId: currentUser.id,
+                            staffName: `${currentUser.firstName} ${currentUser.lastName}`,
+                            type: newLeave.type,
+                            startDate: newLeave.startDate,
+                            endDate: newLeave.endDate,
+                            reason: newLeave.reason,
+                        });
+                        setLeaveRequests(prev => [lr, ...prev]);
+                        setIsLeaveModalOpen(false);
+                        setNewLeave({ type: 'Annual', startDate: '', endDate: '', reason: '' });
+                        // Create notification for HR
+                        await api.notifications.create({
+                            title: 'New Leave Request',
+                            body: `${currentUser.firstName} ${currentUser.lastName} requested ${newLeave.type} leave from ${newLeave.startDate} to ${newLeave.endDate}`,
+                            type: 'INFO',
+                        });
+                    } catch (error) {
+                        alert('Failed to submit leave request.');
+                    }
+                }} className="space-y-6">
+                    <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Leave Type</label>
+                        <select className="w-full p-4 bg-red-50/30 border border-red-50 rounded-2xl text-sm font-bold outline-none" value={newLeave.type} onChange={e => setNewLeave({...newLeave, type: e.target.value as LeaveType})}>
+                            <option value="Annual">Annual Leave</option>
+                            <option value="Sick">Sick Leave</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Maternity">Maternity/Paternity</option>
+                            <option value="Unpaid">Unpaid Leave</option>
+                        </select>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date</label>
+                            <input type="date" required className="w-full p-4 bg-red-50/30 border border-red-50 rounded-2xl text-sm font-bold outline-none" value={newLeave.startDate} onChange={e => setNewLeave({...newLeave, startDate: e.target.value})} />
+                        </div>
+                        <div className="space-y-1.5">
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">End Date</label>
+                            <input type="date" required className="w-full p-4 bg-red-50/30 border border-red-50 rounded-2xl text-sm font-bold outline-none" value={newLeave.endDate} onChange={e => setNewLeave({...newLeave, endDate: e.target.value})} />
+                        </div>
+                    </div>
+                    <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Reason</label>
+                        <textarea required className="w-full h-24 p-4 bg-red-50/30 border border-red-50 rounded-2xl text-sm font-bold outline-none resize-none" value={newLeave.reason} onChange={e => setNewLeave({...newLeave, reason: e.target.value})} placeholder="Brief reason for leave..." />
+                    </div>
+                    <button type="submit" className="w-full py-4 bg-red-600 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl hover:bg-slate-900 transition-all active:scale-95">Submit Request</button>
                 </form>
             </Modal>
         </div>

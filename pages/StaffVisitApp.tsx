@@ -7,9 +7,9 @@ import {
     MessageSquare, Smile, Frown, Meh, Save, Play, Square, User,
     AlertTriangle, Send, MoreHorizontal, Plus, FileSignature
 } from 'lucide-react';
-import { 
-    Visit, VisitTaskItem, MAREntry, VisitNote, VisitStatus, 
-    MARStatus, Client, IncidentSeverity, IncidentCategory 
+import {
+    Visit, VisitTaskItem, MAREntry, VisitNote, VisitStatus,
+    MARStatus, Client, IncidentSeverity, IncidentCategory, IncidentReport
 } from '../types';
 import { mockClients } from '../services/mockData';
 import { api } from '../services/api';
@@ -50,8 +50,10 @@ const StaffVisitApp: React.FC = () => {
     // UI State
     const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
     const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+    const [isIncidentModalOpen, setIsIncidentModalOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [newNote, setNewNote] = useState({ type: 'General' as VisitNote['type'], content: '', isUrgent: false });
+    const [newIncident, setNewIncident] = useState({ category: 'Clinical' as IncidentCategory, severity: 'Low' as IncidentSeverity, description: '', actionTaken: '', witnessName: '' });
     const [timer, setTimer] = useState('0h 00m');
     const [startTime] = useState(new Date());
 
@@ -317,12 +319,20 @@ const StaffVisitApp: React.FC = () => {
                 {/* NOTES VIEW */}
                 {activeTab === 'notes' && (
                     <div className="space-y-8 animate-in fade-in duration-300">
-                        <button 
-                            onClick={() => setIsNoteModalOpen(true)}
-                            className="w-full p-6 bg-slate-950 text-white rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95 flex items-center justify-center gap-3"
-                        >
-                            <Plus size={20} strokeWidth={3} /> Add Clinical Interaction
-                        </button>
+                        <div className="grid grid-cols-2 gap-4">
+                            <button
+                                onClick={() => setIsNoteModalOpen(true)}
+                                className="p-5 bg-slate-950 text-white rounded-[2rem] font-black uppercase tracking-[0.15em] text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95 flex items-center justify-center gap-3"
+                            >
+                                <Plus size={18} strokeWidth={3} /> Clinical Note
+                            </button>
+                            <button
+                                onClick={() => setIsIncidentModalOpen(true)}
+                                className="p-5 bg-red-600 text-white rounded-[2rem] font-black uppercase tracking-[0.15em] text-[10px] shadow-2xl hover:bg-red-700 transition-all active:scale-95 flex items-center justify-center gap-3"
+                            >
+                                <AlertTriangle size={18} strokeWidth={3} /> Report Incident
+                            </button>
+                        </div>
 
                         <div className="space-y-4">
                             {notes.map(note => (
@@ -592,6 +602,83 @@ const StaffVisitApp: React.FC = () => {
                         >Continue Clinical Visit</button>
                     </div>
                 </div>
+            </Modal>
+
+            {/* INCIDENT REPORT MODAL */}
+            <Modal isOpen={isIncidentModalOpen} onClose={() => setIsIncidentModalOpen(false)} title="Incident Report">
+                <form onSubmit={async (e) => {
+                    e.preventDefault();
+                    try {
+                        await api.incidents.create({
+                            visitId: visit?.id || 'v1',
+                            clientId: client.id,
+                            staffId: 's1',
+                            category: newIncident.category,
+                            severity: newIncident.severity,
+                            description: newIncident.description,
+                            actionTaken: newIncident.actionTaken,
+                            witnessName: newIncident.witnessName || undefined,
+                        });
+                        // Also add as urgent note
+                        const note: VisitNote = {
+                            id: `vn_${Date.now()}`,
+                            visitsId: visit?.id || 'v1',
+                            type: 'Concern',
+                            content: `[INCIDENT - ${newIncident.severity.toUpperCase()}] ${newIncident.category}: ${newIncident.description}`,
+                            isUrgent: newIncident.severity === 'High' || newIncident.severity === 'Critical',
+                            createdBy: 'Elena Rodriguez',
+                            createdAt: new Date().toISOString()
+                        };
+                        setNotes([note, ...notes]);
+                        setIsIncidentModalOpen(false);
+                        setNewIncident({ category: 'Clinical', severity: 'Low', description: '', actionTaken: '', witnessName: '' });
+                    } catch (error) {
+                        console.error('Incident report failed:', error);
+                        alert('Failed to submit incident report.');
+                    }
+                }} className="space-y-6">
+                    <div className="bg-red-50 p-5 rounded-2xl border border-red-100 flex gap-4 items-start">
+                        <ShieldAlert size={24} className="text-red-600 shrink-0 mt-0.5" />
+                        <p className="text-xs font-bold text-red-900 leading-relaxed">All incidents are logged and escalated per clinical governance protocol.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Category</label>
+                            <select className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold outline-none" value={newIncident.category} onChange={e => setNewIncident({...newIncident, category: e.target.value as IncidentCategory})}>
+                                <option value="Clinical">Clinical</option>
+                                <option value="Fall">Fall</option>
+                                <option value="Medication">Medication Error</option>
+                                <option value="Behavioral">Behavioral</option>
+                                <option value="Environmental">Environmental</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Severity</label>
+                            <select className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold outline-none" value={newIncident.severity} onChange={e => setNewIncident({...newIncident, severity: e.target.value as IncidentSeverity})}>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Description</label>
+                        <textarea required value={newIncident.description} onChange={e => setNewIncident({...newIncident, description: e.target.value})} className="w-full h-28 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium outline-none resize-none" placeholder="Describe the incident in detail..." />
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Action Taken</label>
+                        <textarea required value={newIncident.actionTaken} onChange={e => setNewIncident({...newIncident, actionTaken: e.target.value})} className="w-full h-20 p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium outline-none resize-none" placeholder="What immediate action was taken?" />
+                    </div>
+                    <div>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Witness (Optional)</label>
+                        <input value={newIncident.witnessName} onChange={e => setNewIncident({...newIncident, witnessName: e.target.value})} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold outline-none" placeholder="Name of witness if applicable" />
+                    </div>
+                    <button type="submit" className="w-full py-4 bg-red-600 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl hover:bg-slate-900 transition-all active:scale-95">
+                        <AlertTriangle size={18} className="inline mr-2" /> Submit Incident Report
+                    </button>
+                </form>
             </Modal>
         </div>
     );

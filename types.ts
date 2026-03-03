@@ -693,3 +693,47 @@ export interface Visit {
 
 export type IncidentSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
 export type IncidentCategory = 'Clinical' | 'Behavioral' | 'Fall' | 'Medication' | 'Environmental' | 'Other';
+
+export interface IncidentReport {
+    id: string;
+    visitId: string;
+    clientId: string;
+    staffId: string;
+    category: IncidentCategory;
+    severity: IncidentSeverity;
+    description: string;
+    actionTaken: string;
+    reportedAt: string;
+    witnessName?: string;
+}
+
+export type LeaveRequestStatus = 'Pending' | 'Approved' | 'Rejected';
+export type LeaveType = 'Annual' | 'Sick' | 'Personal' | 'Maternity' | 'Unpaid';
+
+export interface LeaveRequest {
+    id: string;
+    staffId: string;
+    staffName: string;
+    type: LeaveType;
+    startDate: string;
+    endDate: string;
+    reason: string;
+    status: LeaveRequestStatus;
+    createdAt: string;
+    reviewedBy?: string;
+    reviewedAt?: string;
+}
+
+export interface TimesheetEntry {
+    id: string;
+    staffId: string;
+    date: string;
+    shiftId: string;
+    clientName: string;
+    scheduledStart: string;
+    scheduledEnd: string;
+    actualStart?: string;
+    actualEnd?: string;
+    hoursWorked: number;
+    status: 'Completed' | 'In Progress' | 'Missed';
+}

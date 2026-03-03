@@ -54,7 +54,7 @@ const Documents: React.FC = () => {
         }
     };
 
-    const handleFileUpload = (e: React.FormEvent) => {
+    const handleFileUpload = async (e: React.FormEvent) => {
         e.preventDefault();
         const doc: CentralDocument = {
             id: `doc_${Date.now()}`,
@@ -69,6 +69,7 @@ const Documents: React.FC = () => {
             visibility: newDoc.visibility as 'Internal' | 'Public',
             region: newDoc.region
         };
+        await api.documents.create(doc);
         setDocuments([doc, ...documents]);
         setIsUploadModalOpen(false);
         setNewDoc({ name: '', category: 'Policies', region: 'Costa del Sol', visibility: 'Internal' });

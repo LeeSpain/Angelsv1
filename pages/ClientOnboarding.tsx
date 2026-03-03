@@ -8,6 +8,7 @@ import {
     Shield
 } from 'lucide-react';
 import { mockClients } from '../services/mockData';
+import { api } from '../services/api';
 import { Client } from '../types';
 
 const ClientOnboarding: React.FC = () => {
@@ -74,10 +75,34 @@ const ClientOnboarding: React.FC = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (step < 6) { nextStep(); return; }
-        setIsSubmitted(true);
+
+        setIsSubmitting(true);
+        try {
+            if (id) {
+                await api.clients.update(id, {
+                    ...formData,
+                    status: 'Active',
+                });
+            } else {
+                await api.clients.create({
+                    ...formData,
+                    firstName: formData.firstName || clientName.split(' ')[0],
+                    lastName: formData.lastName || clientName.split(' ').slice(1).join(' '),
+                    status: 'Active',
+                });
+            }
+            setIsSubmitted(true);
+        } catch (error) {
+            console.error('Client onboarding save failed:', error);
+            alert('Failed to save client data. Please try again.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     if (isSubmitted) {
@@ -282,8 +307,8 @@ const ClientOnboarding: React.FC = () => {
                                     Next Phase <ArrowRight size={18} className="ml-2" />
                                 </button>
                             ) : (
-                                <button type="submit" onClick={handleSubmit} className="bg-status-active text-white px-12 py-4 rounded-lg font-bold uppercase tracking-widest text-[10px] flex items-center shadow-lg hover:opacity-90 active:scale-95 transition-all">
-                                    <Shield size={18} className="mr-2" /> Finalize Roster Ingress
+                                <button type="submit" disabled={isSubmitting} className="bg-status-active text-white px-12 py-4 rounded-lg font-bold uppercase tracking-widest text-[10px] flex items-center shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50">
+                                    <Shield size={18} className="mr-2" /> {isSubmitting ? 'Saving...' : 'Finalize Roster Ingress'}
                                 </button>
                             )}
                         </div>

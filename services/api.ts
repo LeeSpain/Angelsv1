@@ -229,6 +229,25 @@ export const api = {
         },
     },
 
+    visits: {
+        list: async () => {
+            await delay();
+            return db.get('visits', []);
+        },
+        save: async (visit: Record<string, unknown>) => {
+            await delay();
+            const current = db.get('visits', []);
+            const existing = current.findIndex((v: any) => v.id === visit.id);
+            if (existing >= 0) {
+                current[existing] = visit;
+            } else {
+                current.push(visit);
+            }
+            db.set('visits', current);
+            return visit;
+        },
+    },
+
     notifications: {
         list: async (): Promise<PlatformNotification[]> => {
             await delay();

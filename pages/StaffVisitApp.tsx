@@ -12,6 +12,7 @@ import {
     MARStatus, Client, IncidentSeverity, IncidentCategory 
 } from '../types';
 import { mockClients } from '../services/mockData';
+import { api } from '../services/api';
 import Modal from '../components/Modal';
 
 // --- MOCK DATA FOR ACTIVE VISIT ---
@@ -49,6 +50,7 @@ const StaffVisitApp: React.FC = () => {
     // UI State
     const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
     const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [newNote, setNewNote] = useState({ type: 'General' as VisitNote['type'], content: '', isUrgent: false });
     const [timer, setTimer] = useState('0h 00m');
     const [startTime] = useState(new Date());
@@ -556,11 +558,35 @@ const StaffVisitApp: React.FC = () => {
                     )}
 
                     <div className="space-y-3 pt-4">
-                        <button 
-                            onClick={() => navigate('/staff-portal')}
-                            className="w-full py-5 bg-red-600 text-white rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl shadow-red-100 hover:bg-slate-900 transition-all active:scale-95"
-                        >Confirm Checkout & Synchronize</button>
-                        <button 
+                        <button
+                            disabled={isSaving}
+                            onClick={async () => {
+                                setIsSaving(true);
+                                try {
+                                    const completedVisit = {
+                                        ...visit,
+                                        status: 'Completed' as VisitStatus,
+                                        tasks,
+                                        notes,
+                                        marEntries,
+                                        moodRating,
+                                        clientCondition,
+                                        handoverNotes,
+                                        familyNotified,
+                                        checkOut: { timestamp: new Date().toISOString(), method: 'Manual' },
+                                    };
+                                    await api.visits.save(completedVisit);
+                                    navigate('/staff-portal');
+                                } catch (error) {
+                                    console.error('Visit save failed:', error);
+                                    alert('Failed to save visit data. Please try again.');
+                                } finally {
+                                    setIsSaving(false);
+                                }
+                            }}
+                            className="w-full py-5 bg-red-600 text-white rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl shadow-red-100 hover:bg-slate-900 transition-all active:scale-95 disabled:opacity-50"
+                        >{isSaving ? 'Synchronizing...' : 'Confirm Checkout & Synchronize'}</button>
+                        <button
                             onClick={() => setIsCheckoutModalOpen(false)}
                             className="w-full py-5 bg-slate-100 text-slate-500 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] hover:bg-slate-200 transition-all"
                         >Continue Clinical Visit</button>

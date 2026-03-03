@@ -177,7 +177,32 @@ const Messages: React.FC = () => {
                         </select>
                     </div>
 
-                    <button disabled={!recipientId} className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm shadow-sm hover:opacity-90 transition-all active:scale-95 disabled:opacity-50">
+                    <button
+                        disabled={!recipientId}
+                        onClick={async () => {
+                            if (!recipientId) return;
+                            try {
+                                const recipient = newChatType === 'DM'
+                                    ? staffList.find(s => s.id === recipientId)
+                                    : clientList.find(c => c.id === recipientId);
+                                const newConv = await api.messages.createConversation({
+                                    type: newChatType === 'DM' ? 'DIRECT' : 'CLIENT',
+                                    title: recipient ? `${recipient.firstName} ${recipient.lastName}` : 'New Channel',
+                                    participantIds: ['u1', recipientId],
+                                    sensitivity: 'GENERAL',
+                                    unreadCount: 0,
+                                    hasUrgentUnread: false,
+                                });
+                                setConversations(prev => [newConv, ...prev]);
+                                setSelectedConversation(newConv);
+                                setIsNewChatOpen(false);
+                                setRecipientId('');
+                            } catch (error) {
+                                console.error('Failed to create conversation:', error);
+                            }
+                        }}
+                        className="w-full bg-primary text-white py-3 rounded-lg font-bold text-sm shadow-sm hover:opacity-90 transition-all active:scale-95 disabled:opacity-50"
+                    >
                         Create Channel
                     </button>
                 </div>

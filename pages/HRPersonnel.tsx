@@ -15,7 +15,7 @@ import {
     ScanLine, ShieldAlert as ShieldIcon, CheckCircle2
 } from 'lucide-react';
 import { api } from '../services/api';
-import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability, LeaveRequest } from '../types';
+import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability, LeaveRequest, IncidentReport } from '../types';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePermissions } from '../hooks/usePermissions';
 import Modal from '../components/Modal';
@@ -41,11 +41,15 @@ const HRPersonnel: React.FC = () => {
     const [isAuditing, setIsAuditing] = useState(false);
     const [auditResult, setAuditResult] = useState<string | null>(null);
 
-    // Leave Requests
+    // Leave Requests & Incidents
     const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>([]);
+    const [allLeaveRequests, setAllLeaveRequests] = useState<LeaveRequest[]>([]);
+    const [recentIncidents, setRecentIncidents] = useState<IncidentReport[]>([]);
 
     // Filters
     const [searchTerm, setSearchTerm] = useState('');
+    const [filterRegion, setFilterRegion] = useState<Region | 'All'>('All');
+    const [filterCompliance, setFilterCompliance] = useState<ComplianceStatus | 'All'>('All');
 
     // Modals
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -60,6 +64,8 @@ const HRPersonnel: React.FC = () => {
 
     useEffect(() => {
         loadStaff();
+        api.leaveRequests.list().then(setAllLeaveRequests).catch(() => {});
+        api.incidents.list().then(setRecentIncidents).catch(() => {});
     }, []);
 
     useEffect(() => {
@@ -197,8 +203,27 @@ const HRPersonnel: React.FC = () => {
     };
 
     const filteredStaff = useMemo(() => {
-        return staffList.filter(s => (s.firstName + ' ' + s.lastName).toLowerCase().includes(searchTerm.toLowerCase()));
-    }, [staffList, searchTerm]);
+        return staffList.filter(s => {
+            const matchName = (s.firstName + ' ' + s.lastName).toLowerCase().includes(searchTerm.toLowerCase());
+            const matchRegion = filterRegion === 'All' || s.region === filterRegion;
+            const matchCompliance = filterCompliance === 'All' || s.complianceStatus === filterCompliance;
+            return matchName && matchRegion && matchCompliance;
+        });
+    }, [staffList, searchTerm, filterRegion, filterCompliance]);
+
+    // Dashboard KPIs
+    const kpis = useMemo(() => {
+        const total = staffList.length;
+        const compliant = staffList.filter(s => s.complianceStatus === 'Compliant').length;
+        const nonCompliant = staffList.filter(s => s.complianceStatus === 'Non-Compliant').length;
+        const expiring = staffList.filter(s => s.complianceStatus === 'Docs Expiring').length;
+        const pendingLeave = allLeaveRequests.filter(r => r.status === 'Pending').length;
+        const byRegion: Record<string, number> = {};
+        staffList.forEach(s => { byRegion[s.region] = (byRegion[s.region] || 0) + 1; });
+        const byRole: Record<string, number> = {};
+        staffList.forEach(s => { byRole[s.role] = (byRole[s.role] || 0) + 1; });
+        return { total, compliant, nonCompliant, expiring, pendingLeave, byRegion, byRole, complianceRate: total > 0 ? Math.round((compliant / total) * 100) : 0 };
+    }, [staffList, allLeaveRequests]);
 
     const getComplianceBadge = (status: ComplianceStatus) => {
         switch(status) {
@@ -249,16 +274,31 @@ const HRPersonnel: React.FC = () => {
                 
                 {/* DIRECTORY SIDEBAR */}
                 <div className={`w-full md:w-80 border-r flex flex-col shrink-0 transition-all ${selectedStaff ? 'hidden md:flex' : 'flex'}`}>
-                    <div className="p-6 border-b bg-slate-50/50">
+                    <div className="p-6 border-b bg-slate-50/50 space-y-3">
                         <div className="relative group">
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={16} />
-                            <input 
-                                className="w-full pl-11 pr-4 py-3 bg-white border rounded-[1.25rem] text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none" 
-                                placeholder="Search identity..." 
+                            <input
+                                className="w-full pl-11 pr-4 py-3 bg-white border rounded-[1.25rem] text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none"
+                                placeholder="Search identity..."
                                 value={searchTerm}
                                 onChange={e => setSearchTerm(e.target.value)}
                             />
                         </div>
+                        <div className="flex gap-2">
+                            <select value={filterRegion} onChange={e => setFilterRegion(e.target.value as any)} className="flex-1 bg-white border rounded-xl px-2 py-1.5 text-[10px] font-black uppercase tracking-widest outline-none">
+                                <option value="All">All Regions</option>
+                                <option value="Costa del Sol">Costa del Sol</option>
+                                <option value="Costa Blanca">Costa Blanca</option>
+                                <option value="Costa Almeria">Costa Almeria</option>
+                            </select>
+                            <select value={filterCompliance} onChange={e => setFilterCompliance(e.target.value as any)} className="flex-1 bg-white border rounded-xl px-2 py-1.5 text-[10px] font-black uppercase tracking-widest outline-none">
+                                <option value="All">All Status</option>
+                                <option value="Compliant">Compliant</option>
+                                <option value="Non-Compliant">Non-Compliant</option>
+                                <option value="Docs Expiring">Expiring</option>
+                            </select>
+                        </div>
+                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-center">{filteredStaff.length} of {staffList.length} records</p>
                     </div>
                     <div className="flex-1 overflow-y-auto p-3 space-y-1 custom-scrollbar">
                         {filteredStaff.map(s => (
@@ -541,12 +581,161 @@ const HRPersonnel: React.FC = () => {
                             </div>
                         </>
                     ) : (
-                        <div className="flex-1 flex flex-col items-center justify-center p-20 text-center animate-in fade-in duration-700">
-                            <div className="w-32 h-32 bg-slate-50 rounded-[3rem] flex items-center justify-center text-slate-200 mb-10 shadow-inner">
-                                <Users size={64} strokeWidth={1} />
+                        <div className="flex-1 overflow-y-auto p-10 bg-slate-50/50 custom-scrollbar animate-in fade-in duration-500">
+                            <div className="max-w-5xl mx-auto space-y-10">
+                                <div>
+                                    <h3 className="text-3xl font-black tracking-tighter uppercase text-slate-900">HR Command Centre</h3>
+                                    <p className="text-slate-400 mt-2 text-sm font-medium">Workforce analytics and compliance oversight.</p>
+                                </div>
+
+                                {/* KPI Cards */}
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600"><Users size={20} /></div>
+                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total</span>
+                                        </div>
+                                        <p className="text-3xl font-black text-slate-900">{kpis.total}</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Active Staff</p>
+                                    </div>
+                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600"><ShieldCheck size={20} /></div>
+                                            <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{kpis.complianceRate}%</span>
+                                        </div>
+                                        <p className="text-3xl font-black text-emerald-600">{kpis.compliant}</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Compliant</p>
+                                    </div>
+                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600"><AlertTriangle size={20} /></div>
+                                            <span className="text-[9px] font-black text-red-600 uppercase tracking-widest">Action</span>
+                                        </div>
+                                        <p className="text-3xl font-black text-red-600">{kpis.nonCompliant}</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Non-Compliant</p>
+                                    </div>
+                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600"><Clock size={20} /></div>
+                                            <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest">Pending</span>
+                                        </div>
+                                        <p className="text-3xl font-black text-amber-600">{kpis.pendingLeave}</p>
+                                        <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Leave Requests</p>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    {/* Regional Breakdown */}
+                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><MapPin size={14} className="text-primary" /> Regional Distribution</h4>
+                                        <div className="space-y-4">
+                                            {Object.entries(kpis.byRegion).sort((a,b) => b[1] - a[1]).map(([region, count]) => (
+                                                <div key={region} className="flex items-center justify-between">
+                                                    <span className="text-xs font-black text-slate-700 uppercase tracking-tight">{region}</span>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${(count / kpis.total) * 100}%` }} />
+                                                        </div>
+                                                        <span className="text-sm font-black text-slate-900 w-8 text-right">{count}</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Role Breakdown */}
+                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><Briefcase size={14} className="text-primary" /> Role Distribution</h4>
+                                        <div className="space-y-4">
+                                            {Object.entries(kpis.byRole).sort((a,b) => b[1] - a[1]).map(([role, count]) => (
+                                                <div key={role} className="flex items-center justify-between">
+                                                    <span className="text-xs font-black text-slate-700 uppercase tracking-tight">{role}</span>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-32 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${(count / kpis.total) * 100}%` }} />
+                                                        </div>
+                                                        <span className="text-sm font-black text-slate-900 w-8 text-right">{count}</span>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Pending Leave Requests */}
+                                {allLeaveRequests.filter(r => r.status === 'Pending').length > 0 && (
+                                    <div className="bg-white rounded-[2rem] border border-amber-200 shadow-sm overflow-hidden">
+                                        <div className="p-6 border-b bg-amber-50/50 flex items-center gap-3">
+                                            <AlertTriangle size={18} className="text-amber-600" />
+                                            <h4 className="text-[10px] font-black text-amber-800 uppercase tracking-widest">Pending Leave Approvals</h4>
+                                        </div>
+                                        <div className="divide-y divide-amber-50">
+                                            {allLeaveRequests.filter(r => r.status === 'Pending').map(lr => (
+                                                <div key={lr.id} className="p-5 flex items-center justify-between hover:bg-amber-50/30 transition-all">
+                                                    <div>
+                                                        <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{lr.staffName}</p>
+                                                        <p className="text-[10px] text-slate-400 mt-0.5">{lr.type} Leave • {lr.startDate} — {lr.endDate}</p>
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <button onClick={async () => {
+                                                            await api.leaveRequests.updateStatus(lr.id, 'Approved', 'HR Admin');
+                                                            setAllLeaveRequests(prev => prev.map(r => r.id === lr.id ? {...r, status: 'Approved' as const} : r));
+                                                        }} className="px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-lg text-[9px] font-black uppercase hover:bg-emerald-600 hover:text-white transition-all">Approve</button>
+                                                        <button onClick={async () => {
+                                                            await api.leaveRequests.updateStatus(lr.id, 'Rejected', 'HR Admin');
+                                                            setAllLeaveRequests(prev => prev.map(r => r.id === lr.id ? {...r, status: 'Rejected' as const} : r));
+                                                        }} className="px-3 py-1.5 bg-red-50 text-red-600 rounded-lg text-[9px] font-black uppercase hover:bg-red-600 hover:text-white transition-all">Reject</button>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Recent Incidents */}
+                                {recentIncidents.length > 0 && (
+                                    <div className="bg-white rounded-[2rem] border border-red-200 shadow-sm overflow-hidden">
+                                        <div className="p-6 border-b bg-red-50/50 flex items-center gap-3">
+                                            <ShieldAlert size={18} className="text-red-600" />
+                                            <h4 className="text-[10px] font-black text-red-800 uppercase tracking-widest">Recent Incident Reports</h4>
+                                        </div>
+                                        <div className="divide-y divide-red-50">
+                                            {recentIncidents.slice(0, 5).map(inc => (
+                                                <div key={inc.id} className="p-5 flex items-center justify-between hover:bg-red-50/20 transition-all">
+                                                    <div>
+                                                        <p className="text-sm font-black text-slate-800 uppercase tracking-tight">{inc.category} Incident</p>
+                                                        <p className="text-[10px] text-slate-400 mt-0.5 line-clamp-1">{inc.description}</p>
+                                                    </div>
+                                                    <span className={`px-2 py-1 rounded-lg text-[9px] font-black uppercase ${inc.severity === 'Critical' ? 'bg-red-600 text-white' : inc.severity === 'High' ? 'bg-red-50 text-red-600' : inc.severity === 'Medium' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500'}`}>{inc.severity}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Compliance Action Items */}
+                                {kpis.nonCompliant > 0 && (
+                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><AlertCircle size={14} className="text-red-500" /> Non-Compliant Staff — Action Required</h4>
+                                        <div className="space-y-3">
+                                            {staffList.filter(s => s.complianceStatus === 'Non-Compliant').map(s => (
+                                                <button key={s.id} onClick={() => { setSelectedStaff(s); setActiveTab('compliance'); }} className="w-full text-left p-4 rounded-xl border border-red-100 hover:bg-red-50 transition-all flex items-center justify-between group">
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="w-10 h-10 rounded-xl bg-red-50 text-red-400 flex items-center justify-center font-black text-xs border border-red-100">{s.firstName[0]}{s.lastName[0]}</div>
+                                                        <div>
+                                                            <p className="text-xs font-black text-slate-900 uppercase">{s.firstName} {s.lastName}</p>
+                                                            <p className="text-[9px] text-slate-400 font-bold uppercase">{s.role} • {s.region}</p>
+                                                        </div>
+                                                    </div>
+                                                    <ChevronRight size={16} className="text-slate-300 group-hover:text-red-600 transition-colors" />
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                <p className="text-center text-[9px] font-black text-slate-300 uppercase tracking-widest">Select a staff member from the sidebar to view their full dossier</p>
                             </div>
-                            <h3 className="text-3xl font-black tracking-tighter uppercase text-slate-900">Personnel Management</h3>
-                            <p className="text-slate-400 max-w-md mt-4 text-lg font-medium leading-relaxed">Select a professional to access their full digital dossier, compliance matrix, and employment records.</p>
                         </div>
                     )}
                 </div>

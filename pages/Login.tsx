@@ -94,9 +94,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-page px-4 py-14">
-      <div className="absolute right-6 top-6">
+      <header className="absolute right-6 top-6">
         <LangToggle />
-      </div>
+      </header>
+
+      <main id="main" className="flex w-full flex-col items-center">
 
       <div className="mb-8 flex flex-col items-center text-center">
         <Wordmark />
@@ -196,6 +198,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       <p className="mt-10 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">
         © {new Date().getFullYear()} Angels Nursing Care S.L. · RGPD/GDPR
       </p>
+      </main>
     </div>
   );
 };

@@ -554,7 +554,7 @@ export default function LandingPage() {
                 ))}
               </div>
               <p className="mt-2 text-[13.5px] leading-snug text-white/90">{c.heroCard2Quote}</p>
-              <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-mute">{c.heroCard2Who}</p>
+              <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/70">{c.heroCard2Who}</p>
             </div>
           </div>
         </div>

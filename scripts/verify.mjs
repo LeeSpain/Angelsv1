@@ -307,6 +307,33 @@ check(14, "SEO (per-route meta, sitemap, robots, structured data)", () => {
   return `${pages.length} pages with bilingual meta, sitemap + robots generated, JSON-LD present`;
 });
 
+/* 15 ── axe-core, in a real browser */
+check(15, "Accessibility violations (axe-core, real browser, EN+ES)", () => {
+  try {
+    const out = sh("node scripts/check-a11y.mjs");
+    const m = out.match(/across (\d+) route\/language combinations/);
+    return `0 serious/critical across ${m ? m[1] : "?"} route/language combinations`;
+  } catch (e) {
+    const out = (e.stdout || "") + (e.stderr || "");
+    const rules = [...out.matchAll(/^\s{2}\x1b\[1m(\S+)\x1b\[0m \[/gm)].map((r) => r[1]);
+    const count = (out.match(/(\d+) serious\/critical violation/) || [])[1] || "?";
+    throw new Error(`${count} serious/critical axe violation(s)${rules.length ? `: ${rules.slice(0, 4).join(", ")}` : ""}`);
+  }
+});
+
+/* 16 ── The production CSP, actually loaded */
+check(16, "Production headers + CSP (every route renders)", () => {
+  try {
+    const out = sh("node scripts/check-csp.mjs");
+    const m = out.match(/All (\d+) routes render cleanly/);
+    return `${m ? m[1] : "?"} routes render with the real vercel.json CSP applied`;
+  } catch (e) {
+    const out = (e.stdout || "") + (e.stderr || "");
+    const failed = [...out.matchAll(/FAIL\x1b\[0m (\S+)/g)].map((r) => r[1]);
+    throw new Error(`CSP/runtime failure on: ${failed.slice(0, 4).join(", ") || "unknown route"}`);
+  }
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

@@ -240,21 +240,21 @@ export function PublicNav() {
         {c.skipToContent}
       </a>
 
-      {/* Charcoal utility top bar */}
-      <div className="hidden bg-char px-4 py-2 text-xs font-medium text-white/80 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-2 lg:px-4">
-          <span>{c.topbar}</span>
-          <a href={BRAND.phone1Href} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-red-tint">
-            <Phone className="h-3 w-3" /> {BRAND.phone1}
-          </a>
-        </div>
-      </div>
-
       <header
         className={`sticky top-0 z-40 border-b transition-all duration-300 ${
           scrolled ? "border-line bg-white/95 shadow-soft backdrop-blur-lg" : "border-line bg-white"
         }`}
       >
+        {/* Charcoal utility top bar — inside <header> so it lives in a landmark */}
+        <div className="hidden bg-char px-4 py-2 text-xs font-medium text-white/80 md:block">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-2 lg:px-4">
+            <span>{c.topbar}</span>
+            <a href={BRAND.phone1Href} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-red-tint">
+              <Phone className="h-3 w-3" aria-hidden="true" /> {BRAND.phone1}
+            </a>
+          </div>
+        </div>
+
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Wordmark />
 
@@ -354,7 +354,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCare}</h4>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCare}</h2>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#services" className="hover:text-white">{c.footerLinks.personal}</a></li>
               <li><a href="/#services" className="hover:text-white">{c.footerLinks.nursing}</a></li>
@@ -364,7 +364,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerAreas}</h4>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerAreas}</h2>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               {REGIONS.map((r) => (
                 <li key={r.slug}>
@@ -375,7 +375,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCompany}</h4>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCompany}</h2>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
               <li><a href="/#careers" className="hover:text-white">{c.footerLinks.careers}</a></li>

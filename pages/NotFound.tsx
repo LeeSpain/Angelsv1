@@ -31,7 +31,7 @@ export default function NotFound() {
       <Seo title={c.seoTitle} description={c.seoDesc} path={"/404"} />
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-24">
         <div className="max-w-md text-center">
-          <p className="text-7xl font-extrabold tracking-tight text-red-tint">404</p>
+          <p className="text-7xl font-extrabold tracking-tight text-red">404</p>
           <h1 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">{c.title}</h1>
           <p className="mt-3 leading-relaxed text-ink-soft">{c.text}</p>
           <Link

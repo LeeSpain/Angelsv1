@@ -2,6 +2,17 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-07-27 — Frontend parity batch (old-site features restored)
+- Landing services expanded to EIGHT with click-through detail modals (long description
+  + 5 clinical benefits each): Home Help, Private Nursing, **Night Care** (restored),
+  Dementia, Post-op, Respite, Live-in, **Independent Living** (new, matches WordPress).
+- New 'Your Angels' team section (7 real team members with photos from the live site)
+  + partner logo strip (Cudeca, TCS, Heniam & Associates, Collyfer).
+- Careers application deepened: availability chips, own-car/driving-licence, experience
+  range, qualifications field, CV-by-email-after-vetting note.
+- /auth login page fully restyled to Pure Angels (logic unchanged; real auth in phase 2).
+- All bilingual EN/ES. Verify loop: 10/10 GREEN.
+
 ## 2026-07-27 — Pure Angels re-theme (full public site)
 - Re-themed the entire public site to the locked **Pure Angels** design: crisp white,
   Angels Red #E74C3C, charcoal #23262B; Inter extrabold headlines with a single Fraunces

@@ -1,52 +1,87 @@
-
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  HeartHandshake, AlertCircle, ArrowRight, Loader2, Info,
-  Key, TrendingUp, Calculator, UserCheck, Shield
-} from 'lucide-react';
-import { User, UserRole } from '../types';
-import { api } from '../services/api';
-import { useLanguage } from '../contexts/LanguageContext';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle, ArrowRight, Loader2, Info, Key, Shield, TrendingUp, UserCheck, Calculator, Heart } from "lucide-react";
+import { User } from "../types";
+import { api } from "../services/api";
+import { useLanguage } from "../contexts/LanguageContext";
+import { LangToggle, Wordmark, BRAND } from "../components/public/PublicShell";
 
 interface LoginProps {
   onLogin: (user: User) => void;
 }
 
+const copy = {
+  en: {
+    title: "Welcome back.",
+    sub: "Client, family and staff access to the Angels care platform.",
+    setupTitle: "Administrator setup",
+    setupSub: "Create the master administrative profile.",
+    name: "Full name",
+    email: "Email",
+    password: "Password",
+    signIn: "Sign in",
+    createAccount: "Create account",
+    setupLink: "Administrative setup",
+    backToLogin: "Back to login",
+    recovery: "Forgotten password?",
+    quick: "Quick access",
+    quickHint: "Select a role to pre-fill your email, then enter your password.",
+    patient: "Looking to arrange care?",
+    patientCta: "Book a free assessment",
+    error: "Invalid credentials.",
+  },
+  es: {
+    title: "Bienvenido de nuevo.",
+    sub: "Acceso de clientes, familias y personal a la plataforma Angels.",
+    setupTitle: "Configuración de administrador",
+    setupSub: "Crea el perfil administrativo principal.",
+    name: "Nombre completo",
+    email: "Email",
+    password: "Contraseña",
+    signIn: "Acceder",
+    createAccount: "Crear cuenta",
+    setupLink: "Configuración administrativa",
+    backToLogin: "Volver al acceso",
+    recovery: "¿Contraseña olvidada?",
+    quick: "Acceso rápido",
+    quickHint: "Selecciona un rol para rellenar tu email y escribe tu contraseña.",
+    patient: "¿Buscas organizar cuidados?",
+    patientCta: "Solicitar valoración gratuita",
+    error: "Credenciales no válidas.",
+  },
+};
+
+const inputCls =
+  "w-full rounded-xl border border-line bg-page px-4 py-3 text-[15px] outline-none transition-colors focus:border-red focus:bg-white focus:ring-2 focus:ring-red-soft";
+const labelCls = "mb-1.5 block text-sm font-semibold text-ink-soft";
+
 const Login: React.FC<LoginProps> = ({ onLogin }) => {
-  const { t, setLanguage, language } = useLanguage();
+  const { language } = useLanguage();
+  const c = copy[language];
   const navigate = useNavigate();
   const [isSetupMode, setIsSetupMode] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isLoading) return;
-    
     setIsLoading(true);
     setError(null);
-
     try {
       if (isSetupMode) {
-        await api.auth.setup({
-          name,
-          email,
-          password
-        });
+        await api.auth.setup({ name, email, password });
       }
-
       const res = await api.auth.login(email, password);
       localStorage.setItem("token", res.token);
       localStorage.setItem("angels_platform_user", JSON.stringify(res.user));
-      
       onLogin(res.user as User);
       navigate("/dashboard");
     } catch (err: any) {
-      setError(err.message || 'Invalid credentials.');
+      setError(err.message || c.error);
     } finally {
       setIsLoading(false);
     }
@@ -58,149 +93,108 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 flex flex-col items-center justify-center p-6 font-sans antialiased relative">
-      {/* Top Navigation / Language Toggle */}
-      <div className="absolute top-6 right-6">
-        <div className="flex p-0.5 bg-card rounded-lg border shadow-sm">
-          <button 
-            onClick={() => setLanguage('en')}
-            className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'en' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            EN
-          </button>
-          <button 
-            onClick={() => setLanguage('es')}
-            className={`px-3 py-1 rounded text-[10px] font-black tracking-widest transition-all ${language === 'es' ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}
-          >
-            ES
-          </button>
-        </div>
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-page px-4 py-14">
+      <div className="absolute right-6 top-6">
+        <LangToggle />
       </div>
 
-      <Link to="/" className="mb-10 flex flex-col items-center group transition-transform active:scale-95">
-        <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center shadow-lg mb-6 group-hover:scale-105 transition-all">
-            <HeartHandshake className="text-primary-foreground w-10 h-10" />
-        </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground group-hover:text-primary transition-colors">{isSetupMode ? "Clinical Architecture Setup" : "Angels Nursing Care"}</h1>
-        <p className="text-muted-foreground mt-2 font-medium">{isSetupMode ? "Initialize your master administrative profile" : "Spain South Management Infrastructure"}</p>
-      </Link>
+      <div className="mb-8 flex flex-col items-center text-center">
+        <Wordmark />
+        <h1 className="mt-6 text-3xl font-extrabold tracking-[-0.02em]">{isSetupMode ? c.setupTitle : c.title}</h1>
+        <p className="mt-2 max-w-sm text-ink-soft">{isSetupMode ? c.setupSub : c.sub}</p>
+      </div>
 
-      <div className="bg-card border rounded-xl shadow-xl w-full max-w-md p-8 overflow-hidden relative">
-        <div className="absolute top-0 left-0 w-full h-1 bg-primary/20"></div>
-        
+      <div className="w-full max-w-md rounded-[26px] border border-line bg-white p-8 shadow-lift">
         {error && (
-            <div className="mb-6 p-4 bg-status-error/10 border border-status-error/20 rounded-lg flex items-center text-status-error text-sm font-semibold animate-in shake">
-                <AlertCircle size={18} className="mr-3 shrink-0" /> {error}
-            </div>
+          <div className="mb-6 flex items-center gap-3 rounded-xl border border-red-tint bg-red-soft p-4 text-sm font-semibold text-red-deep">
+            <AlertCircle className="h-[18px] w-[18px] flex-none" /> {error}
+          </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {isSetupMode && (
-              <div className="animate-in slide-in-from-top-2 duration-300">
-                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Full Administrative Identity</label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                  placeholder="Nicola Wakeman"
-                  required={isSetupMode}
-                />
-              </div>
+            <label className="block">
+              <span className={labelCls}>{c.name}</span>
+              <input type="text" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} required={isSetupMode} />
+            </label>
           )}
-          <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Secure Email Access</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-              required
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2 ml-1">Credential Passphrase</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-muted/30 border border-input rounded-lg p-3 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-              required
-            />
-          </div>
+          <label className="block">
+            <span className={labelCls}>{c.email}</span>
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} required />
+          </label>
+          <label className="block">
+            <span className={labelCls}>{c.password}</span>
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} required />
+          </label>
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-lg hover:opacity-90 transition-all disabled:opacity-50 flex items-center justify-center shadow-lg active:scale-95"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:opacity-60"
           >
-            {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : isSetupMode ? "Synchronize Architecture" : "Establish Session"}
+            {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : isSetupMode ? c.createAccount : c.signIn}
           </button>
         </form>
-        
-        <div className="mt-8 pt-6 border-t border-border flex justify-between items-center">
-            <button 
-              type="button"
-              onClick={() => { setIsSetupMode(!isSetupMode); setError(null); }} 
-              className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors"
-            >
-                {isSetupMode ? "Back to Login" : "Administrative Setup"}
-            </button>
-            <a href="#" className="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:underline">Recovery</a>
+
+        <div className="mt-7 flex items-center justify-between border-t border-line pt-5">
+          <button
+            type="button"
+            onClick={() => {
+              setIsSetupMode(!isSetupMode);
+              setError(null);
+            }}
+            className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute transition-colors hover:text-red"
+          >
+            {isSetupMode ? c.backToLogin : c.setupLink}
+          </button>
+          <a href={BRAND.emailHref} className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute hover:text-red">
+            {c.recovery}
+          </a>
         </div>
       </div>
 
       {!isSetupMode && (
-          <div className="mt-8 bg-card border rounded-xl p-6 w-full max-w-md shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-                    <Key size={16} className="text-status-warning" />
-                    Quick Access
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                  {[
-                    { label: 'Admin', email: 'admin@angelsnursing.es', icon: Shield },
-                    { label: 'HR Manager', email: 'hr@angelsnursing.es', icon: TrendingUp },
-                    { label: 'Clinical Staff', email: 'elena.r@angels.es', icon: UserCheck },
-                    { label: 'Accountant', email: 'billing@external.es', icon: Calculator }
-                  ].map(p => (
-                    <button
-                        key={p.email}
-                        onClick={() => handleQuickSelect(p.email)}
-                        className="flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 transition-all text-left group"
-                    >
-                        <div className="p-1.5 bg-muted rounded-lg group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
-                            <p.icon size={14}/>
-                        </div>
-                        <p className="text-xs font-bold text-foreground">{p.label}</p>
-                    </button>
-                  ))}
-              </div>
-
-              <p className="mt-4 text-[10px] text-muted-foreground italic flex items-center gap-2 justify-center text-center">
-                  <Info size={12} /> Select a role to pre-fill your email, then enter your password.
-              </p>
+        <div className="mt-6 w-full max-w-md rounded-[26px] border border-line bg-white p-6 shadow-soft">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Key className="h-4 w-4 text-red" /> {c.quick}
           </div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            {[
+              { label: "Admin", email: "admin@angelsnursing.es", icon: Shield },
+              { label: "HR Manager", email: "hr@angelsnursing.es", icon: TrendingUp },
+              { label: "Clinical Staff", email: "elena.r@angels.es", icon: UserCheck },
+              { label: "Accountant", email: "billing@external.es", icon: Calculator },
+            ].map((p) => (
+              <button
+                key={p.email}
+                onClick={() => handleQuickSelect(p.email)}
+                className="group flex items-center gap-3 rounded-xl border border-line p-3 text-left transition-colors hover:border-red-tint hover:bg-red-soft/40"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-soft text-red">
+                  <p.icon className="h-4 w-4" />
+                </span>
+                <span className="text-xs font-bold">{p.label}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-4 flex items-center justify-center gap-2 text-center text-[11px] italic text-ink-mute">
+            <Info className="h-3 w-3" /> {c.quickHint}
+          </p>
+        </div>
       )}
 
-      <div className="mt-10 text-center max-w-md w-full">
-          <div className="relative mb-8">
-              <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border"></div></div>
-              <div className="relative flex justify-center"><span className="bg-muted/30 px-4 text-[10px] text-muted-foreground uppercase tracking-[0.3em] font-black">Patient Ingress</span></div>
-          </div>
-          <Link 
-            to="/appointment-request" 
-            className="group flex items-center justify-center p-4 bg-card border rounded-xl shadow-sm hover:border-status-active/40 hover:bg-status-active/5 transition-all"
-          >
-              <div className="flex items-center text-status-active font-bold text-sm uppercase tracking-widest">
-                  Secure Intake Portal <ArrowRight size={16} className="ml-3 group-hover:translate-x-1 transition-transform" />
-              </div>
-          </Link>
-      </div>
-      
-      <p className="mt-12 text-[10px] text-muted-foreground font-black uppercase tracking-widest text-center">
-        {t('login.footer')}
+      <Link
+        to="/appointment-request"
+        className="group mt-8 flex w-full max-w-md items-center justify-center gap-3 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint"
+      >
+        <Heart className="h-4 w-4 text-red" fill="currentColor" strokeWidth={0} />
+        <span className="text-sm font-semibold text-ink-soft">{c.patient}</span>
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-red">
+          {c.patientCta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+        </span>
+      </Link>
+
+      <p className="mt-10 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">
+        © {new Date().getFullYear()} Angels Nursing Care S.L. · RGPD/GDPR
       </p>
     </div>
   );

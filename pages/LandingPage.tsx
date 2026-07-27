@@ -20,6 +20,9 @@ import {
   Loader2,
   Quote,
   Heart,
+  Moon,
+  Armchair,
+  X,
 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -57,36 +60,64 @@ const copy = {
     servicesTitle2: "trusted team.",
     servicesText:
       "From an hour of home help to full private nursing, each care plan is built around one person: yours.",
+    servicesMore: "Learn more",
+    servicesModalCta: "Book a free assessment",
     services: [
       {
         icon: HeartHandshake,
         title: "Home Help & Personal Care",
         text: "Washing, dressing, meals and companionship — delivered with dignity and warmth, on your schedule.",
+        long: "Our home care visits support independence while providing the practical help needed for a safe and comfortable life at home.",
+        benefits: ["Personal hygiene and dressing assistance", "Meal preparation and hydration support", "Light domestic duties and organisation", "Companionship and wellbeing checks", "Medication reminders and prompts"],
       },
       {
         icon: Stethoscope,
         title: "Private Nursing",
         text: "Registered nurses for medication management, wound care, injections and complex clinical needs at home.",
+        long: "Clinical support delivered at home. Our nursing care focuses on safety, continuity, and collaboration with your GP or specialist.",
+        benefits: ["Post-operative recovery support", "Complex wound dressing and care", "Catheter and stoma management", "Vital signs monitoring and reporting", "Palliative and comfort-focused support"],
+      },
+      {
+        icon: Moon,
+        title: "Night Care",
+        text: "Sleeping or waking nights — reassurance, safety and support from dusk until morning.",
+        long: "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support).",
+        benefits: ["Evening and morning routines", "Toileting and continence support", "Safety monitoring for dementia or wandering", "Reassurance and comfort through the night", "Respite for family caregivers"],
       },
       {
         icon: Brain,
         title: "Dementia & Alzheimer's Care",
         text: "Specialist carers trained in memory care, keeping loved ones safe, settled and gently stimulated.",
+        long: "Specialist memory care built on routine, familiarity and patience — supporting your loved one and the whole family around them.",
+        benefits: ["Carers trained in dementia best practice", "Consistent, familiar faces and routines", "Gentle cognitive stimulation and activity", "Safety planning for the home", "Guidance and respite for family"],
       },
       {
         icon: Activity,
         title: "Post-operative Recovery",
         text: "Support after surgery or hospital discharge — mobility, medication and confidence, back on your feet.",
+        long: "A safe bridge from hospital to home. We coordinate with your surgeon or hospital team so recovery stays on plan.",
+        benefits: ["Hospital discharge coordination", "Mobility and physiotherapy support", "Medication management", "Wound care with nursing oversight", "Progress updates for family and clinicians"],
       },
       {
         icon: Sun,
         title: "Respite & Holiday Care",
         text: "Short-term cover so family carers can rest, or extra support while you enjoy Spain on holiday.",
+        long: "Short-term care with full-service standards — whether the family carer needs a break or you need support during a stay on the coast.",
+        benefits: ["Flexible short-term arrangements", "Holiday and travel support", "Full handover to and from family carers", "Same vetted team and standards", "Available across all four costas"],
       },
       {
         icon: Home,
         title: "Live-in Care",
         text: "Round-the-clock reassurance from a carefully matched carer living alongside your loved one.",
+        long: "A high-quality alternative to residential care. A dedicated professional lives in the home to support daily life.",
+        benefits: ["Consistent one-to-one support", "Flexible daily scheduling", "Stay in familiar surroundings", "Household and lifestyle assistance", "Enhanced safety and fall prevention"],
+      },
+      {
+        icon: Armchair,
+        title: "Independent Living",
+        text: "Lifestyle support that keeps you in charge — help with the parts of life you choose to hand over.",
+        long: "Our Lifestyle Supported Living approach: you stay independent and in control, with a trusted team behind you for the rest.",
+        benefits: ["Errands, appointments and transport", "Home organisation and admin help", "Social connection and activities", "Wellbeing check-ins for family peace of mind", "Scales up smoothly if needs change"],
       },
     ],
     howEyebrow: "How it works",
@@ -122,6 +153,10 @@ const copy = {
     areasTitle: "At home along Spain's southern coast.",
     areasText: "Local teams in four regions — led by coordinators who know every town, clinic and hospital on their patch.",
     areasCta: "View region",
+    teamEyebrow: "Your Angels",
+    teamTitle: "Real people, on your coast.",
+    teamText: "No call centres, no strangers — the team who answer the phone are the team who knock on the door.",
+    partnersTitle: "Proud to work alongside",
     testimonialsEyebrow: "Families' words",
     testimonialsTitle: "Trusted by families near and far.",
     testimonials: [
@@ -201,13 +236,65 @@ const copy = {
     servicesTitle2: "equipo de confianza.",
     servicesText:
       "Desde una hora de ayuda en casa hasta enfermería privada completa, cada plan se construye alrededor de una persona: la tuya.",
+    servicesMore: "Más información",
+    servicesModalCta: "Solicitar valoración gratuita",
     services: [
-      { icon: HeartHandshake, title: "Ayuda en Casa y Cuidado Personal", text: "Aseo, vestido, comidas y compañía — con dignidad y calidez, según tu horario." },
-      { icon: Stethoscope, title: "Enfermería Privada", text: "Enfermeras tituladas para medicación, curas, inyecciones y necesidades clínicas complejas en casa." },
-      { icon: Brain, title: "Cuidado de Demencia y Alzheimer", text: "Cuidadores especializados en memoria, manteniendo a sus seres queridos seguros y tranquilos." },
-      { icon: Activity, title: "Recuperación Postoperatoria", text: "Apoyo tras cirugía o alta hospitalaria — movilidad, medicación y confianza." },
-      { icon: Sun, title: "Respiro y Cuidados Vacacionales", text: "Cobertura temporal para que los cuidadores familiares descansen, o apoyo extra durante sus vacaciones." },
-      { icon: Home, title: "Cuidador Interno", text: "Tranquilidad las 24 horas con un cuidador cuidadosamente seleccionado que convive con su ser querido." },
+      {
+        icon: HeartHandshake,
+        title: "Ayuda en Casa y Cuidado Personal",
+        text: "Aseo, vestido, comidas y compañía — con dignidad y calidez, según tu horario.",
+        long: "Nuestras visitas de cuidado en el hogar apoyan la independencia al tiempo que brindan la ayuda práctica necesaria para una vida segura y cómoda.",
+        benefits: ["Asistencia en higiene personal y vestido", "Preparación de comidas e hidratación", "Tareas domésticas ligeras", "Acompañamiento y control de bienestar", "Recordatorios de medicación"],
+      },
+      {
+        icon: Stethoscope,
+        title: "Enfermería Privada",
+        text: "Enfermeras tituladas para medicación, curas, inyecciones y necesidades clínicas complejas en casa.",
+        long: "Soporte clínico entregado en casa. Nuestra enfermería se centra en la seguridad, la continuidad y la colaboración con su médico.",
+        benefits: ["Soporte postoperatorio", "Curas de heridas complejas", "Gestión de catéteres y estomas", "Monitorización de constantes", "Soporte paliativo y de confort"],
+      },
+      {
+        icon: Moon,
+        title: "Cuidado Nocturno",
+        text: "Noches de descanso o de vigilia — tranquilidad, seguridad y apoyo hasta la mañana.",
+        long: "La noche puede ser el periodo más difícil. Ofrecemos tanto noches de acompañamiento como de vigilia activa.",
+        benefits: ["Rutinas de noche y mañana", "Asistencia para ir al baño", "Monitorización de seguridad (demencia)", "Tranquilidad y confort nocturno", "Respiro para cuidadores familiares"],
+      },
+      {
+        icon: Brain,
+        title: "Cuidado de Demencia y Alzheimer",
+        text: "Cuidadores especializados en memoria, manteniendo a sus seres queridos seguros y tranquilos.",
+        long: "Cuidado especializado en memoria basado en rutina, familiaridad y paciencia — apoyando a su ser querido y a toda la familia.",
+        benefits: ["Cuidadores formados en demencia", "Caras y rutinas consistentes", "Estimulación cognitiva suave", "Plan de seguridad para el hogar", "Orientación y respiro para la familia"],
+      },
+      {
+        icon: Activity,
+        title: "Recuperación Postoperatoria",
+        text: "Apoyo tras cirugía o alta hospitalaria — movilidad, medicación y confianza.",
+        long: "Un puente seguro del hospital a casa. Coordinamos con su cirujano o equipo hospitalario para que la recuperación siga el plan.",
+        benefits: ["Coordinación del alta hospitalaria", "Apoyo de movilidad y fisioterapia", "Gestión de la medicación", "Curas con supervisión de enfermería", "Informes para familia y médicos"],
+      },
+      {
+        icon: Sun,
+        title: "Respiro y Cuidados Vacacionales",
+        text: "Cobertura temporal para que los cuidadores familiares descansen, o apoyo extra durante sus vacaciones.",
+        long: "Cuidados temporales con estándares completos — para que el cuidador familiar descanse o para apoyarle durante su estancia en la costa.",
+        benefits: ["Acuerdos flexibles de corta duración", "Apoyo en vacaciones y viajes", "Traspaso completo con la familia", "El mismo equipo verificado", "Disponible en las cuatro costas"],
+      },
+      {
+        icon: Home,
+        title: "Cuidador Interno",
+        text: "Tranquilidad las 24 horas con un cuidador cuidadosamente seleccionado que convive con su ser querido.",
+        long: "Una alternativa de alta calidad a las residencias. Un profesional vive en el hogar para apoyar la vida diaria.",
+        benefits: ["Soporte uno a uno constante", "Horarios diarios flexibles", "Permanecer en un entorno familiar", "Asistencia en el hogar", "Mayor seguridad y prevención de caídas"],
+      },
+      {
+        icon: Armchair,
+        title: "Vida Independiente",
+        text: "Apoyo de estilo de vida que te mantiene al mando — ayuda solo en lo que tú decidas delegar.",
+        long: "Nuestro enfoque Lifestyle Supported Living: mantienes tu independencia y el control, con un equipo de confianza detrás para todo lo demás.",
+        benefits: ["Recados, citas y transporte", "Organización del hogar y gestiones", "Conexión social y actividades", "Controles de bienestar para la familia", "Se amplía fácilmente si cambian las necesidades"],
+      },
     ],
     howEyebrow: "Cómo funciona",
     howTitle: "De la primera llamada a la primera visita, en tres pasos.",
@@ -230,6 +317,10 @@ const copy = {
     areasTitle: "En casa, a lo largo de la costa sur de España.",
     areasText: "Equipos locales en cuatro regiones — con coordinadores que conocen cada pueblo, clínica y hospital de su zona.",
     areasCta: "Ver región",
+    teamEyebrow: "Tus Angels",
+    teamTitle: "Personas reales, en tu costa.",
+    teamText: "Sin call centers, sin desconocidos — el equipo que responde al teléfono es el que llama a tu puerta.",
+    partnersTitle: "Orgullosos de colaborar con",
     testimonialsEyebrow: "Palabras de familias",
     testimonialsTitle: "La confianza de familias cercanas y lejanas.",
     testimonials: [
@@ -274,6 +365,23 @@ const TEAM_FACES = [
   "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg",
 ];
 
+const TEAM = [
+  { name: "Nikki Wakeman", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg" },
+  { name: "Helen Wilkins", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg" },
+  { name: "Kath Pope", region: "Costa Almería", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/kath-pope-costa-almeria-1-300x300.jpg" },
+  { name: "Shannon", region: "Costa Blanca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg" },
+  { name: "Lara", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/Lara-300x300.jpg" },
+  { name: "Jayne", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg" },
+  { name: "Andrew Bartram", region: "Costa Cálida", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/andrew-bartram-costa-calida-300x300.jpg" },
+];
+
+const PARTNERS = [
+  { name: "Cudeca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cudeca-logo-colored-1.jpg" },
+  { name: "TCS", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cropped-cropped-TCS-Web-Logo-1-1.png" },
+  { name: "Heniam & Associates", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/HENIAM-ASSOCIATES.svg" },
+  { name: "Collyfer", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/collyfer.png" },
+];
+
 const HERO_PHOTO = "https://angelsnursingcare.com/wp-content/uploads/2026/04/nurse-messaging-cropped.jpg";
 
 const regionImages: Record<string, string> = {
@@ -303,6 +411,7 @@ export default function LandingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedService, setSelectedService] = useState<(typeof c.services)[number] | null>(null);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -439,18 +548,24 @@ export default function LandingPage() {
             <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.servicesText}</p>
           </div>
 
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {c.services.map((s) => (
-              <div
+              <button
+                type="button"
                 key={s.title}
-                className="group rounded-3xl border border-line bg-white p-8 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-red-tint hover:shadow-lift"
+                onClick={() => setSelectedService(s)}
+                className="group rounded-3xl border border-line bg-white p-7 text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-red-tint hover:shadow-lift"
               >
-                <span className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-soft">
+                <span className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-2xl bg-red-soft">
                   <s.icon className="h-6 w-6 text-red" strokeWidth={1.8} />
                 </span>
-                <h3 className="mt-6 text-[19px] font-bold tracking-tight">{s.title}</h3>
-                <p className="mt-3 leading-relaxed text-ink-soft">{s.text}</p>
-              </div>
+                <h3 className="mt-5 text-[17px] font-bold leading-snug tracking-tight">{s.title}</h3>
+                <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft">{s.text}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red">
+                  {c.servicesMore}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
+              </button>
             ))}
           </div>
         </div>
@@ -580,6 +695,51 @@ export default function LandingPage() {
                 </figcaption>
               </figure>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ============ TEAM & PARTNERS ============ */}
+      <section id="team" className="scroll-mt-24 border-y border-line bg-page py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <Eyebrow>{c.teamEyebrow}</Eyebrow>
+            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.teamTitle}</h2>
+            <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.teamText}</p>
+          </div>
+
+          <div className="mt-14 flex flex-wrap items-start justify-center gap-x-10 gap-y-10">
+            {TEAM.map((m) => (
+              <div key={m.name} className="w-28 text-center sm:w-32">
+                <div className="mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-red-tint to-page shadow-soft sm:h-28 sm:w-28">
+                  <img
+                    src={m.img}
+                    alt={m.name}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                  />
+                </div>
+                <p className="mt-3 text-sm font-bold leading-tight">{m.name}</p>
+                <p className="mt-0.5 text-xs text-ink-mute">{m.region}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-16 border-t border-line pt-10">
+            <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-ink-mute">{c.partnersTitle}</p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+              {PARTNERS.map((p) => (
+                <img
+                  key={p.name}
+                  src={p.img}
+                  alt={p.name}
+                  loading="lazy"
+                  className="h-10 w-auto max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 sm:h-12"
+                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -727,6 +887,49 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* ============ SERVICE DETAIL MODAL ============ */}
+      {selectedService && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-char/60 p-4 backdrop-blur-sm sm:items-center"
+          onClick={() => setSelectedService(null)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[26px] border border-line bg-white p-8 shadow-lift sm:p-10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <span className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-soft">
+                <selectedService.icon className="h-6 w-6 text-red" strokeWidth={1.8} />
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedService(null)}
+                className="rounded-full p-2 text-ink-mute transition-colors hover:bg-page hover:text-ink"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">{selectedService.title}</h3>
+            <p className="mt-3 leading-relaxed text-ink-soft">{selectedService.long}</p>
+            <ul className="mt-6 space-y-3">
+              {selectedService.benefits.map((b) => (
+                <li key={b} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red">✓</span>
+                  <span className="text-[15px] leading-relaxed text-ink-soft">{b}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/appointment-request"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+            >
+              {c.servicesModalCta} <ArrowRight className="h-[18px] w-[18px]" />
+            </Link>
+          </div>
+        </div>
+      )}
 
       <PublicFooter />
     </div>

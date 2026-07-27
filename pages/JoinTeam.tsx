@@ -24,8 +24,17 @@ const copy = {
       region: "Preferred region",
       rightToWork: "Do you currently have the right to work in Spain?",
       rightToWorkOptions: ["Yes — EU citizen", "Yes — TIE/NIE holder", "In progress", "Not yet"],
+      availability: "Availability",
+      availabilityOptions: ["Full-time", "Part-time", "Flexible", "Live-in"],
+      car: "Own car & driving licence?",
+      carOptions: ["Yes", "No"],
+      experienceRange: "Years of experience",
+      experienceRangeOptions: ["Less than 1 year", "1–3 years", "3–5 years", "5+ years"],
+      qualifications: "Qualifications / certificates",
+      qualificationsPlaceholder: "e.g. Registered Nurse, NVQ Level 3, SVQ, Auxiliar de Enfermería…",
+      cvNote: "After vetting, we'll email you a secure link to upload your CV and certificates.",
       experience: "Tell us about your experience",
-      experiencePlaceholder: "Years of experience, settings you've worked in, languages you speak…",
+      experiencePlaceholder: "Settings you've worked in, languages you speak, what kind of care you love doing…",
       consent: "I agree to Angels Nursing Care storing my details for recruitment purposes (RGPD).",
       submit: "Send my application",
       sending: "Sending…",
@@ -53,8 +62,17 @@ const copy = {
       region: "Región preferida",
       rightToWork: "¿Tienes permiso de trabajo en España?",
       rightToWorkOptions: ["Sí — ciudadano UE", "Sí — con TIE/NIE", "En trámite", "Todavía no"],
+      availability: "Disponibilidad",
+      availabilityOptions: ["Jornada completa", "Media jornada", "Flexible", "Interna"],
+      car: "¿Coche propio y carnet de conducir?",
+      carOptions: ["Sí", "No"],
+      experienceRange: "Años de experiencia",
+      experienceRangeOptions: ["Menos de 1 año", "1–3 años", "3–5 años", "5+ años"],
+      qualifications: "Titulaciones / certificados",
+      qualificationsPlaceholder: "p. ej. Enfermera titulada, Auxiliar de Enfermería, SVQ…",
+      cvNote: "Tras la verificación, te enviaremos por email un enlace seguro para subir tu CV y certificados.",
       experience: "Cuéntanos tu experiencia",
-      experiencePlaceholder: "Años de experiencia, entornos, idiomas…",
+      experiencePlaceholder: "Entornos en los que has trabajado, idiomas, qué tipo de cuidados te gusta hacer…",
       consent: "Acepto que Angels Nursing Care guarde mis datos para el proceso de selección (RGPD).",
       submit: "Enviar mi candidatura",
       sending: "Enviando…",
@@ -84,6 +102,10 @@ export default function JoinTeam() {
     role: f.roleOptions[0],
     region: "Costa del Sol",
     rightToWork: f.rightToWorkOptions[0],
+    availability: f.availabilityOptions[0],
+    hasCar: f.carOptions[0],
+    experienceRange: f.experienceRangeOptions[1],
+    qualifications: "",
     experience: "",
     consent: false,
   });
@@ -187,6 +209,54 @@ export default function JoinTeam() {
                 </div>
               </label>
               <label className="block sm:col-span-2">
+                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.availability}</span>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {f.availabilityOptions.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => set("availability", o)}
+                      className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
+                        form.availability === o
+                          ? "border-red bg-red-soft text-red-dark"
+                          : "border-line bg-page text-ink-soft hover:border-red-tint"
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.car}</span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {f.carOptions.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      onClick={() => set("hasCar", o)}
+                      className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
+                        form.hasCar === o
+                          ? "border-red bg-red-soft text-red-dark"
+                          : "border-line bg-page text-ink-soft hover:border-red-tint"
+                      }`}
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.experienceRange}</span>
+                <select value={form.experienceRange} onChange={(e) => set("experienceRange", e.target.value)} className={inputCls}>
+                  {f.experienceRangeOptions.map((o) => <option key={o}>{o}</option>)}
+                </select>
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.qualifications}</span>
+                <input value={form.qualifications} onChange={(e) => set("qualifications", e.target.value)} placeholder={f.qualificationsPlaceholder} className={inputCls} />
+              </label>
+              <label className="block sm:col-span-2">
                 <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.experience} *</span>
                 <textarea
                   rows={5}
@@ -201,6 +271,9 @@ export default function JoinTeam() {
                 <input type="checkbox" required checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]" />
                 <span className="text-sm leading-relaxed text-ink-mute">{f.consent}</span>
               </label>
+              <p className="flex items-start gap-2 rounded-xl bg-page p-3.5 text-[13px] leading-relaxed text-ink-mute sm:col-span-2">
+                <FileCheck className="mt-0.5 h-4 w-4 flex-none text-red" /> {f.cvNote}
+              </p>
               {error && <p className="text-sm font-medium text-red-deep sm:col-span-2">{error}</p>}
               <button
                 type="submit"

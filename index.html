@@ -9,12 +9,72 @@
       name="description"
       content="Premium private nursing and home care for expats and families across the Costa del Sol, Costa Blanca, Costa Almería and Costa Cálida. English-speaking, licensed and vetted carers."
     />
+    <link rel="canonical" href="https://angelsnursingcare.com/" />
+
+    <!-- Open Graph / social preview. Per-route values are set at runtime by
+         components/Seo.tsx; these are the fallbacks non-JS scrapers see. -->
+    <meta property="og:site_name" content="Angels Nursing Care" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://angelsnursingcare.com/" />
+    <meta property="og:title" content="Angels Nursing Care | Private Home Nursing on Spain's Costas" />
+    <meta
+      property="og:description"
+      content="Nursing and home care for English-speaking families across southern Spain. Licensed, insured and always personal."
+    />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Angels Nursing Care | Private Home Nursing on Spain's Costas" />
+    <meta
+      name="twitter:description"
+      content="Nursing and home care for English-speaking families across southern Spain. Licensed, insured and always personal."
+    />
+
+    <!-- Fonts. Preconnect + preload the critical face so the first paint is not
+         blocked; display=swap keeps text visible while Inter loads.
+         Inter 800 is included because the design system uses extrabold headlines
+         (font-extrabold); it was previously missing and the browser was
+         synthesising the weight. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Site-wide structured data. Static so crawlers see it without executing
+         JS. Every value here is sourced from config/assets.ts, PublicShell's
+         BRAND constant, or docs/DESIGN-SYSTEM.md. No ratings, review counts,
+         staff numbers or registration identifiers are asserted — those are
+         unverified business facts (see docs/AUDIT-REPORT.md). -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MedicalBusiness",
+        "@id": "https://angelsnursingcare.com/#organisation",
+        "name": "Angels Nursing Care",
+        "legalName": "Angels Nursing Care S.L.",
+        "url": "https://angelsnursingcare.com/",
+        "slogan": "Lifestyle Supported Living",
+        "description": "Nursing and home care for English-speaking families across southern Spain.",
+        "email": "info@angelsnursingcare.com",
+        "telephone": ["+34711080462", "+34850993849"],
+        "availableLanguage": ["en", "es"],
+        "medicalSpecialty": "Nursing",
+        "areaServed": [
+          { "@type": "AdministrativeArea", "name": "Costa del Sol" },
+          { "@type": "AdministrativeArea", "name": "Costa Blanca" },
+          { "@type": "AdministrativeArea", "name": "Costa Almería" },
+          { "@type": "AdministrativeArea", "name": "Costa Cálida" }
+        ],
+        "address": { "@type": "PostalAddress", "addressCountry": "ES" }
+      }
+    </script>
   </head>
   <body class="bg-background text-foreground font-sans antialiased">
     <div id="root"></div>

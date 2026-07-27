@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
 
 /* ------------------------------------------------------------------ */
@@ -24,6 +25,8 @@ import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/Pu
 /* ------------------------------------------------------------------ */
 const copy = {
   en: {
+    seoTitle: "Book a free care assessment | Angels Nursing Care",
+    seoDesc: "Request a free, no-obligation home care assessment in southern Spain. Four quick steps and a care coordinator calls you back within one working day.",
     eyebrow: "Free assessment",
     title1: "Book your free care",
     titleAccent: "assessment.",
@@ -70,6 +73,8 @@ const copy = {
     callCard: "Prefer to talk it through?",
   },
   es: {
+    seoTitle: "Solicita una valoración de cuidados gratuita | Angels Nursing Care",
+    seoDesc: "Solicita una valoración de cuidados a domicilio gratuita y sin compromiso en el sur de España. Cuatro pasos y un coordinador te llama en un día laborable.",
     eyebrow: "Valoración gratuita",
     title1: "Reserva tu valoración",
     titleAccent: "gratuita.",
@@ -181,6 +186,7 @@ export default function RequestCare() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
       <PublicNav />
+      <Seo title={c.seoTitle} description={c.seoDesc} path={"/appointment-request"} />
 
       <main id="main" className="flex-1">
         <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">

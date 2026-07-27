@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Mail, Phone, AlertTriangle } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter, BRAND } from "../components/public/PublicShell";
 
 /**
@@ -36,6 +37,8 @@ function Body({ text }: { text: string }) {
 
 const copy = {
   en: {
+    seoTitle: "Privacy policy | Angels Nursing Care",
+    seoDesc: "How Angels Nursing Care collects, uses, stores and protects your personal data under the RGPD/GDPR, and the rights you have over it.",
     eyebrow: "Legal",
     title: "Privacy policy",
     updated: "Last updated 27 July 2026",
@@ -117,6 +120,8 @@ const copy = {
     back: "Back to home",
   },
   es: {
+    seoTitle: "Política de privacidad | Angels Nursing Care",
+    seoDesc: "Cómo Angels Nursing Care recoge, usa, guarda y protege tus datos personales conforme al RGPD, y los derechos que tienes sobre ellos.",
     eyebrow: "Legal",
     title: "Política de privacidad",
     updated: "Última actualización: 27 de julio de 2026",
@@ -206,6 +211,7 @@ export default function Privacy() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
       <PublicNav />
+      <Seo title={c.seoTitle} description={c.seoDesc} path={"/privacy"} />
 
       <main id="main" className="flex-1">
         <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">

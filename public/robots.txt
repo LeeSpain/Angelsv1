@@ -1,0 +1,22 @@
+# Angels Nursing Care
+User-agent: *
+Allow: /
+
+# Authenticated platform — not for indexing.
+Disallow: /auth
+Disallow: /dashboard
+Disallow: /clients
+Disallow: /hr-personnel
+Disallow: /finance-roi
+Disallow: /schedule
+Disallow: /messages
+Disallow: /documents
+Disallow: /settings
+Disallow: /ai-assistant
+Disallow: /accountant
+Disallow: /staff-portal
+Disallow: /visit/
+Disallow: /onboarding/
+Disallow: /staff-onboarding/
+
+Sitemap: https://angelsnursingcare.com/sitemap.xml

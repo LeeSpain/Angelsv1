@@ -27,6 +27,7 @@ import {
 import { api } from "../services/api";
 import { TEAM, TEAM_FACES, PARTNERS, HERO_PHOTO, REGION_IMAGES } from "../config/assets";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter, SmartImage, REGIONS, BRAND } from "../components/public/PublicShell";
 
 /* ------------------------------------------------------------------ */
@@ -34,6 +35,8 @@ import { PublicNav, PublicFooter, SmartImage, REGIONS, BRAND } from "../componen
 /* ------------------------------------------------------------------ */
 const copy = {
   en: {
+    seoTitle: "Angels Nursing Care | Private Home Nursing on Spain's Costas",
+    seoDesc: "Nursing and home care for English-speaking families across the Costa del Sol, Costa Blanca, Costa Almería and Costa Cálida. Licensed, insured, English and Spanish speaking.",
     heroEyebrow: "Lifestyle Supported Living",
     heroTitle1: "Continue your life in Spain,",
     heroTitleAccent: "beautifully",
@@ -212,6 +215,8 @@ const copy = {
     orCall: "Prefer to talk?",
   },
   es: {
+    seoTitle: "Angels Nursing Care | Enfermería privada a domicilio en las costas de España",
+    seoDesc: "Enfermería y cuidados a domicilio para familias en la Costa del Sol, Costa Blanca, Costa Almería y Costa Cálida. Con licencia, asegurados, en inglés y español.",
     heroEyebrow: "Lifestyle Supported Living",
     heroTitle1: "Continúa tu vida en España,",
     heroTitleAccent: "maravillosamente",
@@ -463,6 +468,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
+      <Seo title={c.seoTitle} description={c.seoDesc} path={"/"} image={HERO_PHOTO} />
 
 
       <main id="main">

@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "verify": "node scripts/verify.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prebuild": "node scripts/gen-sitemap.mjs",
+    "sitemap": "node scripts/gen-sitemap.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",

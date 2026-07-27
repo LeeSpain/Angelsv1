@@ -248,6 +248,52 @@ check(13, "Accessibility structure (landmarks, skip link, reduced motion)", () =
   return `${pages.length} pages with main landmarks, skip link, focus ring, reduced motion, dialog semantics`;
 });
 
+/* 14 ── SEO */
+check(14, "SEO (per-route meta, sitemap, robots, structured data)", () => {
+  const problems = [];
+
+  // Every public page must mount <Seo> with bilingual title + description.
+  const pages = ["LandingPage", "RegionPage", "RequestCare", "JoinTeam", "NotFound", "Privacy"];
+  for (const p of pages) {
+    const src = read(`pages/${p}.tsx`);
+    if (!/<Seo\b/.test(src)) problems.push(`pages/${p}.tsx does not mount <Seo>`);
+    if (p !== "RegionPage") {
+      const en = (src.match(/seoTitle:/g) || []).length;
+      if (en < 2) problems.push(`pages/${p}.tsx has ${en} seoTitle (needs EN + ES)`);
+    }
+  }
+
+  // Generated artefacts must exist and cover every public route.
+  for (const f of ["public/sitemap.xml", "public/robots.txt"]) {
+    if (!existsSync(join(root, f))) problems.push(`${f} missing — run npm run sitemap`);
+  }
+  if (existsSync(join(root, "public/sitemap.xml"))) {
+    const sm = read("public/sitemap.xml");
+    const shell = read("components/public/PublicShell.tsx");
+    const slugs = [...shell.matchAll(/slug:\s*"([a-z-]+)"/g)].map((m) => m[1]);
+    for (const s of slugs) {
+      if (!sm.includes(`/regions/${s}`)) problems.push(`sitemap.xml missing region /regions/${s}`);
+    }
+    for (const r of ["/appointment-request", "/careers/apply", "/privacy"]) {
+      if (!sm.includes(r)) problems.push(`sitemap.xml missing ${r}`);
+    }
+    if (!/hreflang="es"/.test(sm)) problems.push("sitemap.xml has no hreflang alternates");
+  }
+
+  // Static head essentials for crawlers that do not run JS.
+  const html = read("index.html");
+  if (!/application\/ld\+json/.test(html)) problems.push("index.html has no JSON-LD block");
+  if (!/rel="canonical"/.test(html)) problems.push("index.html has no canonical link");
+  if (!/property="og:title"/.test(html)) problems.push("index.html has no Open Graph tags");
+  // Guard against re-asserting unverified business facts in structured data.
+  for (const bad of ["aggregateRating", "reviewCount", "ratingValue", "numberOfEmployees"]) {
+    if (html.includes(bad)) problems.push(`index.html JSON-LD asserts unverified "${bad}"`);
+  }
+
+  if (problems.length) throw new Error(`${problems.length} issue(s): ${problems.slice(0, 3).join("; ")}`);
+  return `${pages.length} pages with bilingual meta, sitemap + robots generated, JSON-LD present`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

@@ -2,11 +2,24 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Home } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter } from "../components/public/PublicShell";
 
 const copy = {
-  en: { title: "Page not found.", text: "The page you're looking for doesn't exist or has moved.", back: "Back to home" },
-  es: { title: "Página no encontrada.", text: "La página que buscas no existe o se ha movido.", back: "Volver al inicio" },
+  en: {
+    seoTitle: "Page not found | Angels Nursing Care",
+    seoDesc: "The page you are looking for does not exist or has moved.",
+    title: "Page not found.",
+    text: "The page you're looking for doesn't exist or has moved.",
+    back: "Back to home",
+  },
+  es: {
+    seoTitle: "Página no encontrada | Angels Nursing Care",
+    seoDesc: "La página que buscas no existe o se ha movido.",
+    title: "Página no encontrada.",
+    text: "La página que buscas no existe o se ha movido.",
+    back: "Volver al inicio",
+  },
 };
 
 export default function NotFound() {
@@ -15,6 +28,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-ink">
       <PublicNav />
+      <Seo title={c.seoTitle} description={c.seoDesc} path={"/404"} />
       <main id="main" className="flex flex-1 items-center justify-center px-4 py-24">
         <div className="max-w-md text-center">
           <p className="text-7xl font-extrabold tracking-tight text-red-tint">404</p>

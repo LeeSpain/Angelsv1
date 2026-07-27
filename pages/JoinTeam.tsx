@@ -3,10 +3,13 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowLeft, CheckCircle2, Loader2, HeartHandshake, GraduationCap, FileCheck } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter, REGIONS } from "../components/public/PublicShell";
 
 const copy = {
   en: {
+    seoTitle: "Nursing and carer jobs in southern Spain | Angels Nursing Care",
+    seoDesc: "Nurse, carer and care coordinator roles across the Costa del Sol, Blanca, Almería and Cálida. Fair pay, small caseloads, paid training and full TIE/NIE support.",
     eyebrow: "Careers at Angels",
     title: "Do the work you trained for — by the sea.",
     text: "We hire nurses, carers and care coordinators across Spain's southern coast. Fair pay, small caseloads, real clinical support, and full help with TIE/NIE paperwork.",
@@ -46,6 +49,8 @@ const copy = {
     },
   },
   es: {
+    seoTitle: "Empleo de enfermería y cuidados en el sur de España | Angels Nursing Care",
+    seoDesc: "Puestos de enfermera, cuidador y coordinador en la Costa del Sol, Blanca, Almería y Cálida. Salario justo, carga razonable, formación pagada y ayuda con el TIE/NIE.",
     eyebrow: "Empleo en Angels",
     title: "Haz el trabajo para el que te formaste — junto al mar.",
     text: "Contratamos enfermeras, cuidadores y coordinadores en toda la costa sur de España. Salario justo, carga razonable, apoyo clínico real y ayuda completa con el TIE/NIE.",
@@ -131,6 +136,7 @@ export default function JoinTeam() {
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
+      <Seo title={c.seoTitle} description={c.seoDesc} path={"/careers/apply"} />
 
 
       <main id="main">

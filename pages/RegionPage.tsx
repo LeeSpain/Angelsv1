@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { ArrowRight, MapPin, CheckCircle2, Phone, Stethoscope, HeartHandshake, Home, Sun } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
+import Seo from "../components/Seo";
 import { PublicNav, PublicFooter, SmartImage, REGIONS } from "../components/public/PublicShell";
 
 /* ------------------------------------------------------------------ */
@@ -164,6 +165,24 @@ export default function RegionPage() {
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
+      <Seo
+        title={
+          language === "es"
+            ? `Cuidados a domicilio en ${region.name} | Angels Nursing Care`
+            : `Home care & private nursing in ${region.name} | Angels Nursing Care`
+        }
+        description={rc.intro.slice(0, 155)}
+        path={`/regions/${slug}`}
+        image={region.image}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "MedicalBusiness",
+          name: `Angels Nursing Care — ${region.name}`,
+          url: `https://angelsnursingcare.com/regions/${slug}`,
+          areaServed: region.towns.map((t) => ({ "@type": "City", name: t })),
+          parentOrganization: { "@id": "https://angelsnursingcare.com/#organisation" },
+        }}
+      />
 
 
       <main id="main">

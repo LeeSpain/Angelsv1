@@ -65,7 +65,7 @@ for (const lang of ["en", "es"]) {
   const { ctx, page } = await newPage(lang);
   try {
     await page.goto(`${base}/`, { waitUntil: "load" });
-    await page.waitForSelector("#root > *");
+    await page.waitForSelector("#main", { timeout: 20000 });
     const form = page.locator("#contact form");
     const plain = form.locator("input:not([type])");
     await plain.nth(0).fill("Test Family");
@@ -91,7 +91,7 @@ for (const path of ["Self", "Family"]) {
   const { ctx, page } = await newPage("en");
   try {
     await page.goto(`${base}/appointment-request`, { waitUntil: "load" });
-    await page.waitForSelector("#root > *");
+    await page.waitForSelector("#main", { timeout: 20000 });
 
     await page.getByRole("button", { name: path === "Self" ? "Myself" : "A family member" }).click();
 
@@ -144,7 +144,7 @@ for (const path of ["Self", "Family"]) {
   const { ctx, page } = await newPage("en");
   try {
     await page.goto(`${base}/careers/apply`, { waitUntil: "load" });
-    await page.waitForSelector("#root > *");
+    await page.waitForSelector("#main", { timeout: 20000 });
     const form = page.locator("form");
     const txt = form.locator("input:not([type])");
     await txt.nth(0).fill("Nurse Applicant");
@@ -181,7 +181,7 @@ for (const path of ["Self", "Family"]) {
       };
     });
     await page.goto(`${base}/`, { waitUntil: "load" });
-    await page.waitForSelector("#root > *");
+    await page.waitForSelector("#main", { timeout: 20000 });
     const form = page.locator("#contact form");
     const plain = form.locator("input:not([type])");
     await plain.nth(0).fill("Private Mode");
@@ -208,7 +208,7 @@ for (const path of ["Self", "Family"]) {
   const { ctx, page } = await newPage("en");
   try {
     await page.goto(`${base}/appointment-request`, { waitUntil: "load" });
-    await page.waitForSelector("#root > *");
+    await page.waitForSelector("#main", { timeout: 20000 });
     await page.getByRole("button", { name: "A family member" }).click();
 
     await page.locator("form input:not([type])").first().fill("Persist Me");

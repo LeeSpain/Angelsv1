@@ -77,10 +77,11 @@ for (const lang of ["en", "es"]) {
     const page = await ctx.newPage();
     // The app reads its language from localStorage; set before first paint.
     await page.addInitScript((l) => {
-      try { localStorage.setItem("angels_language", l); } catch { /* ignore */ }
+      try { localStorage.setItem("app_language", l); } catch { /* ignore */ }
     }, lang);
 
     await page.goto(base + route, { waitUntil: "networkidle", timeout: 30000 });
+    await page.waitForSelector("#main", { timeout: 20000 }).catch(() => {});
 
     // Switch language through the real UI so we test what a user actually gets.
     const toggle = page.locator(`button[lang="${lang}"]`).first();

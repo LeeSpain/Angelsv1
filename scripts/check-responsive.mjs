@@ -63,7 +63,10 @@ for (const route of ROUTES) {
     await blockExternal(ctx);
     const page = await ctx.newPage();
     await page.goto(base + route, { waitUntil: "load", timeout: 20000 });
-    await page.waitForSelector("#root > *", { timeout: 15000 }).catch(() => {});
+    // Wait for the ROUTE, not the Suspense fallback. /auth is a lazy chunk, and
+    // waiting on "#root > *" matched the spinner — which has no overflow, so the
+    // route was passing without ever being measured.
+    await page.waitForSelector("#main", { timeout: 20000 }).catch(() => {});
 
     const m = await page.evaluate(() => {
       const de = document.documentElement;

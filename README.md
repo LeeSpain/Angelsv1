@@ -21,14 +21,15 @@ This repository contains the Angels Nursing Care public website and care-managem
 npm install
 npm run dev        # local dev server
 npm run build      # production build
-npm run verify     # THE quality gate — all 10 checks must be green
+npm run verify     # THE quality gate — every check must be green
 ```
 
-## The rule of ten
+## The all-green rule
 
-Nothing is merged, deployed or handed over unless `npm run verify` reports **10/10 GREEN**.
-The ten checks are documented in [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md).
-If any check is red, fix it and run the loop again — 9/10 is a fail.
+Nothing is merged, deployed or handed over unless `npm run verify` reports **N/N GREEN**.
+The checks are documented in [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md), and the
+scoreboard is dynamic — adding a check raises the target automatically.
+If any check is red, fix it and run the loop again — one red is a fail.
 
 ## Repository layout
 
@@ -39,7 +40,7 @@ If any check is red, fix it and run the loop again — 9/10 is a fail.
 ├── config/              # Translations, permissions, policies
 ├── services/            # API layer (being migrated from mock → Supabase)
 ├── backend/             # Legacy Express server + Prisma schema (reference for phase 2)
-├── scripts/verify.mjs   # The 10-check quality gate
+├── scripts/verify.mjs   # The quality gate (dynamic scoreboard)
 └── docs/                # Design system, architecture, roadmap, quality gates
 ```
 
@@ -48,7 +49,7 @@ If any check is red, fix it and run the loop again — 9/10 is a fail.
 - [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — the “Pure Angels” design language (locked)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the pieces fit, and the Supabase migration plan
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased delivery plan
-- [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md) — the ten checks explained
+- [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md) — every check explained
 - [CLAUDE.md](CLAUDE.md) — working agreement for AI agents contributing to this repo
 
 ## Brand quick reference

@@ -45,4 +45,4 @@ Migration order:
   Supabase, or fetch directly.
 - Server-only dependencies never enter the root `package.json`.
 - Clean URLs only (BrowserRouter + `vercel.json` SPA rewrite).
-- Every deploy goes through `npm run verify` (see QUALITY-GATES.md) — 10/10 or it doesn't ship.
+- Every deploy goes through `npm run verify` (see QUALITY-GATES.md) — all green or it doesn't ship.

@@ -466,6 +466,23 @@ check(22, "Spanish addresses the reader as tú throughout", () => {
   return "one consistent register across all Spanish copy";
 });
 
+/* 23 ── Docs must not hardcode a check count */
+check(23, "Docs don't hardcode a stale check count", () => {
+  // README, CLAUDE.md and ARCHITECTURE all said "ten checks" / "10/10" long
+  // after the loop had grown. A frozen number in a doc is a lie with a
+  // timestamp, so the docs now describe the rule and the scoreboard carries
+  // the number.
+  const STALE = /\b(10\/10|9\/10|rule of ten|ten checks|ten numbered checks|10-check|all 10 checks)\b/i;
+  const offenders = [];
+  for (const f of ["README.md", "CLAUDE.md", "docs/ARCHITECTURE.md", "docs/QUALITY-GATES.md", "docs/ROADMAP.md"]) {
+    if (!existsSync(join(root, f))) continue;
+    const m = read(f).match(STALE);
+    if (m) offenders.push(`${f}: "${m[0]}"`);
+  }
+  if (offenders.length) throw new Error(`stale check count in ${offenders.join(", ")}`);
+  return "docs describe the rule, the scoreboard carries the number";
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

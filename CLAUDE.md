@@ -2,7 +2,7 @@
 
 This file is the contract for any AI agent (Claude or otherwise) writing code in this repository.
 
-## The non-negotiable: the 10/10 loop
+## The non-negotiable: the all-green loop
 
 Before declaring ANY task complete, run:
 
@@ -10,14 +10,15 @@ Before declaring ANY task complete, run:
 npm run verify
 ```
 
-It runs ten numbered checks (see `docs/QUALITY-GATES.md`). The rule:
+It runs a set of numbered checks (see `docs/QUALITY-GATES.md`). The scoreboard is
+dynamic, so adding a check raises the target automatically. The rule:
 
 1. Run the loop.
-2. If any check 1–10 is red, fix the failing check.
+2. If any check is red, fix the failing check.
 3. Run the loop again.
-4. Repeat until the output says **10/10 GREEN — PASS**.
+4. Repeat until the output says **N/N GREEN — PASS**.
 
-Never deliver, commit, or report success on a red loop. 9/10 is a fail. There is no
+Never deliver, commit, or report success on a red loop. One red check is a fail. There is no
 "mostly passing". If a check cannot pass for a structural reason, raise it with Lee —
 do not weaken, skip, or delete the check.
 
@@ -52,7 +53,7 @@ palettes or fonts. Everything visual must follow `docs/DESIGN-SYSTEM.md`:
 
 ## Definition of done (every task)
 
-- [ ] `npm run verify` → 10/10 GREEN
+- [ ] `npm run verify` → all checks GREEN
 - [ ] New user-facing text exists in EN and ES
 - [ ] Visuals conform to `docs/DESIGN-SYSTEM.md`
 - [ ] `docs/ROADMAP.md` updated if the plan moved

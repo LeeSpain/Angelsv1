@@ -9,7 +9,7 @@
 ## Phase 1 — Public site in Pure Angels ✅ (complete, 27 Jul 2026)
 - [x] Hero direction chosen: **Pure Angels** (white + Angels Red + charcoal).
 - [x] Docs written: README, CLAUDE.md, CHANGELOG, DESIGN-SYSTEM, ARCHITECTURE, ROADMAP, QUALITY-GATES.
-- [x] `npm run verify` 10-check full-project loop green.
+- [x] `npm run verify` full-project loop green (dynamic scoreboard; 22 checks after the overnight audit).
 - [x] Full public site in Pure Angels: landing, region pages, forms, shell, login.
 - [x] Feature parity with the old site: 8 services with detail modals (Night Care,
       Independent Living), 4-step assessment booking wizard, team section, partner logos,

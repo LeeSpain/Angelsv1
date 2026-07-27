@@ -47,7 +47,10 @@ console.log(`\n${B}Angels Nursing Care — FULL-PROJECT verify loop (every check
 /* 1 ── Clean dependencies, front and back */
 check(1, "Clean dependencies (frontend/backend separation)", () => {
   const pkg = JSON.parse(read("package.json"));
-  const banned = ["express", "cors", "fs", "path", "zod", "prisma", "@prisma/client", "bcrypt", "jsonwebtoken", "helmet", "dotenv"];
+  // Server-only packages, per CLAUDE.md. @google/genai is here because only
+  // backend/src/services/geminiClient.ts imports it — the frontend's
+  // services/geminiService.ts proxies to the backend over fetch instead.
+  const banned = ["express", "cors", "fs", "path", "zod", "prisma", "@prisma/client", "bcrypt", "jsonwebtoken", "helmet", "dotenv", "@google/genai", "archiver", "express-rate-limit"];
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   const found = banned.filter((b) => deps[b]);
   if (found.length) throw new Error(`Server-only packages in root package.json: ${found.join(", ")}`);

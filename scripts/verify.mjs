@@ -98,14 +98,27 @@ check(4, "Production build (vite build)", () => {
 });
 
 /* 5 ── Bundle budget */
-check(5, "Bundle budget (total JS ≤ 1.6 MB raw)", () => {
+check(5, "Bundle budget (entry chunk ≤ 460 KB, total ≤ 1.45 MB)", () => {
   const assets = join(root, "dist", "assets");
   if (!existsSync(assets)) throw new Error("dist/assets missing — build first");
+
   let total = 0;
   for (const f of readdirSync(assets)) if (f.endsWith(".js")) total += statSync(join(assets, f)).size;
-  const mb = total / 1024 / 1024;
-  if (mb > 1.6) throw new Error(`JS bundle is ${mb.toFixed(2)} MB (budget 1.6 MB)`);
-  return `${mb.toFixed(2)} MB of JS`;
+
+  // The number that actually matters: what a visitor downloads before the
+  // landing page is interactive. Everything behind /auth is lazy, so the entry
+  // chunk must not quietly reabsorb the dashboard.
+  const entryMatch = read("dist/index.html").match(/assets\/([\w.-]+\.js)/);
+  if (!entryMatch) throw new Error("could not find the entry chunk in dist/index.html");
+  const entry = statSync(join(assets, entryMatch[1])).size;
+
+  const entryKb = entry / 1024;
+  const totalMb = total / 1024 / 1024;
+  // Budgets set just above the measured result of the code-splitting work
+  // (entry 412 KB, total 1.22 MB) so a regression trips the loop.
+  if (entryKb > 460) throw new Error(`entry chunk is ${entryKb.toFixed(0)} KB (budget 460 KB) — did a dashboard import leak into a public page?`);
+  if (totalMb > 1.45) throw new Error(`total JS is ${totalMb.toFixed(2)} MB (budget 1.45 MB)`);
+  return `entry ${entryKb.toFixed(0)} KB · total ${totalMb.toFixed(2)} MB across ${readdirSync(assets).filter((f) => f.endsWith(".js")).length} chunks`;
 });
 
 /* 6 ── Clean URLs, full repo */

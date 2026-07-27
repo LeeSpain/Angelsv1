@@ -516,8 +516,11 @@ export default function LandingPage() {
             <div className="absolute -right-16 -top-14 -z-10 h-80 w-80 rounded-full bg-red-soft" />
             <SmartImage
               src={HERO_PHOTO}
-              alt="Angels nurse caring for a client at home"
+              alt="An Angels nurse caring for a client in their own home"
               className="aspect-[4/4.6] w-full rounded-[26px] shadow-lift"
+              width={800}
+              height={920}
+              priority
             />
             {/* visit confirmed */}
             <div className="absolute -left-4 top-10 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lift sm:-left-8">
@@ -534,7 +537,7 @@ export default function LandingPage() {
               <div className="flex -space-x-2.5">
                 {TEAM_FACES.map((f) => (
                   <span key={f} className="h-9 w-9 overflow-hidden rounded-full border-[2.5px] border-white bg-gradient-to-br from-red-tint to-page">
-                    <img src={f} alt="" className="h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
+                    <img src={f} alt="" width={300} height={300} loading="lazy" className="h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
                   </span>
                 ))}
               </div>
@@ -750,7 +753,9 @@ export default function LandingPage() {
                 <div className="mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-red-tint to-page shadow-soft sm:h-28 sm:w-28">
                   <img
                     src={m.img}
-                    alt={m.name}
+                    alt={`${m.name}, ${m.region}`}
+                    width={300}
+                    height={300}
                     loading="lazy"
                     className="h-full w-full object-cover"
                     onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
@@ -770,6 +775,8 @@ export default function LandingPage() {
                   key={p.name}
                   src={p.img}
                   alt={p.name}
+                  width={140}
+                  height={48}
                   loading="lazy"
                   className="h-10 w-auto max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 sm:h-12"
                   onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}

@@ -100,11 +100,19 @@ export function SmartImage({
   alt,
   className = "",
   imgClassName = "",
+  width = 800,
+  height = 800,
+  priority = false,
 }: {
   src: string;
   alt: string;
   className?: string;
   imgClassName?: string;
+  /** Intrinsic size. Set so the browser reserves space and CLS stays at zero. */
+  width?: number;
+  height?: number;
+  /** True for the LCP image only — eager + high fetchpriority, never lazy. */
+  priority?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -113,7 +121,11 @@ export function SmartImage({
         <img
           src={src}
           alt={alt}
-          loading="lazy"
+          width={width}
+          height={height}
+          loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          {...(priority ? { fetchPriority: "high" as const } : {})}
           onError={() => setFailed(true)}
           className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
         />
@@ -172,6 +184,8 @@ export function Wordmark({ dark = false }: { dark?: boolean }) {
         <img
           src={dark ? BRAND.logoWhite : BRAND.logo}
           alt="Angels Nursing Care"
+          width={180}
+          height={44}
           className="h-11 w-auto"
           onError={() => setFailed(true)}
         />

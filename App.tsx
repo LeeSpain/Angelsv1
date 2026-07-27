@@ -1,32 +1,52 @@
 
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
-import Dashboard from './pages/Dashboard';
-import AccountantDashboard from './pages/AccountantDashboard';
-import Clients from './pages/Clients';
-import HRPersonnel from './pages/HRPersonnel';
-import FinanceROI from './pages/FinanceROI';
-import Schedule from './pages/Schedule';
-import Messages from './pages/Messages';
-import Login from './pages/Login';
-import Settings from './pages/Settings';
-import Documents from './pages/Documents';
-import AIAssistant from './pages/AIAssistant';
-import StaffPortal from './pages/StaffPortal';
-import StaffVisitApp from './pages/StaffVisitApp';
-import ClientOnboarding from './pages/ClientOnboarding';
-import StaffOnboarding from './pages/StaffOnboarding';
-import RequestCare from './pages/RequestCare';
-import JoinTeam from './pages/JoinTeam';
-import LandingPage from './pages/LandingPage';
-import NotFound from './pages/NotFound';
-import RegionPage from './pages/RegionPage';
-import Privacy from './pages/Privacy';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
+
+/* ------------------------------------------------------------------------- */
+/* Route-level code splitting                                                 */
+/*                                                                            */
+/* The public marketing pages are what a visiting family loads first, so they  */
+/* stay in the main chunk — no loading flash on the landing page. Everything   */
+/* behind /auth (the legacy dashboard, charts, staff apps) is lazy: a family   */
+/* reading about dementia care has no reason to download the finance module.   */
+/* ------------------------------------------------------------------------- */
+import LandingPage from './pages/LandingPage';
+import RequestCare from './pages/RequestCare';
+import JoinTeam from './pages/JoinTeam';
+import RegionPage from './pages/RegionPage';
+import Privacy from './pages/Privacy';
+import NotFound from './pages/NotFound';
+
+const Layout = lazy(() => import('./components/Layout'));
+const Login = lazy(() => import('./pages/Login'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const AccountantDashboard = lazy(() => import('./pages/AccountantDashboard'));
+const Clients = lazy(() => import('./pages/Clients'));
+const HRPersonnel = lazy(() => import('./pages/HRPersonnel'));
+const FinanceROI = lazy(() => import('./pages/FinanceROI'));
+const Schedule = lazy(() => import('./pages/Schedule'));
+const Messages = lazy(() => import('./pages/Messages'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Documents = lazy(() => import('./pages/Documents'));
+const AIAssistant = lazy(() => import('./pages/AIAssistant'));
+const StaffPortal = lazy(() => import('./pages/StaffPortal'));
+const StaffVisitApp = lazy(() => import('./pages/StaffVisitApp'));
+const ClientOnboarding = lazy(() => import('./pages/ClientOnboarding'));
+const StaffOnboarding = lazy(() => import('./pages/StaffOnboarding'));
+
+/** Shown while a lazy route chunk downloads. Deliberately quiet. */
+function RouteFallback() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-page" role="status" aria-live="polite">
+      <span className="h-8 w-8 animate-spin rounded-full border-[3px] border-line border-t-red-dark" />
+      <span className="sr-only">Loading…</span>
+    </div>
+  );
+}
 
 function AppContent() {
   const { setLanguage } = useLanguage();
@@ -53,6 +73,7 @@ function AppContent() {
     <BrowserRouter>
       <ScrollToTop />
       <ErrorBoundary>
+      <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
@@ -88,6 +109,7 @@ function AppContent() {
         
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       </ErrorBoundary>
     </BrowserRouter>
   );

@@ -347,6 +347,19 @@ check(17, "Responsive (no horizontal overflow, 320–1920px)", () => {
   }
 });
 
+/* 18 ── Forms end to end */
+check(18, "Forms submit and persist (contact, wizard x2, careers)", () => {
+  try {
+    const out = sh("node scripts/check-forms.mjs");
+    const m = out.match(/All (\d+) form checks passed/);
+    return `${m ? m[1] : "?"} submission paths verified against the api store`;
+  } catch (e) {
+    const out = (e.stdout || "") + (e.stderr || "");
+    const failed = [...out.matchAll(/FAIL\x1b\[0m (.+?)\s{2,}/g)].map((r) => r[1].trim());
+    throw new Error(`form failure: ${failed.slice(0, 3).join("; ") || "see npm run forms"}`);
+  }
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

@@ -132,7 +132,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
           onClick={() => setLanguage(lng)}
           className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
             language === lng
-              ? "bg-red text-white"
+              ? "bg-red-dark text-white"
               : dark
               ? "text-white/70 hover:text-white"
               : "text-ink-mute hover:text-ink"
@@ -209,7 +209,7 @@ export function PublicNav() {
       <div className="hidden bg-char px-4 py-2 text-xs font-medium text-white/80 md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-2 lg:px-4">
           <span>{c.topbar}</span>
-          <a href={BRAND.phone1Href} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-red">
+          <a href={BRAND.phone1Href} className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-red-tint">
             <Phone className="h-3 w-3" /> {BRAND.phone1}
           </a>
         </div>
@@ -225,7 +225,7 @@ export function PublicNav() {
 
           <nav className="hidden items-center gap-8 lg:flex">
             {links.map((l) => (
-              <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red">
+              <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
                 {l.label}
               </a>
             ))}
@@ -233,12 +233,12 @@ export function PublicNav() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <LangToggle />
-            <Link to="/auth" className="text-[15px] font-semibold text-ink-soft hover:text-red">
+            <Link to="/auth" className="text-[15px] font-semibold text-ink-soft hover:text-red-dark">
               {c.login}
             </Link>
             <Link
               to="/appointment-request"
-              className="group inline-flex items-center gap-2 rounded-xl bg-red px-5 py-2.5 text-[14px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="group inline-flex items-center gap-2 rounded-xl bg-red-dark px-5 py-2.5 text-[14px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.requestCare}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -259,7 +259,7 @@ export function PublicNav() {
                   {l.label}
                 </a>
               ))}
-              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red">
+              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red-dark">
                 <Phone className="h-4 w-4" /> {BRAND.phone1}
               </a>
               <div className="flex items-center justify-between border-t border-line pt-4">
@@ -271,7 +271,7 @@ export function PublicNav() {
               <Link
                 to="/appointment-request"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red px-5 py-3 font-bold text-white shadow-red"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-dark px-5 py-3 font-bold text-white shadow-red"
               >
                 {c.requestCare} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -297,13 +297,13 @@ export function PublicFooter() {
             <Wordmark dark />
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/65">{c.footerTag}</p>
             <div className="mt-6 flex flex-col gap-2.5 text-sm text-white/80">
-              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2.5 hover:text-red">
+              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2.5 hover:text-red-tint">
                 <Phone className="h-4 w-4 text-red" /> {BRAND.phone1}
               </a>
-              <a href={BRAND.phone2Href} className="inline-flex items-center gap-2.5 hover:text-red">
+              <a href={BRAND.phone2Href} className="inline-flex items-center gap-2.5 hover:text-red-tint">
                 <Phone className="h-4 w-4 text-red" /> {BRAND.phone2}
               </a>
-              <a href={BRAND.emailHref} className="inline-flex items-center gap-2.5 hover:text-red">
+              <a href={BRAND.emailHref} className="inline-flex items-center gap-2.5 hover:text-red-tint">
                 <Mail className="h-4 w-4 text-red" /> {BRAND.email}
               </a>
               <span className="inline-flex items-center gap-2.5">
@@ -313,7 +313,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCare}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCare}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#services" className="hover:text-white">{c.footerLinks.personal}</a></li>
               <li><a href="/#services" className="hover:text-white">{c.footerLinks.nursing}</a></li>
@@ -323,7 +323,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerAreas}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerAreas}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               {REGIONS.map((r) => (
                 <li key={r.slug}>
@@ -334,7 +334,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCompany}</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red-tint">{c.footerCompany}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
               <li><a href="/#careers" className="hover:text-white">{c.footerLinks.careers}</a></li>
@@ -344,7 +344,7 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="mt-14 border-t border-white/10 pt-6 text-center text-[13px] text-white/45">
+        <div className="mt-14 border-t border-white/10 pt-6 text-center text-[13px] text-white/60">
           {c.footerLegal.replace("{year}", String(new Date().getFullYear()))}
         </div>
       </div>

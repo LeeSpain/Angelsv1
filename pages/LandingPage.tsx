@@ -395,7 +395,7 @@ const regionImages: Record<string, string> = {
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-dark">
+    <p className="inline-flex items-center gap-2 rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-deep">
       <Heart className="h-3 w-3" fill="currentColor" strokeWidth={0} /> {children}
     </p>
   );
@@ -456,14 +456,14 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/appointment-request"
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+                className="group inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
               >
                 {c.heroCta}
                 <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#services"
-                className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-7 py-4 text-[15.5px] font-bold text-ink transition-colors hover:border-red hover:text-red"
+                className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-7 py-4 text-[15.5px] font-bold text-ink transition-colors hover:border-red hover:text-red-dark"
               >
                 {c.heroCta2}
               </a>
@@ -472,7 +472,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
               {c.heroChips.map((chip) => (
                 <span key={chip} className="inline-flex items-center gap-2 text-sm font-semibold text-ink-soft">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red">✓</span>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red-deep">✓</span>
                   {chip}
                 </span>
               ))}
@@ -519,7 +519,7 @@ export default function LandingPage() {
                 ))}
               </div>
               <p className="mt-2 text-[13.5px] leading-snug text-white/90">{c.heroCard2Quote}</p>
-              <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-greylt">{c.heroCard2Who}</p>
+              <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-ink-mute">{c.heroCard2Who}</p>
             </div>
           </div>
         </div>
@@ -561,7 +561,7 @@ export default function LandingPage() {
                 </span>
                 <h3 className="mt-5 text-[17px] font-bold leading-snug tracking-tight">{s.title}</h3>
                 <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft">{s.text}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
                   {c.servicesMore}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -660,7 +660,7 @@ export default function LandingPage() {
                     <h3 className="text-lg font-bold tracking-tight">{r.name}</h3>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-ink-mute">{r.towns}</p>
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red">
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
                     {c.areasCta}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </p>
@@ -748,7 +748,7 @@ export default function LandingPage() {
       <section id="careers" className="scroll-mt-24 bg-char py-20 text-white lg:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.8fr] lg:px-8">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-tint">
               <Heart className="h-3 w-3" fill="currentColor" strokeWidth={0} /> {c.careersEyebrow}
             </p>
             <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-5xl">
@@ -757,7 +757,7 @@ export default function LandingPage() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">{c.careersText}</p>
             <Link
               to="/careers/apply"
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="group mt-8 inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.careersCta}
               <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
@@ -870,7 +870,7 @@ export default function LandingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:opacity-60 sm:col-span-2"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:opacity-60 sm:col-span-2"
                 >
                   {submitting ? (
                     <>
@@ -916,14 +916,14 @@ export default function LandingPage() {
             <ul className="mt-6 space-y-3">
               {selectedService.benefits.map((b) => (
                 <li key={b} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red">✓</span>
+                  <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red-deep">✓</span>
                   <span className="text-[15px] leading-relaxed text-ink-soft">{b}</span>
                 </li>
               ))}
             </ul>
             <Link
               to="/appointment-request"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.servicesModalCta} <ArrowRight className="h-[18px] w-[18px]" />
             </Link>

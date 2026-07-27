@@ -9,6 +9,7 @@ import { existsSync, readFileSync, readdirSync, statSync, mkdtempSync, rmSync } 
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { TOKENS, USED_PAIRS, PUBLIC_FILES, ratio, whiteAlphaOver, AA_NORMAL, AA_LARGE } from "./contrast.mjs";
 
 const root = process.cwd();
 const results = [];
@@ -41,7 +42,7 @@ function check(num, name, fn) {
 const read = (p) => readFileSync(join(root, p), "utf8");
 const sh = (cmd) => execSync(cmd, { cwd: root, stdio: "pipe", encoding: "utf8" });
 
-console.log(`\n${B}Angels Nursing Care — FULL-PROJECT verify loop (target: 10/10 GREEN)${X}\n`);
+console.log(`\n${B}Angels Nursing Care — FULL-PROJECT verify loop (every check must be GREEN)${X}\n`);
 
 /* 1 ── Clean dependencies, front and back */
 check(1, "Clean dependencies (frontend/backend separation)", () => {
@@ -172,14 +173,37 @@ check(10, "Documentation set (README, CLAUDE, CHANGELOG, docs/*)", () => {
   return `${required.length} docs present and substantial`;
 });
 
+/* 11 ── Colour contrast, WCAG 2.2 AA */
+check(11, "Colour contrast (WCAG 2.2 AA, computed)", () => {
+  const failures = [];
+  for (const p of USED_PAIRS) {
+    const r = ratio(TOKENS[p.fg], TOKENS[p.bg]);
+    const need = p.large ? AA_LARGE : AA_NORMAL;
+    if (r < need) failures.push(`${p.fg} on ${p.bg} ${r.toFixed(2)}:1 < ${need}`);
+  }
+  // Scan the public source for translucent white text on charcoal.
+  const alphas = new Set();
+  for (const rel of PUBLIC_FILES) {
+    if (!existsSync(join(root, rel))) continue;
+    for (const m of read(rel).matchAll(/text-white\/(\d{1,3})\b/g)) alphas.add(Number(m[1]));
+  }
+  for (const a of alphas) {
+    const r = ratio(whiteAlphaOver(a / 100, TOKENS.char), TOKENS.char);
+    if (r < AA_NORMAL) failures.push(`text-white/${a} on charcoal ${r.toFixed(2)}:1 < ${AA_NORMAL}`);
+  }
+  if (failures.length) throw new Error(`${failures.length} contrast failure(s): ${failures.slice(0, 3).join("; ")}`);
+  return `${USED_PAIRS.length} token pairs + ${alphas.size} alpha levels all meet AA`;
+});
+
 /* ── Scoreboard ── */
+const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;
 console.log("\n" + "─".repeat(56));
 console.log(results.map((r) => (r.ok ? `${G}${r.num}✔${X}` : `${R}${r.num}✘${X}`)).join(" "));
-if (green === 10) {
-  console.log(`${B}${G}\n  10/10 GREEN — PASS. Ship it.\n${X}`);
+if (green === TOTAL) {
+  console.log(`${B}${G}\n  ${green}/${TOTAL} GREEN — PASS. Ship it.\n${X}`);
   process.exit(0);
 } else {
-  console.log(`${B}${R}\n  ${green}/10 — FAIL. Fix the red checks and run the loop again.\n${X}`);
+  console.log(`${B}${R}\n  ${green}/${TOTAL} — FAIL. Fix the red checks and run the loop again.\n${X}`);
   process.exit(1);
 }

@@ -22,7 +22,7 @@ export default function NotFound() {
           <p className="mt-3 leading-relaxed text-ink-soft">{c.text}</p>
           <Link
             to="/"
-            className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-red px-6 py-3.5 font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+            className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-red-dark px-6 py-3.5 font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
           >
             <Home className="h-4 w-4" /> {c.back}
           </Link>

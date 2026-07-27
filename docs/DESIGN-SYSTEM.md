@@ -16,15 +16,43 @@ first, then build.
 | `char`       | `#23262B` | Charcoal — top bar, dark cards, footer |
 | `char-2`     | `#2C3036` | Charcoal hover / layered surfaces |
 | `ink`        | `#1B1D21` | Headline text |
-| `grey`       | `#6B7076` | Secondary text |
-| `grey-lt`    | `#9AA0A6` | Muted text on dark |
+| `ink-soft`   | `#4A4F56` | Secondary text |
+| `ink-mute`   | `#6B7076` | Tertiary text, captions |
+| `greylt`     | `#9AA0A6` | Non-text only — 2.64:1 on white, never for text |
 | `line`       | `#E6E8EA` | Borders, dividers |
-| `bg`         | `#F7F8F9` | Page-section background |
+| `page`       | `#F7F8F9` | Page-section background |
 | `white`      | `#FFFFFF` | Primary surface |
 
-Rules: white leads, red performs, charcoal grounds. Never place red text on charcoal.
-Red backgrounds are reserved for small elements (buttons, chips, icons) — full red
-sections only for short banner moments, never whole pages.
+Rules: white leads, red performs, charcoal grounds. Red backgrounds are reserved for
+small elements (buttons, chips, icons) — full red sections only for short banner
+moments, never whole pages.
+
+## 1a. Contrast law — WCAG 2.2 AA (binding, gated by `npm run verify`)
+
+The brand red `#E74C3C` measures **3.82:1 on white**. That clears the 3:1 bar for large
+text and non-text, and **fails the 4.5:1 bar for normal-size text**. The colour does not
+change; where it is allowed to appear does. Ratios below are computed by
+`scripts/contrast.mjs`, which is check 11 of the verify loop.
+
+**`#E74C3C` (`red`) may only be used for:**
+- Fraunces accent words inside headlines ≥24px, and stat values ≥18.66px bold — 3.82:1
+- Icons and graphical objects — 3.82:1 on white, 3.97:1 on charcoal, 3.36:1 on `red-soft`
+- Decorative fills carrying no text (progress bars, icon discs)
+
+**For normal-size text, use the darker steps instead:**
+
+| Context | Token | Ratio |
+|---|---|---|
+| Red text/links on white | `red-dark` `#C93B2C` | 5.07:1 |
+| Text on a `red-soft` chip | `red-deep` `#A32E22` | 6.22:1 |
+| Form error text on white | `red-deep` `#A32E22` | 7.07:1 |
+| Red text on charcoal | `red-tint` `#F9D8D2` | 11.41:1 |
+| Primary button label | white on `red-dark` | 5.07:1 |
+| Primary button hover | white on `red-deep` | 7.07:1 |
+
+**Translucent white on charcoal:** `text-white/60` (6.38:1) is the faintest permitted.
+`text-white/45` measures 4.27:1 and fails. The verify check scans the source for every
+`text-white/NN` in the public files, so a new faint value cannot ship unnoticed.
 
 ## 2. Typography
 
@@ -32,14 +60,16 @@ sections only for short banner moments, never whole pages.
 - **Fraunces (italic, 400)** — ONE accent word per headline, in `red`. Example:
   “Continue your life in Spain, *beautifully* supported.”
 - Body: Inter 400/500, 16–18px, line-height 1.6–1.65, colour `#4A4F56`.
-- Eyebrows: 11–12px, 700, uppercase, letter-spacing 0.2em, in `red-dark` on `red-soft` chip.
+- Eyebrows: 11–12px, 700, uppercase, letter-spacing 0.2em, in `red-deep` on `red-soft` chip
+  (`red-dark` on `red-soft` is only 4.46:1 and fails AA — see §1a).
 
 ## 3. Signature components
 
 - **Charcoal utility top bar** — tagline left, phone `+34 711 080 462` right, 38px tall.
-- **Primary button** — red bg, white text, radius 14px, padding 17×30, shadow
-  `0 14px 32px -12px rgba(231,76,60,.6)`, hover `red-dark` + translateY(-1px).
-- **Secondary button** — white bg, 1.5px `line` border, hover border/text to red.
+- **Primary button** — `red-dark` bg, white text (5.07:1), radius 14px, padding 17×30,
+  shadow `0 14px 32px -12px rgba(231,76,60,.6)`, hover `red-deep` + translateY(-1px).
+  The shadow keeps the `#E74C3C` glow, so the button still reads as brand red.
+- **Secondary button** — white bg, 1.5px `line` border, hover border to red, text `red-dark`.
 - **Floating proof cards** — white, radius 16px, soft shadow, layered over photos
   (visit-confirmed card, five-star family quote on charcoal, team face stack).
 - **Stat strip** — `bg` background, 4 columns divided by `line`, red numbers, grey labels.

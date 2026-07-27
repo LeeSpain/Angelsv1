@@ -197,14 +197,14 @@ export default function RegionPage() {
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 to="/appointment-request"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-red px-7 py-3.5 text-base font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-red-dark px-7 py-3.5 text-base font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
               >
                 {c.cta}
                 <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="/#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-7 py-3.5 text-base font-semibold text-ink transition-colors hover:border-red-tint hover:text-red"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-7 py-3.5 text-base font-semibold text-ink transition-colors hover:border-red-tint hover:text-red-dark"
               >
                 {c.cta2}
               </a>

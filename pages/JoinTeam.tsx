@@ -132,7 +132,7 @@ export default function JoinTeam() {
 
       <section className="mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-24">
         <div>
-          <p className="inline-flex items-center rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-dark">{c.eyebrow}</p>
+          <p className="inline-flex items-center rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-deep">{c.eyebrow}</p>
           <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.text}</p>
 
@@ -199,7 +199,7 @@ export default function JoinTeam() {
                       onClick={() => set("rightToWork", o)}
                       className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
                         form.rightToWork === o
-                          ? "border-red bg-red-soft text-red-dark"
+                          ? "border-red bg-red-soft text-red-deep"
                           : "border-line bg-page text-ink-soft hover:border-red-tint"
                       }`}
                     >
@@ -218,7 +218,7 @@ export default function JoinTeam() {
                       onClick={() => set("availability", o)}
                       className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
                         form.availability === o
-                          ? "border-red bg-red-soft text-red-dark"
+                          ? "border-red bg-red-soft text-red-deep"
                           : "border-line bg-page text-ink-soft hover:border-red-tint"
                       }`}
                     >
@@ -237,7 +237,7 @@ export default function JoinTeam() {
                       onClick={() => set("hasCar", o)}
                       className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
                         form.hasCar === o
-                          ? "border-red bg-red-soft text-red-dark"
+                          ? "border-red bg-red-soft text-red-deep"
                           : "border-line bg-page text-ink-soft hover:border-red-tint"
                       }`}
                     >
@@ -278,7 +278,7 @@ export default function JoinTeam() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-red px-7 py-3.5 text-base font-semibold text-white shadow-soft transition-all hover:bg-red-dark hover:shadow-lift disabled:opacity-60 sm:col-span-2"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-red-dark px-7 py-3.5 text-base font-semibold text-white shadow-soft transition-all hover:bg-red-deep hover:shadow-lift disabled:opacity-60 sm:col-span-2"
               >
                 {submitting ? (
                   <><Loader2 className="h-[18px] w-[18px] animate-spin" /> {f.sending}</>

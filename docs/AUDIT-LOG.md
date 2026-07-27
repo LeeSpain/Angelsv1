@@ -1,0 +1,95 @@
+# Overnight Readiness Audit — working log
+
+**STATE: Round 1 in progress.** Branch `audit/overnight-readiness`, based on `main` @ `ba8395c`.
+Resume by reading the last "ROUND N" heading and continuing the dimension list beneath it.
+
+Severity key: BLOCKER / HIGH / MEDIUM / LOW.
+Decision key: FIXED / FLAGGED (needs Lee) / WONTFIX (+ reason).
+
+---
+
+# ROUND 1
+
+## Dimension 1 — Accessibility: colour contrast
+
+**Method.** Built `scripts/contrast.mjs` — pure sRGB relative-luminance maths per WCAG 2.2,
+no browser. Enumerated every brand token pair actually used in the public files, classified
+each usage as normal text (4.5:1), or large text / non-text (3:1), by reading the font-size
+and font-weight on the element the class sits on.
+
+**Evidence — baseline `node scripts/contrast.mjs`:**
+
+```
+FAIL  3.82:1  need 4.5  red on white       — body/label text in red
+FAIL  3.59:1  need 4.5  red on page        — red text on page grey
+FAIL  4.46:1  need 4.5  red-dark on red-soft — eyebrow pill, chips
+FAIL  2.64:1  need 4.5  greylt on white    — disabled / faint text
+FAIL  3.82:1  need 4.5  white on red       — primary button label
+FAIL  3.97:1  need 4.5  red on char        — footer column headings
+FAIL  4.27:1  white/45 on char             — footer legal line
+7 failing pair(s)
+```
+
+The audit brief predicted red-on-white ≈3.5:1; measured 3.82:1 — same conclusion, it fails
+AA for normal text.
+
+### 1.1 Primary button label unreadable — **HIGH — FIXED**
+`white on #E74C3C` = 3.82:1 on every primary CTA (Request Care, submit buttons, wizard
+Continue). Normal-size text needs 4.5:1.
+Fix: button surface → `red-dark` `#C93B2C` (**5.07:1**), hover → `red-deep` `#A32E22`
+(**7.07:1**). The `shadow-red` glow still uses `#E74C3C`, so the button still reads brand-red.
+Files: LandingPage, RegionPage, RequestCare, JoinTeam, NotFound, Login, PublicShell.
+
+### 1.2 Footer column headings — **HIGH — FIXED**
+`text-red` on charcoal = 3.97:1 at 12px bold. Also violated the design system's own
+written rule ("never place red text on charcoal").
+Fix: → `red-tint` `#F9D8D2` on charcoal (**11.41:1**). Same for `hover:text-red` on the
+charcoal top bar and footer contact links.
+
+### 1.3 Eyebrow pills and selected chips — **MEDIUM — FIXED**
+`red-dark` on `red-soft` = 4.46:1 — fails by 0.04. Affects every eyebrow pill and the
+selected state of availability / care-type chips.
+Fix: → `red-deep` on `red-soft` (**6.22:1**).
+
+### 1.4 Normal-size red text and link hovers — **MEDIUM — FIXED**
+"Learn more", region links, `hover:text-red` on white. 3.82:1.
+Fix: → `red-dark` (**5.07:1**).
+
+### 1.5 Tick glyphs in soft-red discs — **MEDIUM — FIXED**
+The `✓` character is text, not an icon: `red` on `red-soft` = 3.36:1.
+Fix: → `red-deep` (**6.22:1**).
+
+### 1.6 `greylt` used for text — **MEDIUM — FIXED**
+`#9AA0A6` on white = 2.64:1, used for the hero proof-card label.
+Fix: → `ink-mute` `#6B7076` (**4.99:1**). `greylt` is now documented as non-text only.
+
+### 1.7 Faint footer legal line — **MEDIUM — FIXED**
+`text-white/45` over charcoal composites to `#86888A` = 4.27:1.
+Fix: → `text-white/60` (**6.38:1**). Every alpha now in use (60/65/70/80/90) passes.
+
+### Not changed, and why
+Brand `#E74C3C` is retained wherever it legitimately clears 3:1: Fraunces accent words in
+36–48px headlines, the 24px+ extrabold stat values, all lucide icons, and decorative fills
+(icon discs, wizard progress bar). Verified each by reading its font-size/weight. The brand
+colour itself is untouched — only where it may appear changed, as the brief required.
+
+**Evidence — after:** `node scripts/contrast.mjs` → `0 failures`,
+14 token pairs + 5 alpha levels all meeting AA.
+
+## Dimension 11 — locking the win
+
+### 11.1 Contrast had no gate — **HIGH — FIXED**
+Added **check 11** to `scripts/verify.mjs`, importing the same maths the audit used, so the
+fix cannot regress. It also scans the public source for `text-white/NN` and fails on any
+alpha below 60 — a new faint value cannot ship unnoticed.
+
+### 11.2 Scoreboard hardcoded to 10 — **MEDIUM — FIXED**
+`verify.mjs` compared `green === 10` and printed "10/10", so adding a check would have
+made a passing loop report failure. Now derives `TOTAL` from the results array.
+
+### 11.3 QUALITY-GATES.md numbering was wrong — **MEDIUM — FIXED**
+The documented table listed TypeScript as check 2 and builder-traces as check 5; the script
+has builder-traces at 2 and TypeScript at 3. Anyone reading the doc to diagnose a red check
+would have looked at the wrong one. Table rewritten to match the script, with a history note.
+
+**Verify after this group:** 11/11 GREEN.

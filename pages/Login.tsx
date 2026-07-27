@@ -129,7 +129,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           <button
             type="submit"
             disabled={isLoading}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:opacity-60"
           >
             {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : isSetupMode ? c.createAccount : c.signIn}
           </button>
@@ -142,11 +142,11 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
               setIsSetupMode(!isSetupMode);
               setError(null);
             }}
-            className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute transition-colors hover:text-red"
+            className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute transition-colors hover:text-red-dark"
           >
             {isSetupMode ? c.backToLogin : c.setupLink}
           </button>
-          <a href={BRAND.emailHref} className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute hover:text-red">
+          <a href={BRAND.emailHref} className="text-xs font-bold uppercase tracking-[0.14em] text-ink-mute hover:text-red-dark">
             {c.recovery}
           </a>
         </div>
@@ -188,7 +188,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       >
         <Heart className="h-4 w-4 text-red" fill="currentColor" strokeWidth={0} />
         <span className="text-sm font-semibold text-ink-soft">{c.patient}</span>
-        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-red">
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
           {c.patientCta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
         </span>
       </Link>

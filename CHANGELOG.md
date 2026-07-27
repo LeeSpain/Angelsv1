@@ -13,6 +13,13 @@ All notable changes to the Angels Nursing Care platform. Newest first.
 - /auth login page fully restyled to Pure Angels (logic unchanged; real auth in phase 2).
 - All bilingual EN/ES. Verify loop: 10/10 GREEN.
 
+## 2026-07-27 — Full 4-step assessment booking wizard restored
+- /appointment-request rebuilt as the multi-step wizard from the original app, now in
+  Pure Angels: self/family toggle, requester vs patient details, visual care-type cards
+  (Home Help, Private Nursing, **Night Care**, Live-in), anticipated start date, situation
+  step with RGPD consent, animated progress bar. Bilingual EN/ES; still submits through
+  services/api.ts (api.appointment.create) — Supabase-ready.
+
 ## 2026-07-27 — Pure Angels re-theme (full public site)
 - Re-themed the entire public site to the locked **Pure Angels** design: crisp white,
   Angels Red #E74C3C, charcoal #23262B; Inter extrabold headlines with a single Fraunces

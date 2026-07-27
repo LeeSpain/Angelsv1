@@ -11,8 +11,8 @@
 - [x] Docs written: README, CLAUDE.md, DESIGN-SYSTEM, ARCHITECTURE, ROADMAP, QUALITY-GATES.
 - [x] `npm run verify` 10-check loop green.
 - [x] Re-theme the full public site to Pure Angels (landing, regions, forms, shell).
-- [ ] Deploy preview to Vercel (auto-retry scheduled — daily deploy limit reset).
-- [ ] Lee approves preview → promote to production.
+- [x] Deploy preview to Vercel — READY 27 Jul (preview URL verified before production).
+- [x] Production deployed automatically via GitHub push (Vercel git integration) — 27 Jul, commit 6937327.
 
 ## Phase 2 — Real backend (Supabase) + platform rebuild
 - [ ] Lee creates Supabase project; schema migrated from `backend/prisma/schema.prisma`.

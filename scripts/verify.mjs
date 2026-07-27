@@ -139,11 +139,33 @@ check(6, "Clean URLs (BrowserRouter only, full-repo scan)", () => {
 /* 7 ── Routes resolve */
 check(7, "Routes resolve (every page import in App.tsx exists)", () => {
   const app = read("App.tsx");
-  const imports = [...app.matchAll(/from\s+['"]\.\/pages\/([\w-]+)['"]/g)].map((m) => m[1]);
-  if (!imports.length) throw new Error("No page imports found in App.tsx — parser broken?");
+  // Must match BOTH static imports and lazy dynamic ones. When route-level code
+  // splitting landed, 15 of 21 routes became `lazy(() => import('./pages/X'))`
+  // and a `from`-only regex silently stopped checking them — the check went from
+  // 21 routes to 6 while still reporting green.
+  const imports = [
+    ...[...app.matchAll(/from\s+['"]\.\/pages\/([\w-]+)['"]/g)].map((m) => m[1]),
+    ...[...app.matchAll(/import\(\s*['"]\.\/pages\/([\w-]+)['"]\s*\)/g)].map((m) => m[1]),
+  ];
+  if (imports.length < 20)
+    throw new Error(`only ${imports.length} page imports found in App.tsx — expected 20+; is the parser missing an import form?`);
   const missing = imports.filter((n) => !existsSync(join(root, "pages", `${n}.tsx`)) && !existsSync(join(root, "pages", `${n}.ts`)));
   if (missing.length) throw new Error(`Imported pages missing on disk: ${missing.join(", ")}`);
-  return `${imports.length} page routes, all present`;
+
+  // In-page anchors too: the nav and footer link to #services, #areas, #careers,
+  // #contact and #standards. Renaming a section id would break them silently.
+  const anchors = new Set();
+  for (const rel of ["components/public/PublicShell.tsx", "pages/LandingPage.tsx"]) {
+    const src = read(rel);
+    for (const m of src.matchAll(/href="\/?#([a-z][a-z-]*)"/g)) anchors.add(m[1]);
+    for (const m of src.matchAll(/anchor\("([a-z][a-z-]*)"\)/g)) anchors.add(m[1]);
+  }
+  const landingIds = new Set([...read("pages/LandingPage.tsx").matchAll(/id="([a-z][a-z-]*)"/g)].map((m) => m[1]));
+  const brokenAnchors = [...anchors].filter((a) => !landingIds.has(a));
+  if (brokenAnchors.length)
+    throw new Error(`in-page anchors with no matching section id: ${brokenAnchors.map((a) => "#" + a).join(", ")}`);
+
+  return `${imports.length} page routes + ${anchors.size} in-page anchors, all resolve`;
 });
 
 /* 8 ── Bilingual copy, deep */

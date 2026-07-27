@@ -1,7 +1,9 @@
 # Overnight Readiness Audit — working log
 
-**STATE: Round 1 in progress.** Branch `audit/overnight-readiness`, based on `main` @ `ba8395c`.
-Resume by reading the last "ROUND N" heading and continuing the dimension list beneath it.
+**STATE: CONVERGED after 11 rounds.** Branch `audit/overnight-readiness`, based on `main` @ `ba8395c`.
+Rounds 10 and 11 each produced zero new findings at MEDIUM or above, which is the
+termination condition. Final verify: **24/24 GREEN** from a clean `npm ci`.
+Headline document: `docs/AUDIT-REPORT.md`.
 
 Severity key: BLOCKER / HIGH / MEDIUM / LOW.
 Decision key: FIXED / FLAGGED (needs Lee) / WONTFIX (+ reason).
@@ -509,3 +511,46 @@ resolving it. Phase 2 replaces this layer. Lee's call; the cost is now known pre
 slot missing either field produces a draft shift with `undefined` times. Non-strict TS
 hides it. Not in the public site; not fixed for the reasons in 9.1. Worth a look before
 the scheduler is relied on operationally.
+
+
+---
+
+# ROUND 10 — CLEAN (zero new MEDIUM+ findings)
+
+Full re-run of every dimension. All 24 checks green. Additional sweeps beyond the gates:
+
+- **Code hygiene:** no TODO/FIXME/HACK in public code (the one `grep` hit is the Spanish
+  word "TODOS" in a staff policy document).
+- **Image alt text:** every `<img>` in the public site has an `alt`, verified with a
+  multiline parser rather than a line-based grep; axe's `image-alt` rule agrees.
+- **Build output:** `sitemap.xml`, `robots.txt` and `favicon.svg` all present in `dist/`.
+- **Console:** no errors or warnings on `/`, `/appointment-request` or `/privacy`. The
+  `ERR_FAILED` entries are external images my own harness deliberately blocks.
+- **Live verification of rounds 2–9 in a browser:** region page renders all 8 services
+  including Night Care and Independent Living; `/privacy` renders 8 `[LEE TO CONFIRM]`
+  chips plus the draft banner; with `reducedMotion: "reduce"` the computed
+  `animation-name` on `.animate-fade-up` is `none`.
+
+# ROUND 11 — CLEAN (zero new MEDIUM+ findings)
+
+Confirmation round. **CONVERGED.**
+
+- `rm -rf node_modules && npm ci` → **24/24 GREEN**. Reproducible from the lockfile, with
+  the rollup native module resolving without the `--no-save` workaround.
+- Git hygiene: working tree clean, no tracked binaries or screenshots, `.gitignore` covers
+  `node_modules`, `dist` and both `.env` paths.
+- All 24 checks re-run and green, including the four browser-driven gates.
+
+---
+
+## Final tally
+
+| | |
+|---|---|
+| Rounds | 11 (converged: 10 and 11 both clean) |
+| Findings | 2 BLOCKER · 8 HIGH · 21 MEDIUM |
+| Fixed | 28 |
+| Flagged for Lee | 13 (see AUDIT-REPORT.md → DECISIONS NEEDED) |
+| Could not verify | 3 (external assets, WebKit/Firefox, LCP/CLS — all egress-blocked) |
+| Checks | 10 → 24 |
+| Commits | 17, atomic |

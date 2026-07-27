@@ -376,3 +376,136 @@ They are shown the error. All 6 pass. Gated as check 18.
 
 **END OF ROUND 1.** Verify: **18/18 GREEN**. Checks grew 10 → 18.
 Findings: 2 BLOCKER, 7 HIGH, 11 MEDIUM. Fixed: 19. Flagged for Lee: 6. Could not verify: 2.
+
+---
+
+# ROUND 2 — 3 new MEDIUM findings
+
+### 2.1 Region pages contradicted the landing page — **MEDIUM — FIXED** (`cba3734`)
+Landing promoted 8 services; every region page listed 6. Missing: **Night Care** and
+**Independent Living** — the two the parity batch had just added. A family on the Costa
+Blanca page reads "Available in this region" and concludes overnight care is not offered
+on their coast. `config/services.ts` now owns the canonical eight; RegionPage reads from
+it. Gated as check 19.
+
+### 2.2 Broken Spanish in the wizard — **MEDIUM — FIXED** (`2160504`)
+`"Elige la opción más cercana — la valoración lo afinará juntos."` Singular subject with a
+plural adverb — a literal carry-over from English that reads as broken Spanish. The English
+carried the same subject mismatch. Both rewritten.
+
+### 2.3 Phone number retyped into the success screen — **MEDIUM — FIXED**
+`RequestCare.sentText` hardcoded `+34 711 080 462` in both languages instead of reading
+`BRAND.phone1` — the worst possible place for a stale number, since it is what an urgent
+caller is told to ring. Now interpolated. Gated as check 20, scoped to Angels' own details
+(the dashboard mock's fictional client/supplier numbers are unrelated; the first, broader
+version of the check flagged those and would have been wrong to act on).
+
+---
+
+# ROUND 3 — 2 new MEDIUM findings
+
+### 3.1 I introduced undocumented colours — **MEDIUM — FIXED** (`1cde059`)
+The `[LEE TO CONFIRM]` chips I added to `/privacy` brought five amber literals into a
+LOCKED design system. Colours are the right call (brand red already means *act*), but the
+system's own rule is extend-then-build. DESIGN-SYSTEM §1b now documents them, scoped to
+the privacy markers, with measured ratios (5.82 / 7.08 / 6.17 — all AA) and a note that
+the section is expected to be deleted once the blanks are filled. Gated as check 21.
+Full palette scan found no off-palette Tailwind utilities anywhere.
+
+### 3.2 Spanish spoke to the reader two ways — **MEDIUM — FIXED** (`3e7b9fa`)
+Nav, hero, forms and wizard use **tú**; the eight parity-batch service descriptions use
+**usted**. Counted before choosing: tú wins 25 "tu" + 7 "tus" + verb forms vs 11 "su".
+Seven reader-addressing usted phrases converted. Three "su" left alone as correct
+third-person (testimonials, coordinators' own "su zona"). Gated as check 22 — a narrow
+denylist, not a blanket `\bsu\b` scan that would have fired on the legitimate three.
+
+---
+
+# ROUND 4 — 1 new MEDIUM finding
+
+### 4.1 Docs asserted a check count that kept going stale — **MEDIUM — FIXED** (`fda1698`)
+README ("the rule of ten"), **CLAUDE.md** ("It runs ten numbered checks", "if any check
+1–10 is red"), ARCHITECTURE ("10/10 or it doesn't ship") and ROADMAP all still said ten
+while the loop ran 23. CLAUDE.md is the working agreement every agent is bound by, so it
+was actively misinforming. Docs now describe the rule; the dynamic scoreboard carries the
+number. Gated as check 23. CHANGELOG updated.
+
+---
+
+# ROUND 5 — 1 new MEDIUM finding
+
+### 5.1 Half the loop was undocumented — **MEDIUM — FIXED** (`b94c549`)
+`docs/QUALITY-GATES.md` carried 11 rows while `verify.mjs` ran 23 checks — every
+browser-driven gate was missing from the reference people consult when a check goes red.
+Table rewritten to cover all 24 with per-gate npm scripts and the WebKit caveat. Gated as
+check 24, which parses both sides and fails on drift in either direction.
+
+---
+
+# ROUND 6 — 1 new MEDIUM finding
+
+### 6.1 Care could be requested for a date in the past — **MEDIUM — FIXED** (`69ed482`)
+The wizard's "anticipated start date" was `required` but had no `min`, so 01/01/2020 was
+accepted. That date drives when a vulnerable person expects someone to arrive. Now
+`min=today`. The browser check asserts both that the attribute exists **and** that
+`checkValidity()` actually returns false for a past date — an attribute present but
+ineffective would pass a naive grep. Also added a check that wizard state survives Back
+navigation (it does; `form` is independent of `step`) — verified rather than reasoned about.
+
+---
+
+# ROUND 7 — 1 new MEDIUM finding
+
+### 7.1 A gate that could not fail — **MEDIUM — FIXED** (`cb9087c`)
+Turned the audit on my own tooling. My code-splitting commit made `/auth` lazy; the
+responsive harness waited for `#root > *`, and the **Suspense fallback is a child of
+`#root`**. So `/auth` was measured as a centred 32px spinner — which overflows nothing —
+and reported seven green ticks without ever rendering the login page. Proved:
+```
+immediately after "#root > *" : {"h1":0,"spinner":true}
+after waiting for h1          : {"h1":1,"spinner":false}
+```
+All four harnesses now wait for `#main`, which the fallback does not render. `/auth` is
+now genuinely measured and still passes — the conclusion was right but had not been earned.
+Also fixed a dead line in the a11y harness seeding `angels_language` when the app reads
+`app_language`.
+
+---
+
+# ROUND 8 — 1 new MEDIUM finding
+
+### 8.1 Check 7 silently lost 71% of its coverage — **MEDIUM — FIXED** (`b877c04`)
+Same root cause as 7.1, different victim. Check 7's regex matched `from './pages/X'`.
+Code splitting turned 15 of 21 routes into `lazy(() => import('./pages/X'))`, which that
+regex does not match, so the check dropped from **21 routes to 6** and kept reporting
+green. Now matches both forms and asserts it finds ≥20, so a third import style fails
+loudly rather than shrinking the gate again. Also extended check 7 to in-page anchors —
+all 6 (`#services`, `#areas`, `#careers`, `#contact`, `#standards`, `#main`) resolve.
+
+---
+
+# ROUND 9 — 1 new MEDIUM finding (flagged, not fixed)
+
+### 9.1 TypeScript `strict` — **COST MEASURED, NOT ENABLED**
+The brief says enable it only if the loop stays green, otherwise report the cost. Measured:
+**14 errors across 4 files, zero in the public site.**
+
+| File | Errors | Kind |
+|---|---|---|
+| `pages/HRPersonnel.tsx` | 7 | TS7006 implicit `any` on callback params |
+| `services/api.ts` | 4 | `never` inference from `db.get(key, [])` |
+| `services/shiftService.ts` | 2 | TS2322 `string \| undefined` → `string` |
+| `pages/Settings.tsx` | 1 | TS7006 implicit `any` |
+
+Not enabled. The eight TS7006s are trivial annotations, but the api.ts and shiftService
+ones are genuine type weaknesses in the legacy platform, which has **no test coverage** —
+my browser harnesses cover public routes only. "Fixing" a `string | undefined` with a `!`
+or a fallback, unsupervised and untested, risks masking a real defect rather than
+resolving it. Phase 2 replaces this layer. Lee's call; the cost is now known precisely.
+
+### 9.2 Latent typing bug in the legacy scheduler — **MEDIUM — FLAGGED**
+`services/shiftService.ts:73-74` assigns `slot.startTime` / `slot.endTime`
+(`string | undefined`) to `Shift.startTime` / `endTime` (`string`, required). A care-plan
+slot missing either field produces a draft shift with `undefined` times. Non-strict TS
+hides it. Not in the public site; not fixed for the reasons in 9.1. Worth a look before
+the scheduler is relied on operationally.

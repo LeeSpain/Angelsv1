@@ -13,7 +13,8 @@
     "sitemap": "node scripts/gen-sitemap.mjs",
     "a11y": "node scripts/check-a11y.mjs",
     "csp": "node scripts/check-csp.mjs",
-    "contrast": "node scripts/contrast.mjs"
+    "contrast": "node scripts/contrast.mjs",
+    "responsive": "node scripts/check-responsive.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",

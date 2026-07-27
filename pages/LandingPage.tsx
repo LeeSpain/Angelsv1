@@ -513,7 +513,7 @@ export default function LandingPage() {
 
           {/* Hero visual */}
           <div className="relative mx-auto w-full max-w-md animate-fade-up delay-200 lg:max-w-none">
-            <div className="absolute -right-16 -top-14 -z-10 h-80 w-80 rounded-full bg-red-soft" />
+            <div className="absolute -right-16 -top-14 -z-10 hidden h-80 w-80 rounded-full bg-red-soft sm:block" />
             <SmartImage
               src={HERO_PHOTO}
               alt="An Angels nurse caring for a client in their own home"
@@ -827,7 +827,7 @@ export default function LandingPage() {
             <div className="mt-10 space-y-4">
               <p className="text-sm font-bold uppercase tracking-[0.2em] text-ink-mute">{c.orCall}</p>
               <a href={BRAND.phone1Href} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-red-soft">
                   <Phone className="h-5 w-5 text-red" />
                 </span>
                 <div>
@@ -836,7 +836,7 @@ export default function LandingPage() {
                 </div>
               </a>
               <a href={BRAND.phone2Href} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-red-soft">
                   <Phone className="h-5 w-5 text-red" />
                 </span>
                 <div>
@@ -845,11 +845,14 @@ export default function LandingPage() {
                 </div>
               </a>
               <a href={BRAND.emailHref} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
+                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-red-soft">
                   <Mail className="h-5 w-5 text-red" />
                 </span>
-                <div>
-                  <p className="font-bold">{BRAND.email}</p>
+                {/* min-w-0 + break-all: the email is a 26-character unbreakable
+                    word that otherwise sets the card's min-content width and
+                    forces the whole page to scroll sideways on a 320px phone. */}
+                <div className="min-w-0">
+                  <p className="break-all font-bold">{BRAND.email}</p>
                   <p className="text-sm text-ink-mute">RGPD/GDPR</p>
                 </div>
               </a>

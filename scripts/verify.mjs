@@ -334,6 +334,19 @@ check(16, "Production headers + CSP (every route renders)", () => {
   }
 });
 
+/* 17 ── Responsive */
+check(17, "Responsive (no horizontal overflow, 320–1920px)", () => {
+  try {
+    const out = sh("node scripts/check-responsive.mjs");
+    const m = out.match(/(\d+) widths x (\d+) routes/);
+    return m ? `${m[1]} widths x ${m[2]} routes, no overflow` : "no overflow at any width";
+  } catch (e) {
+    const out = (e.stdout || "") + (e.stderr || "");
+    const hits = [...out.matchAll(/(\/\S*) @ (\d+)px/g)].map((r) => `${r[1]}@${r[2]}px`);
+    throw new Error(`horizontal overflow on: ${hits.slice(0, 4).join(", ") || "unknown"}`);
+  }
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

@@ -6,13 +6,21 @@
 - 4 duplicated region pages → one data-driven `RegionPage`.
 - New public forms (`RequestCare`, `JoinTeam`) replacing the old-style public pages.
 
-## Phase 1 — Public site in Pure Angels 🔄 (current)
+## Phase 1 — Public site in Pure Angels ✅ (complete, 27 Jul 2026)
 - [x] Hero direction chosen: **Pure Angels** (white + Angels Red + charcoal).
-- [x] Docs written: README, CLAUDE.md, DESIGN-SYSTEM, ARCHITECTURE, ROADMAP, QUALITY-GATES.
-- [x] `npm run verify` 10-check loop green.
-- [x] Re-theme the full public site to Pure Angels (landing, regions, forms, shell).
-- [x] Deploy preview to Vercel — READY 27 Jul (preview URL verified before production).
-- [x] Production deployed automatically via GitHub push (Vercel git integration) — 27 Jul, commit 6937327.
+- [x] Docs written: README, CLAUDE.md, CHANGELOG, DESIGN-SYSTEM, ARCHITECTURE, ROADMAP, QUALITY-GATES.
+- [x] `npm run verify` 10-check full-project loop green.
+- [x] Full public site in Pure Angels: landing, region pages, forms, shell, login.
+- [x] Feature parity with the old site: 8 services with detail modals (Night Care,
+      Independent Living), 4-step assessment booking wizard, team section, partner logos,
+      deep careers application. Bilingual EN/ES throughout.
+- [x] **Continuous deployment live.** Vercel is Git-connected to LeeSpain/Angels: every
+      push to `main` builds and deploys production automatically; branches get previews.
+      Verified working through 6937327 → 31bbc10 → fa50b64.
+
+### Outstanding for handover (not blocking)
+- [ ] Point `angelsnursingcare.com` DNS at the Vercel project (deliberately deferred —
+      the domain still serves the old WordPress site until Lee switches it).
 
 ## Phase 2 — Real backend (Supabase) + platform rebuild
 - [ ] Lee creates Supabase project; schema migrated from `backend/prisma/schema.prisma`.

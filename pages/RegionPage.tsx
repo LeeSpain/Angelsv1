@@ -1,8 +1,9 @@
 import React from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
-import { ArrowRight, MapPin, CheckCircle2, Phone, Stethoscope, HeartHandshake, Home, Sun } from "lucide-react";
+import { ArrowRight, MapPin, CheckCircle2, Phone, Stethoscope, HeartHandshake, Home, Sun, Moon, Brain, Activity, Armchair } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import Seo from "../components/Seo";
+import { serviceNames } from "../config/services";
 import { PublicNav, PublicFooter, SmartImage, REGIONS } from "../components/public/PublicShell";
 
 /* ------------------------------------------------------------------ */
@@ -132,7 +133,7 @@ const pageCopy = {
     eyebrow: "Care area",
     townsTitle: "Towns we cover",
     servicesTitle: "Available in this region",
-    services: ["Personal care at home", "Private nursing", "Dementia care", "Live-in care", "Post-operative recovery", "Respite & holiday care"],
+    services: serviceNames("en"),
     cta: "Book a free assessment",
     cta2: "Contact the local team",
     otherTitle: "Other care areas",
@@ -142,7 +143,7 @@ const pageCopy = {
     eyebrow: "Zona de cuidados",
     townsTitle: "Municipios que cubrimos",
     servicesTitle: "Disponible en esta región",
-    services: ["Cuidado personal en casa", "Enfermería privada", "Cuidado de demencia", "Cuidador interno", "Recuperación postoperatoria", "Respiro y vacaciones"],
+    services: serviceNames("es"),
     cta: "Solicitar valoración gratuita",
     cta2: "Contactar con el equipo local",
     otherTitle: "Otras zonas",
@@ -150,7 +151,8 @@ const pageCopy = {
   },
 };
 
-const serviceIcons = [HeartHandshake, Stethoscope, Sun, Home, CheckCircle2, Phone];
+/* Same order as SERVICE_IDS / the landing page. */
+const serviceIcons = [HeartHandshake, Stethoscope, Moon, Brain, Activity, Sun, Home, Armchair];
 
 export default function RegionPage() {
   const { slug } = useParams();

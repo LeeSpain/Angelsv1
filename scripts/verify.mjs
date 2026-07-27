@@ -363,6 +363,35 @@ check(18, "Forms submit and persist (contact, wizard x2, careers)", () => {
   }
 });
 
+/* 19 ── Service catalogue consistency */
+check(19, "Service catalogue consistent (landing vs regions)", () => {
+  // A service promoted on the landing page but missing from the region pages
+  // tells a family in that region we do not offer it. Night Care and
+  // Independent Living had drifted exactly that way.
+  const svc = read("config/services.ts");
+  const ids = (svc.match(/^\s{2}"[a-z-]+",$/gm) || []).length;
+  if (ids < 8) throw new Error(`config/services.ts lists ${ids} service ids — expected 8`);
+
+  // Landing page: count entries in its services array (each has a benefits list).
+  const landing = read("pages/LandingPage.tsx");
+  const enBlock = landing.slice(landing.indexOf("  en: {"), landing.indexOf("  es: {"));
+  const landingCount = (enBlock.match(/\n\s{8}benefits: \[/g) || []).length;
+  if (landingCount !== ids)
+    throw new Error(`landing page has ${landingCount} services but config/services.ts has ${ids}`);
+
+  // Region page must read from the shared list, not hardcode its own.
+  const region = read("pages/RegionPage.tsx");
+  if (!/serviceNames\("en"\)/.test(region) || !/serviceNames\("es"\)/.test(region))
+    throw new Error("RegionPage does not read from config/services.ts");
+  if (/services: \["/.test(region)) throw new Error("RegionPage still hardcodes a service list");
+
+  const icons = (region.match(/const serviceIcons = \[([^\]]+)\]/) || [])[1];
+  const iconCount = icons ? icons.split(",").length : 0;
+  if (iconCount !== ids) throw new Error(`RegionPage has ${iconCount} service icons for ${ids} services`);
+
+  return `${ids} services, landing and regions in step, ${iconCount} icons`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

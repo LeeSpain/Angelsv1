@@ -235,4 +235,144 @@ Cudeca, TCS, Heniam & Associates and Collyfer logos are reproduced from the live
 Whether each partnership is current, and whether Angels holds permission to display each
 mark, are business/legal facts only Lee can confirm. Noted in `config/assets.ts`.
 
-**Verify after this group:** 12/12 GREEN.
+**Verify after this group:** 12/12 GREEN. Committed as `c98f1fe`.
+
+## Dimension 1 (cont.) — Accessibility beyond contrast
+
+### 1.8 No keyboard access story at all — **HIGH — FIXED** (`19c40d8`)
+No skip link; no visible focus indicator anywhere (`:focus-visible` undefined); the
+service modal was a plain `<div>` with no `role`, no Escape, no focus trap — a keyboard
+user who opened it tabbed straight into the page behind and could not get back.
+LandingPage, RegionPage and JoinTeam had **no `<main>` landmark at all**. Mobile menu
+button was labelled hardcoded English `"Menu"` on Spanish pages.
+Fixed: skip link → `#main`, `:focus-visible` ring, full dialog semantics + focus
+trap/restore + body scroll lock, `<main id="main">` on all six public pages, bilingual
+`aria-label` + `aria-expanded`/`aria-controls`, `aria-pressed`/`lang` on the EN/ES toggle,
+touch target raised to 44px. Gated as check 13.
+
+### 1.9 `prefers-reduced-motion` ignored — **MEDIUM — FIXED**
+The hero and step animations are large-displacement `translateY(24px)`, the kind that
+provokes vestibular symptoms in exactly this audience. Now honoured for all animations,
+transitions and scroll behaviour.
+
+### 1.10 axe-core, real browser, both languages — **HIGH — FIXED** (`c4e0534`)
+`scripts/check-a11y.mjs`, axe-core 4.12, 14 route/language combinations. Baseline found
+four issues the static analysis could not:
+
+| Rule | Impact | Detail |
+|---|---|---|
+| `color-contrast` | serious | hero proof-card label 3.03:1 — `ink-mute` on charcoal |
+| `color-contrast` | serious | 404 numeral 1.33:1 — `red-tint` on white |
+| `heading-order` | moderate | footer headings jumped h2 → h4 |
+| `region` / `landmark-one-main` | moderate | charcoal top bar and login toggle outside any landmark |
+
+**Self-correction worth recording:** the 3.03:1 failure was *introduced by my own commit
+`567ad5f`*. Fixing `greylt`-on-white, I rewrote every `text-greylt` to `text-ink-mute`,
+but this instance sits on a charcoal card, so I made it worse. The static pair-list
+cannot see which background an element actually renders against — the browser can. That
+is precisely why check 15 exists and why the brief demanded axe rather than reasoning.
+**After: 0 violations at any impact level, all 14 combinations.**
+
+## Dimension 3 — SEO — **HIGH — FIXED** (`035040a`)
+21 routes shared one static `<title>` and description. No sitemap, robots, canonical,
+hreflang or structured data existed.
+Built `components/Seo.tsx` (dependency-free, ~40 lines of DOM work rather than adding
+react-helmet) for per-route title/description/OG/Twitter/canonical/hreflang in the active
+language; region pages get per-region titles and `MedicalBusiness` JSON-LD with that
+region's real towns as `areaServed`; `scripts/gen-sitemap.mjs` generates sitemap.xml and
+robots.txt from the route list at prebuild, parsing region slugs from PublicShell so the
+two cannot drift; static site-wide JSON-LD in index.html for crawlers that do not run JS.
+Structured data asserts only repo-sourced facts, and check 14 **fails the build** if
+`aggregateRating`, `reviewCount`, `ratingValue` or `numberOfEmployees` ever appear.
+
+### 3.1 Two font bugs found en route — **MEDIUM — FIXED**
+`font-extrabold` (weight 800) is used 34 times but Inter 800 was never requested, so
+every heavy headline was a browser-synthesised fake bold. Now loaded. Fraunces was
+loading four roman weights while all six of its usages are italic — now italic-only,
+removing four unused font files from the critical path.
+
+### 3.2 Client-rendered meta — **LIMITATION, DISCLOSED**
+Tags exist only after JS runs. Google renders JS; WhatsApp/iMessage/LinkedIn preview
+scrapers generally do not and fall back to index.html. Real per-route social previews
+need prerendering or SSR. Recorded, not papered over.
+
+## Dimension 4 — Performance — **HIGH — FIXED** (`422a1f1`)
+```
+before:  1 chunk,  1,239,591 B — all of it loaded on the landing page
+after :  entry      422,444 B (125 KB gzip) · 70 chunks · total 1.22 MB
+```
+**−66% on what a visiting family actually downloads.** Everything behind `/auth` is
+`React.lazy`; the six public pages stay eager so there is no loading flash where visitors
+land. recharts (363 KB) now loads only for pages that draw charts.
+Budget check rewritten: it previously measured *total* against 1.6 MB, which the old
+fully-front-loaded 1.18 MB bundle passed. It now reads the entry chunk from
+`dist/index.html` and holds it to 460 KB.
+Images: explicit `width`/`height` throughout (CLS), hero marked `priority`
+(eager + `fetchpriority=high` + sync decode) — it is the LCP element and was `loading="lazy"`,
+actively delaying the metric it defines.
+
+**LCP/CLS not measured numerically.** Lighthouse needs network access for a real trace and
+this sandbox blocks egress, so no LCP/CLS figures are claimed. The structural causes
+(lazy LCP image, missing dimensions, 1.18 MB blocking bundle) are fixed and evidenced by
+byte counts; the metrics themselves should be read off the Vercel preview.
+
+## Dimension 7 — Responsive — **HIGH — FIXED** (`bf9a07c`)
+7 routes x 7 widths (320/375/414/768/1024/1440/1920) in real Chromium.
+**Baseline: the landing page scrolled sideways at 320px and 375px** — the two commonest
+phone widths. Two independent causes:
+1. `info@angelsnursingcare.com` is a 26-character unbreakable word; inside a flex card
+   with an icon and `p-5` it set a 363px min-content width, giving the document a 379px
+   scrollWidth. Fixed with `min-w-0` + `break-all`, and `flex-none` on the icons.
+2. The decorative hero blob hung 48px past the viewport; hidden below `sm`.
+**After: 49/49 combinations clean.** Gated as check 17.
+
+### 7.1 WebKit and Firefox untested — **COVERAGE GAP, DISCLOSED**
+Neither is in this image, and `npx playwright install webkit` fails — the sandbox egress
+allowlist blocks Playwright's CDN. The brief specifically flags WebKit as mattering for an
+iPhone/iPad-heavy audience. Both fixes above are layout-engine-independent, but Safari
+must be checked by hand before launch. Reported as untested, not implied covered.
+
+## Dimension 8 — Security — **FIXED** (`c4e0534`)
+`vercel.json` had a rewrite and **no security headers whatsoever**. Added
+`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, HSTS w/ preload,
+`Permissions-Policy` (camera/microphone/payment off), immutable asset caching, and a CSP
+derived from what the app actually loads.
+**The CSP is tested, not asserted:** `scripts/check-csp.mjs` replays the exact vercel.json
+headers and SPA rewrite over the real build and drives all 10 routes through Chromium,
+failing on any violation, page error or empty `#root`. All 10 render. Gated as check 16.
+That run also satisfies dimension 5's deep-link requirement — every route resolves when
+loaded directly, unknown paths included.
+
+### 8.1 Secrets — **CLEAN**
+Bundle grep for keys/tokens/credentials returns only the literal `mock_session_token`
+from the auth mock. No `.env` tracked; `.gitignore` covers root and backend.
+
+### 8.2 npm audit — **2 high, NOT exploitable here — WONTFIX this round**
+Both are GHSA-qwww-vcr4-c8h2 on react-router 7.18.1. The advisory is specific to **RSC
+mode** CSRF allowing server action execution. This app is a client-only SPA: plain
+`BrowserRouter` (App.tsx), no `createBrowserRouter`, no `RouterProvider`, no server
+actions, served as static files. `npm audit fix` resolves it inside the existing `^7.9.6`
+range. Left for Lee: it is a dependency bump with no exploitable exposure here, and the
+brief's rule 6 asks for atomic, revertible changes rather than opportunistic upgrades.
+
+## Dimension 9 — Code quality — **PARTIAL**
+### 9.1 `@google/genai` in the wrong package.json — **MEDIUM — FIXED** (`7f40a3d`)
+Root dependency, but the only import in the repo is `backend/src/services/geminiClient.ts`;
+the frontend proxies over fetch. `backend/package.json` did not declare it at all. Moved,
+and check 1's banned list extended.
+### 9.2 Unreferenced files — **NONE FOUND.** Every file under `pages/` and `components/`
+is reachable from `App.tsx`.
+### 9.3 TypeScript `strict` — **NOT ATTEMPTED — reported instead.** See report.
+### 9.4 Region vs landing service divergence — **carried to Round 2.**
+
+## Dimension 6 (cont.) — Forms driven end to end — **FIXED** (`6fbc2eb`)
+`scripts/check-forms.mjs` drives six paths in a real browser and reads the api store back
+to prove persistence: contact EN + ES, wizard "Self" and "Family", careers (asserting the
+four parity-patch fields actually persist), and a failure path where `Storage.setItem` is
+patched to throw `QuotaExceededError` — the check fails if the user is shown success.
+They are shown the error. All 6 pass. Gated as check 18.
+
+---
+
+**END OF ROUND 1.** Verify: **18/18 GREEN**. Checks grew 10 → 18.
+Findings: 2 BLOCKER, 7 HIGH, 11 MEDIUM. Fixed: 19. Flagged for Lee: 6. Could not verify: 2.

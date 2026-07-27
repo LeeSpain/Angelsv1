@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../services/api";
+import { TEAM, TEAM_FACES, PARTNERS, HERO_PHOTO, REGION_IMAGES } from "../config/assets";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, SmartImage, REGIONS, BRAND } from "../components/public/PublicShell";
 
@@ -361,37 +362,10 @@ const copy = {
   },
 };
 
-const TEAM_FACES = [
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg",
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg",
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg",
-];
 
-const TEAM = [
-  { name: "Nikki Wakeman", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg" },
-  { name: "Helen Wilkins", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg" },
-  { name: "Kath Pope", region: "Costa Almería", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/kath-pope-costa-almeria-1-300x300.jpg" },
-  { name: "Shannon", region: "Costa Blanca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg" },
-  { name: "Lara", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/Lara-300x300.jpg" },
-  { name: "Jayne", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg" },
-  { name: "Andrew Bartram", region: "Costa Cálida", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/andrew-bartram-costa-calida-300x300.jpg" },
-];
 
-const PARTNERS = [
-  { name: "Cudeca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cudeca-logo-colored-1.jpg" },
-  { name: "TCS", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cropped-cropped-TCS-Web-Logo-1-1.png" },
-  { name: "Heniam & Associates", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/HENIAM-ASSOCIATES.svg" },
-  { name: "Collyfer", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/collyfer.png" },
-];
 
-const HERO_PHOTO = "https://angelsnursingcare.com/wp-content/uploads/2026/04/nurse-messaging-cropped.jpg";
 
-const regionImages: Record<string, string> = {
-  "costa-del-sol": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=900",
-  "costa-blanca": "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=900",
-  "costa-almeria": "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=900",
-  "costa-calida": "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=900",
-};
 
 /* ------------------------------------------------------------------ */
 
@@ -651,7 +625,7 @@ export default function LandingPage() {
                 className="group overflow-hidden rounded-3xl border border-line bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
               >
                 <SmartImage
-                  src={regionImages[r.slug]}
+                  src={REGION_IMAGES[r.slug]}
                   alt={r.name}
                   className="aspect-[16/11]"
                   imgClassName="transition-transform duration-500 group-hover:scale-105"
@@ -766,8 +740,8 @@ export default function LandingPage() {
             </Link>
           </div>
           <SmartImage
-            src="https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg"
-            alt="Angels care professional"
+            src={TEAM[5].img}
+            alt="Jayne, an Angels care professional"
             className="aspect-square max-w-sm rounded-[26px] border-4 border-white/10 shadow-lift lg:justify-self-end"
           />
         </div>

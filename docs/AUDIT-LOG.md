@@ -190,4 +190,49 @@ This is not fixable within the audit's rules: it needs the Supabase backend that
 Escalated to the top of the report. Documented in `services/api.ts` with a header warning
 so no one mistakes the mock for a working intake path.
 
-**Verify after this group:** 11/11 GREEN.
+**Verify after this group:** 11/11 GREEN. Committed as `ad940aa`.
+
+## Dimension 5 — Links, routes and external assets
+
+### 5.1 External asset reachability — **COULD NOT VERIFY** (sandbox egress)
+```
+$ curl -o /dev/null -w '%{http_code}' https://angelsnursingcare.com/...  ->  000  (all 14)
+$ curl -o /dev/null -w '%{http_code}' https://example.com                ->  000
+$ curl -o /dev/null -w '%{http_code}' https://registry.npmjs.org         ->  200
+```
+`example.com` fails too and only allowlisted hosts resolve, so the 000s are **this
+sandbox's egress allowlist, not broken assets**. No claim is made either way about whether
+these 14 URLs are live. Lee, or any session with open egress, should re-check. Reported
+per rule 3 rather than guessed at.
+
+### 5.2 Every image breaks at DNS cutover — **HIGH — MITIGATED, Lee to finish**
+Established from the code, no network needed. All 14 brand assets — both logos, seven team
+photos, the hero, four partner logos — are hotlinked from `angelsnursingcare.com/wp-content/`.
+That host *is the WordPress site the domain currently points at*. The moment Lee repoints
+DNS to Vercel, `/wp-content/...` is served by this SPA, which has no such path, so **every
+image 404s at exactly the moment the new site goes live** — including the header logo.
+
+Degradation is graceful (Wordmark → Heart + wordmark text, SmartImage → tinted panel,
+team/partner imgs hide on error), so the site stays usable but launches with no photography
+and no logo.
+
+**Fix applied:** all 14 URLs centralised into `config/assets.ts` behind a single
+`WP_UPLOADS` constant, with the cutover risk documented at the top of the file. Vendoring
+the files into `public/brand/` then becomes a one-line change. Could not vendor them here —
+the sandbox cannot fetch them (5.1).
+**Gated:** new check 12 fails if a hotlink is reintroduced outside the registry. It caught a
+straggler in `LandingPage.tsx` on its first run, which is the gate earning its place.
+
+### 5.3 Region imagery is stock, not Angels — **MEDIUM — FLAGGED**
+All four region heroes are generic Unsplash coastline
+(`images.unsplash.com/photo-1512917774080…`). `docs/DESIGN-SYSTEM.md` §3 requires "real
+photography (team/clients)". Not deleted (the heroes would be empty) and not silently kept
+— recorded in `config/assets.ts` with the deviation noted, and raised in DECISIONS NEEDED
+for the brand shoot.
+
+### 5.4 Partner logos are third-party marks — **FLAGGED**
+Cudeca, TCS, Heniam & Associates and Collyfer logos are reproduced from the live site.
+Whether each partnership is current, and whether Angels holds permission to display each
+mark, are business/legal facts only Lee can confirm. Noted in `config/assets.ts`.
+
+**Verify after this group:** 12/12 GREEN.

@@ -195,6 +195,25 @@ check(11, "Colour contrast (WCAG 2.2 AA, computed)", () => {
   return `${USED_PAIRS.length} token pairs + ${alphas.size} alpha levels all meet AA`;
 });
 
+/* 12 ── External asset discipline */
+check(12, "External assets centralised (DNS-cutover safe)", () => {
+  // Every WordPress hotlink must live in config/assets.ts, so the cutover from the
+  // legacy WP host is a one-file change rather than a hunt through components.
+  if (!existsSync(join(root, "config/assets.ts"))) throw new Error("config/assets.ts missing");
+  const offenders = [];
+  for (const rel of walk()) {
+    if (!/\.(tsx?|jsx?)$/.test(rel)) continue;
+    if (rel === "config/assets.ts" || rel.startsWith("scripts/")) continue;
+    if (/angelsnursingcare\.com\/wp-content/.test(read(rel))) offenders.push(rel);
+  }
+  if (offenders.length)
+    throw new Error(`Hotlinked WP asset outside config/assets.ts in: ${offenders.join(", ")}`);
+  const src = read("config/assets.ts");
+  const count = (src.match(/\$\{WP_UPLOADS\}/g) || []).length;
+  if (count < 13) throw new Error(`config/assets.ts lists only ${count} WP assets — expected 13+`);
+  return `${count} WP-hosted assets, all behind one swappable constant`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

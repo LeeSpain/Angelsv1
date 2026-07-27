@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Heart, Menu, X, Phone, Mail, MapPin, ArrowRight } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { LOGO } from "../../config/assets";
 
 /* ------------------------------------------------------------------ */
 /* Brand constants — single source for contact details                 */
@@ -13,8 +14,9 @@ export const BRAND = {
   phone2Href: "tel:+34850993849",
   email: "info@angelsnursingcare.com",
   emailHref: "mailto:info@angelsnursingcare.com",
-  logo: "https://angelsnursingcare.com/wp-content/uploads/2022/05/angelsnursingcare-revised.svg",
-  logoWhite: "https://angelsnursingcare.com/wp-content/uploads/2022/05/angelsnursingcare-revised-white.svg",
+  /* Logos live in config/assets.ts — see the DNS cutover warning there. */
+  logo: LOGO.colour,
+  logoWhite: LOGO.white,
 };
 
 /* ------------------------------------------------------------------ */

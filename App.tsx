@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -19,14 +19,11 @@ import StaffPortal from './pages/StaffPortal';
 import StaffVisitApp from './pages/StaffVisitApp';
 import ClientOnboarding from './pages/ClientOnboarding';
 import StaffOnboarding from './pages/StaffOnboarding';
-import PublicAppointmentRequest from './pages/PublicAppointmentRequest';
-import PublicJobApplication from './pages/PublicJobApplication';
+import RequestCare from './pages/RequestCare';
+import JoinTeam from './pages/JoinTeam';
 import LandingPage from './pages/LandingPage';
 import NotFound from './pages/NotFound';
-import RegionCostaDelSol from './pages/RegionCostaDelSol';
-import RegionCostaBlanca from './pages/RegionCostaBlanca';
-import RegionCostaAlmeria from './pages/RegionCostaAlmeria';
-import RegionCostaCalida from './pages/RegionCostaCalida';
+import RegionPage from './pages/RegionPage';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 
@@ -52,14 +49,14 @@ function AppContent() {
   };
 
   return (
-    <HashRouter>
+    <BrowserRouter>
       <ScrollToTop />
       <ErrorBoundary>
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
-        <Route path="/appointment-request" element={<PublicAppointmentRequest />} />
-        <Route path="/careers/apply" element={<PublicJobApplication />} />
+        <Route path="/appointment-request" element={<RequestCare />} />
+        <Route path="/careers/apply" element={<JoinTeam />} />
         
         {/* PROTECTED ROUTES */}
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
@@ -83,17 +80,14 @@ function AppContent() {
         <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
         <Route path="/visit/:visitsId" element={user ? <StaffVisitApp /> : <Navigate to="/auth" replace />} />
 
-        <Route path="/regions/costa-del-sol" element={<RegionCostaDelSol />} />
-        <Route path="/regions/costa-blanca" element={<RegionCostaBlanca />} />
-        <Route path="/regions/costa-almeria" element={<RegionCostaAlmeria />} />
-        <Route path="/regions/costa-calida" element={<RegionCostaCalida />} />
+        <Route path="/regions/:slug" element={<RegionPage />} />
         <Route path="/onboarding/:id" element={<ClientOnboarding />} />
         <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
         
         <Route path="*" element={<NotFound />} />
       </Routes>
       </ErrorBoundary>
-    </HashRouter>
+    </BrowserRouter>
   );
 }
 

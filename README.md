@@ -1,20 +1,59 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Angels Nursing Care — Platform & Website
 
-# Run and deploy your AI Studio app
+**Lifestyle Supported Living** · Private nursing and home care across Spain's southern coast
+(Costa del Sol · Costa Blanca · Costa Almería · Costa Cálida)
 
-This contains everything you need to run your app locally.
+This repository contains the Angels Nursing Care public website and care-management platform.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1lz5boHh_RU6ByiADv30vzdJy8u4JQZO3
+## Stack
 
-## Run Locally
+| Layer     | Technology                                              |
+|-----------|---------------------------------------------------------|
+| Frontend  | React 19 · TypeScript · Vite 6 · Tailwind CSS 3 (build-time) |
+| Routing   | react-router-dom 7 (BrowserRouter, clean URLs)          |
+| Backend   | Supabase (Postgres + Auth + Storage) — phase 2, in progress |
+| Hosting   | Vercel (`vercel.json` provides the SPA rewrite)         |
+| AI        | Google Gemini (assistant + document ingestion, phase 2) |
 
-**Prerequisites:**  Node.js
+## Getting started
 
+```bash
+npm install
+npm run dev        # local dev server
+npm run build      # production build
+npm run verify     # THE quality gate — all 10 checks must be green
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## The rule of ten
+
+Nothing is merged, deployed or handed over unless `npm run verify` reports **10/10 GREEN**.
+The ten checks are documented in [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md).
+If any check is red, fix it and run the loop again — 9/10 is a fail.
+
+## Repository layout
+
+```
+├── pages/               # Route-level components (public site + platform)
+├── components/          # Shared components (components/public = public-site shell)
+├── contexts/            # React contexts (language EN/ES)
+├── config/              # Translations, permissions, policies
+├── services/            # API layer (being migrated from mock → Supabase)
+├── backend/             # Legacy Express server + Prisma schema (reference for phase 2)
+├── scripts/verify.mjs   # The 10-check quality gate
+└── docs/                # Design system, architecture, roadmap, quality gates
+```
+
+## Documentation
+
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) — the “Pure Angels” design language (locked)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the pieces fit, and the Supabase migration plan
+- [docs/ROADMAP.md](docs/ROADMAP.md) — phased delivery plan
+- [docs/QUALITY-GATES.md](docs/QUALITY-GATES.md) — the ten checks explained
+- [CLAUDE.md](CLAUDE.md) — working agreement for AI agents contributing to this repo
+
+## Brand quick reference
+
+Angels Red `#E74C3C` · Charcoal `#23262B` · Ink `#1B1D21` · Soft Red `#FDEDEA` · Page `#F7F8F9`
+Type: Inter (UI/headlines) + Fraunces italic (accent words only). Tagline: **Lifestyle Supported Living**.
+
+© Angels Nursing Care S.L. · RGPD/GDPR compliant

@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to the Angels Nursing Care platform. Newest first.
+
+## 2026-07-27 — Pure Angels re-theme (full public site)
+- Re-themed the entire public site to the locked **Pure Angels** design: crisp white,
+  Angels Red #E74C3C, charcoal #23262B; Inter extrabold headlines with a single Fraunces
+  italic accent word. Pages: LandingPage, RegionPage, RequestCare, JoinTeam, NotFound,
+  PublicShell (nav/footer).
+- Real brand assets wired in: official logo SVGs from angelsnursingcare.com (with text
+  fallback), team photos (Nikki, Helen, Shannon, Jayne), hero photography.
+- Real contact details everywhere via a single BRAND constant: +34 711 080 462,
+  +34 850 993 849, info@angelsnursingcare.com. Tagline: Lifestyle Supported Living.
+- Numeric red scale preserved in Tailwind config so legacy dashboard styling is unaffected.
+- All form/API wiring untouched (contact, care request, job application still submit
+  through services/api.ts). Verify loop: 10/10 GREEN.
+
+## 2026-07-26 — Cleanup & full-project quality loop
+- **Removed all AI-builder traces**: deleted `metadata.json` (AI Studio manifest); repo-wide
+  scan for third-party builder scaffolding is now enforced by verify check #2.
+- Removed orphan component `components/StatCard.tsx` (imported nowhere).
+- Verify loop upgraded to **full-project scope**: every check now sweeps the entire
+  repository (backend included where relevant), and check #8 now proves *exact* EN/ES
+  key parity across the 900-line `config/translations.ts`, not just per-page copy objects.
+- Added `CHANGELOG.md` to the required documentation set (verify check #10).
+
+## 2026-07-26 — Documentation & quality gates
+- Added README.md (rewritten), CLAUDE.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md,
+  docs/ROADMAP.md, docs/QUALITY-GATES.md.
+- Added `npm run verify` — the 10-check quality gate. Rule: 10/10 GREEN or it doesn't ship.
+- Design direction locked: **Pure Angels** (white + Angels Red #E74C3C + charcoal).
+
+## 2026-07-26 — Foundation repair & public site rebuild
+- Replaced Tailwind CDN + AI-Studio import-map with build-time Tailwind 3 + PostCSS.
+- Removed server-only packages (express, cors, fs, path) from the frontend package.json.
+- HashRouter → BrowserRouter with `vercel.json` SPA rewrite (clean, SEO-friendly URLs).
+- Rebuilt public site bilingually (EN/ES): LandingPage, RegionPage (replaces 4 duplicated
+  Costa pages), RequestCare + JoinTeam (replace old public forms), shared PublicShell.
+
+## Pre-history
+- Original repository: AI Studio export of the Angels platform (localStorage mock API,
+  legacy Express backend + Prisma schema kept under `backend/` as phase-2 reference).

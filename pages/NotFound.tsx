@@ -1,36 +1,34 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import { Home } from "lucide-react";
+import { useLanguage } from "../contexts/LanguageContext";
+import { PublicNav, PublicFooter } from "../components/public/PublicShell";
 
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { Home, ArrowLeft } from 'lucide-react';
-
-const NotFound: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-muted/30 flex items-center justify-center p-6">
-      <div className="text-center max-w-md">
-        <p className="text-7xl font-black text-primary/20 mb-4">404</p>
-        <h1 className="text-2xl font-bold text-foreground mb-2">Page Not Found</h1>
-        <p className="text-sm text-muted-foreground mb-8">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="flex gap-3 justify-center">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground font-semibold rounded-lg hover:opacity-90 transition-all text-sm"
-          >
-            <Home size={14} />
-            Dashboard
-          </Link>
-          <button
-            onClick={() => window.history.back()}
-            className="flex items-center gap-2 px-4 py-2.5 border border-border text-foreground font-semibold rounded-lg hover:bg-muted/50 transition-all text-sm"
-          >
-            <ArrowLeft size={14} />
-            Go Back
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+const copy = {
+  en: { title: "Page not found.", text: "The page you're looking for doesn't exist or has moved.", back: "Back to home" },
+  es: { title: "Página no encontrada.", text: "La página que buscas no existe o se ha movido.", back: "Volver al inicio" },
 };
 
-export default NotFound;
+export default function NotFound() {
+  const { language } = useLanguage();
+  const c = copy[language];
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-ink">
+      <PublicNav />
+      <main className="flex flex-1 items-center justify-center px-4 py-24">
+        <div className="max-w-md text-center">
+          <p className="text-7xl font-extrabold tracking-tight text-red-tint">404</p>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-[-0.02em]">{c.title}</h1>
+          <p className="mt-3 leading-relaxed text-ink-soft">{c.text}</p>
+          <Link
+            to="/"
+            className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-red px-6 py-3.5 font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+          >
+            <Home className="h-4 w-4" /> {c.back}
+          </Link>
+        </div>
+      </main>
+      <PublicFooter />
+    </div>
+  );
+}

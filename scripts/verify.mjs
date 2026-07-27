@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+/**
+ * Angels Nursing Care — Quality Gate (FULL-PROJECT loop)
+ * Ten numbered checks over the entire repository. ALL must pass. 9/10 is a fail.
+ * See docs/QUALITY-GATES.md for the contract.
+ */
+import { execSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const root = process.cwd();
+const results = [];
+const G = "\x1b[32m", R = "\x1b[31m", B = "\x1b[1m", X = "\x1b[0m", D = "\x1b[2m";
+
+const SKIP_DIRS = new Set(["node_modules", "dist", ".git", ".vercel"]);
+const TEXT_EXT = /\.(tsx?|jsx?|mjs|cjs|html|css|json|md|svg|prisma)$/;
+
+function* walk(dir = ".") {
+  for (const f of readdirSync(join(root, dir))) {
+    if (SKIP_DIRS.has(f)) continue;
+    const rel = dir === "." ? f : `${dir}/${f}`;
+    const st = statSync(join(root, rel));
+    if (st.isDirectory()) yield* walk(rel);
+    else yield rel;
+  }
+}
+
+function check(num, name, fn) {
+  try {
+    const detail = fn();
+    results.push({ num, name, ok: true });
+    console.log(`${G}✔ ${num}. ${name} — GREEN${X}${detail ? `${D} · ${detail}${X}` : ""}`);
+  } catch (e) {
+    results.push({ num, name, ok: false });
+    console.log(`${R}✘ ${num}. ${name} — RED${X}\n   ${R}${e.message}${X}`);
+  }
+}
+
+const read = (p) => readFileSync(join(root, p), "utf8");
+const sh = (cmd) => execSync(cmd, { cwd: root, stdio: "pipe", encoding: "utf8" });
+
+console.log(`\n${B}Angels Nursing Care — FULL-PROJECT verify loop (target: 10/10 GREEN)${X}\n`);
+
+/* 1 ── Clean dependencies, front and back */
+check(1, "Clean dependencies (frontend/backend separation)", () => {
+  const pkg = JSON.parse(read("package.json"));
+  const banned = ["express", "cors", "fs", "path", "zod", "prisma", "@prisma/client", "bcrypt", "jsonwebtoken", "helmet", "dotenv"];
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  const found = banned.filter((b) => deps[b]);
+  if (found.length) throw new Error(`Server-only packages in root package.json: ${found.join(", ")}`);
+  if (existsSync(join(root, "backend/package.json"))) {
+    const bpkg = JSON.parse(read("backend/package.json")); // must parse
+    const bdeps = { ...bpkg.dependencies };
+    if (bdeps["react"] || bdeps["react-dom"]) throw new Error("backend/package.json contains frontend packages");
+  }
+  const ts = JSON.parse(read("tsconfig.json"));
+  if (!(ts.exclude || []).includes("backend")) throw new Error("tsconfig.json must exclude backend/");
+  return "root and backend deps in their lanes";
+});
+
+/* 2 ── No AI-builder traces, anywhere */
+check(2, "No AI-builder traces (Lovable / AI Studio / CDN scaffolding)", () => {
+  const banned = [/lovable/i, /loveable/i, /gpt-engineer/i, /aistudiocdn/i, /ai\.studio/i, /bolt\.new/i, /v0\.dev/i, /cdn\.tailwindcss\.com/, /<script type="importmap"/];
+  const offenders = [];
+  for (const rel of walk()) {
+    if (!TEXT_EXT.test(rel)) continue;
+    if (rel === "scripts/verify.mjs" || rel === "docs/QUALITY-GATES.md" || rel === "package-lock.json") continue;
+    const src = read(rel);
+    for (const rx of banned) if (rx.test(src)) { offenders.push(`${rel} (${rx})`); break; }
+  }
+  if (existsSync(join(root, "metadata.json"))) offenders.push("metadata.json (AI Studio manifest)");
+  if (offenders.length) throw new Error(`Traces found: ${offenders.slice(0, 5).join("; ")}`);
+  if (!existsSync(join(root, "tailwind.config.js")) || !existsSync(join(root, "postcss.config.js"))) throw new Error("Build-time Tailwind config missing");
+  return "repository is builder-clean";
+});
+
+/* 3 ── TypeScript */
+check(3, "TypeScript typecheck (tsc --noEmit, full app)", () => {
+  try { sh("npx tsc --noEmit"); }
+  catch (e) {
+    const lines = ((e.stdout || "") + (e.stderr || "")).trim().split("\n").filter(Boolean);
+    throw new Error(`${lines.length} type error(s). First: ${lines[0] || "unknown"}`);
+  }
+  return "0 errors";
+});
+
+/* 4 ── Production build */
+check(4, "Production build (vite build)", () => {
+  try { sh("npx vite build"); }
+  catch (e) {
+    const out = (e.stdout || "") + (e.stderr || "");
+    throw new Error(out.split("\n").filter((l) => l.toLowerCase().includes("error")).slice(0, 2).join(" | ") || "build failed");
+  }
+  return "dist/ built";
+});
+
+/* 5 ── Bundle budget */
+check(5, "Bundle budget (total JS ≤ 1.6 MB raw)", () => {
+  const assets = join(root, "dist", "assets");
+  if (!existsSync(assets)) throw new Error("dist/assets missing — build first");
+  let total = 0;
+  for (const f of readdirSync(assets)) if (f.endsWith(".js")) total += statSync(join(assets, f)).size;
+  const mb = total / 1024 / 1024;
+  if (mb > 1.6) throw new Error(`JS bundle is ${mb.toFixed(2)} MB (budget 1.6 MB)`);
+  return `${mb.toFixed(2)} MB of JS`;
+});
+
+/* 6 ── Clean URLs, full repo */
+check(6, "Clean URLs (BrowserRouter only, full-repo scan)", () => {
+  if (!read("App.tsx").includes("BrowserRouter")) throw new Error("App.tsx does not use BrowserRouter");
+  const offenders = [];
+  for (const rel of walk()) {
+    if (!/\.(tsx?|jsx?)$/.test(rel) || rel === "scripts/verify.mjs") continue;
+    if (read(rel).includes("HashRouter")) offenders.push(rel);
+  }
+  if (offenders.length) throw new Error(`HashRouter found in: ${offenders.join(", ")}`);
+  return "BrowserRouter everywhere";
+});
+
+/* 7 ── Routes resolve */
+check(7, "Routes resolve (every page import in App.tsx exists)", () => {
+  const app = read("App.tsx");
+  const imports = [...app.matchAll(/from\s+['"]\.\/pages\/([\w-]+)['"]/g)].map((m) => m[1]);
+  if (!imports.length) throw new Error("No page imports found in App.tsx — parser broken?");
+  const missing = imports.filter((n) => !existsSync(join(root, "pages", `${n}.tsx`)) && !existsSync(join(root, "pages", `${n}.ts`)));
+  if (missing.length) throw new Error(`Imported pages missing on disk: ${missing.join(", ")}`);
+  return `${imports.length} page routes, all present`;
+});
+
+/* 8 ── Bilingual copy, deep */
+check(8, "Bilingual EN/ES (copy objects + translations.ts key parity)", () => {
+  // 8a: every copy/shellCopy/pageCopy object anywhere has en+es blocks
+  const bad = [];
+  let count = 0;
+  for (const rel of walk()) {
+    if (!rel.endsWith(".tsx")) continue;
+    const src = read(rel);
+    if (!/const\s+(copy|shellCopy|pageCopy)\s*=/.test(src)) continue;
+    count++;
+    if (!(/\ben:\s*{/.test(src) && /\bes:\s*{/.test(src))) bad.push(rel);
+  }
+  if (bad.length) throw new Error(`Missing en/es blocks in: ${bad.join(", ")}`);
+  // 8b: config/translations.ts — en and es must expose IDENTICAL key sets
+  const tmp = mkdtempSync(join(tmpdir(), "anc-tr-"));
+  try {
+    sh(`npx esbuild config/translations.ts --bundle --format=cjs --outfile=${join(tmp, "tr.cjs")} --log-level=silent`);
+    const { translations } = createRequire(import.meta.url)(join(tmp, "tr.cjs"));
+    const en = Object.keys(translations.en), es = Object.keys(translations.es);
+    const miss = en.filter((k) => !translations.es[k]);
+    const extra = es.filter((k) => !(k in translations.en));
+    if (miss.length || extra.length)
+      throw new Error(`translations.ts drift — missing in ES: ${miss.length} (e.g. ${miss.slice(0, 3).join(", ") || "—"}); extra in ES: ${extra.length}`);
+    return `${count} copy objects + ${en.length} translation keys in perfect EN/ES parity`;
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+});
+
+/* 9 ── Deploy config */
+check(9, "Deploy config (SPA rewrite + favicon)", () => {
+  const v = JSON.parse(read("vercel.json"));
+  if (!(v.rewrites || []).some((r) => r.destination === "/index.html")) throw new Error("vercel.json has no SPA rewrite to /index.html");
+  if (!existsSync(join(root, "public", "favicon.svg"))) throw new Error("public/favicon.svg missing");
+  return "vercel.json + favicon present";
+});
+
+/* 10 ── Documentation */
+check(10, "Documentation set (README, CLAUDE, CHANGELOG, docs/*)", () => {
+  const required = ["README.md", "CLAUDE.md", "CHANGELOG.md", "docs/DESIGN-SYSTEM.md", "docs/ARCHITECTURE.md", "docs/ROADMAP.md", "docs/QUALITY-GATES.md"];
+  const missing = required.filter((f) => !existsSync(join(root, f)) || statSync(join(root, f)).size < 300);
+  if (missing.length) throw new Error(`Missing or too thin: ${missing.join(", ")}`);
+  return `${required.length} docs present and substantial`;
+});
+
+/* ── Scoreboard ── */
+const green = results.filter((r) => r.ok).length;
+console.log("\n" + "─".repeat(56));
+console.log(results.map((r) => (r.ok ? `${G}${r.num}✔${X}` : `${R}${r.num}✘${X}`)).join(" "));
+if (green === 10) {
+  console.log(`${B}${G}\n  10/10 GREEN — PASS. Ship it.\n${X}`);
+  process.exit(0);
+} else {
+  console.log(`${B}${R}\n  ${green}/10 — FAIL. Fix the red checks and run the loop again.\n${X}`);
+  process.exit(1);
+}

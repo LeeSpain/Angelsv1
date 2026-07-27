@@ -197,7 +197,7 @@ export const translations = {
     "clients.form.keysafe": "Key Safe Code",
     "clients.form.primary_condition": "Primary Clinical Condition",
     "clients.form.access_instr": "Access & Home Instructions",
-    "translations.clients.form.dnr": "DNR Status",
+    "clients.form.dnr": "DNR Status",
     "clients.form.dnr_desc": "Do Not Resuscitate Order in place?",
     "clients.form.gp_name": "Doctor Name",
     "clients.form.gp_clinic": "Clinic/Hospital",

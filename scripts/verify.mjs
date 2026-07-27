@@ -417,6 +417,30 @@ check(20, "Contact details come only from the BRAND constant", () => {
   return "phones and email defined once, in BRAND";
 });
 
+/* 21 ── Design-system conformance */
+check(21, "Design-system conformance (no undocumented colours)", () => {
+  // docs/DESIGN-SYSTEM.md is LOCKED. Every colour in a public file must be a
+  // Tailwind brand token, or one of the few literals documented there.
+  const ALLOWED_HEX = new Set([
+    "#E74C3C", // accent-color on checkboxes needs a literal
+    "#FFF4D6", "#7A5A00", "#FFFBF0", "#6B5310", "#F2D98B", // §1b editorial caution
+  ]);
+  const OFF_PALETTE = /\b(?:text|bg|border|ring|from|via|to)-(?:slate|gray|zinc|neutral|stone|blue|green|amber|yellow|indigo|violet|purple|fuchsia|pink|rose|emerald|teal|cyan|sky|lime|orange)-\d{2,3}\b/;
+
+  const problems = [];
+  for (const rel of PUBLIC_FILES.concat(["pages/Privacy.tsx"])) {
+    if (!existsSync(join(root, rel))) continue;
+    const src = read(rel);
+    for (const m of src.matchAll(/#[0-9A-Fa-f]{6}\b/g)) {
+      if (!ALLOWED_HEX.has(m[0].toUpperCase())) problems.push(`${rel}: undocumented hex ${m[0]}`);
+    }
+    const off = src.match(OFF_PALETTE);
+    if (off) problems.push(`${rel}: off-palette utility ${off[0]}`);
+  }
+  if (problems.length) throw new Error(`${problems.length}: ${problems.slice(0, 3).join("; ")}`);
+  return `${PUBLIC_FILES.length + 1} public files use brand tokens only`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

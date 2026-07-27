@@ -54,6 +54,24 @@ change; where it is allowed to appear does. Ratios below are computed by
 `text-white/45` measures 4.27:1 and fails. The verify check scans the source for every
 `text-white/NN` in the public files, so a new faint value cannot ship unnoticed.
 
+## 1b. Editorial caution colours (scoped, temporary)
+
+The palette above has no "caution" step. Brand red already means *act* (buttons, CTAs),
+so reusing it for an editorial warning would read as something to click. One amber set is
+therefore permitted, and **only** for the `[LEE TO CONFIRM]` markers and draft banner on
+`/privacy`:
+
+| Use | Hex | On | Ratio |
+|---|---|---|---|
+| Chip / banner heading text | `#7A5A00` | `#FFF4D6` chip | 5.82:1 |
+| Banner body text | `#6B5310` | `#FFFBF0` banner | 7.08:1 |
+| Banner border | `#F2D98B` | — | non-text |
+
+All meet AA. **These are expected to disappear**: once Lee supplies the company details the
+privacy policy needs, the markers go and so does this section. Do not use amber anywhere
+else — verify check 21 fails on any raw hex in the public files outside this documented
+set plus `#E74C3C` (needed literally for `accent-color` on checkboxes).
+
 ## 2. Typography
 
 - **Inter** — everything. Headlines 700–800 weight, tight letter-spacing (−0.03em).

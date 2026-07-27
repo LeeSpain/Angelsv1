@@ -441,6 +441,31 @@ check(21, "Design-system conformance (no undocumented colours)", () => {
   return `${PUBLIC_FILES.length + 1} public files use brand tokens only`;
 });
 
+/* 22 ── Spanish register consistency */
+check(22, "Spanish addresses the reader as tú throughout", () => {
+  // The site settles on tú (25 "tu" + 7 "tus" + tú verb forms across nav, hero,
+  // forms and wizard). The frontend-parity batch brought in usted-form service
+  // copy, so the same page addressed the reader two ways.
+  //
+  // Deliberately a narrow denylist of unambiguous READER-addressing phrases, not
+  // a blanket /\bsu\b/ scan: third-person "su" is correct Spanish and appears
+  // legitimately in the testimonials ("su enfermera") and in coordinators'
+  // "su zona".
+  const BANNED = [
+    "con su médico", "con su cirujano", "sus seres queridos", "a su ser querido",
+    "con su ser querido", "durante sus vacaciones", "apoyarle", "su estancia",
+  ];
+  const offenders = [];
+  for (const rel of PUBLIC_FILES.concat(["pages/Privacy.tsx"])) {
+    if (!existsSync(join(root, rel))) continue;
+    const src = read(rel);
+    for (const b of BANNED) if (src.includes(b)) offenders.push(`${rel}: "${b}"`);
+  }
+  if (offenders.length)
+    throw new Error(`usted-form copy mixed with tú: ${offenders.slice(0, 3).join("; ")}`);
+  return "one consistent register across all Spanish copy";
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

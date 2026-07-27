@@ -44,6 +44,7 @@ const shellCopy = {
       careers: "Work with us",
       contact: "Contact",
       login: "Client & Staff Login",
+      privacy: "Privacy policy",
     },
   },
   es: {
@@ -69,6 +70,7 @@ const shellCopy = {
       careers: "Trabaja con nosotros",
       contact: "Contacto",
       login: "Acceso Clientes y Personal",
+      privacy: "Política de privacidad",
     },
   },
 };
@@ -340,6 +342,7 @@ export function PublicFooter() {
               <li><a href="/#careers" className="hover:text-white">{c.footerLinks.careers}</a></li>
               <li><a href="/#contact" className="hover:text-white">{c.footerLinks.contact}</a></li>
               <li><Link to="/auth" className="hover:text-white">{c.footerLinks.login}</Link></li>
+              <li><Link to="/privacy" className="hover:text-white">{c.footerLinks.privacy}</Link></li>
             </ul>
           </div>
         </div>

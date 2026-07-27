@@ -58,6 +58,7 @@ const copy = {
     step4Text: "Health conditions, mobility, current support — whatever you feel we should know before we call.",
     situationPlaceholder: "e.g. Mum is 84, early-stage dementia, lives alone in Mijas. She needs help mornings and evenings, and we're in the UK…",
     consent: "I agree to be contacted about my enquiry and accept the privacy policy (RGPD).",
+    privacyLink: "Read the privacy policy",
     back: "Back",
     continue: "Continue",
     submit: "Request my free assessment",
@@ -103,6 +104,7 @@ const copy = {
     step4Text: "Salud, movilidad, apoyo actual — lo que creas que debemos saber antes de llamar.",
     situationPlaceholder: "p. ej. Mamá tiene 84 años, demencia inicial, vive sola en Mijas. Necesita ayuda mañanas y tardes, y nosotros vivimos en Reino Unido…",
     consent: "Acepto ser contactado sobre mi consulta y la política de privacidad (RGPD).",
+    privacyLink: "Leer la política de privacidad",
     back: "Atrás",
     continue: "Continuar",
     submit: "Solicitar mi valoración gratuita",
@@ -375,7 +377,12 @@ export default function RequestCare() {
                         onChange={(e) => set("consent", e.target.checked)}
                         className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]"
                       />
-                      <span className="text-sm leading-relaxed text-ink-mute">{c.consent}</span>
+                      <span className="text-sm leading-relaxed text-ink-mute">
+                        {c.consent}{" "}
+                        <Link to="/privacy" className="font-semibold text-red-dark underline underline-offset-2 hover:text-red-deep">
+                          {c.privacyLink}
+                        </Link>
+                      </span>
                     </label>
                     {error && <p className="mt-4 text-sm font-semibold text-red-deep">{error}</p>}
                   </div>

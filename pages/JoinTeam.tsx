@@ -36,6 +36,7 @@ const copy = {
       experience: "Tell us about your experience",
       experiencePlaceholder: "Settings you've worked in, languages you speak, what kind of care you love doing…",
       consent: "I agree to Angels Nursing Care storing my details for recruitment purposes (RGPD).",
+      privacyLink: "Read the privacy policy",
       submit: "Send my application",
       sending: "Sending…",
       sentTitle: "Application received — thank you.",
@@ -74,6 +75,7 @@ const copy = {
       experience: "Cuéntanos tu experiencia",
       experiencePlaceholder: "Entornos en los que has trabajado, idiomas, qué tipo de cuidados te gusta hacer…",
       consent: "Acepto que Angels Nursing Care guarde mis datos para el proceso de selección (RGPD).",
+      privacyLink: "Leer la política de privacidad",
       submit: "Enviar mi candidatura",
       sending: "Enviando…",
       sentTitle: "Candidatura recibida — gracias.",
@@ -269,7 +271,12 @@ export default function JoinTeam() {
               </label>
               <label className="flex items-start gap-3 sm:col-span-2">
                 <input type="checkbox" required checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]" />
-                <span className="text-sm leading-relaxed text-ink-mute">{f.consent}</span>
+                <span className="text-sm leading-relaxed text-ink-mute">
+                  {f.consent}{" "}
+                  <Link to="/privacy" className="font-semibold text-red-dark underline underline-offset-2 hover:text-red-deep">
+                    {f.privacyLink}
+                  </Link>
+                </span>
               </label>
               <p className="flex items-start gap-2 rounded-xl bg-page p-3.5 text-[13px] leading-relaxed text-ink-mute sm:col-span-2">
                 <FileCheck className="mt-0.5 h-4 w-4 flex-none text-red" /> {f.cvNote}

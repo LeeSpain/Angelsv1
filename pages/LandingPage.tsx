@@ -200,6 +200,7 @@ const copy = {
       interestOptions: ["Not sure yet", "Home help & personal care", "Private nursing", "Dementia care", "Post-operative recovery", "Respite / holiday care", "Live-in care"],
       message: "Tell us about your situation",
       consent: "I agree to be contacted about my enquiry and accept the privacy policy (RGPD).",
+      privacyLink: "Read the privacy policy",
       submit: "Send enquiry",
       sending: "Sending…",
       sentTitle: "Thank you — we've received your enquiry.",
@@ -349,6 +350,7 @@ const copy = {
       interestOptions: ["No estoy seguro", "Ayuda en casa y cuidado personal", "Enfermería privada", "Cuidado de demencia", "Recuperación postoperatoria", "Respiro / vacaciones", "Cuidador interno"],
       message: "Cuéntanos tu situación",
       consent: "Acepto ser contactado sobre mi consulta y la política de privacidad (RGPD).",
+      privacyLink: "Leer la política de privacidad",
       submit: "Enviar consulta",
       sending: "Enviando…",
       sentTitle: "Gracias — hemos recibido tu consulta.",
@@ -864,7 +866,12 @@ export default function LandingPage() {
                     onChange={(e) => setForm({ ...form, consent: e.target.checked })}
                     className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]"
                   />
-                  <span className="text-sm leading-relaxed text-ink-mute">{c.form.consent}</span>
+                  <span className="text-sm leading-relaxed text-ink-mute">
+                    {c.form.consent}{" "}
+                    <Link to="/privacy" className="font-semibold text-red-dark underline underline-offset-2 hover:text-red-deep">
+                      {c.form.privacyLink}
+                    </Link>
+                  </span>
                 </label>
                 {error && <p className="text-sm font-semibold text-red-deep sm:col-span-2">{error}</p>}
                 <button

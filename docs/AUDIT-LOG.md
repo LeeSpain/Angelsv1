@@ -92,4 +92,42 @@ The documented table listed TypeScript as check 2 and builder-traces as check 5;
 has builder-traces at 2 and TypeScript at 3. Anyone reading the doc to diagnose a red check
 would have looked at the wrong one. Table rewritten to match the script, with a history note.
 
-**Verify after this group:** 11/11 GREEN.
+**Verify after this group:** 11/11 GREEN. Committed as `567ad5f`.
+
+## Dimension 2 — Legal & RGPD
+
+### 2.1 Consent references a privacy policy that does not exist — **BLOCKER — FIXED**
+**Evidence:**
+```
+$ grep -rn "privacy policy|política de privacidad" pages/*.tsx
+pages/LandingPage.tsx:202  consent: "...accept the privacy policy (RGPD)."
+pages/LandingPage.tsx:351  consent: "...la política de privacidad (RGPD)."
+pages/RequestCare.tsx:60   consent: "...accept the privacy policy (RGPD)."
+$ grep -n "privacy" App.tsx
+(no output — no route existed)
+```
+Three consent checkboxes asked users to accept a document that was not reachable
+anywhere on the site, while collecting Article 9 health data about vulnerable people.
+
+**Fix:** built `/privacy` (`pages/Privacy.tsx`) — bilingual EN/ES, Pure Angels styling,
+ten sections covering controller identity, categories collected (including the Art. 9
+special-category warning on the free-text care box), lawful basis per Art. 6/9, purposes,
+retention, recipients, international transfers, the seven data subject rights, cookies,
+and change notification. Linked from all three consent checkboxes and the footer.
+
+**Every company-specific fact is marked `[LEE TO CONFIRM]`** and renders as a visible
+amber chip, so no unverified fact can be mistaken for a settled one. Blanks: CIF,
+registered address, data protection contact, three retention periods, processor list,
+hosting arrangement. A `draft` banner at the top states the policy needs review by a
+Spanish data protection professional before the domain goes live. **No legal facts about
+the company were invented** — see the brief's rule 4.
+
+Full list of blanks reproduced in `docs/AUDIT-REPORT.md` → DECISIONS NEEDED.
+
+### 2.2 Needs a lawyer, not a guess — **FLAGGED**
+Beyond the blanks: whether Angels needs a formal DPO under Art. 37 (large-scale
+special-category processing is one of the triggers), and whether a Data Protection Impact
+Assessment is required. Both turn on facts about client volume and processing scale that
+only Lee has. Flagged, not guessed at.
+
+**Verify after this group:** 11/11 GREEN, 21 routes, 8 copy objects.

@@ -7,7 +7,13 @@
 - **Final verify state:** **24/24 GREEN**, from a clean `npm ci`.
 - **Quality gates:** grown from **10 → 24** checks.
 - **Commits:** 17, atomic, each revertible on its own.
-- **Branch:** `audit/overnight-readiness`. **`main` was not touched.**
+- **Branch:** `audit/overnight-readiness`. **`main` was not touched** — still at `ba8395c`.
+- **Preview URL:** <https://angels-git-audit-overnight-readiness-lee-wakemans-projects.vercel.app>
+  (deployment `dpl_DEPvsXTKn7YB2ps2u2GmRjwBTMun`, state READY, commit `d8c5193`)
+
+> **Note on the preview:** the brand images will render there, because the domain still
+> points at WordPress and the hotlinks still resolve. That is exactly the dependency
+> described under "What I could not fix" — it stops being true the moment you cut DNS over.
 
 ---
 

@@ -130,4 +130,64 @@ special-category processing is one of the triggers), and whether a Data Protecti
 Assessment is required. Both turn on facts about client volume and processing scale that
 only Lee has. Flagged, not guessed at.
 
-**Verify after this group:** 11/11 GREEN, 21 routes, 8 copy objects.
+**Verify after this group:** 11/11 GREEN, 21 routes, 8 copy objects. Committed as `ea9f894`.
+
+## Dimension 6 — Forms end to end
+
+### 6.0 The brief's silent-`catch {}` claim — **CORRECTED, not reproduced**
+The brief states: "the localStorage write is wrapped in a silent `catch {}` — a user in
+private-browsing mode may see a success screen while their enquiry vanishes."
+
+**That specific claim does not hold.** Checked before acting:
+```
+$ grep -n -A3 'catch' services/api.ts
+21:        } catch (e) {
+22-            return defaultValue;      <- this is db.get's JSON.parse guard, correct
+$ sed -n '25,28p' services/api.ts
+    set: (key, value) => { localStorage.setItem(...) }   <- no catch at all
+```
+`db.set` had no catch, so a QuotaExceededError would have propagated into each form's
+`} catch { setError(...) }` and the user *would* have seen the failure. Reported here
+because rule 3 requires traceable claims, and this one was wrong in the brief.
+
+### 6.1 Landing contact form discarded every enquiry — **BLOCKER — FIXED**
+Looking for the above turned up something worse, and real:
+```
+$ sed -n '369,371p' services/api.ts
+    public: {
+        contact: async (data) => { await delay(); return { success: true }; },
+    },
+```
+`api.public.contact` took the enquiry, **ignored the `data` argument entirely**, and
+returned success. The homepage contact form — the site's primary enquiry route — showed
+every visitor a thank-you screen while their name, phone and message were dropped on the
+floor. Not an edge case: 100% of submissions, every browser.
+**Fix:** persists to the same `leads` key the wizard uses, tagged `source:
+'landing-contact'`; the wizard is now tagged `'assessment-wizard'` so the two are
+distinguishable.
+
+### 6.2 Storage failure now fails honestly — **MEDIUM — FIXED**
+`db.set` wraps `setItem` and rethrows a named error rather than relying on the raw
+DOMException, with a comment explaining that swallowing it would show a success screen
+for a submission that was never stored.
+
+### 6.3 **No form on this site can reach the business — BLOCKER — CANNOT FIX (needs phase 2)**
+The decisive finding of this audit.
+```
+$ grep -n "fetch(|axios|XMLHttpRequest" services/api.ts
+(no matches — zero network calls)
+$ grep -rn "recruitment.list|appointment.list" pages/ components/
+(no matches — written, never read)
+```
+`services/api.ts` is a pure client-side mock. Every submission — contact, 4-step
+assessment, careers — is written to **the visitor's own browser localStorage** and
+transmitted nowhere. Angels Nursing Care cannot receive a single enquiry from this site.
+A family filling in the assessment wizard at 2am gets "A care coordinator will call you
+back within one working day." Nobody will call. Nobody can.
+
+This is not fixable within the audit's rules: it needs the Supabase backend that
+`docs/ROADMAP.md` schedules as phase 2, and no Supabase project or credentials exist yet.
+Escalated to the top of the report. Documented in `services/api.ts` with a header warning
+so no one mistakes the mock for a working intake path.
+
+**Verify after this group:** 11/11 GREEN.

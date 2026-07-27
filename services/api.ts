@@ -11,6 +11,12 @@ import { mockClients, mockStaff, ALL_INVOICES, mockExpenses, mockConversations }
 
 /**
  * Persists and retrieves data from LocalStorage to simulate a persistent database.
+ *
+ * ⚠️ THIS IS A CLIENT-SIDE MOCK. It makes no network calls. Everything written here
+ * lands in the *visitor's own browser* and is never transmitted to Angels Nursing Care.
+ * Public enquiry forms therefore cannot deliver an enquiry to the business. This is
+ * resolved by the phase 2 Supabase migration (docs/ROADMAP.md); until then the public
+ * site must not be presented as able to receive enquiries.
  */
 const db = {
     get: <T>(key: string, defaultValue: T): T => {
@@ -23,7 +29,18 @@ const db = {
         }
     },
     set: (key: string, value: unknown) => {
-        localStorage.setItem(`angels_db_${key}`, JSON.stringify(value));
+        // Deliberately unguarded: if storage is unavailable (Safari private mode,
+        // quota exceeded, storage disabled) the error must propagate so the calling
+        // form shows its failure state. Swallowing it here would show a success
+        // screen for a submission that was never stored.
+        try {
+            localStorage.setItem(`angels_db_${key}`, JSON.stringify(value));
+        } catch (e) {
+            throw new Error(
+                `Could not save ${key}: browser storage is unavailable. ` +
+                `The submission was not recorded.`
+            );
+        }
     }
 };
 
@@ -361,13 +378,22 @@ export const api = {
         create: async (data: Record<string, unknown>) => {
             await delay();
             const leads = db.get('leads', []);
-            db.set('leads', [...leads, { ...data, id: `lead${Date.now()}` }]);
+            db.set('leads', [...leads, { ...data, source: 'assessment-wizard', id: `lead${Date.now()}` }]);
             return { success: true };
         },
     },
 
     public: {
-        contact: async (data: Record<string, unknown>) => { await delay(); return { success: true }; },
+        // Was: `await delay(); return { success: true }` — it accepted the enquiry,
+        // discarded it, and reported success. Every landing-page contact enquiry was
+        // lost unconditionally, not just in private browsing. Now persisted on the
+        // same 'leads' key the assessment wizard uses, tagged by source.
+        contact: async (data: Record<string, unknown>) => {
+            await delay();
+            const leads = db.get('leads', []);
+            db.set('leads', [...leads, { ...data, source: 'landing-contact', id: `lead${Date.now()}` }]);
+            return { success: true };
+        },
     },
 
     finance: {

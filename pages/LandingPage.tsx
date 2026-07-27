@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -63,6 +63,7 @@ const copy = {
       "From an hour of home help to full private nursing, each care plan is built around one person: yours.",
     servicesMore: "Learn more",
     servicesModalCta: "Book a free assessment",
+    servicesModalClose: "Close",
     services: [
       {
         icon: HeartHandshake,
@@ -240,6 +241,7 @@ const copy = {
       "Desde una hora de ayuda en casa hasta enfermería privada completa, cada plan se construye alrededor de una persona: la tuya.",
     servicesMore: "Más información",
     servicesModalCta: "Solicitar valoración gratuita",
+    servicesModalClose: "Cerrar",
     services: [
       {
         icon: HeartHandshake,
@@ -388,6 +390,52 @@ export default function LandingPage() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<(typeof c.services)[number] | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const modalOpenerRef = useRef<HTMLElement | null>(null);
+
+  /* Modal accessibility: close on Escape, keep Tab inside the dialog while it is
+     open, move focus into it on open, and return focus to the card that opened
+     it on close. Without this a keyboard user tabs straight out of the dialog
+     into the page behind it and cannot find their way back. */
+  useEffect(() => {
+    if (!selectedService) return;
+
+    const node = modalRef.current;
+    const FOCUSABLE = 'a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])';
+    node?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedService(null);
+        return;
+      }
+      if (e.key !== "Tab" || !node) return;
+      const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => el.offsetParent !== null
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    // Stop the page behind the dialog scrolling under it.
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      modalOpenerRef.current?.focus();
+    };
+  }, [selectedService]);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -416,6 +464,8 @@ export default function LandingPage() {
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
+
+      <main id="main">
       {/* ============ HERO ============ */}
       <section className="relative overflow-hidden">
         <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
@@ -529,7 +579,11 @@ export default function LandingPage() {
               <button
                 type="button"
                 key={s.title}
-                onClick={() => setSelectedService(s)}
+                onClick={(e) => {
+                  modalOpenerRef.current = e.currentTarget;
+                  setSelectedService(s);
+                }}
+                aria-haspopup="dialog"
                 className="group rounded-3xl border border-line bg-white p-7 text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-red-tint hover:shadow-lift"
               >
                 <span className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-2xl bg-red-soft">
@@ -876,6 +930,10 @@ export default function LandingPage() {
           onClick={() => setSelectedService(null)}
         >
           <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-modal-title"
             className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[26px] border border-line bg-white p-8 shadow-lift sm:p-10"
             onClick={(e) => e.stopPropagation()}
           >
@@ -887,12 +945,12 @@ export default function LandingPage() {
                 type="button"
                 onClick={() => setSelectedService(null)}
                 className="rounded-full p-2 text-ink-mute transition-colors hover:bg-page hover:text-ink"
-                aria-label="Close"
+                aria-label={c.servicesModalClose}
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">{selectedService.title}</h3>
+            <h3 id="service-modal-title" className="mt-5 text-2xl font-extrabold tracking-tight">{selectedService.title}</h3>
             <p className="mt-3 leading-relaxed text-ink-soft">{selectedService.long}</p>
             <ul className="mt-6 space-y-3">
               {selectedService.benefits.map((b) => (
@@ -911,6 +969,8 @@ export default function LandingPage() {
           </div>
         </div>
       )}
+      </main>
+
 
       <PublicFooter />
     </div>

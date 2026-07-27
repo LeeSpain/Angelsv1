@@ -182,7 +182,7 @@ export default function RequestCare() {
     <div className="flex min-h-screen flex-col bg-white text-ink">
       <PublicNav />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:py-20">
           {sent ? (
             <div className="rounded-[26px] border border-line bg-white p-10 text-center shadow-lift">

@@ -214,6 +214,40 @@ check(12, "External assets centralised (DNS-cutover safe)", () => {
   return `${count} WP-hosted assets, all behind one swappable constant`;
 });
 
+/* 13 ── Accessibility structure */
+check(13, "Accessibility structure (landmarks, skip link, reduced motion)", () => {
+  const problems = [];
+
+  // Every public page needs a <main id="main"> for the skip link to land on.
+  const pages = ["LandingPage", "RegionPage", "RequestCare", "JoinTeam", "NotFound", "Privacy"];
+  for (const p of pages) {
+    const src = read(`pages/${p}.tsx`);
+    if (!/<main\b/.test(src)) problems.push(`pages/${p}.tsx has no <main> landmark`);
+    if (!/id="main"/.test(src)) problems.push(`pages/${p}.tsx <main> has no id="main"`);
+  }
+
+  // The skip link itself, in the shared shell.
+  const shell = read("components/public/PublicShell.tsx");
+  if (!/className="skip-link"/.test(shell)) problems.push("skip-to-content link missing from PublicShell");
+  if (!/href="#main"/.test(shell)) problems.push("skip link does not target #main");
+
+  // Reduced motion + visible focus ring.
+  const css = read("index.css");
+  if (!/prefers-reduced-motion/.test(css)) problems.push("index.css has no prefers-reduced-motion block");
+  if (!/:focus-visible/.test(css)) problems.push("index.css defines no :focus-visible ring");
+  if (!/\.skip-link/.test(css)) problems.push("index.css has no .skip-link styles");
+
+  // The service dialog must be a real dialog.
+  const landing = read("pages/LandingPage.tsx");
+  for (const attr of ['role="dialog"', 'aria-modal="true"', "aria-labelledby"]) {
+    if (!landing.includes(attr)) problems.push(`service modal missing ${attr}`);
+  }
+  if (!/e\.key === "Escape"/.test(landing)) problems.push("service modal has no Escape handler");
+
+  if (problems.length) throw new Error(`${problems.length} issue(s): ${problems.slice(0, 3).join("; ")}`);
+  return `${pages.length} pages with main landmarks, skip link, focus ring, reduced motion, dialog semantics`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

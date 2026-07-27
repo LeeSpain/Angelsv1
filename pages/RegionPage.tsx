@@ -165,6 +165,8 @@ export default function RegionPage() {
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
+
+      <main id="main">
       {/* HERO */}
       <section className="relative">
         <SmartImage src={region.image} alt={region.name} className="h-[420px] w-full sm:h-[480px]" />
@@ -267,6 +269,8 @@ export default function RegionPage() {
           </div>
         </div>
       </section>
+      </main>
+
 
       <PublicFooter />
     </div>

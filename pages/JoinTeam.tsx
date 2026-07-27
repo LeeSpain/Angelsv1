@@ -132,6 +132,8 @@ export default function JoinTeam() {
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
+
+      <main id="main">
       <section className="mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-24">
         <div>
           <p className="inline-flex items-center rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-deep">{c.eyebrow}</p>
@@ -297,6 +299,8 @@ export default function JoinTeam() {
           )}
         </div>
       </section>
+      </main>
+
 
       <PublicFooter />
     </div>

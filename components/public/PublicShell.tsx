@@ -31,6 +31,10 @@ const shellCopy = {
     login: "Log in",
     requestCare: "Request Care",
     topbar: "Lifestyle Supported Living · Costa del Sol to Costa Cálida",
+    skipToContent: "Skip to main content",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    langLabel: "Language",
     footerTag:
       "Nursing and home care for English-speaking families across southern Spain. Licensed, insured and always personal.",
     footerCare: "Care",
@@ -57,6 +61,10 @@ const shellCopy = {
     login: "Acceder",
     requestCare: "Solicitar Cuidados",
     topbar: "Lifestyle Supported Living · De la Costa del Sol a la Costa Cálida",
+    skipToContent: "Saltar al contenido principal",
+    openMenu: "Abrir menú",
+    closeMenu: "Cerrar menú",
+    langLabel: "Idioma",
     footerTag:
       "Enfermería y cuidados a domicilio para familias en el sur de España. Con licencia, asegurados y siempre cercanos.",
     footerCare: "Cuidados",
@@ -126,6 +134,8 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
   const { language, setLanguage } = useLanguage();
   return (
     <div
+      role="group"
+      aria-label={shellCopy[language].langLabel}
       className={`flex items-center rounded-full border p-0.5 text-[11px] font-semibold tracking-wide ${
         dark ? "border-white/25" : "border-line"
       }`}
@@ -134,6 +144,8 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
         <button
           key={lng}
           onClick={() => setLanguage(lng)}
+          aria-pressed={language === lng}
+          lang={lng}
           className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
             language === lng
               ? "bg-red-dark text-white"
@@ -209,6 +221,11 @@ export function PublicNav() {
 
   return (
     <>
+      {/* Skip-to-content: first thing a keyboard or screen-reader user meets. */}
+      <a href="#main" className="skip-link">
+        {c.skipToContent}
+      </a>
+
       {/* Charcoal utility top bar */}
       <div className="hidden bg-char px-4 py-2 text-xs font-medium text-white/80 md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-2 lg:px-4">
@@ -227,7 +244,7 @@ export function PublicNav() {
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Wordmark />
 
-          <nav className="hidden items-center gap-8 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
             {links.map((l) => (
               <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
                 {l.label}
@@ -249,14 +266,20 @@ export function PublicNav() {
             </Link>
           </div>
 
-          <button onClick={() => setOpen(!open)} className="rounded-lg p-2 text-ink lg:hidden" aria-label="Menu">
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          <button
+            onClick={() => setOpen(!open)}
+            className="rounded-lg p-3 text-ink lg:hidden"
+            aria-label={open ? c.closeMenu : c.openMenu}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+          >
+            {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
           </button>
         </div>
 
         {/* Mobile menu */}
         {open && (
-          <div className="border-t border-line bg-white px-6 py-6 lg:hidden">
+          <div id="mobile-menu" className="border-t border-line bg-white px-6 py-6 lg:hidden">
             <div className="flex flex-col gap-4">
               {links.map((l) => (
                 <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">

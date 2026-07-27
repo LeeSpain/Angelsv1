@@ -203,6 +203,48 @@ for (const path of ["Self", "Family"]) {
   await ctx.close();
 }
 
+/* ── 5. Wizard state survives step navigation, and the date rejects the past ── */
+{
+  const { ctx, page } = await newPage("en");
+  try {
+    await page.goto(`${base}/appointment-request`, { waitUntil: "load" });
+    await page.waitForSelector("#root > *");
+    await page.getByRole("button", { name: "A family member" }).click();
+
+    await page.locator("form input:not([type])").first().fill("Persist Me");
+    await page.locator("form input[type='email']").first().fill("persist@example.com");
+    await page.locator("form input[type='tel']").first().fill("+34 699 999 999");
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    // Forward to step 3, then back twice to step 1.
+    const t = page.locator("form input:not([type])");
+    await t.nth(0).fill("Back");
+    await t.nth(1).fill("Forth");
+    await t.nth(2).fill("Nerja");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Back" }).click();
+
+    const name = await page.locator("form input:not([type])").first().inputValue();
+    const email = await page.locator("form input[type='email']").first().inputValue();
+    const kept = name === "Persist Me" && email === "persist@example.com";
+    record("wizard state survives back navigation", kept, kept ? "step 1 values intact after 2 x Back" : `name="${name}" email="${email}"`);
+
+    // Walk forward again and check the date field refuses the past.
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    const date = page.locator("form input[type='date']").first();
+    const min = await date.getAttribute("min");
+    await date.fill("2020-01-01");
+    const valid = await date.evaluate((el) => el.checkValidity());
+    const rejects = !!min && valid === false;
+    record("start date rejects dates in the past", rejects, rejects ? `min=${min}, 2020-01-01 rejected` : `min=${min}, checkValidity=${valid}`);
+  } catch (e) {
+    record("wizard state survives back navigation", false, String(e).slice(0, 100));
+  }
+  await ctx.close();
+}
+
 await browser.close();
 server.close();
 

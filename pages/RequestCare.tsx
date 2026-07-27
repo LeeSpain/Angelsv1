@@ -358,7 +358,16 @@ export default function RequestCare() {
                     </div>
                     <label className="mt-7 block sm:max-w-xs">
                       <span className={labelCls}>{c.startDate} *</span>
-                      <input type="date" required value={form.preferredStartDate} onChange={(e) => set("preferredStartDate", e.target.value)} className={inputCls} />
+                      {/* min=today: care cannot start in the past, and a stale
+                          date silently mis-schedules a vulnerable person. */}
+                      <input
+                        type="date"
+                        required
+                        min={new Date().toISOString().slice(0, 10)}
+                        value={form.preferredStartDate}
+                        onChange={(e) => set("preferredStartDate", e.target.value)}
+                        className={inputCls}
+                      />
                     </label>
                   </div>
                 )}

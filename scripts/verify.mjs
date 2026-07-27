@@ -483,6 +483,23 @@ check(23, "Docs don't hardcode a stale check count", () => {
   return "docs describe the rule, the scoreboard carries the number";
 });
 
+/* 24 ── The gate table documents the gates */
+check(24, "QUALITY-GATES.md documents every check", () => {
+  // docs/QUALITY-GATES.md is the reference anyone reaches for when a check goes
+  // red. It had drifted to 11 rows while the script ran 23 checks, so half the
+  // loop was undocumented.
+  const self = read("scripts/verify.mjs");
+  const nums = [...self.matchAll(/^check\((\d+),/gm)].map((m) => Number(m[1]));
+  const doc = read("docs/QUALITY-GATES.md");
+  const rows = [...doc.matchAll(/^\|\s*(\d+)\s*\|/gm)].map((m) => Number(m[1]));
+
+  const undocumented = nums.filter((n) => !rows.includes(n));
+  const phantom = rows.filter((n) => !nums.includes(n));
+  if (undocumented.length) throw new Error(`checks with no row in QUALITY-GATES.md: ${undocumented.join(", ")}`);
+  if (phantom.length) throw new Error(`QUALITY-GATES.md documents checks that do not exist: ${phantom.join(", ")}`);
+  return `${nums.length} checks, ${rows.length} documented rows, in step`;
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

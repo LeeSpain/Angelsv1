@@ -392,6 +392,31 @@ check(19, "Service catalogue consistent (landing vs regions)", () => {
   return `${ids} services, landing and regions in step, ${iconCount} icons`;
 });
 
+/* 20 ── Single source for contact details */
+check(20, "Contact details come only from the BRAND constant", () => {
+  // A phone number retyped into page copy goes stale the day Lee changes it —
+  // and the worst place for that is the assessment success screen, which tells
+  // an urgent caller which number to ring.
+  // Scoped to ANGELS' OWN details. The dashboard mock data contains fictional
+  // client, staff and supplier numbers, which are unrelated to the BRAND
+  // constant and correctly live in services/mockData.ts.
+  const offenders = [];
+  const ANGELS = [
+    { rx: /\+34\s?711\s?080\s?462|tel:\+34711080462/, what: "phone1" },
+    { rx: /\+34\s?850\s?993\s?849|tel:\+34850993849/, what: "phone2" },
+    { rx: /info@angelsnursingcare\.com/, what: "email" },
+  ];
+  for (const rel of walk()) {
+    if (!/\.(tsx?|jsx?)$/.test(rel)) continue;
+    if (rel === "components/public/PublicShell.tsx" || rel.startsWith("scripts/") || rel.startsWith("backend/")) continue;
+    const src = read(rel);
+    for (const a of ANGELS) if (a.rx.test(src)) offenders.push(`${rel} (${a.what})`);
+  }
+  if (offenders.length)
+    throw new Error(`contact details hardcoded outside BRAND in: ${offenders.slice(0, 4).join(", ")}`);
+  return "phones and email defined once, in BRAND";
+});
+
 /* ── Scoreboard ── */
 const TOTAL = results.length;
 const green = results.filter((r) => r.ok).length;

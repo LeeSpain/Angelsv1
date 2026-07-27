@@ -49,7 +49,7 @@ const copy = {
     city: "Town / city",
     region: "Region",
     step3Title: "What type of care is needed?",
-    step3Text: "Choose the closest fit — the assessment will refine it together.",
+    step3Text: "Choose the closest fit — we'll refine it together at the assessment.",
     careTypes: [
       { id: "Home Care", icon: Home, title: "Home Help & Personal Care", desc: "Daily routine, personal care & companionship" },
       { id: "Nursing", icon: Stethoscope, title: "Private Nursing", desc: "Registered clinical procedures at home" },
@@ -67,7 +67,7 @@ const copy = {
     submit: "Request my free assessment",
     sending: "Sending…",
     sentTitle: "Request received — thank you.",
-    sentText: "A care coordinator will call you back within one working day. If it's urgent, call us any time on +34 711 080 462.",
+    sentText: "A care coordinator will call you back within one working day. If it's urgent, call us any time on {phone}.",
     backHome: "Back to home",
     error: "Something went wrong. Please try again or call us.",
     callCard: "Prefer to talk it through?",
@@ -97,7 +97,7 @@ const copy = {
     city: "Municipio / ciudad",
     region: "Región",
     step3Title: "¿Qué tipo de cuidados se necesitan?",
-    step3Text: "Elige la opción más cercana — la valoración lo afinará juntos.",
+    step3Text: "Elige la opción que más se acerque — lo afinaremos juntos en la valoración.",
     careTypes: [
       { id: "Home Care", icon: Home, title: "Ayuda en Casa y Cuidado Personal", desc: "Rutina diaria, cuidado personal y compañía" },
       { id: "Nursing", icon: Stethoscope, title: "Enfermería Privada", desc: "Procedimientos clínicos titulados en casa" },
@@ -115,7 +115,7 @@ const copy = {
     submit: "Solicitar mi valoración gratuita",
     sending: "Enviando…",
     sentTitle: "Solicitud recibida — gracias.",
-    sentText: "Un coordinador te llamará en un día laborable. Si es urgente, llámanos a cualquier hora al +34 711 080 462.",
+    sentText: "Un coordinador te llamará en un día laborable. Si es urgente, llámanos a cualquier hora al {phone}.",
     backHome: "Volver al inicio",
     error: "Algo salió mal. Inténtalo de nuevo o llámanos.",
     callCard: "¿Prefieres hablarlo por teléfono?",
@@ -196,7 +196,7 @@ export default function RequestCare() {
                 <CheckCircle2 className="h-8 w-8 text-red" />
               </span>
               <h1 className="mt-6 text-3xl font-extrabold tracking-[-0.02em]">{c.sentTitle}</h1>
-              <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink-soft">{c.sentText}</p>
+              <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink-soft">{c.sentText.replace("{phone}", BRAND.phone1)}</p>
               <Link to="/" className="mt-8 inline-flex items-center gap-2 font-bold text-red-dark hover:text-red-deep">
                 <ArrowLeft className="h-4 w-4" /> {c.backHome}
               </Link>

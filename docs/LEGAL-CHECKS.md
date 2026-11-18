@@ -32,7 +32,7 @@ Claude's best understanding of what Spanish and EU law needs, written 18 Nov 202
 | Item | Notes | Who checks |
 |---|---|---|
 | Prices only after the "Get your prices" form | No public price list. The form collects data, so it needs its own privacy notice and consent | Lawyer |
-| Legal company name, CIF, registered address in the footer | Still blank (QUESTIONS #9) | Lee, gestor |
+| Legal company name, CIF, registered address in the footer | Footer shows Andalucia Nursing Care, S.L.U., CIF B09987256, Mojácar address, from Lee's filings. The tax filings say "S.L." and the client contract says "S.L.U.": gestor to confirm the correct form. Also confirm any care-sector registration number to show (none shown now) | Gestor |
 | Cookie notice and policy | Needed if any analytics or non-essential cookies are used | Lawyer |
 | Terms of use and privacy policy pages | EN and ES | Lawyer |
 | AI assistant ("Ask Angels") | Says it is an AI, never a person, never makes a care or hiring decision. Chat logs are personal data: retention to decide | Lawyer |

@@ -205,10 +205,10 @@ export function PublicNav() {
 
   const anchor = (hash: string) => (onHome ? `#${hash}` : `/#${hash}`);
 
-  const links = [
+  const links: { label: string; href?: string; to?: string }[] = [
     { label: c.services, href: anchor("services") },
     { label: c.areas, href: anchor("areas") },
-    { label: c.careers, href: anchor("careers") },
+    { label: c.careers, to: "/careers" },
     { label: c.contact, href: anchor("contact") },
   ];
 
@@ -233,11 +233,17 @@ export function PublicNav() {
           <Wordmark />
 
           <nav className="hidden items-center gap-8 lg:flex">
-            {links.map((l) => (
-              <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
-                {l.label}
-              </a>
-            ))}
+            {links.map((l) =>
+              l.to ? (
+                <Link key={l.label} to={l.to} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
+                  {l.label}
+                </Link>
+              ) : (
+                <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
+                  {l.label}
+                </a>
+              )
+            )}
           </nav>
 
           <div className="hidden items-center gap-4 lg:flex">
@@ -266,11 +272,17 @@ export function PublicNav() {
         {open && (
           <div className="border-t border-line bg-white px-6 py-6 lg:hidden">
             <div className="flex flex-col gap-4">
-              {links.map((l) => (
-                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
-                  {l.label}
-                </a>
-              ))}
+              {links.map((l) =>
+                l.to ? (
+                  <Link key={l.label} to={l.to} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
+                    {l.label}
+                  </Link>
+                ) : (
+                  <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
+                    {l.label}
+                  </a>
+                )
+              )}
               <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red-dark">
                 <Phone className="h-4 w-4" /> {BRAND.phone1}
               </a>
@@ -352,7 +364,7 @@ export function PublicFooter() {
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCompany}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
-              <li><a href="/#careers" className="hover:text-white">{c.footerLinks.careers}</a></li>
+              <li><Link to="/careers" className="hover:text-white">{c.footerLinks.careers}</Link></li>
               <li><a href="/#contact" className="hover:text-white">{c.footerLinks.contact}</a></li>
               <li><Link to="/auth" className="hover:text-white">{c.footerLinks.login}</Link></li>
             </ul>

@@ -29,6 +29,7 @@ The full reasoning is in `docs/PLATFORM-BRIEF.md`. This file is the working view
 | WS4 | Service pages (six, data-driven) | WS1 | done |
 | WS5 | The app page and Ask Angels page | WS1 | done |
 | WS6 | Homepage, version 1 (`Main.dc.html`) | WS1, WS2, WS4 | done |
+| WS7 | Staff app refresh: new look and regions on the old dashboards | WS1 to WS6 | ready after those |
 
 All of WS1 to WS5 use the existing `services/api.ts` as the only data door, so each form saves
 through one function that Supabase replaces later. Do not deepen the localStorage dependency.
@@ -91,10 +92,12 @@ Briefs for phases 0 to 7 are written just before each starts. Do not start a pha
   - **Merge order matters**: merge PR #1 first, then #2, #3, #4, #5, #6 in that order
     (or rebase later ones) — each branch's diff only makes sense on top of the one
     before it.
-  - Nothing was guessed: questions 7, 8 and 9 are still open in `docs/QUESTIONS.md`
-    (whether the prices page shows only the chosen service or the whole rate card —
-    WS2 shipped with both, as a reasonable default; the fifth region's name; the legal
-    company name and CIF for the footer), and every affected string still shows its
-    bracket placeholder (`[Lead nurse name]`, `[Legal company name]`, etc.) until Lee
-    answers. `docs/LEGAL-CHECKS.md` lists everything a lawyer/gestor must still sign
-    off before the recruitment flow or any public form takes real data.
+  - Nothing was guessed: Lee has since answered questions 7, 8 and 9 (prices page
+    shows the chosen service plus a button to the full rate card, matching what WS2
+    already shipped; the fifth "opening soon" region is Costa Blanca North, Dénia and
+    Calpe; the legal entity is Andalucia Nursing Care, S.L.U., CIF B09987256, Mojácar).
+    `slice/ws1-brand` was amended with both of these once the answers landed (see its
+    PR #1 and the amendment entry in `CHANGELOG.md`), then merged forward through
+    WS2–WS6. `[Lead nurse name]` and the family quote placeholder are still open.
+    `docs/LEGAL-CHECKS.md` lists everything a lawyer/gestor must still sign off before
+    the recruitment flow or any public form takes real data.

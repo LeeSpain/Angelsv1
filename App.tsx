@@ -29,6 +29,7 @@ import Prices from './pages/Prices';
 import BookAssessment from './pages/BookAssessment';
 import RequestAssessment from './pages/RequestAssessment';
 import Careers from './pages/Careers';
+import ServicePage from './pages/ServicePage';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 
@@ -67,6 +68,7 @@ function AppContent() {
         <Route path="/book" element={<BookAssessment />} />
         <Route path="/request" element={<RequestAssessment />} />
         <Route path="/careers" element={<Careers />} />
+        <Route path="/services/:slug" element={<ServicePage />} />
         
         {/* PROTECTED ROUTES */}
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />

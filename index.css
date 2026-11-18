@@ -8,7 +8,7 @@
   --foreground: 222.2 84% 4.9%;
   --card: 0 0% 100%;
   --card-foreground: 222.2 84% 4.9%;
-  --primary: 4 78% 57%; /* Angels Red */
+  --primary: 6 64% 48%; /* Angels button red, #C93B2C — docs/DESIGN-SYSTEM.md Nov 2026 */
   --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222.2 47.4% 11.2%;
@@ -20,7 +20,7 @@
   --destructive-foreground: 210 40% 98%;
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
-  --ring: 4 78% 57%;
+  --ring: 6 64% 48%;
   --radius: 0.75rem;
   --status-active: 142.1 76.2% 36.3%;
   --status-warning: 38 92.2% 50%;

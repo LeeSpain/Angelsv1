@@ -11,6 +11,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { Region, User, Shift, Client, Staff, Invoice, Expense } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useNavigate } from 'react-router-dom';
@@ -62,12 +63,12 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
 
   const metrics = useMemo(() => {
     // Filter by region if not 'All'
-    const fClients = selectedRegion === 'All' ? clients : clients.filter(c => c.region === selectedRegion);
-    const fStaff = selectedRegion === 'All' ? staff : staff.filter(s => s.region === selectedRegion);
-    const fInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => i.clientRegion === selectedRegion);
+    const fClients = selectedRegion === 'All' ? clients : clients.filter(c => displayRegion(c.region) === selectedRegion);
+    const fStaff = selectedRegion === 'All' ? staff : staff.filter(s => displayRegion(s.region) === selectedRegion);
+    const fInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => displayRegion(i.clientRegion) === selectedRegion);
     
     const rev = fInvoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.total, 0);
-    const exp = expenses.filter(e => e.status === 'Paid' && (selectedRegion === 'All' || e.region === selectedRegion)).reduce((s, e) => s + e.totalAmount, 0);
+    const exp = expenses.filter(e => e.status === 'Paid' && (selectedRegion === 'All' || displayRegion(e.region) === selectedRegion)).reduce((s, e) => s + e.totalAmount, 0);
     const receivables = fInvoices.filter(i => i.status !== 'Paid' && i.status !== 'Void').reduce((s, i) => s + i.total, 0);
     
     const activeClients = fClients.filter(c => c.status === 'Active').length;
@@ -108,10 +109,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
               className="appearance-none bg-background border rounded-xl pl-9 pr-8 py-2 text-[10px] font-black uppercase tracking-widest focus:ring-4 focus:ring-primary/5 outline-none transition-all cursor-pointer shadow-sm"
             >
               <option value="All">{t('common.all_regions')}</option>
-              <option value="Costa del Sol">Costa del Sol</option>
-              <option value="Costa Blanca">Costa Blanca</option>
-              <option value="Costa Almeria">Costa Almeria</option>
-              <option value="Costa Calida">Costa Calida</option>
+              {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
             </select>
             <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
           </div>

@@ -60,7 +60,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
           await api.settings.save(siteSettings);
           saveDashboardTheme({
             mode: siteSettings.settings_theme_mode || 'system',
-            brandColor: siteSettings.dashboard_brand_color || '#E74C3C'
+            brandColor: siteSettings.dashboard_brand_color || '#C93B2C'
           });
           window.dispatchEvent(new CustomEvent('site-settings-changed', { detail: siteSettings }));
           setToastMessage('System Architecture Synchronized.');
@@ -244,7 +244,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
-                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Costa Blanca Hub</h4>
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Alicante Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_blanca_bg" aspectRatio="aspect-square" />
                                             <ImageAssetControl label="Hero Card" assetKey="region_blanca_card" aspectRatio="aspect-square" />
@@ -252,7 +252,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
-                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Costa Almeria Hub</h4>
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Almería Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_almeria_bg" aspectRatio="aspect-square" />
                                             <ImageAssetControl label="Hero Card" assetKey="region_almeria_card" aspectRatio="aspect-square" />
@@ -260,7 +260,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                         </div>
                                     </div>
                                     <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
-                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Costa Calida Hub</h4>
+                                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Murcia Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_calida_bg" aspectRatio="aspect-square" />
                                             <ImageAssetControl label="Hero Card" assetKey="region_calida_card" aspectRatio="aspect-square" />
@@ -313,7 +313,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                     <div className="flex gap-10 items-center bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 shadow-inner">
                                         <input 
                                             type="color" 
-                                            value={siteSettings.dashboard_brand_color || '#E74C3C'} 
+                                            value={siteSettings.dashboard_brand_color || '#C93B2C'}
                                             onChange={(e) => { setSiteSettings({...siteSettings, dashboard_brand_color: e.target.value}); setIsPendingChanges(true); }}
                                             className="w-20 h-20 rounded-[1.5rem] border-4 border-white shadow-2xl cursor-pointer shrink-0"
                                         />

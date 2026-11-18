@@ -12,6 +12,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { loadDashboardTheme, saveDashboardTheme, DashboardThemeMode, hexToHsl } from '../lib/theme';
 import { api } from '../services/api';
 import { usePermissions } from '../hooks/usePermissions';
+import { BRAND } from './public/PublicShell';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -27,6 +28,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   
   const [theme, setTheme] = useState(loadDashboardTheme());
   const [visuals, setVisuals] = useState<any>(null);
+  const [brandLogoFailed, setBrandLogoFailed] = useState(false);
 
   useEffect(() => {
     const handleThemeChange = () => {
@@ -106,6 +108,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           <Link to="/" className="brand-logo-lock flex items-center gap-3">
             {logoUrl ? (
                 <img src={logoUrl} alt="Angels" className="h-10 w-auto object-contain" />
+            ) : !brandLogoFailed ? (
+                <img src={BRAND.logo} alt="Angels Nursing Care" className="h-9 w-auto" onError={() => setBrandLogoFailed(true)} />
             ) : (
                 <>
                     <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center shadow-lg">
@@ -176,6 +180,8 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
           <Link to="/" className="brand-logo-lock flex items-center gap-2">
             {logoUrl ? (
                 <img src={logoUrl} alt="Angels" className="h-8 w-auto object-contain" />
+            ) : !brandLogoFailed ? (
+                <img src={BRAND.logo} alt="Angels Nursing Care" className="h-7 w-auto" onError={() => setBrandLogoFailed(true)} />
             ) : (
                 <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white"><HeartHandshake size={18} /></div>
             )}

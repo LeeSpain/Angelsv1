@@ -123,6 +123,7 @@ export const translations = {
     "common.email": "Email",
     "common.id_number": "ID Number",
     "common.none": "None",
+    "common.sample_data": "Sample data",
 
     // --- LOGIN ---
     "login.title": "Angels Nursing Care",
@@ -579,6 +580,7 @@ export const translations = {
     "common.email": "Email",
     "common.id_number": "DNI/NIE",
     "common.none": "Ninguno",
+    "common.sample_data": "Datos de ejemplo",
 
     // --- LOGIN ---
     "login.title": "Angels Enfermería",

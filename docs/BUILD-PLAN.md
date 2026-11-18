@@ -29,7 +29,7 @@ The full reasoning is in `docs/PLATFORM-BRIEF.md`. This file is the working view
 | WS4 | Service pages (six, data-driven) | WS1 | done |
 | WS5 | The app page and Ask Angels page | WS1 | done |
 | WS6 | Homepage, version 1 (`Main.dc.html`) | WS1, WS2, WS4 | done |
-| WS7 | Staff app refresh: new look and regions on the old dashboards | WS1 to WS6 | ready after those |
+| WS7 | Staff app refresh: new look and regions on the old dashboards | WS1 to WS6 | done |
 
 All of WS1 to WS5 use the existing `services/api.ts` as the only data door, so each form saves
 through one function that Supabase replaces later. Do not deepen the localStorage dependency.
@@ -53,10 +53,15 @@ Briefs for phases 0 to 7 are written just before each starts. Do not start a pha
 
 - Public site in Pure Angels (July 2026).
 - Handoff pack, brand files and design references added 18 Nov 2026.
-- **WS1 to WS6 built, 18 Nov 2026**, as six stacked branches with draft pull requests
-  (each based on the previous slice's branch, since none has merged yet):
+- **WS1 to WS7 built, 18 Nov 2026**, as seven stacked branches with draft pull
+  requests (each based on the previous slice's branch, since none has merged yet):
   - `slice/ws1-brand` — PR #1. New logo, button red (`#C93B2C`), live regions
-    (Almería, Murcia, Alicante) with Costa del Sol "opening soon".
+    (Almería, Murcia, Alicante). Amended twice after Lee's answers landed (questions
+    8–9): a fifth region, Costa Blanca North (Dénia, Calpe), shown "opening soon"
+    next to Costa del Sol, no booking slots, EN and ES, Alicante unaffected; and the
+    real legal entity — Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la
+    Luz (CC El Zoco) 16, 04638 Mojácar, Almería — in the shared public footer,
+    replacing the `[Legal company name]` placeholder.
   - `slice/ws2-prices-flow` — PR #2 (base `slice/ws1-brand`). `/get-prices`, `/prices`,
     `/book`, `/request`; `config/rates.ts`, `config/mockSlots.ts`,
     `api.priceRequest.create`.
@@ -77,27 +82,72 @@ Briefs for phases 0 to 7 are written just before each starts. Do not start a pha
     hero, services (cards link to their `/services/:slug` page, old 8-card modal
     removed), how it works, the app teaser (links to `/app`, reusing the tablet/phone
     mockups from WS5's `AppPage.tsx`), a "Get your prices" teaser that links to
-    `/get-prices` instead of duplicating the form, areas (Almería/Murcia/Alicante live,
-    Costa del Sol opening soon), a welfare-calls banner, a simplified team section,
-    an enquire block and a careers teaser linking to `/careers`. One `<h1>`, a
-    per-page `<title>`/meta description.
-  - Every slice: `npm run verify` 10/10 GREEN, EN/ES parity, 320px/1440px checked in a
-    browser. Each PR's description (and follow-up comments, where a slice was later
-    amended or merged forward) has the full report.
-  - **`origin/main` was merged forward** through all six branches (WS1 → WS2 → … →
-    WS6) partway through the build, once Lee had answered questions 1, 2–6 and 4 in
-    `docs/QUESTIONS.md` and the WS3/WS6 briefs were updated accordingly; the only
-    conflicts were in `CHANGELOG.md` and `docs/BUILD-PLAN.md` (both resolved by
-    keeping every entry, newest first) — no code conflicts.
-  - **Merge order matters**: merge PR #1 first, then #2, #3, #4, #5, #6 in that order
+    `/get-prices` instead of duplicating the form, areas (now five cards: Almería,
+    Murcia and Alicante live, Costa del Sol and Costa Blanca North "opening soon"),
+    a welfare-calls banner, a simplified team section, an enquire block and a
+    careers teaser linking to `/careers`. One `<h1>`, a per-page `<title>`/meta
+    description.
+  - `slice/ws7-staff-refresh` — PR #7 (base `slice/ws6-homepage`). The signed-in
+    staff app (Dashboard, Clients, Schedule, HR Personnel, Documents, Messages,
+    Finance & ROI, Accountant view, Settings, Staff Portal, visit app, onboarding)
+    now looks and reads like the new public site — look and wording only, no new
+    features, no data changes, per `docs/briefs/WS7-staff-app-refresh.md`:
+    - The real Angels logo (`public/brand/`) replaces the old heart-icon-and-
+      "Angels Care" placeholder in the sidebar and mobile header
+      (`components/Layout.tsx`); the Settings-configurable logo override still
+      takes priority over it.
+    - Button red is now `#C93B2C` everywhere in the dashboard, via the shared
+      `--primary`/`--ring` CSS variables (`index.css`, computed with the repo's own
+      `hexToHsl`) rather than the lighter logo red — a one-line token change, zero
+      per-page edits.
+    - New `config/regions.ts`: `STAFF_REGIONS` (Almería, Murcia, Alicante) is now
+      the only option in every region-assignment select (new client, new staff,
+      staff onboarding, document scope) across `Clients.tsx`, `HRPersonnel.tsx`,
+      `Documents.tsx`, `Dashboard.tsx`, `Schedule.tsx`, `AccountantDashboard.tsx`,
+      `StaffOnboarding.tsx`, `ClientProfile.tsx` and the `Settings.tsx` regional-hub
+      headings. "Costa Blanca", "Costa Almeria" and "Costa Calida" — the old
+      descriptive coast names — no longer appear as a pickable option anywhere. A
+      `displayRegion()` helper maps those three to their live province name for
+      every table, badge, profile and filter comparison, so existing demo records
+      (e.g. a staff member or client seeded with the old "Costa Blanca" value)
+      keep showing and filtering correctly under "Alicante" — no stored data was
+      touched. "Costa del Sol" is untouched everywhere it already appears (it is a
+      real, distinct, genuinely-not-yet-live region, the same one the public site
+      shows as "opening soon", not a legacy alias) but is no longer offered as a
+      place to assign a new client, staff member or document; new-record defaults
+      that used to be "Costa del Sol" now default to "Almería".
+    - The Login page footer and `services/api.ts`'s finance-settings mock default
+      now give the real legal entity (Andalucia Nursing Care, S.L.U. · CIF
+      B09987256 · Mojácar) in EN and ES, matching the public footer, instead of
+      the old "Angels Nursing Care S.L.".
+    - Finance & ROI and the Accountant view now carry a small "Sample data" /
+      "Datos de ejemplo" badge next to their figures; the demo numbers themselves
+      are unchanged, and the illustrative per-region breakdowns use the three live
+      region names instead of the old coast names.
+    - Scope note, not a gap: this dashboard was not internationalized before this
+      slice (most of its UI text is plain English and bypasses `t()` entirely,
+      e.g. `Layout.tsx`'s nav labels). Retrofitting the whole app's i18n is a
+      separate, much larger job than "look and wording only" — only the strings
+      this slice introduced or changed are bilingual.
+  - Every slice: `npm run verify` 10/10 GREEN, `npm test` passing, EN/ES parity
+    (for the strings each slice touched), 320px/1440px checked in a browser. Each
+    PR's description (and follow-up comments, where a slice was later amended or
+    merged forward) has the full report.
+  - **`origin/main` was merged forward through all branches twice** during the
+    build: first through WS1–WS6 once Lee had answered questions 1, 2–6 and 4,
+    then again through WS1–WS6 (and WS7 built fresh on top) once Lee answered
+    questions 7, 8 and 9. Conflicts were only ever in `CHANGELOG.md` and
+    `docs/BUILD-PLAN.md`, resolved by keeping every entry from both sides, newest
+    first — no code conflicts.
+  - **Merge order matters**: merge PR #1 first, then #2 through #7 in that order
     (or rebase later ones) — each branch's diff only makes sense on top of the one
     before it.
-  - Nothing was guessed: Lee has since answered questions 7, 8 and 9 (prices page
-    shows the chosen service plus a button to the full rate card, matching what WS2
-    already shipped; the fifth "opening soon" region is Costa Blanca North, Dénia and
-    Calpe; the legal entity is Andalucia Nursing Care, S.L.U., CIF B09987256, Mojácar).
-    `slice/ws1-brand` was amended with both of these once the answers landed (see its
-    PR #1 and the amendment entry in `CHANGELOG.md`), then merged forward through
-    WS2–WS6. `[Lead nurse name]` and the family quote placeholder are still open.
-    `docs/LEGAL-CHECKS.md` lists everything a lawyer/gestor must still sign off before
-    the recruitment flow or any public form takes real data.
+  - Nothing was guessed. `docs/QUESTIONS.md` has nine answered questions and none
+    open. `[Lead nurse name]` and the family quote placeholder are still the only
+    open content placeholders, left deliberately until Lee supplies the facts.
+    `docs/LEGAL-CHECKS.md` lists everything a lawyer/gestor must still sign off
+    before the recruitment flow or any public form takes real data.
+- **No phase-0+ work has started.** WS1–WS7 are all public-site-and-dashboard
+  polish on the existing mock `services/api.ts`/localStorage data door; the real
+  database, login, roles and audit log (Phase 0) are still blocked on Lee creating
+  the Supabase project and Resend account, per the phases table above.

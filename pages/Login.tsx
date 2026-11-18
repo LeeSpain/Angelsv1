@@ -29,6 +29,8 @@ const copy = {
     patient: "Looking to arrange care?",
     patientCta: "Book a free assessment",
     error: "Invalid credentials.",
+    legalFooter: (year: number) =>
+      `© ${year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · RGPD/GDPR compliant`,
   },
   es: {
     title: "Bienvenido de nuevo.",
@@ -48,6 +50,8 @@ const copy = {
     patient: "¿Buscas organizar cuidados?",
     patientCta: "Solicitar valoración gratuita",
     error: "Credenciales no válidas.",
+    legalFooter: (year: number) =>
+      `© ${year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · Cumplimiento RGPD`,
   },
 };
 
@@ -194,7 +198,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
       </Link>
 
       <p className="mt-10 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-mute">
-        © {new Date().getFullYear()} Angels Nursing Care S.L. · RGPD/GDPR
+        {c.legalFooter(new Date().getFullYear())}
       </p>
     </div>
   );

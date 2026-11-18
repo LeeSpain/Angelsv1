@@ -12,7 +12,7 @@ A visitor sends the "Get your prices" form, sees a prices page, then books an as
 
 ## Rules
 1. Prices appear only after the form. No public price list. Quote IVA at 10%. Prices are Almería, Murcia, Alicante: hourly €19, night €25, live-in €945 a week (€135 a day) for new clients, live-in by the day €145. Take these from a single `config/rates.ts`, not scattered strings.
-2. The prices page shows the services the visitor chose on the form (question 7 is open; default to the chosen services plus a link to see all).
+2. The prices page shows the services the visitor chose on the form (decided, question 7: the chosen services plus a button to see the full rate card for their area; Costa Blanca North also counts as opening soon, like Costa del Sol).
 3. Form fields: who the care is for, what is needed, area, how soon, name, phone, email, consent (privacy, health information, contact). Validate. Bilingual messages.
 4. Save through `services/api.ts` with a new `api.priceRequest.create`. The enquiry is saved **before** the prices page is shown. If saving fails, show an honest error with the phone number. Never show success on failure.
 5. Booking: `/book` lists open assessment slots for the visitor's area. Until the diary exists, read slots from a `config/mockSlots.ts` function shaped like the future call (area in, slots out). Booking creates an appointment through `api.appointment.create`.

@@ -11,8 +11,8 @@ Agents add a line here when a decision belongs to Lee. Lee (or the reviewer) ans
 | 4 | 2026-11-18 | WS3 | Roles to advertise first, and whether adverts show pay. | Adverts exist for all four roles in all three live areas (Almería, Murcia, Alicante), each linked to its area. Adverts show no pay (Lee, 18 Nov). |
 | 5 | 2026-11-18 | WS3 | Reply time promised to applicants. | Within two working days (Lee, 18 Nov). |
 | 6 | 2026-11-18 | WS3 | How long unsuccessful applicants' details are kept. | Claude's legal call (Lee delegated). Decision: delete at the end of selection unless the applicant ticks a separate box to be kept for future vacancies; if ticked, keep 12 months then delete. Lawyer to confirm. |
-| 7 | 2026-11-18 | WS2 | Prices page: only the services chosen on the form, or the whole rate card? | |
-| 8 | 2026-11-18 | WS1 | Name of the fifth region, so it can show as "opening soon". | |
-| 9 | 2026-11-18 | all | Legal company name and CIF for the footer. | |
+| 7 | 2026-11-18 | WS2 | Prices page: only the services chosen on the form, or the whole rate card? | The services the visitor chose, plus a button to see the full rate card for their area (Lee, 18 Nov). Matches the WS2 default. |
+| 8 | 2026-11-18 | WS1 | Name of the fifth region, so it can show as "opening soon". | Costa Blanca North (Dénia and Calpe) (Lee, 18 Nov). Shown "opening soon" beside Costa del Sol. Note: both towns are in Alicante province, so Lee to confirm they are not already covered by the live Alicante area. |
+| 9 | 2026-11-18 | all | Legal company name and CIF for the footer. | Andalucia Nursing Care, S.L.U., CIF B09987256, Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería. Taken from Lee's own filings and client contract. Gestor to confirm S.L. or S.L.U. (see docs/LEGAL-CHECKS.md). |
 
 ## Done

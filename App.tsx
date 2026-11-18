@@ -7,6 +7,8 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
 import AccountantDashboard from './pages/AccountantDashboard';
 import Clients from './pages/Clients';
+import Applications from './pages/Applications';
+import Legal from './pages/Legal';
 import HRPersonnel from './pages/HRPersonnel';
 import FinanceROI from './pages/FinanceROI';
 import Schedule from './pages/Schedule';
@@ -87,6 +89,8 @@ function AppContent() {
         <Route path="/billing" element={<Navigate to="/finance-roi" replace />} />
 
         <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/applications" element={user ? <Layout user={user} onLogout={handleLogout}><Applications user={user} /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/legal/:doc" element={<Legal />} />
         <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />

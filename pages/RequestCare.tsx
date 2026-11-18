@@ -375,7 +375,7 @@ export default function RequestCare() {
                         onChange={(e) => set("consent", e.target.checked)}
                         className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]"
                       />
-                      <span className="text-sm leading-relaxed text-ink-mute">{c.consent}</span>
+                      <span className="text-sm leading-relaxed text-ink-mute">{c.consent} <Link to="/legal/privacy" target="_blank" className="font-semibold underline">{language === "es" ? "Política de privacidad" : "Privacy policy"}</Link></span>
                     </label>
                     {error && <p className="mt-4 text-sm font-semibold text-red-deep">{error}</p>}
                   </div>

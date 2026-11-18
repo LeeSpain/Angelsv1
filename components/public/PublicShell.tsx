@@ -50,6 +50,9 @@ const shellCopy = {
       careers: "Work with us",
       contact: "Contact",
       login: "Client & Staff Login",
+      privacy: "Privacy",
+      terms: "Terms",
+      cookies: "Cookies",
       theApp: "The app",
       askAngels: "Ask Angels",
     },
@@ -83,6 +86,9 @@ const shellCopy = {
       careers: "Trabaja con nosotros",
       contact: "Contacto",
       login: "Acceso Clientes y Personal",
+      privacy: "Privacidad",
+      terms: "Condiciones",
+      cookies: "Cookies",
       theApp: "La app",
       askAngels: "Ask Angels",
     },
@@ -398,6 +404,11 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-14 border-t border-white/10 pt-6 text-center text-[13px] text-white/45">
+          <div className="mb-3 flex justify-center gap-5">
+            <Link to="/legal/privacy" className="hover:text-white">{c.footerLinks.privacy}</Link>
+            <Link to="/legal/terms" className="hover:text-white">{c.footerLinks.terms}</Link>
+            <Link to="/legal/cookies" className="hover:text-white">{c.footerLinks.cookies}</Link>
+          </div>
           {c.footerLegal.replace("{year}", String(new Date().getFullYear()))}
         </div>
       </div>

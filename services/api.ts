@@ -1,6 +1,6 @@
 
 import {
-    User, Staff, Client, Shift, Invoice, Expense, ApprovalLog,
+    User, UserRole, Staff, Client, Shift, Invoice, Expense, ApprovalLog,
     Conversation, Message, PlatformNotification,
     CentralDocument, Contract, CustomerAccount, PaymentRecord,
     Supplier, PayrollPeriod, FinancialPeriod, FinanceSettings,
@@ -27,6 +27,19 @@ const db = {
     }
 };
 
+/** True in `npm run dev`, or when the build sets VITE_DEMO_MODE=true. Never true on a normal production build. */
+export const isDemoMode = (): boolean => {
+    const env = (import.meta as any).env || {};
+    return Boolean(env.DEV) || env.VITE_DEMO_MODE === 'true';
+};
+
+const DEMO_USERS: Array<{ id: string; name: string; email: string; role: UserRole }> = [
+    { id: 'demo-admin', name: 'Demo Admin', email: 'admin@angelsnursing.es', role: 'admin' },
+    { id: 'demo-hr', name: 'Demo HR Manager', email: 'hr@angelsnursing.es', role: 'hr_finance' },
+    { id: 'demo-clinical', name: 'Demo Clinical Staff', email: 'elena.r@angels.es', role: 'nurse' },
+    { id: 'demo-accountant', name: 'Demo Accountant', email: 'billing@external.es', role: 'accountant' },
+];
+
 // Simulation Latency
 const delay = (ms: number = 200) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -38,6 +51,18 @@ export const api = {
             const user = users.find(u => u.email === email);
             if (!user) throw new Error('User not found');
             return { token: 'mock_session_token', user };
+        },
+        /**
+         * Demo-only sign-in used by the "Quick access" buttons. It exists only in dev builds
+         * (or when VITE_DEMO_MODE=true) so a public production login can never skip the password.
+         * Real login arrives with Supabase in phase 0.
+         */
+        demoLogin: async (email: string) => {
+            await delay();
+            if (!isDemoMode()) throw new Error('Demo sign-in is switched off');
+            const demo = DEMO_USERS.find(u => u.email === email);
+            if (!demo) throw new Error('User not found');
+            return { token: 'demo_session_token', user: demo };
         },
         setup: async (data: { name: string; email: string; password: string }) => {
             await delay();
@@ -377,6 +402,21 @@ export const api = {
             const item = { ...data, id: `app${Date.now()}`, status: 'received', createdAt: new Date().toISOString() };
             db.set('job_applications', [...current, item]);
             return { success: true, id: item.id };
+        },
+        list: async (): Promise<any[]> => {
+            await delay();
+            return db.get('job_applications', []);
+        },
+        /**
+         * A person moves an application on (including closing it). Nothing in the code calls this
+         * by itself: no automatic closing, ranking or rejecting (see docs/briefs/WS3).
+         */
+        updateStatus: async (id: string, status: string, changedBy: string) => {
+            await delay();
+            const current = db.get('job_applications', []);
+            const updated = current.map((a: any) => a.id === id ? { ...a, status, statusChangedBy: changedBy, statusChangedAt: new Date().toISOString() } : a);
+            db.set('job_applications', updated);
+            return { success: true };
         },
     },
 

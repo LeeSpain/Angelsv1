@@ -68,6 +68,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       icon: Calculator, 
       permission: 'dashboard:view_finance' 
     },
+    { path: '/applications', label: t('nav.applications'), icon: UserCog, permission: 'staff:view_all' },
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
     { path: '/documents', label: t('nav.documents'), icon: FileText },

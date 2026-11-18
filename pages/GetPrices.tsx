@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2, Loader2, Phone } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -211,7 +211,7 @@ export default function GetPrices() {
 
             <label className="flex items-start gap-3">
               <input required type="checkbox" checked={form.consentPrivacy} onChange={(e) => set("consentPrivacy", e.target.checked)} className="mt-1 h-4 w-4 flex-none rounded border-line accent-[#C93B2C]" />
-              <span className="text-sm leading-relaxed text-ink-mute">{c.consentPrivacy}</span>
+              <span className="text-sm leading-relaxed text-ink-mute">{c.consentPrivacy} <Link to="/legal/privacy" target="_blank" className="font-semibold underline">{language === "es" ? "Política de privacidad" : "Privacy policy"}</Link></span>
             </label>
             <label className="flex items-start gap-3">
               <input required type="checkbox" checked={form.consentHealth} onChange={(e) => set("consentHealth", e.target.checked)} className="mt-1 h-4 w-4 flex-none rounded border-line accent-[#C93B2C]" />

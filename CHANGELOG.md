@@ -2,6 +2,11 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS8: sign-in demo fix, legal pages, staff applications list
+- Quick access buttons now sign in with one click, in dev builds only (`isDemoMode`); hidden on production builds.
+- Draft Privacy, Terms and Cookies pages at `/legal/:doc` (EN/ES), linked from the footer and every consent box. Waiting for lawyer review (`docs/LEGAL-CHECKS.md`).
+- Staff page `/applications` lists job applications with status control and the 2-day and 4-day reminder flags. Only a person changes a status.
+
 ## 2026-11-18 — WS7: Staff app refresh (look and wording only)
 - New tokens in the signed-in staff app: real Angels logo (`public/brand/`) in the
   sidebar and mobile header, replacing the heart-icon-and-"Angels Care" placeholder

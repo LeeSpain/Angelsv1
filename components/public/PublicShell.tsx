@@ -35,7 +35,8 @@ const shellCopy = {
     footerCare: "Care",
     footerCompany: "Company",
     footerAreas: "Care Areas",
-    footerLegal: "© {year} Angels Nursing Care S.L. · RGPD/GDPR compliant",
+    footerLegal:
+      "© {year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · RGPD/GDPR compliant",
     footerLinks: {
       personal: "Home Help & Personal Care",
       nursing: "Private Nursing",
@@ -61,7 +62,8 @@ const shellCopy = {
     footerCare: "Cuidados",
     footerCompany: "Empresa",
     footerAreas: "Zonas",
-    footerLegal: "© {year} Angels Nursing Care S.L. · Cumplimiento RGPD",
+    footerLegal:
+      "© {year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · Cumplimiento RGPD",
     footerLinks: {
       personal: "Ayuda en Casa y Cuidado Personal",
       nursing: "Enfermería Privada",
@@ -80,6 +82,7 @@ export const REGIONS = [
   { slug: "murcia", name: "Murcia", towns: "Murcia · Cartagena · Mar Menor", status: "live" as const },
   { slug: "alicante", name: "Alicante", towns: "Alicante · Benidorm · Torrevieja · Jávea", status: "live" as const },
   { slug: "costa-del-sol", name: "Costa del Sol", towns: "Marbella · Málaga · Estepona · Fuengirola", status: "comingSoon" as const },
+  { slug: "costa-blanca-north", name: "Costa Blanca North", towns: "Dénia · Calpe", status: "comingSoon" as const },
 ];
 
 /** Old region slugs still linked from emails/bookmarks → current slug. */

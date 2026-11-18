@@ -21,6 +21,18 @@ All notable changes to the Angels Nursing Care platform. Newest first.
   numbers.
 - "Get prices" linked from the header nav (desktop + mobile) and the homepage hero.
 
+## 2026-11-18 — WS1 amendment: Costa Blanca North region, legal entity in footer
+Per Lee's answers to `docs/QUESTIONS.md` #8 and #9:
+- Added **Costa Blanca North** (Dénia, Calpe) as a second "opening soon" region,
+  alongside Costa del Sol — no booking slots, same honest "not there yet" treatment
+  everywhere a region list already handles `status: "comingSoon"` (get-prices form,
+  careers form, booking page, prices page). Alicante stays live and unchanged.
+- The shared public footer now shows the real legal entity instead of the old
+  placeholder value: **Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz
+  (CC El Zoco) 16, 04638 Mojácar, Almería**, in EN and ES. The brand name stays
+  "Angels Nursing Care". (The internal staff app's own copyright line and mock
+  finance settings still show the old value — that's WS7's job.)
+
 ## 2026-11-18 — WS1: Brand, tokens, logo, regions
 - Added the November 2026 design tokens to `tailwind.config.js`: `warm` page background
   and `status.ok/due/info` (+ soft variants), alongside the existing `red-dark/deep/soft/tint`.

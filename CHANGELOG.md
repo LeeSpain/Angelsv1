@@ -2,6 +2,23 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS5: The app page and Ask Angels
+- `pages/AppPage.tsx` (`/app`): the member tablet dashboard and the family phone view,
+  both drawn entirely with HTML/Tailwind (no images) — "For members" and "For family"
+  sections, the three sharing levels, four "getting started" guide cards (non-clickable
+  placeholders with `[guide length]`, since no video is embedded), an FAQ, and a final
+  "Already with Angels? / New to Angels?" CTA. Marked "Coming soon" throughout; the
+  log-in link goes to `/auth` for now, not the future `app.` subdomain.
+  "Already with Angels" also uses `/auth`, not the `app.` address.
+- `pages/AskAngels.tsx` (`/ask-angels`): what the assistant is, three example
+  conversations (pricing, an emergency, a job application) each explicitly labelled as
+  an example, the assistant's six rules (always says it's an AI, quotes only the rate
+  card, gives no medical advice, books and follows up, never decides who's hired, a
+  person is always one tap away), and where to reach it. The pricing example quotes the
+  live-in rate from `config/rates.ts` rather than a hardcoded number, so it can't drift
+  from the real price list. No live chat widget was added — that's phase 6.
+- "The app" and "Ask Angels" added to the header nav (desktop + mobile) and the footer.
+
 ## 2026-11-18 — WS4: Service pages
 - One template (`pages/ServicePage.tsx`), six data sets (`config/services.ts`), route
   `/services/:slug` — home-help, nursing, dementia, live-in, respite, welfare-calls. Ported

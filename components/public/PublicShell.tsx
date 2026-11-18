@@ -26,6 +26,8 @@ const shellCopy = {
     areas: "Care Areas",
     careers: "Careers",
     contact: "Contact",
+    theApp: "The app",
+    askAngels: "Ask Angels",
     getPrices: "Get prices",
     login: "Log in",
     requestCare: "Request Care",
@@ -47,6 +49,8 @@ const shellCopy = {
       careers: "Work with us",
       contact: "Contact",
       login: "Client & Staff Login",
+      theApp: "The app",
+      askAngels: "Ask Angels",
     },
   },
   es: {
@@ -54,6 +58,8 @@ const shellCopy = {
     areas: "Zonas",
     careers: "Empleo",
     contact: "Contacto",
+    theApp: "La app",
+    askAngels: "Ask Angels",
     getPrices: "Ver precios",
     login: "Acceder",
     requestCare: "Solicitar Cuidados",
@@ -75,6 +81,8 @@ const shellCopy = {
       careers: "Trabaja con nosotros",
       contact: "Contacto",
       login: "Acceso Clientes y Personal",
+      theApp: "La app",
+      askAngels: "Ask Angels",
     },
   },
 };
@@ -212,6 +220,7 @@ export function PublicNav() {
   const links: { label: string; href?: string; to?: string }[] = [
     { label: c.services, href: anchor("services") },
     { label: c.areas, href: anchor("areas") },
+    { label: c.theApp, to: "/app" },
     { label: c.careers, to: "/careers" },
     { label: c.contact, href: anchor("contact") },
   ];
@@ -252,6 +261,9 @@ export function PublicNav() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <LangToggle />
+            <Link to="/ask-angels" className="text-[15px] font-bold text-red-dark hover:text-red-deep">
+              {c.askAngels}
+            </Link>
             <Link to="/get-prices" className="text-[15px] font-semibold text-red-dark hover:text-red-deep">
               {c.getPrices}
             </Link>
@@ -290,6 +302,9 @@ export function PublicNav() {
               <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red-dark">
                 <Phone className="h-4 w-4" /> {BRAND.phone1}
               </a>
+              <Link to="/ask-angels" onClick={() => setOpen(false)} className="text-base font-bold text-red-dark">
+                {c.askAngels}
+              </Link>
               <Link to="/get-prices" onClick={() => setOpen(false)} className="text-base font-semibold text-red-dark">
                 {c.getPrices}
               </Link>
@@ -370,6 +385,8 @@ export function PublicFooter() {
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCompany}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
+              <li><Link to="/app" className="hover:text-white">{c.footerLinks.theApp}</Link></li>
+              <li><Link to="/ask-angels" className="hover:text-white">{c.footerLinks.askAngels}</Link></li>
               <li><Link to="/careers" className="hover:text-white">{c.footerLinks.careers}</Link></li>
               <li><a href="/#contact" className="hover:text-white">{c.footerLinks.contact}</a></li>
               <li><Link to="/auth" className="hover:text-white">{c.footerLinks.login}</Link></li>

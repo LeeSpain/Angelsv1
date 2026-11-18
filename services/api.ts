@@ -402,7 +402,7 @@ export const api = {
         getSettings: async () => {
             await delay();
             return db.get('finance_settings', {
-                companyLegalName: 'Angels Nursing Care S.L.',
+                companyLegalName: 'Andalucia Nursing Care, S.L.U.',
                 cif: 'B09987256',
                 currency: 'EUR',
                 invoicePrefix: 'ANC-2025-',

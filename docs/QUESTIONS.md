@@ -5,7 +5,7 @@ Agents add a line here when a decision belongs to Lee. Lee (or the reviewer) ans
 
 | # | Date | Slice | Question | Answer |
 |---|------|-------|----------|--------|
-| 1 | 2026-11-18 | WS6 | Build homepage version 1 (`Main.dc.html`) or version 2 (`Home-v2.dc.html`)? | |
+| 1 | 2026-11-18 | WS6 | Build homepage version 1 (`Main.dc.html`) or version 2 (`Home-v2.dc.html`)? | Version 1 for now (Lee, 18 Nov). Version 2 may follow later. |
 | 2 | 2026-11-18 | WS3 | Employed or self-employed for each role (live-in, hourly, night, nurse)? | |
 | 3 | 2026-11-18 | WS3 | Documents a joiner must supply (draft list is in the brief). | |
 | 4 | 2026-11-18 | WS3 | Roles to advertise first, and whether adverts show pay. | |

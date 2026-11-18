@@ -46,3 +46,12 @@ Health information is special-category data. Before the app holds any care recor
 ## How to use this file
 
 Send it to the lawyer and gestor as it stands. Record each answer in the "Signed off" column and change the matching brief in `docs/briefs/`. Nothing goes live on real data until section 1 and the privacy notice are signed off.
+
+## 5. Wording already on the site that makes a claim (check before launch)
+
+| Where | Wording | Why check |
+|---|---|---|
+| Homepage and footer | "Licensed, insured and always personal" | Needs the licence and insurance to be real and current. If unsure, remove "licensed, insured" |
+| Footer | "RGPD/GDPR compliant" | A compliance claim. Keep only once the lawyer confirms the privacy work is done |
+| `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Draft text written by Claude, with `[to confirm]` gaps | Lawyer to review and fill the gaps. Remove the "draft" banner only after sign-off |
+| Staff Quick access buttons | Demo only, shown in dev builds, hidden in production | Never switch on `VITE_DEMO_MODE` for the live site |

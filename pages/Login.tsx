@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, Loader2, Info, Key, Shield, TrendingUp, UserCheck, Calculator, Heart } from "lucide-react";
 import { User } from "../types";
-import { api } from "../services/api";
+import { api, isDemoMode } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { LangToggle, Wordmark, BRAND } from "../components/public/PublicShell";
 
@@ -25,7 +25,7 @@ const copy = {
     backToLogin: "Back to login",
     recovery: "Forgotten password?",
     quick: "Quick access",
-    quickHint: "Select a role to pre-fill your email, then enter your password.",
+    quickHint: "Demo only: click a role to sign in without a password. Hidden on the live site.",
     patient: "Looking to arrange care?",
     patientCta: "Book a free assessment",
     error: "Invalid credentials.",
@@ -46,7 +46,7 @@ const copy = {
     backToLogin: "Volver al acceso",
     recovery: "¿Contraseña olvidada?",
     quick: "Acceso rápido",
-    quickHint: "Selecciona un rol para rellenar tu email y escribe tu contraseña.",
+    quickHint: "Solo demostración: pulsa un rol para entrar sin contraseña. Oculto en el sitio real.",
     patient: "¿Buscas organizar cuidados?",
     patientCta: "Solicitar valoración gratuita",
     error: "Credenciales no válidas.",
@@ -91,9 +91,23 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
     }
   };
 
-  const handleQuickSelect = (userEmail: string) => {
+  // Demo sign-in: one click, no password. Only exists in dev builds (see isDemoMode).
+  const handleQuickSelect = async (userEmail: string) => {
+    if (isLoading) return;
     setEmail(userEmail);
     setError(null);
+    setIsLoading(true);
+    try {
+      const res = await api.auth.demoLogin(userEmail);
+      localStorage.setItem("token", res.token);
+      localStorage.setItem("angels_platform_user", JSON.stringify(res.user));
+      onLogin(res.user as User);
+      navigate("/dashboard");
+    } catch (err: any) {
+      setError(err.message || c.error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -156,7 +170,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
         </div>
       </div>
 
-      {!isSetupMode && (
+      {!isSetupMode && isDemoMode() && (
         <div className="mt-6 w-full max-w-md rounded-[26px] border border-line bg-white p-6 shadow-soft">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Key className="h-4 w-4 text-red" /> {c.quick}
@@ -170,6 +184,7 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
             ].map((p) => (
               <button
                 key={p.email}
+                type="button"
                 onClick={() => handleQuickSelect(p.email)}
                 className="group flex items-center gap-3 rounded-xl border border-line p-3 text-left transition-colors hover:border-red-tint hover:bg-red-soft/40"
               >

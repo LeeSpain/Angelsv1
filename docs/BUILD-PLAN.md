@@ -51,6 +51,7 @@ Briefs for phases 0 to 7 are written just before each starts. Do not start a pha
 
 ## Done so far
 
+- WS8 (18 Nov 2026): demo-only Quick access sign-in, draft legal pages, staff job-applications list.
 - Public site in Pure Angels (July 2026).
 - Handoff pack, brand files and design references added 18 Nov 2026.
 - **WS1 to WS7 built, 18 Nov 2026**, as seven stacked branches with draft pull

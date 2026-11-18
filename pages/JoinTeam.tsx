@@ -300,7 +300,7 @@ export default function JoinTeam() {
                 onChange={(e) => set("consentApplication", e.target.checked)}
                 className="mt-1 h-[22px] w-[22px] flex-none accent-[#C93B2C]"
               />
-              <span className="text-sm leading-relaxed text-ink-mute">{c.consentRequired}</span>
+              <span className="text-sm leading-relaxed text-ink-mute">{c.consentRequired} <Link to="/legal/privacy" target="_blank" className="font-semibold underline">{language === "es" ? "Política de privacidad" : "Privacy policy"}</Link></span>
             </label>
             <label className="flex items-start gap-3">
               <input

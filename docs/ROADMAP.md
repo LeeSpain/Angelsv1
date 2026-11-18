@@ -22,6 +22,10 @@
 - [ ] Point `angelsnursingcare.com` DNS at the Vercel project (deliberately deferred —
       the domain still serves the old WordPress site until Lee switches it).
 
+## Handoff — 18 Nov 2026
+- Build now follows `docs/BUILD-PLAN.md` (slices WS1 to WS6, then phases 0 to 7 of `docs/PLATFORM-BRIEF.md`).
+- The new repository is `LeeSpain/Angelsv1`. Vercel is still connected to `LeeSpain/Angels` until Lee reconnects it.
+
 ## Phase 2 — Real backend (Supabase) + platform rebuild
 - [ ] Lee creates Supabase project; schema migrated from `backend/prisma/schema.prisma`.
 - [ ] Public forms write to Postgres (enquiries, care requests, applications).

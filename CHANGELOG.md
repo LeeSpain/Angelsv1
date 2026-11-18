@@ -58,3 +58,8 @@ All notable changes to the Angels Nursing Care platform. Newest first.
 ## Pre-history
 - Original repository: AI Studio export of the Angels platform (localStorage mock API,
   legacy Express backend + Prisma schema kept under `backend/` as phase-2 reference).
+
+## 2026-11-18
+- Added the handoff pack: `docs/PLATFORM-BRIEF.md`, `docs/BUILD-PLAN.md`, `docs/QUESTIONS.md`, slice briefs in `docs/briefs/`.
+- Added brand files in `public/brand/` and website design references in `docs/design/website/`.
+- Updated `CLAUDE.md` and `docs/DESIGN-SYSTEM.md` for the new logo, regions and working method.

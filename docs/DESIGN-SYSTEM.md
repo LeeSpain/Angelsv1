@@ -69,3 +69,21 @@ sections only for short banner moments, never whole pages.
 - Hero photography: `/wp-content/uploads/2026/04/nurse-messaging-cropped.jpg` until a
   dedicated brand shoot replaces it.
 - Reference mock: `hero-options-v2.html` → section `#optA` (“Pure Angels”).
+
+## November 2026 additions
+
+Added on 18 Nov 2026 with the new logo. Items marked *proposed* wait for Lee's approval.
+
+- **Logo (locked).** Heart with stethoscope and heartbeat, stacked on warm. Files in `public/brand/`
+  (colour, white, reverse; stacked and horizontal; mark; app icon). Use as supplied, never recoloured.
+  Clear space equals the height of the heart. Minimum sizes: 120px stacked, 140px horizontal,
+  32px mark. Below 48px use the app icon.
+- **Button red (proposed).** `#C93B2C` for buttons and small red text, because `#E74C3C` is too
+  light for white text at small sizes. `#E74C3C` stays for the logo and large shapes.
+  Deeper red `#A32E22`, soft red `#FDEDEA`, tint `#F9D8D2`.
+- **Page colours.** White `#FFFFFF`, page `#F7F8F9`, warm `#FBF7F2`, line `#E6E8EA`.
+- **Text.** Ink `#1B1D21`, soft `#4A4F56`, grey `#6B7076`.
+- **Status colours (proposed).** ok `#176B3F`, due `#8A5A00`, info `#1F5FA8`, each with a soft background.
+- **Shape.** Buttons 14px, cards 16px, photographs 24px, labels fully rounded.
+- **Motif.** The red heartbeat line from the logo is used as a divider and a timeline rail.
+- **Photography.** Real photographs only. Placeholders are shown in square brackets until supplied.

@@ -1,0 +1,18 @@
+# Questions for Lee
+
+Agents add a line here when a decision belongs to Lee. Lee (or the reviewer) answers in the
+`Answer` column and moves the line to the done list. Do not guess; do not block on these.
+
+| # | Date | Slice | Question | Answer |
+|---|------|-------|----------|--------|
+| 1 | 2026-11-18 | WS6 | Build homepage version 1 (`Main.dc.html`) or version 2 (`Home-v2.dc.html`)? | |
+| 2 | 2026-11-18 | WS3 | Employed or self-employed for each role (live-in, hourly, night, nurse)? | |
+| 3 | 2026-11-18 | WS3 | Documents a joiner must supply (draft list is in the brief). | |
+| 4 | 2026-11-18 | WS3 | Roles to advertise first, and whether adverts show pay. | |
+| 5 | 2026-11-18 | WS3 | Reply time promised to applicants. | |
+| 6 | 2026-11-18 | WS3 | How long unsuccessful applicants' details are kept. | |
+| 7 | 2026-11-18 | WS2 | Prices page: only the services chosen on the form, or the whole rate card? | |
+| 8 | 2026-11-18 | WS1 | Name of the fifth region, so it can show as "opening soon". | |
+| 9 | 2026-11-18 | all | Legal company name and CIF for the footer. | |
+
+## Done

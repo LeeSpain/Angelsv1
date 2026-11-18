@@ -1,0 +1,195 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-18T16:14:00Z"
+ },
+ "title": "Angels Website Homepage",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 6500,
+   "title": "Homepage, desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Prices.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 3300,
+   "title": "Prices page, after the form",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Book.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1700,
+   "title": "Book the assessment: lead nurse's open times",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Request.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1550,
+   "title": "No suitable time: request to Nicki and the office",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-HomeHelp.dc.html": {
+   "x": 1520,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Home help and personal care",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-Nursing.dc.html": {
+   "x": 3040,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Private nursing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-Dementia.dc.html": {
+   "x": 4560,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Dementia and Alzheimer's care",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-LiveIn.dc.html": {
+   "x": 6080,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Live-in care",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-Respite.dc.html": {
+   "x": 7600,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Respite and holiday care",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Service-Welfare.dc.html": {
+   "x": 9120,
+   "y": 3600,
+   "w": 1440,
+   "h": 4300,
+   "title": "Service page: Daily welfare calls (coming soon)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App.dc.html": {
+   "x": 1520,
+   "y": 8020,
+   "w": 1440,
+   "h": 5200,
+   "title": "The Angels app: members, family and guides",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-v2.dc.html": {
+   "x": -1520,
+   "y": 0,
+   "w": 1440,
+   "h": 5800,
+   "title": "Homepage, version 2: bolder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Careers.dc.html": {
+   "x": 0,
+   "y": 13500,
+   "w": 1440,
+   "h": 4200,
+   "title": "Careers: open roles and what happens after you apply",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Apply.dc.html": {
+   "x": 1520,
+   "y": 13500,
+   "w": 1440,
+   "h": 2750,
+   "title": "Apply: form, routing, and the confirmation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Recruitment-Flow.dc.html": {
+   "x": 3040,
+   "y": 13500,
+   "w": 1440,
+   "h": 3700,
+   "title": "Recruitment flow: nine steps, owners and reminders",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Assistant.dc.html": {
+   "x": 4560,
+   "y": 13500,
+   "w": 1440,
+   "h": 3700,
+   "title": "Ask Angels: the AI assistant",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Prices.dc.html",
+  "Book.dc.html",
+  "Request.dc.html",
+  "Service-HomeHelp.dc.html",
+  "Service-Nursing.dc.html",
+  "Service-Dementia.dc.html",
+  "Service-LiveIn.dc.html",
+  "Service-Respite.dc.html",
+  "Service-Welfare.dc.html",
+  "App.dc.html",
+  "Home-v2.dc.html",
+  "Careers.dc.html",
+  "Apply.dc.html",
+  "Recruitment-Flow.dc.html",
+  "Assistant.dc.html"
+ ],
+ "notes": {
+  "bookingrules": {
+   "x": 3040,
+   "y": 1820,
+   "w": 720,
+   "fill": "orange",
+   "size": "m",
+   "text": "How a booking is routed\n\n1. The family picks an area on the prices form.\n2. The booking page shows open assessment times from that area's lead nurse's diary only. Picking a time books it at once and sends confirmations and reminders.\n3. It goes to Nicki and the office (Tracy) as a request instead when:\n- the area has no lead nurse yet (Costa del Sol, \"somewhere else\");\n- there is no open time in the next 14 days;\n- the family presses \"Ask us to arrange it\";\n- the family says care is needed this week.\n4. A request shows in Nicki's and Tracy's list with a waiting time. Whoever takes it books the visit into a lead nurse's diary.\n5. If nobody picks a request up within one working day, Lee is alerted."
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Angels Design System",
+   "namespace": "angels",
+   "artifact": "https://claude.ai/artifact/RMAQwx1nAC5cKQpbmit1gD",
+   "version": null,
+   "copiedAt": "2026-11-18T16:13:05Z"
+  }
+ ]
+}

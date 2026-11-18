@@ -14,8 +14,7 @@ const copy = {
     seeRoles: "See open roles",
     sendDetails: "Send your details",
     rolesTitle: "Open roles",
-    payLabel: "Pay: [to confirm]",
-    applyForRole: "Apply for this role",
+    applyInArea: "Apply in",
     notSeeTitle: "Do not see your role, or your area?",
     notSeeCta: "Tell us about you",
     comingSoonNote: "Costa del Sol is opening soon. Apply there now and we will contact you when it does.",
@@ -49,8 +48,7 @@ const copy = {
     seeRoles: "Ver puestos abiertos",
     sendDetails: "Envía tus datos",
     rolesTitle: "Puestos abiertos",
-    payLabel: "Salario: [a confirmar]",
-    applyForRole: "Solicitar este puesto",
+    applyInArea: "Solicitar en",
     notSeeTitle: "¿No ves tu puesto, o tu zona?",
     notSeeCta: "Cuéntanos sobre ti",
     comingSoonNote: "La Costa del Sol abre pronto. Solicita ahora y te contactaremos cuando abra.",
@@ -109,24 +107,25 @@ export default function Careers() {
           <h2 className="mb-9 text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.rolesTitle}</h2>
           <div className="flex flex-col">
             {OPEN_ROLES.map((role) => (
-              <Link
-                key={role.id}
-                to="/careers/apply"
-                state={{ role: role.id }}
-                className="grid grid-cols-1 gap-3 border-t-[1.5px] border-ink py-8 transition-colors hover:bg-page sm:grid-cols-[1fr_1.4fr] sm:items-center"
-              >
+              <div key={role.id} className="grid grid-cols-1 gap-3 border-t-[1.5px] border-ink py-8 sm:grid-cols-[1fr_1.4fr] sm:items-center">
                 <span className="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">{role[language].title}</span>
-                <span className="flex flex-col gap-2.5">
+                <span className="flex flex-col gap-3">
                   <span className="max-w-xl text-[17px] leading-relaxed text-ink-soft">{role[language].text}</span>
                   <span className="flex flex-wrap items-center gap-2.5">
-                    <span className="inline-flex items-center rounded-full bg-red-soft px-3 py-1 text-[13px] font-bold text-red-deep">{role.areas.join(" · ")}</span>
-                    <span className="text-sm text-ink-mute">{c.payLabel}</span>
-                    <span className="ml-auto inline-flex items-center gap-1 text-base font-bold text-red-dark">
-                      {c.applyForRole} <ArrowRight className="h-4 w-4" />
-                    </span>
+                    <span className="text-sm font-semibold text-ink-mute">{c.applyInArea}</span>
+                    {role.areas.map((area) => (
+                      <Link
+                        key={area}
+                        to="/careers/apply"
+                        state={{ role: role.id, area }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-red-soft px-3.5 py-1.5 text-[13px] font-bold text-red-deep transition-colors hover:bg-red-tint"
+                      >
+                        {area} <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    ))}
                   </span>
                 </span>
-              </Link>
+              </div>
             ))}
             <Link to="/careers/apply" className="flex flex-wrap items-center justify-between gap-3 border-y-[1.5px] border-ink py-7">
               <span className="text-xl font-bold sm:text-2xl">{c.notSeeTitle}</span>

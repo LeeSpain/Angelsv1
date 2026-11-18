@@ -167,7 +167,18 @@ const copy = {
   },
 };
 
-function TabletMock({ c }: { c: typeof copy.en }) {
+export interface TabletMockCopy {
+  goodMorning: string;
+  margaret: string;
+  today: string;
+  nextVisit: string;
+  nextVisitDetail: string;
+  nextVisitNote: string;
+  tiles: string[];
+  helpNow: string;
+}
+
+export function TabletMock({ c }: { c: TabletMockCopy }) {
   return (
     <div className="mx-auto w-full max-w-[560px] rounded-[30px] bg-char p-4 shadow-lift">
       <div className="flex flex-col gap-4 rounded-2xl bg-warm p-5">
@@ -200,7 +211,13 @@ function TabletMock({ c }: { c: typeof copy.en }) {
   );
 }
 
-function PhoneMock({ c }: { c: typeof copy.en }) {
+export interface PhoneMockCopy {
+  phoneTitle: string;
+  phoneStatus: string;
+  phoneEvents: { time: string; tag: string; title: string; text: string }[];
+}
+
+export function PhoneMock({ c }: { c: PhoneMockCopy }) {
   const tagColor: Record<string, string> = {
     Visit: "bg-status-ok-soft text-status-ok",
     Visita: "bg-status-ok-soft text-status-ok",

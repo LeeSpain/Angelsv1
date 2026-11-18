@@ -59,8 +59,9 @@ follow `docs/DESIGN-SYSTEM.md` (see its November 2026 section):
 ## Voice & content
 
 - Brand: warm, professional, family-first. Tagline: **Lifestyle Supported Living**.
+- Legal entity for the footer: Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería. Brand name stays Angels Nursing Care.
 - Real contact details: +34 711 080 462 · +34 850 993 849 · info@angelsnursingcare.com.
-- Regions live today: Almería, Murcia, Alicante. Costa del Sol is "opening soon" (a fifth region is not yet named). Replace the old Costa Blanca / Costa Cálida wording as you touch each page.
+- Regions live today: Almería, Murcia, Alicante. Costa del Sol and Costa Blanca North (Dénia, Calpe) are "opening soon". Replace the old Costa Blanca / Costa Cálida wording as you touch each page.
 - Prices are shown only after a visitor sends the "Get your prices" form. No public price list.
 - Square-bracket text such as `[Lead nurse name]` is a deliberate placeholder. Leave it until Lee supplies the fact.
 - Welfare calls are "coming soon". Do not sell them as live.

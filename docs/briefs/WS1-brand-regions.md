@@ -20,4 +20,4 @@ Bring the existing public site onto the new logo and tokens, and fix the region 
 - `docs/ROADMAP.md` and `CHANGELOG.md` updated.
 
 ## Questions
-Fifth region name is `docs/QUESTIONS.md` #8. Show only Costa del Sol until answered.
+Opening soon: Costa del Sol and Costa Blanca North (Dénia, Calpe) (`docs/QUESTIONS.md` #8). Both show as "opening soon" with no booking slots. Do not remove the live Alicante area.

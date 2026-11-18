@@ -29,6 +29,7 @@ The full reasoning is in `docs/PLATFORM-BRIEF.md`. This file is the working view
 | WS4 | Service pages (six, data-driven) | WS1 | done |
 | WS5 | The app page and Ask Angels page | WS1 | ready |
 | WS6 | Homepage, version 1 (`Main.dc.html`) | WS1, WS2, WS4 | ready after those |
+| WS7 | Staff app refresh: new look and regions on the old dashboards | WS1 to WS6 | ready after those |
 
 All of WS1 to WS5 use the existing `services/api.ts` as the only data door, so each form saves
 through one function that Supabase replaces later. Do not deepen the localStorage dependency.

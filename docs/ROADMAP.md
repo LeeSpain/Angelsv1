@@ -25,6 +25,9 @@
 ## Handoff — 18 Nov 2026
 - Build now follows `docs/BUILD-PLAN.md` (slices WS1 to WS6, then phases 0 to 7 of `docs/PLATFORM-BRIEF.md`).
 - The new repository is `LeeSpain/Angelsv1`. Vercel is still connected to `LeeSpain/Angels` until Lee reconnects it.
+- [x] **WS1 — Brand, tokens, logo, regions.** New Nov 2026 logo and button red wired into the
+      public shell, login and favicon. Live regions are now Almería, Murcia and Alicante;
+      Costa del Sol shows "opening soon". Fifth region name still open — `docs/QUESTIONS.md` #8.
 
 ## Phase 2 — Real backend (Supabase) + platform rebuild
 - [ ] Lee creates Supabase project; schema migrated from `backend/prisma/schema.prisma`.

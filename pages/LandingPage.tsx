@@ -45,7 +45,7 @@ const copy = {
     heroCard1Title: "Care visit confirmed",
     heroCard1Text: "Today · 09:30 · Marbella",
     heroCard2Quote: "“They gave Dad his independence back — and gave us our sleep back.”",
-    heroCard2Who: "Family · Costa Blanca",
+    heroCard2Who: "Family · Alicante",
     heroFacesTitle: "Your local team",
     heroFacesText: "real Angels, on your coast",
     stats: [
@@ -170,13 +170,13 @@ const copy = {
         quote:
           "After Dad's hip operation their nurse had him walking to the beach café within six weeks. Professional, punctual, and genuinely kind.",
         name: "James & Elena R.",
-        detail: "Family of a client, Costa Blanca",
+        detail: "Family of a client, Alicante",
       },
       {
         quote:
           "Finding English-speaking dementia care in Spain felt impossible until we found Angels. Their carer is now part of our family.",
         name: "Margaret H.",
-        detail: "Wife of a client, Costa Cálida",
+        detail: "Wife of a client, Murcia",
       },
     ],
     careersEyebrow: "Careers",
@@ -221,7 +221,7 @@ const copy = {
     heroCard1Title: "Visita confirmada",
     heroCard1Text: "Hoy · 09:30 · Marbella",
     heroCard2Quote: "“Le devolvieron a papá su independencia — y a nosotros el sueño.”",
-    heroCard2Who: "Familia · Costa Blanca",
+    heroCard2Who: "Familia · Alicante",
     heroFacesTitle: "Tu equipo local",
     heroFacesText: "Angels de verdad, en tu costa",
     stats: [
@@ -325,8 +325,8 @@ const copy = {
     testimonialsTitle: "La confianza de familias cercanas y lejanas.",
     testimonials: [
       { quote: "Mamá está en Marbella; nosotros en Manchester. Angels nos envía un informe tras cada visita. La tranquilidad no tiene precio.", name: "Sarah W.", detail: "Hija de una clienta, Costa del Sol" },
-      { quote: "Tras la operación de cadera de papá, su enfermera lo tenía caminando a la cafetería de la playa en seis semanas. Profesionales y amables.", name: "James y Elena R.", detail: "Familia de un cliente, Costa Blanca" },
-      { quote: "Encontrar cuidado de demencia en inglés en España parecía imposible hasta que encontramos Angels. Su cuidadora ya es parte de la familia.", name: "Margaret H.", detail: "Esposa de un cliente, Costa Cálida" },
+      { quote: "Tras la operación de cadera de papá, su enfermera lo tenía caminando a la cafetería de la playa en seis semanas. Profesionales y amables.", name: "James y Elena R.", detail: "Familia de un cliente, Alicante" },
+      { quote: "Encontrar cuidado de demencia en inglés en España parecía imposible hasta que encontramos Angels. Su cuidadora ya es parte de la familia.", name: "Margaret H.", detail: "Esposa de un cliente, Murcia" },
     ],
     careersEyebrow: "Empleo",
     careersTitle1: "Enfermeras y cuidadores: haced el trabajo para el que os",
@@ -368,11 +368,11 @@ const TEAM_FACES = [
 const TEAM = [
   { name: "Nikki Wakeman", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg" },
   { name: "Helen Wilkins", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg" },
-  { name: "Kath Pope", region: "Costa Almería", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/kath-pope-costa-almeria-1-300x300.jpg" },
-  { name: "Shannon", region: "Costa Blanca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg" },
+  { name: "Kath Pope", region: "Almería", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/kath-pope-costa-almeria-1-300x300.jpg" },
+  { name: "Shannon", region: "Alicante", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg" },
   { name: "Lara", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/Lara-300x300.jpg" },
   { name: "Jayne", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg" },
-  { name: "Andrew Bartram", region: "Costa Cálida", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/andrew-bartram-costa-calida-300x300.jpg" },
+  { name: "Andrew Bartram", region: "Murcia", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/andrew-bartram-costa-calida-300x300.jpg" },
 ];
 
 const PARTNERS = [
@@ -386,9 +386,9 @@ const HERO_PHOTO = "https://angelsnursingcare.com/wp-content/uploads/2026/04/nur
 
 const regionImages: Record<string, string> = {
   "costa-del-sol": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=900",
-  "costa-blanca": "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=900",
-  "costa-almeria": "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=900",
-  "costa-calida": "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=900",
+  alicante: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=900",
+  almeria: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=900",
+  murcia: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=900",
 };
 
 /* ------------------------------------------------------------------ */
@@ -456,14 +456,14 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/appointment-request"
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+                className="group inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
               >
                 {c.heroCta}
                 <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="#services"
-                className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-7 py-4 text-[15.5px] font-bold text-ink transition-colors hover:border-red hover:text-red"
+                className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-7 py-4 text-[15.5px] font-bold text-ink transition-colors hover:border-red-dark hover:text-red-dark"
               >
                 {c.heroCta2}
               </a>
@@ -561,7 +561,7 @@ export default function LandingPage() {
                 </span>
                 <h3 className="mt-5 text-[17px] font-bold leading-snug tracking-tight">{s.title}</h3>
                 <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft">{s.text}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
                   {c.servicesMore}
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -660,7 +660,7 @@ export default function LandingPage() {
                     <h3 className="text-lg font-bold tracking-tight">{r.name}</h3>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-ink-mute">{r.towns}</p>
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red">
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
                     {c.areasCta}
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </p>
@@ -757,7 +757,7 @@ export default function LandingPage() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">{c.careersText}</p>
             <Link
               to="/careers/apply"
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="group mt-8 inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.careersCta}
               <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
@@ -870,7 +870,7 @@ export default function LandingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:opacity-60 sm:col-span-2"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:opacity-60 sm:col-span-2"
                 >
                   {submitting ? (
                     <>
@@ -923,7 +923,7 @@ export default function LandingPage() {
             </ul>
             <Link
               to="/appointment-request"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.servicesModalCta} <ArrowRight className="h-[18px] w-[18px]" />
             </Link>

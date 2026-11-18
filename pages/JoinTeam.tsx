@@ -278,7 +278,7 @@ export default function JoinTeam() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-red px-7 py-3.5 text-base font-semibold text-white shadow-soft transition-all hover:bg-red-dark hover:shadow-lift disabled:opacity-60 sm:col-span-2"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-red-dark px-7 py-3.5 text-base font-semibold text-white shadow-soft transition-all hover:bg-red-deep hover:shadow-lift disabled:opacity-60 sm:col-span-2"
               >
                 {submitting ? (
                   <><Loader2 className="h-[18px] w-[18px] animate-spin" /> {f.sending}</>

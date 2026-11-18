@@ -2,6 +2,19 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS1: Brand, tokens, logo, regions
+- Added the November 2026 design tokens to `tailwind.config.js`: `warm` page background
+  and `status.ok/due/info` (+ soft variants), alongside the existing `red-dark/deep/soft/tint`.
+- Buttons and small red text now use `#C93B2C` (`red-dark`); `#E74C3C` stays for the logo,
+  icons, large headline accents and key stat numbers — passes 4.5:1 white-on-button contrast.
+- Swapped the public header/footer/login logos and the favicon for the real brand files in
+  `public/brand/` (horizontal + white SVGs, app icon), replacing the old WordPress CDN URLs.
+- Regions re-cut to match where Angels actually operates: **Almería, Murcia, Alicante** are
+  live; **Costa del Sol** shows an "opening soon" badge with no booking CTA (register
+  interest instead). Old slugs (`costa-blanca`, `costa-almeria`, `costa-calida`) redirect to
+  their new region pages. All "Costa Blanca"/"Costa Cálida" wording removed from the public
+  site, EN and ES.
+
 ## 2026-07-27 — Frontend parity batch (old-site features restored)
 - Landing services expanded to EIGHT with click-through detail modals (long description
   + 5 clinical benefits each): Home Help, Private Nursing, **Night Care** (restored),

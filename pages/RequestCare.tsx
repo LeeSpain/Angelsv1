@@ -189,7 +189,7 @@ export default function RequestCare() {
               </span>
               <h1 className="mt-6 text-3xl font-extrabold tracking-[-0.02em]">{c.sentTitle}</h1>
               <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink-soft">{c.sentText}</p>
-              <Link to="/" className="mt-8 inline-flex items-center gap-2 font-bold text-red-dark hover:text-red">
+              <Link to="/" className="mt-8 inline-flex items-center gap-2 font-bold text-red-dark hover:text-red-deep">
                 <ArrowLeft className="h-4 w-4" /> {c.backHome}
               </Link>
             </div>
@@ -221,7 +221,7 @@ export default function RequestCare() {
                       type="button"
                       onClick={() => set("bookingFor", o.id)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-bold transition-colors ${
-                        form.bookingFor === o.id ? "bg-red text-white shadow-red" : "text-ink-soft hover:text-ink"
+                        form.bookingFor === o.id ? "bg-red-dark text-white shadow-red" : "text-ink-soft hover:text-ink"
                       }`}
                     >
                       <o.icon className="h-3.5 w-3.5" /> {o.label}
@@ -243,9 +243,9 @@ export default function RequestCare() {
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-extrabold transition-all ${
                           step === n
-                            ? "scale-110 border-red bg-red text-white shadow-red"
+                            ? "scale-110 border-red-dark bg-red-dark text-white shadow-red"
                             : step > n
-                            ? "border-red bg-red-soft text-red"
+                            ? "border-red-dark bg-red-soft text-red-dark"
                             : "border-line bg-white text-ink-mute"
                         }`}
                       >
@@ -394,7 +394,7 @@ export default function RequestCare() {
                     <button
                       type="submit"
                       disabled={step === 3 && !form.careType}
-                      className="inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-3.5 text-[15px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-3.5 text-[15px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       {c.continue} <ArrowRight className="h-[18px] w-[18px]" />
                     </button>
@@ -402,7 +402,7 @@ export default function RequestCare() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2.5 rounded-2xl bg-red px-7 py-3.5 text-[15px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark disabled:opacity-60"
+                      className="inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-3.5 text-[15px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:opacity-60"
                     >
                       {submitting ? (
                         <>

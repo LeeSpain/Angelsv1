@@ -2,6 +2,25 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS2: Prices flow
+- New `/get-prices` form (care type, who it's for, area, timing, contact details, three
+  separate consents for privacy/health information/contact). Saves through the new
+  `api.priceRequest.create` **before** the prices page is shown.
+- New `/prices` page: shows the chosen service's price plus the full comparison grid
+  (home help, live-in, respite, dementia, nursing "priced after assessment", welfare calls
+  "coming soon"), all from a single `config/rates.ts`. Redirects to `/get-prices` if opened
+  directly (no submitted enquiry in the page's navigation state).
+- Costa del Sol (and any out-of-area answer) gets an honest "we're not there yet" message
+  instead of prices, with a link straight to `/request` — no slots are shown.
+- New `/book` page lists open assessment times from `config/mockSlots.ts` (a pure
+  `area -> days/slots` function standing in for the future lead-nurse diary) for Almería,
+  Murcia and Alicante only; booking a slot calls `api.appointment.create` with
+  `routeTo: "lead_nurse"`.
+- New `/request` page ("Ask us to arrange it", or no local team yet) saves through the same
+  `api.appointment.create` with `routeTo: "office"`, and confirms with both office phone
+  numbers.
+- "Get prices" linked from the header nav (desktop + mobile) and the homepage hero.
+
 ## 2026-11-18 — WS1: Brand, tokens, logo, regions
 - Added the November 2026 design tokens to `tailwind.config.js`: `warm` page background
   and `status.ok/due/info` (+ soft variants), alongside the existing `red-dark/deep/soft/tint`.

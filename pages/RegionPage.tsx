@@ -129,6 +129,34 @@ const regionData: Record<string, RegionContent> = {
       ],
     },
   },
+  "costa-blanca-north": {
+    name: "Costa Blanca North",
+    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
+    towns: ["Dénia", "Calpe"],
+    status: "comingSoon",
+    en: {
+      tagline: "Care at home on the Costa Blanca North — opening soon",
+      intro:
+        "We're building our team for Dénia, Calpe and the surrounding coast. Tell us a little about your situation and we'll be in touch as soon as we're ready to arrange care here.",
+      highlights: [
+        "Opening soon — register your interest today",
+        "The same standards as our Almería, Murcia and Alicante teams",
+        "English-speaking, licensed and insured care professionals",
+        "No assessment slots or bookings yet — we'll contact you when we open",
+      ],
+    },
+    es: {
+      tagline: "Cuidados a domicilio en la Costa Blanca Norte — próxima apertura",
+      intro:
+        "Estamos formando nuestro equipo para Dénia, Calpe y la costa de alrededor. Cuéntanos tu situación y te contactaremos en cuanto podamos organizar cuidados aquí.",
+      highlights: [
+        "Próxima apertura — regístrate ahora",
+        "Los mismos estándares que nuestros equipos de Almería, Murcia y Alicante",
+        "Profesionales con licencia, seguro y dominio del inglés",
+        "Todavía sin horas de valoración ni reservas — te contactaremos al abrir",
+      ],
+    },
+  },
 };
 
 const pageCopy = {

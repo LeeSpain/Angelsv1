@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { mockStaff } from '../services/mockData';
 import { Staff, StaffDocument, StaffAvailability, Region } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { COMPANY_POLICIES, COMPANY_DETAILS } from '../config/staffPolicies';
 import { useLanguage } from '../contexts/LanguageContext';
 import { api } from '../services/api';
@@ -31,7 +32,7 @@ const StaffOnboarding: React.FC = () => {
     });
 
     const [formData, setFormData] = useState<Partial<Staff>>({
-        firstName: '', lastName: '', phone: '', email: '', region: 'Costa del Sol', role: 'Care Assistant',
+        firstName: '', lastName: '', phone: '', email: '', region: 'Almería' as Region, role: 'Care Assistant',
         nif: '', socialSecurityNumber: '', address: '', city: '',
         emergencyContact: { name: '', relationship: '', phone: '' },
         bankDetails: { bankName: '', accountHolder: '', iban: '', swift: '' },
@@ -61,7 +62,7 @@ const StaffOnboarding: React.FC = () => {
                 lastName: existingStaff.lastName,
                 email: existingStaff.email,
                 role: existingStaff.role || 'Care Assistant',
-                region: existingStaff.region,
+                region: displayRegion(existingStaff.region) as Region,
             }));
             // Pre-fill signature name for convenience
             setSignatureData(s => ({ ...s, fullName: `${existingStaff.firstName} ${existingStaff.lastName}` }));
@@ -335,7 +336,7 @@ const StaffOnboarding: React.FC = () => {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                     <div><label className={labelClasses}>Social Security Number</label><input type="text" required className={`${inputClasses} font-mono`} placeholder="29/1234567890" value={formData.socialSecurityNumber} onChange={e => handleInputChange('socialSecurityNumber', e.target.value)} /></div>
-                                    <div><label className={labelClasses}>{t('staff.region')}</label><select className={inputClasses} value={formData.region} onChange={e => handleInputChange('region', e.target.value as Region)}><option value="Costa del Sol">Costa del Sol</option><option value="Costa Blanca">Costa Blanca</option><option value="Costa Almeria">Costa Almeria</option></select></div>
+                                    <div><label className={labelClasses}>{t('staff.region')}</label><select className={inputClasses} value={formData.region} onChange={e => handleInputChange('region', e.target.value as Region)}>{STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}</select></div>
                                 </div>
                                 <div className="pt-8 border-t border-slate-100">
                                     <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><CreditCard size={14} className="text-emerald-500" /> Payroll Bank Records</h3>

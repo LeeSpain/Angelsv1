@@ -168,7 +168,7 @@ export const api = {
         get: async () => {
             await delay();
             return db.get('settings', {
-                dashboard_brand_color: '#E74C3C',
+                dashboard_brand_color: '#C93B2C',
                 settings_theme_mode: 'light',
                 site_hero_bg: "https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1200",
                 site_hero_bg_opacity: 70

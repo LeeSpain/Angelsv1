@@ -2,6 +2,48 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS7: Staff app refresh (look and wording only)
+- New tokens in the signed-in staff app: real Angels logo (`public/brand/`) in the
+  sidebar and mobile header, replacing the heart-icon-and-"Angels Care" placeholder
+  (`components/Layout.tsx`); button red is now `#C93B2C` everywhere via the shared
+  `--primary` CSS variable (`index.css`, `lib/theme.ts`), not the lighter logo red.
+  No layout or navigation changes.
+- `config/regions.ts` (new): `STAFF_REGIONS` (Almería, Murcia, Alicante) is now the
+  only option in every region-assignment select (new client, new staff, staff
+  onboarding, document scope) across `pages/Clients.tsx`, `pages/HRPersonnel.tsx`,
+  `pages/Documents.tsx`, `pages/Dashboard.tsx`, `pages/Schedule.tsx`,
+  `pages/AccountantDashboard.tsx`, `pages/StaffOnboarding.tsx`,
+  `components/ClientProfile.tsx` and the `pages/Settings.tsx` regional-hub headings.
+  "Costa Blanca", "Costa Almeria" and "Costa Calida" no longer appear anywhere as a
+  pickable option. A `displayRegion()` helper maps those three old descriptive coast
+  names to their live province name for every table, badge, profile and filter
+  comparison, so existing demo records (e.g. a staff member or client seeded with
+  the old "Costa Blanca" value) keep showing and filtering correctly under
+  "Alicante" without any stored data being touched. "Costa del Sol" is left exactly
+  as it is everywhere (it is a real, distinct, genuinely-not-yet-live region, the
+  same one the public site shows as "opening soon" — not a legacy alias), but it is
+  no longer offered as a place to assign a new client, staff member or document.
+  New-record defaults that used to be "Costa del Sol" now default to "Almería".
+- `pages/Login.tsx`'s footer line now reads "Andalucia Nursing Care, S.L.U. · CIF
+  B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería" in EN and ES,
+  matching the public footer, instead of "Angels Nursing Care S.L."; the login page
+  already used the real Angels wordmark, so no further change was needed there.
+  `services/api.ts`'s finance settings mock default is corrected the same way.
+- `pages/FinanceROI.tsx` and `pages/AccountantDashboard.tsx` now show a small
+  "Sample data" / "Datos de ejemplo" badge next to their figures (new
+  `common.sample_data` key) — the demo numbers themselves are unchanged. The three
+  illustrative per-region breakdowns in `FinanceROI.tsx` (payroll, profit split)
+  now use the three live region names instead of the old coast names.
+- Scope note: this dashboard was not internationalized before this slice (most of
+  its UI text is plain English, bypassing `t()` entirely, e.g. `Layout.tsx`'s nav
+  labels). Retrofitting the whole app's i18n is a separate, much larger job, not
+  "look and wording" — only the strings this slice introduced or changed
+  (the sample-data badge, the login legal line, the logo `alt` text) are bilingual.
+- `npm run verify` 10/10 GREEN, `npm test` 10/10 passed, `tsc --noEmit` clean.
+  Checked signed in at 1440px and 320px: Dashboard, Clients, Schedule, HR
+  Personnel, Documents, Messages, Finance & ROI, Settings, Accountant view and
+  Staff Portal — no horizontal overflow, no old-palette colours, new logo visible.
+
 ## 2026-11-18 — WS6: Homepage, version 1
 - `pages/LandingPage.tsx` rebuilt from scratch to match `Main.dc.html` (Lee chose
   version 1 on 18 Nov — `docs/QUESTIONS.md` #1): hero, services, how it works, the

@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Client, Region } from '../types';
+import { STAFF_REGIONS } from '../config/regions';
 import ClientProfile from '../components/ClientProfile';
 import { useLanguage } from '../contexts/LanguageContext';
 import DashboardPage from '../components/dashboard/DashboardPage';
@@ -24,7 +25,7 @@ const Clients: React.FC = () => {
   const [newClient, setNewClient] = useState({
       firstName: '',
       lastName: '',
-      region: 'Costa del Sol' as Region,
+      region: 'Almería' as Region,
       city: '',
       careLevel: 'Medium' as Client['careLevel']
   });
@@ -65,7 +66,7 @@ const Clients: React.FC = () => {
           });
           setClients([res, ...clients]);
           setIsAddModalOpen(false);
-          setNewClient({ firstName: '', lastName: '', region: 'Costa del Sol' as Region, city: '', careLevel: 'Medium' as Client['careLevel'] });
+          setNewClient({ firstName: '', lastName: '', region: 'Almería' as Region, city: '', careLevel: 'Medium' as Client['careLevel'] });
           setSelectedClient(res);
       } catch (e) {
           alert("Admission Protocol Failed.");
@@ -201,10 +202,7 @@ const Clients: React.FC = () => {
                   <div className="space-y-1.5">
                       <label className={labelClasses}>Operational Region</label>
                       <select className={inputClasses} value={newClient.region} onChange={e => setNewClient({...newClient, region: e.target.value as Region})}>
-                          <option value="Costa del Sol">Costa del Sol</option>
-                          <option value="Costa Blanca">Costa Blanca</option>
-                          <option value="Costa Almeria">Costa Almeria</option>
-                          <option value="Costa Calida">Costa Calida</option>
+                          {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                       </select>
                   </div>
                   <div className="space-y-1.5">

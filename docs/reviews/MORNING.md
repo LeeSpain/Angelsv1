@@ -1,7 +1,7 @@
 # Morning summary (reviewer, 18 Nov 2026)
 
 ## Merge status
-See the top section after the merge step below.
+MERGED into main on 18 Nov 2026: commit 072c18d, slices WS1 to WS6 (tip slice/ws6-homepage). Verify 10/10 GREEN and npm test 10/10 on the merged result. Later runs will only report that the stack is already merged.
 
 ## WS1 to WS6: all ready for Lee
 Each slice passes verify (10/10) and the tests where they exist. Nothing needs changing.

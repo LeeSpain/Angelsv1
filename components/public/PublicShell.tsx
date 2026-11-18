@@ -13,8 +13,8 @@ export const BRAND = {
   phone2Href: "tel:+34850993849",
   email: "info@angelsnursingcare.com",
   emailHref: "mailto:info@angelsnursingcare.com",
-  logo: "https://angelsnursingcare.com/wp-content/uploads/2022/05/angelsnursingcare-revised.svg",
-  logoWhite: "https://angelsnursingcare.com/wp-content/uploads/2022/05/angelsnursingcare-revised-white.svg",
+  logo: "/brand/angels-logo-horizontal.svg",
+  logoWhite: "/brand/angels-logo-horizontal-white.svg",
 };
 
 /* ------------------------------------------------------------------ */
@@ -26,24 +26,32 @@ const shellCopy = {
     areas: "Care Areas",
     careers: "Careers",
     contact: "Contact",
+    theApp: "The app",
+    askAngels: "Ask Angels",
+    getPrices: "Get prices",
     login: "Log in",
     requestCare: "Request Care",
-    topbar: "Lifestyle Supported Living · Costa del Sol to Costa Cálida",
+    topbar: "Lifestyle Supported Living · Almería · Murcia · Alicante",
     footerTag:
       "Nursing and home care for English-speaking families across southern Spain. Licensed, insured and always personal.",
     footerCare: "Care",
     footerCompany: "Company",
     footerAreas: "Care Areas",
-    footerLegal: "© {year} Angels Nursing Care S.L. · RGPD/GDPR compliant",
+    footerLegal:
+      "© {year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · RGPD/GDPR compliant",
     footerLinks: {
       personal: "Home Help & Personal Care",
       nursing: "Private Nursing",
       dementia: "Dementia Care",
       livein: "Live-in Care",
+      respite: "Respite Care",
+      welfare: "Welfare Calls",
       about: "Our Standards",
       careers: "Work with us",
       contact: "Contact",
       login: "Client & Staff Login",
+      theApp: "The app",
+      askAngels: "Ask Angels",
     },
   },
   es: {
@@ -51,34 +59,50 @@ const shellCopy = {
     areas: "Zonas",
     careers: "Empleo",
     contact: "Contacto",
+    theApp: "La app",
+    askAngels: "Ask Angels",
+    getPrices: "Ver precios",
     login: "Acceder",
     requestCare: "Solicitar Cuidados",
-    topbar: "Lifestyle Supported Living · De la Costa del Sol a la Costa Cálida",
+    topbar: "Lifestyle Supported Living · Almería · Murcia · Alicante",
     footerTag:
       "Enfermería y cuidados a domicilio para familias en el sur de España. Con licencia, asegurados y siempre cercanos.",
     footerCare: "Cuidados",
     footerCompany: "Empresa",
     footerAreas: "Zonas",
-    footerLegal: "© {year} Angels Nursing Care S.L. · Cumplimiento RGPD",
+    footerLegal:
+      "© {year} Angels Nursing Care · Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería · Cumplimiento RGPD",
     footerLinks: {
       personal: "Ayuda en Casa y Cuidado Personal",
       nursing: "Enfermería Privada",
       dementia: "Cuidado de Demencia",
       livein: "Cuidador Interno",
+      respite: "Respiro y Vacaciones",
+      welfare: "Llamadas de Bienestar",
       about: "Nuestros Estándares",
       careers: "Trabaja con nosotros",
       contact: "Contacto",
       login: "Acceso Clientes y Personal",
+      theApp: "La app",
+      askAngels: "Ask Angels",
     },
   },
 };
 
 export const REGIONS = [
-  { slug: "costa-del-sol", name: "Costa del Sol", towns: "Marbella · Málaga · Estepona · Fuengirola" },
-  { slug: "costa-blanca", name: "Costa Blanca", towns: "Alicante · Benidorm · Torrevieja · Jávea" },
-  { slug: "costa-almeria", name: "Costa Almería", towns: "Almería · Mojácar · Roquetas de Mar" },
-  { slug: "costa-calida", name: "Costa Cálida", towns: "Murcia · Cartagena · Mar Menor" },
+  { slug: "almeria", name: "Almería", towns: "Almería · Mojácar · Roquetas de Mar", status: "live" as const },
+  { slug: "murcia", name: "Murcia", towns: "Murcia · Cartagena · Mar Menor", status: "live" as const },
+  { slug: "alicante", name: "Alicante", towns: "Alicante · Benidorm · Torrevieja · Jávea", status: "live" as const },
+  { slug: "costa-del-sol", name: "Costa del Sol", towns: "Marbella · Málaga · Estepona · Fuengirola", status: "comingSoon" as const },
+  { slug: "costa-blanca-north", name: "Costa Blanca North", towns: "Dénia · Calpe", status: "comingSoon" as const },
 ];
+
+/** Old region slugs still linked from emails/bookmarks → current slug. */
+export const REGION_REDIRECTS: Record<string, string> = {
+  "costa-blanca": "alicante",
+  "costa-almeria": "almeria",
+  "costa-calida": "murcia",
+};
 
 /* ------------------------------------------------------------------ */
 /* Image with graceful brand fallback                                  */
@@ -132,7 +156,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
           onClick={() => setLanguage(lng)}
           className={`rounded-full px-2.5 py-1 uppercase transition-colors ${
             language === lng
-              ? "bg-red text-white"
+              ? "bg-red-dark text-white"
               : dark
               ? "text-white/70 hover:text-white"
               : "text-ink-mute hover:text-ink"
@@ -196,10 +220,11 @@ export function PublicNav() {
 
   const anchor = (hash: string) => (onHome ? `#${hash}` : `/#${hash}`);
 
-  const links = [
+  const links: { label: string; href?: string; to?: string }[] = [
     { label: c.services, href: anchor("services") },
     { label: c.areas, href: anchor("areas") },
-    { label: c.careers, href: anchor("careers") },
+    { label: c.theApp, to: "/app" },
+    { label: c.careers, to: "/careers" },
     { label: c.contact, href: anchor("contact") },
   ];
 
@@ -224,21 +249,33 @@ export function PublicNav() {
           <Wordmark />
 
           <nav className="hidden items-center gap-8 lg:flex">
-            {links.map((l) => (
-              <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red">
-                {l.label}
-              </a>
-            ))}
+            {links.map((l) =>
+              l.to ? (
+                <Link key={l.label} to={l.to} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
+                  {l.label}
+                </Link>
+              ) : (
+                <a key={l.label} href={l.href} className="text-[15px] font-semibold text-ink-soft transition-colors hover:text-red-dark">
+                  {l.label}
+                </a>
+              )
+            )}
           </nav>
 
           <div className="hidden items-center gap-4 lg:flex">
             <LangToggle />
-            <Link to="/auth" className="text-[15px] font-semibold text-ink-soft hover:text-red">
+            <Link to="/ask-angels" className="text-[15px] font-bold text-red-dark hover:text-red-deep">
+              {c.askAngels}
+            </Link>
+            <Link to="/get-prices" className="text-[15px] font-semibold text-red-dark hover:text-red-deep">
+              {c.getPrices}
+            </Link>
+            <Link to="/auth" className="text-[15px] font-semibold text-ink-soft hover:text-red-dark">
               {c.login}
             </Link>
             <Link
               to="/appointment-request"
-              className="group inline-flex items-center gap-2 rounded-xl bg-red px-5 py-2.5 text-[14px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+              className="group inline-flex items-center gap-2 rounded-xl bg-red-dark px-5 py-2.5 text-[14px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
               {c.requestCare}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -254,14 +291,26 @@ export function PublicNav() {
         {open && (
           <div className="border-t border-line bg-white px-6 py-6 lg:hidden">
             <div className="flex flex-col gap-4">
-              {links.map((l) => (
-                <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
-                  {l.label}
-                </a>
-              ))}
-              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red">
+              {links.map((l) =>
+                l.to ? (
+                  <Link key={l.label} to={l.to} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
+                    {l.label}
+                  </Link>
+                ) : (
+                  <a key={l.label} href={l.href} onClick={() => setOpen(false)} className="text-base font-semibold text-ink">
+                    {l.label}
+                  </a>
+                )
+              )}
+              <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red-dark">
                 <Phone className="h-4 w-4" /> {BRAND.phone1}
               </a>
+              <Link to="/ask-angels" onClick={() => setOpen(false)} className="text-base font-bold text-red-dark">
+                {c.askAngels}
+              </Link>
+              <Link to="/get-prices" onClick={() => setOpen(false)} className="text-base font-semibold text-red-dark">
+                {c.getPrices}
+              </Link>
               <div className="flex items-center justify-between border-t border-line pt-4">
                 <Link to="/auth" onClick={() => setOpen(false)} className="font-semibold text-ink-soft">
                   {c.login}
@@ -271,7 +320,7 @@ export function PublicNav() {
               <Link
                 to="/appointment-request"
                 onClick={() => setOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red px-5 py-3 font-bold text-white shadow-red"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-dark px-5 py-3 font-bold text-white shadow-red"
               >
                 {c.requestCare} <ArrowRight className="h-4 w-4" />
               </Link>
@@ -307,7 +356,7 @@ export function PublicFooter() {
                 <Mail className="h-4 w-4 text-red" /> {BRAND.email}
               </a>
               <span className="inline-flex items-center gap-2.5">
-                <MapPin className="h-4 w-4 text-red" /> Costa del Sol · Costa Blanca · Costa Almería · Costa Cálida
+                <MapPin className="h-4 w-4 text-red" /> {REGIONS.map((r) => r.name).join(" · ")}
               </span>
             </div>
           </div>
@@ -315,10 +364,12 @@ export function PublicFooter() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCare}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.personal}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.nursing}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.dementia}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.livein}</a></li>
+              <li><Link to="/services/home-help" className="hover:text-white">{c.footerLinks.personal}</Link></li>
+              <li><Link to="/services/nursing" className="hover:text-white">{c.footerLinks.nursing}</Link></li>
+              <li><Link to="/services/dementia" className="hover:text-white">{c.footerLinks.dementia}</Link></li>
+              <li><Link to="/services/live-in" className="hover:text-white">{c.footerLinks.livein}</Link></li>
+              <li><Link to="/services/respite" className="hover:text-white">{c.footerLinks.respite}</Link></li>
+              <li><Link to="/services/welfare-calls" className="hover:text-white">{c.footerLinks.welfare}</Link></li>
             </ul>
           </div>
 
@@ -337,7 +388,9 @@ export function PublicFooter() {
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCompany}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
               <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
-              <li><a href="/#careers" className="hover:text-white">{c.footerLinks.careers}</a></li>
+              <li><Link to="/app" className="hover:text-white">{c.footerLinks.theApp}</Link></li>
+              <li><Link to="/ask-angels" className="hover:text-white">{c.footerLinks.askAngels}</Link></li>
+              <li><Link to="/careers" className="hover:text-white">{c.footerLinks.careers}</Link></li>
               <li><a href="/#contact" className="hover:text-white">{c.footerLinks.contact}</a></li>
               <li><Link to="/auth" className="hover:text-white">{c.footerLinks.login}</Link></li>
             </ul>

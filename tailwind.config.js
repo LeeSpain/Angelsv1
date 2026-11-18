@@ -50,6 +50,13 @@ export default {
           active: "hsl(var(--status-active))",
           warning: "hsl(var(--status-warning))",
           error: "hsl(var(--status-error))",
+          /* November 2026 additions — docs/DESIGN-SYSTEM.md */
+          ok: "#176B3F",
+          "ok-soft": "#E6F4EC",
+          due: "#8A5A00",
+          "due-soft": "#FBF0DC",
+          info: "#1F5FA8",
+          "info-soft": "#E8F0FA",
         },
         /* ---- PURE ANGELS brand tokens (docs/DESIGN-SYSTEM.md) ---- */
         red: {
@@ -83,6 +90,7 @@ export default {
         greylt: "#9AA0A6",
         line: "#E6E8EA",
         page: "#F7F8F9",
+        warm: "#FBF7F2",
         gold: {
           star: "#F5B84F",
         },

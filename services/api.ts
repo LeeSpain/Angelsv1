@@ -366,6 +366,34 @@ export const api = {
         },
     },
 
+    application: {
+        /**
+         * A careers application from /careers/apply. Routing (lead nurse vs office) and
+         * status are decided by config/recruitment.ts, never guessed here.
+         */
+        create: async (data: Record<string, unknown>) => {
+            await delay();
+            const current = db.get('job_applications', []);
+            const item = { ...data, id: `app${Date.now()}`, status: 'received', createdAt: new Date().toISOString() };
+            db.set('job_applications', [...current, item]);
+            return { success: true, id: item.id };
+        },
+    },
+
+    priceRequest: {
+        /**
+         * The "Get your prices" form. Saved BEFORE the prices page is shown —
+         * see docs/briefs/WS2-prices-flow.md rule 4.
+         */
+        create: async (data: Record<string, unknown>) => {
+            await delay();
+            const current = db.get('price_requests', []);
+            const item = { ...data, id: `pr${Date.now()}`, createdAt: new Date().toISOString() };
+            db.set('price_requests', [...current, item]);
+            return { success: true, id: item.id };
+        },
+    },
+
     public: {
         contact: async (data: Record<string, unknown>) => { await delay(); return { success: true }; },
     },

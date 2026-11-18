@@ -5,6 +5,39 @@
 export type Region = 'Costa del Sol' | 'Costa Blanca' | 'Costa Almeria' | 'Costa Calida' | 'All';
 
 /**
+ * A job application's progress, in order. Only a person moves an application forward —
+ * no code path may advance, close or rank one automatically. See docs/briefs/WS3-careers-apply.md.
+ */
+export type ApplicationStatus = 'received' | 'read' | 'called' | 'meeting' | 'offered' | 'joining' | 'cleared' | 'closed';
+
+/** Who a job application is routed to, decided by the applicant's area. */
+export type ApplicationRouteTo = 'lead_nurse' | 'office';
+
+/**
+ * A careers application submitted through the public site (pages/JoinTeam.tsx, /careers/apply).
+ */
+export interface JobApplication {
+    id: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    area: string;
+    role: string;
+    languages: string[];
+    qualification: string;
+    rightToWork: string;
+    availability: string[];
+    notes?: string;
+    /** Required: consent to process this application for this vacancy. */
+    consentApplication: boolean;
+    /** Optional, unticked by default: keep details for future vacancies (see config/recruitment.ts RECRUITMENT_RETENTION_MONTHS). */
+    consentFutureVacancies: boolean;
+    status: ApplicationStatus;
+    routeTo: ApplicationRouteTo;
+    createdAt: string;
+}
+
+/**
  * System user roles.
  */
 export type UserRole = 'super_admin' | 'admin' | 'hr_finance' | 'accountant' | 'regional_manager' | 'lead_nurse' | 'scheduler' | 'nurse' | 'carer' | 'family_member';

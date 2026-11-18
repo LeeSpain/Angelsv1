@@ -2,6 +2,149 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS6: Homepage, version 1
+- `pages/LandingPage.tsx` rebuilt from scratch to match `Main.dc.html` (Lee chose
+  version 1 on 18 Nov — `docs/QUESTIONS.md` #1): hero, services, how it works, the
+  app teaser, a "Get your prices" teaser, areas, a welfare-calls banner, a team
+  section and a careers teaser, then the shared footer.
+- The old 8-service grid with click-through modals (including Night Care and
+  Independent Living, which aren't part of the six canonical services) is gone.
+  Each service card's title and "Read more" link now open its real
+  `/services/:slug` page (WS4); "Get prices" on every card goes to `/get-prices`.
+- The app teaser links to `/app` and reuses the tablet/phone mockups built for WS5
+  (now exported from `pages/AppPage.tsx` as `TabletMock`/`PhoneMock`), so the two
+  pages show the exact same example dashboard.
+- The "Get your prices" section is a short intro and a single CTA into `/get-prices`
+  — it does not duplicate the multi-step form.
+- Areas pull live from `REGIONS`: Almería, Murcia and Alicante show "Caring now" and
+  link to their region page; Costa del Sol shows "Opening soon" and links to
+  `/get-prices` instead.
+- The careers teaser links to `/careers` (WS3).
+- Kept every placeholder in brackets (`[Real Angels photo: …]`, `[Lead nurse name]`,
+  `[A real quote from an Angels family…]`).
+- Sets `document.title` and `<meta name="description">`; exactly one `<h1>` on the
+  page.
+
+## 2026-11-18 — WS5: The app page and Ask Angels
+- `pages/AppPage.tsx` (`/app`): the member tablet dashboard and the family phone view,
+  both drawn entirely with HTML/Tailwind (no images) — "For members" and "For family"
+  sections, the three sharing levels, four "getting started" guide cards (non-clickable
+  placeholders with `[guide length]`, since no video is embedded), an FAQ, and a final
+  "Already with Angels? / New to Angels?" CTA. Marked "Coming soon" throughout; the
+  log-in link goes to `/auth` for now, not the future `app.` subdomain.
+  "Already with Angels" also uses `/auth`, not the `app.` address.
+- `pages/AskAngels.tsx` (`/ask-angels`): what the assistant is, three example
+  conversations (pricing, an emergency, a job application) each explicitly labelled as
+  an example, the assistant's six rules (always says it's an AI, quotes only the rate
+  card, gives no medical advice, books and follows up, never decides who's hired, a
+  person is always one tap away), and where to reach it. The pricing example quotes the
+  live-in rate from `config/rates.ts` rather than a hardcoded number, so it can't drift
+  from the real price list. No live chat widget was added — that's phase 6.
+- "The app" and "Ask Angels" added to the header nav (desktop + mobile) and the footer.
+
+## 2026-11-18 — WS4: Service pages
+- One template (`pages/ServicePage.tsx`), six data sets (`config/services.ts`), route
+  `/services/:slug` — home-help, nursing, dementia, live-in, respite, welfare-calls. Ported
+  from the six `Service-*.dc.html` design files: hero, what's included, who it's for, how
+  it works (plus the shared "led by a nurse / small steady team / English+Spanish / clear
+  and fair" standards block), common questions (native `<details>`/`<summary>`, keyboard
+  operable), a "see your prices" CTA and three related-service cards, then the shared footer.
+- Every CTA goes to `/get-prices`; welfare calls keeps its "Coming soon" badge and a
+  "Register your interest" label on that same link, per the brief.
+- Kept the design's bracket placeholders verbatim: `[Nursing tasks Angels offers, to
+  confirm]`, `[Training and experience to confirm]`, `[Minimum stay to confirm]`,
+  `[Price to be set before launch]`.
+- An unknown slug renders the existing `NotFound` page directly.
+- Sets `document.title` and the page's `<meta name="description">` per service, in the
+  active language.
+- Footer "Care" column now links to the six real service pages (added Respite and Welfare
+  Calls, which weren't linked before) instead of the homepage `#services` anchor. The
+  homepage's own service cards and their detail modals are left as they are, as the brief
+  allows, until WS6.
+
+## 2026-11-18 — WS3 amendment: answers applied, no pay, two consents
+Lee answered questions 2–6 (`docs/QUESTIONS.md`), and the updated
+`docs/briefs/WS3-careers-apply.md` asked for the following:
+- All four roles (live-in carer, home carer, night carer, registered nurse) are now
+  advertised in all three live areas — night carer gained Alicante.
+- Removed the pay line entirely from `/careers` (no placeholder either, per Lee's
+  decision). Each role card now shows one "Apply in [area]" link per area, each
+  prefilling both the role and that area on `/careers/apply` via router state.
+- `config/recruitment.ts`: added `RECRUITMENT_RETENTION_MONTHS = 12`.
+- `/careers/apply` now has two separate consents: a required one to process the
+  application, and an optional, unticked-by-default one to keep details for future
+  vacancies for the retention period. `types.ts` `JobApplication` updated
+  (`consentApplication` / `consentFutureVacancies` replace the single `consent` field).
+- The thank-you screen's reply promise is now "We will reply within two working days"
+  (EN/ES), replacing the `[time to confirm]` placeholder.
+- `docs/LEGAL-CHECKS.md` (new, from main) lists what still needs a lawyer/gestor
+  sign-off before this goes live on real applications — nothing here changes that.
+
+## 2026-11-18 — WS3: Careers, apply and routing
+- New `/careers` page (open roles — live-in carer, home carer, night carer, registered
+  nurse — "what it's like to work with us", the 7-step "what happens after you apply", and
+  a closing CTA), ported from `Careers.dc.html`.
+- `pages/JoinTeam.tsx` (`/careers/apply`, route unchanged) rewritten to match `Apply.dc.html`:
+  name/phone/email, area, role, languages, qualification, right to work, availability,
+  free text and a single consent with the retention period left as `[period to confirm]`.
+  No CV upload yet.
+- `config/recruitment.ts`: the area → lead-nurse routing table (Almería, Murcia, Alicante go
+  to their lead nurse; anywhere else — including Costa del Sol — goes to Nicki and Tracy),
+  the open-roles data, and `getApplicationReminder` — a pure function implementing "no reply
+  in 2 working days: reminder; at 4 days: Tracy is told," which never closes, ranks or
+  advances an application itself. Unit-tested in `config/recruitment.test.ts` (10 tests,
+  including the weekend-doesn't-count-as-waiting case) via a new `vitest` dev dependency
+  and `npm test` script.
+- `ApplicationStatus` (received → closed) and `JobApplication` added to `types.ts`.
+- New `api.application.create`, which stamps `status: "received"` and routes via
+  `config/recruitment.ts` — no code path advances a status past that.
+- Header "Careers" nav link and footer "Work with us" now go to `/careers` instead of the
+  homepage anchor.
+
+## 2026-11-18 — WS2: Prices flow
+- New `/get-prices` form (care type, who it's for, area, timing, contact details, three
+  separate consents for privacy/health information/contact). Saves through the new
+  `api.priceRequest.create` **before** the prices page is shown.
+- New `/prices` page: shows the chosen service's price plus the full comparison grid
+  (home help, live-in, respite, dementia, nursing "priced after assessment", welfare calls
+  "coming soon"), all from a single `config/rates.ts`. Redirects to `/get-prices` if opened
+  directly (no submitted enquiry in the page's navigation state).
+- Costa del Sol (and any out-of-area answer) gets an honest "we're not there yet" message
+  instead of prices, with a link straight to `/request` — no slots are shown.
+- New `/book` page lists open assessment times from `config/mockSlots.ts` (a pure
+  `area -> days/slots` function standing in for the future lead-nurse diary) for Almería,
+  Murcia and Alicante only; booking a slot calls `api.appointment.create` with
+  `routeTo: "lead_nurse"`.
+- New `/request` page ("Ask us to arrange it", or no local team yet) saves through the same
+  `api.appointment.create` with `routeTo: "office"`, and confirms with both office phone
+  numbers.
+- "Get prices" linked from the header nav (desktop + mobile) and the homepage hero.
+
+## 2026-11-18 — WS1 amendment: Costa Blanca North region, legal entity in footer
+Per Lee's answers to `docs/QUESTIONS.md` #8 and #9:
+- Added **Costa Blanca North** (Dénia, Calpe) as a second "opening soon" region,
+  alongside Costa del Sol — no booking slots, same honest "not there yet" treatment
+  everywhere a region list already handles `status: "comingSoon"` (get-prices form,
+  careers form, booking page, prices page). Alicante stays live and unchanged.
+- The shared public footer now shows the real legal entity instead of the old
+  placeholder value: **Andalucia Nursing Care, S.L.U. · CIF B09987256 · Avenida la Luz
+  (CC El Zoco) 16, 04638 Mojácar, Almería**, in EN and ES. The brand name stays
+  "Angels Nursing Care". (The internal staff app's own copyright line and mock
+  finance settings still show the old value — that's WS7's job.)
+
+## 2026-11-18 — WS1: Brand, tokens, logo, regions
+- Added the November 2026 design tokens to `tailwind.config.js`: `warm` page background
+  and `status.ok/due/info` (+ soft variants), alongside the existing `red-dark/deep/soft/tint`.
+- Buttons and small red text now use `#C93B2C` (`red-dark`); `#E74C3C` stays for the logo,
+  icons, large headline accents and key stat numbers — passes 4.5:1 white-on-button contrast.
+- Swapped the public header/footer/login logos and the favicon for the real brand files in
+  `public/brand/` (horizontal + white SVGs, app icon), replacing the old WordPress CDN URLs.
+- Regions re-cut to match where Angels actually operates: **Almería, Murcia, Alicante** are
+  live; **Costa del Sol** shows an "opening soon" badge with no booking CTA (register
+  interest instead). Old slugs (`costa-blanca`, `costa-almeria`, `costa-calida`) redirect to
+  their new region pages. All "Costa Blanca"/"Costa Cálida" wording removed from the public
+  site, EN and ES.
+
 ## 2026-07-27 — Frontend parity batch (old-site features restored)
 - Landing services expanded to EIGHT with click-through detail modals (long description
   + 5 clinical benefits each): Home Help, Private Nursing, **Night Care** (restored),

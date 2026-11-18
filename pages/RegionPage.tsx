@@ -1,8 +1,8 @@
 import React from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
-import { ArrowRight, MapPin, CheckCircle2, Phone, Stethoscope, HeartHandshake, Home, Sun } from "lucide-react";
+import { ArrowRight, MapPin, CheckCircle2, Phone, Stethoscope, HeartHandshake, Home, Sun, Clock } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { PublicNav, PublicFooter, SmartImage, REGIONS } from "../components/public/PublicShell";
+import { PublicNav, PublicFooter, SmartImage, REGIONS, REGION_REDIRECTS } from "../components/public/PublicShell";
 
 /* ------------------------------------------------------------------ */
 /* Region content (bilingual)                                          */
@@ -11,71 +11,19 @@ type RegionContent = {
   name: string;
   image: string;
   towns: string[];
+  status: "live" | "comingSoon";
   en: { tagline: string; intro: string; highlights: string[] };
   es: { tagline: string; intro: string; highlights: string[] };
 };
 
 const regionData: Record<string, RegionContent> = {
-  "costa-del-sol": {
-    name: "Costa del Sol",
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1400",
-    towns: ["Marbella", "Málaga", "Estepona", "Fuengirola", "Benalmádena", "Torremolinos", "Mijas"],
-    en: {
-      tagline: "Care at home on the Costa del Sol",
-      intro:
-        "From Marbella's villas to Málaga's city apartments, our largest local team supports one of Europe's biggest expat communities. We work alongside the coast's leading private hospitals and know every clinic from Estepona to Torremolinos.",
-      highlights: [
-        "Our largest team of English-speaking nurses and carers",
-        "Close links with Costa del Sol private hospitals and clinics",
-        "Rapid response across Marbella, Málaga and Estepona",
-        "Live-in, hourly and post-operative care available",
-      ],
-    },
-    es: {
-      tagline: "Cuidados a domicilio en la Costa del Sol",
-      intro:
-        "De las villas de Marbella a los pisos de Málaga, nuestro mayor equipo local apoya a una de las mayores comunidades de expatriados de Europa. Colaboramos con los principales hospitales privados de la costa.",
-      highlights: [
-        "Nuestro mayor equipo de enfermeras y cuidadores bilingües",
-        "Estrecha relación con hospitales privados de la Costa del Sol",
-        "Respuesta rápida en Marbella, Málaga y Estepona",
-        "Cuidador interno, por horas y postoperatorio disponibles",
-      ],
-    },
-  },
-  "costa-blanca": {
-    name: "Costa Blanca",
-    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
-    towns: ["Alicante", "Benidorm", "Torrevieja", "Jávea", "Dénia", "Calpe", "Altea"],
-    en: {
-      tagline: "Care at home on the Costa Blanca",
-      intro:
-        "From Jávea to Torrevieja, the Costa Blanca is home to tens of thousands of British and northern European residents. Our local coordinators arrange care that fits coastal life — including support after treatment at Torrevieja and Dénia hospitals.",
-      highlights: [
-        "Established team from Dénia down to Torrevieja",
-        "Experience with UK and Scandinavian insurance providers",
-        "Dementia and respite care specialists",
-        "Holiday care for visiting family members",
-      ],
-    },
-    es: {
-      tagline: "Cuidados a domicilio en la Costa Blanca",
-      intro:
-        "De Jávea a Torrevieja, la Costa Blanca alberga a decenas de miles de residentes británicos y del norte de Europa. Nuestros coordinadores locales organizan cuidados adaptados a la vida costera.",
-      highlights: [
-        "Equipo consolidado de Dénia a Torrevieja",
-        "Experiencia con aseguradoras británicas y escandinavas",
-        "Especialistas en demencia y cuidados de respiro",
-        "Cuidados vacacionales para familiares de visita",
-      ],
-    },
-  },
-  "costa-almeria": {
-    name: "Costa Almería",
+  almeria: {
+    name: "Almería",
     image: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=1400",
     towns: ["Almería", "Mojácar", "Roquetas de Mar", "Vera", "Garrucha", "Turre"],
+    status: "live",
     en: {
-      tagline: "Care at home on the Costa Almería",
+      tagline: "Care at home in Almería",
       intro:
         "Quieter and sunnier than anywhere else in mainland Spain, the Almería coast attracts retirees who value peace and independence. Our team helps them keep both — with discreet, reliable support at home from Mojácar to Roquetas.",
       highlights: [
@@ -86,7 +34,7 @@ const regionData: Record<string, RegionContent> = {
       ],
     },
     es: {
-      tagline: "Cuidados a domicilio en la Costa de Almería",
+      tagline: "Cuidados a domicilio en Almería",
       intro:
         "Más tranquila y soleada que ninguna otra costa peninsular, Almería atrae a jubilados que valoran la paz y la independencia. Nuestro equipo les ayuda a conservar ambas.",
       highlights: [
@@ -97,14 +45,15 @@ const regionData: Record<string, RegionContent> = {
       ],
     },
   },
-  "costa-calida": {
-    name: "Costa Cálida",
+  murcia: {
+    name: "Murcia",
     image: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1400",
     towns: ["Murcia", "Cartagena", "Mar Menor", "Los Alcázares", "Mazarrón", "Águilas"],
+    status: "live",
     en: {
-      tagline: "Care at home on the Costa Cálida",
+      tagline: "Care at home in Murcia",
       intro:
-        "Around the warm waters of the Mar Menor, our Murcia team supports growing expat communities in Los Alcázares, Mazarrón and beyond — with the same standards our Costa del Sol families rely on.",
+        "Around the warm waters of the Mar Menor, our Murcia team supports growing expat communities in Los Alcázares, Mazarrón and beyond — with the same standards our other regions rely on.",
       highlights: [
         "Growing team across Murcia and the Mar Menor",
         "Support at home after treatment in Murcia's hospitals",
@@ -113,9 +62,9 @@ const regionData: Record<string, RegionContent> = {
       ],
     },
     es: {
-      tagline: "Cuidados a domicilio en la Costa Cálida",
+      tagline: "Cuidados a domicilio en Murcia",
       intro:
-        "En torno a las cálidas aguas del Mar Menor, nuestro equipo de Murcia apoya a comunidades crecientes en Los Alcázares, Mazarrón y más allá — con los mismos estándares que las familias de la Costa del Sol.",
+        "En torno a las cálidas aguas del Mar Menor, nuestro equipo de Murcia apoya a comunidades crecientes en Los Alcázares, Mazarrón y más allá — con los mismos estándares que nuestras otras regiones.",
       highlights: [
         "Equipo en crecimiento en Murcia y el Mar Menor",
         "Apoyo en casa tras tratamiento en hospitales de Murcia",
@@ -124,25 +73,113 @@ const regionData: Record<string, RegionContent> = {
       ],
     },
   },
+  alicante: {
+    name: "Alicante",
+    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
+    towns: ["Alicante", "Benidorm", "Torrevieja", "Jávea", "Dénia", "Calpe", "Altea"],
+    status: "live",
+    en: {
+      tagline: "Care at home in Alicante",
+      intro:
+        "From Jávea to Torrevieja, the Alicante province is home to tens of thousands of British and northern European residents. Our local coordinators arrange care that fits coastal life — including support after treatment at Torrevieja and Dénia hospitals.",
+      highlights: [
+        "Established team from Dénia down to Torrevieja",
+        "Experience with UK and Scandinavian insurance providers",
+        "Dementia and respite care specialists",
+        "Holiday care for visiting family members",
+      ],
+    },
+    es: {
+      tagline: "Cuidados a domicilio en Alicante",
+      intro:
+        "De Jávea a Torrevieja, la provincia de Alicante alberga a decenas de miles de residentes británicos y del norte de Europa. Nuestros coordinadores locales organizan cuidados adaptados a la vida costera.",
+      highlights: [
+        "Equipo consolidado de Dénia a Torrevieja",
+        "Experiencia con aseguradoras británicas y escandinavas",
+        "Especialistas en demencia y cuidados de respiro",
+        "Cuidados vacacionales para familiares de visita",
+      ],
+    },
+  },
+  "costa-del-sol": {
+    name: "Costa del Sol",
+    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1400",
+    towns: ["Marbella", "Málaga", "Estepona", "Fuengirola", "Benalmádena", "Torremolinos", "Mijas"],
+    status: "comingSoon",
+    en: {
+      tagline: "Care at home on the Costa del Sol — opening soon",
+      intro:
+        "We're building our Costa del Sol team now. Tell us a little about your situation and we'll be in touch as soon as we're ready to arrange care in Marbella, Málaga, Estepona and the surrounding area.",
+      highlights: [
+        "Opening soon — register your interest today",
+        "The same standards as our Almería, Murcia and Alicante teams",
+        "English-speaking, licensed and insured care professionals",
+        "No assessment slots or bookings yet — we'll contact you when we open",
+      ],
+    },
+    es: {
+      tagline: "Cuidados a domicilio en la Costa del Sol — próxima apertura",
+      intro:
+        "Estamos formando nuestro equipo en la Costa del Sol. Cuéntanos tu situación y te contactaremos en cuanto podamos organizar cuidados en Marbella, Málaga, Estepona y alrededores.",
+      highlights: [
+        "Próxima apertura — regístrate ahora",
+        "Los mismos estándares que nuestros equipos de Almería, Murcia y Alicante",
+        "Profesionales con licencia, seguro y dominio del inglés",
+        "Todavía sin horas de valoración ni reservas — te contactaremos al abrir",
+      ],
+    },
+  },
+  "costa-blanca-north": {
+    name: "Costa Blanca North",
+    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
+    towns: ["Dénia", "Calpe"],
+    status: "comingSoon",
+    en: {
+      tagline: "Care at home on the Costa Blanca North — opening soon",
+      intro:
+        "We're building our team for Dénia, Calpe and the surrounding coast. Tell us a little about your situation and we'll be in touch as soon as we're ready to arrange care here.",
+      highlights: [
+        "Opening soon — register your interest today",
+        "The same standards as our Almería, Murcia and Alicante teams",
+        "English-speaking, licensed and insured care professionals",
+        "No assessment slots or bookings yet — we'll contact you when we open",
+      ],
+    },
+    es: {
+      tagline: "Cuidados a domicilio en la Costa Blanca Norte — próxima apertura",
+      intro:
+        "Estamos formando nuestro equipo para Dénia, Calpe y la costa de alrededor. Cuéntanos tu situación y te contactaremos en cuanto podamos organizar cuidados aquí.",
+      highlights: [
+        "Próxima apertura — regístrate ahora",
+        "Los mismos estándares que nuestros equipos de Almería, Murcia y Alicante",
+        "Profesionales con licencia, seguro y dominio del inglés",
+        "Todavía sin horas de valoración ni reservas — te contactaremos al abrir",
+      ],
+    },
+  },
 };
 
 const pageCopy = {
   en: {
     eyebrow: "Care area",
+    comingSoonBadge: "Opening soon",
     townsTitle: "Towns we cover",
     servicesTitle: "Available in this region",
     services: ["Personal care at home", "Private nursing", "Dementia care", "Live-in care", "Post-operative recovery", "Respite & holiday care"],
     cta: "Book a free assessment",
+    ctaComingSoon: "Register your interest",
     cta2: "Contact the local team",
     otherTitle: "Other care areas",
     backHome: "All services",
   },
   es: {
     eyebrow: "Zona de cuidados",
+    comingSoonBadge: "Próxima apertura",
     townsTitle: "Municipios que cubrimos",
     servicesTitle: "Disponible en esta región",
     services: ["Cuidado personal en casa", "Enfermería privada", "Cuidado de demencia", "Cuidador interno", "Recuperación postoperatoria", "Respiro y vacaciones"],
     cta: "Solicitar valoración gratuita",
+    ctaComingSoon: "Registrar mi interés",
     cta2: "Contactar con el equipo local",
     otherTitle: "Otras zonas",
     backHome: "Todos los servicios",
@@ -154,6 +191,11 @@ const serviceIcons = [HeartHandshake, Stethoscope, Sun, Home, CheckCircle2, Phon
 export default function RegionPage() {
   const { slug } = useParams();
   const { language } = useLanguage();
+
+  if (slug && REGION_REDIRECTS[slug]) {
+    return <Navigate to={`/regions/${REGION_REDIRECTS[slug]}`} replace />;
+  }
+
   const region = slug ? regionData[slug] : undefined;
   if (!region) return <Navigate to="/" replace />;
 
@@ -171,9 +213,16 @@ export default function RegionPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-char/85 via-char/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
-              <MapPin className="h-3.5 w-3.5 text-red" /> {c.eyebrow}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-white backdrop-blur">
+                <MapPin className="h-3.5 w-3.5 text-red" /> {c.eyebrow}
+              </p>
+              {region.status === "comingSoon" && (
+                <p className="inline-flex items-center gap-2 rounded-full bg-red-dark px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-white">
+                  <Clock className="h-3.5 w-3.5" /> {c.comingSoonBadge}
+                </p>
+              )}
+            </div>
             <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-6xl">{rc.tagline}</h1>
           </div>
         </div>
@@ -197,14 +246,14 @@ export default function RegionPage() {
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 to="/appointment-request"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-red px-7 py-3.5 text-base font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-dark"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-red-dark px-7 py-3.5 text-base font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
               >
-                {c.cta}
+                {region.status === "comingSoon" ? c.ctaComingSoon : c.cta}
                 <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
               </Link>
               <a
                 href="/#contact"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-7 py-3.5 text-base font-semibold text-ink transition-colors hover:border-red-tint hover:text-red"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-7 py-3.5 text-base font-semibold text-ink transition-colors hover:border-red-tint hover:text-red-dark"
               >
                 {c.cta2}
               </a>

@@ -28,7 +28,10 @@ export interface JobApplication {
     rightToWork: string;
     availability: string[];
     notes?: string;
-    consent: boolean;
+    /** Required: consent to process this application for this vacancy. */
+    consentApplication: boolean;
+    /** Optional, unticked by default: keep details for future vacancies (see config/recruitment.ts RECRUITMENT_RETENTION_MONTHS). */
+    consentFutureVacancies: boolean;
     status: ApplicationStatus;
     routeTo: ApplicationRouteTo;
     createdAt: string;

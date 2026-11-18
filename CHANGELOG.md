@@ -2,6 +2,24 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS3 amendment: answers applied, no pay, two consents
+Lee answered questions 2–6 (`docs/QUESTIONS.md`), and the updated
+`docs/briefs/WS3-careers-apply.md` asked for the following:
+- All four roles (live-in carer, home carer, night carer, registered nurse) are now
+  advertised in all three live areas — night carer gained Alicante.
+- Removed the pay line entirely from `/careers` (no placeholder either, per Lee's
+  decision). Each role card now shows one "Apply in [area]" link per area, each
+  prefilling both the role and that area on `/careers/apply` via router state.
+- `config/recruitment.ts`: added `RECRUITMENT_RETENTION_MONTHS = 12`.
+- `/careers/apply` now has two separate consents: a required one to process the
+  application, and an optional, unticked-by-default one to keep details for future
+  vacancies for the retention period. `types.ts` `JobApplication` updated
+  (`consentApplication` / `consentFutureVacancies` replace the single `consent` field).
+- The thank-you screen's reply promise is now "We will reply within two working days"
+  (EN/ES), replacing the `[time to confirm]` placeholder.
+- `docs/LEGAL-CHECKS.md` (new, from main) lists what still needs a lawyer/gestor
+  sign-off before this goes live on real applications — nothing here changes that.
+
 ## 2026-11-18 — WS3: Careers, apply and routing
 - New `/careers` page (open roles — live-in carer, home carer, night carer, registered
   nurse — "what it's like to work with us", the 7-step "what happens after you apply", and

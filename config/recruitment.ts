@@ -25,7 +25,14 @@ export function routeApplication(area: string): RoutingEntry {
   return RECRUITMENT_ROUTING.find((r) => r.area === area) || { area, routeTo: "office" };
 }
 
-/** Open roles shown on /careers. Pay is always "to confirm" — never invent a figure. */
+/**
+ * How long an unsuccessful applicant's details are kept, in months, if they tick the
+ * optional "keep me for future vacancies" consent. Otherwise details are deleted at the
+ * end of selection. See docs/QUESTIONS.md #6 and docs/LEGAL-CHECKS.md (lawyer to confirm).
+ */
+export const RECRUITMENT_RETENTION_MONTHS = 12;
+
+/** Open roles shown on /careers. Adverts never show pay — see docs/QUESTIONS.md #4. */
 export type RoleId = "live-in-carer" | "home-carer" | "night-carer" | "registered-nurse";
 
 export interface RoleOption {
@@ -50,7 +57,7 @@ export const OPEN_ROLES: RoleOption[] = [
   },
   {
     id: "night-carer",
-    areas: ["Almería", "Murcia"],
+    areas: ["Almería", "Murcia", "Alicante"],
     en: { title: "Night carer", text: "Be there overnight so a person and their family can sleep. Awake or sleeping nights, agreed at the start." },
     es: { title: "Cuidador/a nocturno/a", text: "Acompaña por la noche para que la persona y su familia puedan dormir. Noches de vigilia o de descanso, acordadas desde el principio." },
   },

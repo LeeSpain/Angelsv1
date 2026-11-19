@@ -426,7 +426,7 @@ const StaffOnboarding: React.FC = () => {
                                                     <div>
                                                         <h4 className={`font-black text-sm uppercase tracking-tight ${isUploaded ? 'text-emerald-900' : 'text-slate-700'}`}>{docType}</h4>
                                                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                            {isUploaded && fileInfo ? `${fileInfo.name} (${(fileInfo.size / 1024).toFixed(0)}KB)` : isUploaded ? 'Dossier Loaded' : 'Action Required'}
+                                                            {isUploaded && fileInfo ? `${fileInfo.name} (${(fileInfo.size / 1024).toFixed(0)}KB)` : isUploaded ? 'Uploaded' : 'Action Required'}
                                                         </p>
                                                     </div>
                                                 </div>

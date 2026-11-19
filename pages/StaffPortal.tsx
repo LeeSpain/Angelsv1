@@ -15,6 +15,7 @@ import { mockStaff, mockClients, mockCompanyDocs } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { api } from '../services/api';
 import { Shift, Client, StaffAvailability, Conversation, ShiftStatus, CentralDocument, LeaveRequest, LeaveType, TimesheetEntry } from '../types';
+import { displayRegion } from '../config/regions';
 import Modal from '../components/Modal';
 import { useLanguage } from '../contexts/LanguageContext';
 import ConversationList from '../components/messages/ConversationList';
@@ -660,7 +661,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                             <div className="grid grid-cols-2 gap-y-8">
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Email</p><p className="font-bold text-slate-800 text-sm">{currentUser.email}</p></div>
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Phone</p><p className="font-bold text-slate-800 text-sm">{currentUser.phone}</p></div>
-                                                <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Region</p><p className="font-bold text-slate-800 text-sm">{currentUser.region}</p></div>
+                                                <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Region</p><p className="font-bold text-slate-800 text-sm">{displayRegion(currentUser.region)}</p></div>
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Contract</p><p className="font-bold text-slate-800 text-sm">{currentUser.employmentType}</p></div>
                                             </div>
                                         </div>

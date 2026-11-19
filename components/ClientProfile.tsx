@@ -13,6 +13,7 @@ import {
   Home, Briefcase, ChevronDown, Check
 } from 'lucide-react';
 import { Client, CareNote, Document, FamilyMemberAccess, CareTask, Shift, Conversation, Region, CareNoteCategory, CareSlot } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { geminiService } from '../services/geminiService';
 import { shiftService } from '../services/shiftService';
 import { api } from '../services/api';
@@ -336,11 +337,8 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     </div>
                                     <div className="w-32">
                                         <label className={labelClasses}>Region</label>
-                                        <select className={editInputClasses} value={editedClient.region} onChange={e => setEditedClient({...editedClient, region: e.target.value as Region})}>
-                                            <option value="Costa del Sol">Costa del Sol</option>
-                                            <option value="Costa Blanca">Costa Blanca</option>
-                                            <option value="Costa Almeria">Costa Almeria</option>
-                                            <option value="Costa Calida">Costa Calida</option>
+                                        <select className={editInputClasses} value={displayRegion(editedClient.region)} onChange={e => setEditedClient({...editedClient, region: e.target.value as Region})}>
+                                            {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                                         </select>
                                     </div>
                                     <div className="w-32">

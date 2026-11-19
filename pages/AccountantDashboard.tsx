@@ -9,6 +9,7 @@ import {
 import { api } from '../services/api';
 import { useLanguage } from '../contexts/LanguageContext';
 import { Invoice, Expense, Region, FinancialPeriod } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import DashboardPage from '../components/dashboard/DashboardPage';
 
 const AccountantDashboard: React.FC = () => {
@@ -62,10 +63,13 @@ const AccountantDashboard: React.FC = () => {
             subtitle="Global Auditor Command Center • Compliance Verification"
             actions={
                 <div className="flex items-center gap-3">
+                    <span className="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-black uppercase tracking-widest">
+                        {t('common.sample_data')}
+                    </span>
                     <div className="relative">
                         <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-background border rounded-xl pl-9 pr-8 py-2 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-sm">
                             <option value="All">All Regions</option>
-                            <option value="Costa del Sol">Costa del Sol</option>
+                            {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                         </select>
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                     </div>
@@ -112,7 +116,7 @@ const AccountantDashboard: React.FC = () => {
                                     {invoices.slice(0, 10).map(inv => (
                                         <tr key={inv.id} className="hover:bg-slate-50/50 transition-all group">
                                             <td className="px-8 py-6 font-mono text-xs font-black text-slate-900 uppercase tracking-tighter">{inv.number}</td>
-                                            <td className="px-8 py-6 text-xs font-bold text-slate-500 uppercase">{inv.clientRegion}</td>
+                                            <td className="px-8 py-6 text-xs font-bold text-slate-500 uppercase">{displayRegion(inv.clientRegion)}</td>
                                             <td className="px-8 py-6 text-right font-mono font-black text-slate-900">€{inv.total.toFixed(2)}</td>
                                             <td className="px-8 py-6">
                                                 <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${inv.status === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-amber-50 text-amber-700 border-amber-100'}`}>

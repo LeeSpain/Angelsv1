@@ -8,6 +8,7 @@ import Modal from '../components/Modal';
 import { mockClients, mockStaff } from '../services/mockData';
 import { shiftService } from '../services/shiftService';
 import { Shift, Region, User as UserType } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { useLanguage } from '../contexts/LanguageContext';
 import DashboardPage from '../components/dashboard/DashboardPage';
 
@@ -48,7 +49,7 @@ const Schedule: React.FC = () => {
   const filteredShifts = useMemo(() => {
       return shifts.filter(s => {
           const client = mockClients.find(c => c.id === s.clientId);
-          const regionMatch = selectedRegion === 'All' || client?.region === selectedRegion;
+          const regionMatch = selectedRegion === 'All' || displayRegion(client?.region) === selectedRegion;
           const weekMatch = s.date >= weekStart && s.date <= formatDate(weekDays[6]);
           return regionMatch && weekMatch;
       });
@@ -84,8 +85,7 @@ const Schedule: React.FC = () => {
                         className="appearance-none bg-background border rounded-lg px-9 py-2 text-sm font-medium focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer shadow-sm"
                     >
                         <option value="All">All Regions</option>
-                        <option value="Costa del Sol">Costa del Sol</option>
-                        <option value="Costa Blanca">Costa Blanca</option>
+                        {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                 </div>
@@ -113,7 +113,7 @@ const Schedule: React.FC = () => {
                 </div>
 
                 <div className="divide-y">
-                    {mockClients.filter(c => selectedRegion === 'All' || c.region === selectedRegion).map(client => (
+                    {mockClients.filter(c => selectedRegion === 'All' || displayRegion(c.region) === selectedRegion).map(client => (
                         <div key={client.id} className="grid grid-cols-8 group">
                             <div className="p-4 border-r bg-card sticky left-0 z-10">
                                 <h4 className="font-semibold text-sm truncate">{client.firstName} {client.lastName}</h4>

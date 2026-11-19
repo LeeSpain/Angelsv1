@@ -10,6 +10,7 @@ import {
 import { mockClients } from '../services/mockData';
 import { api } from '../services/api';
 import { Client } from '../types';
+import { displayRegion } from '../config/regions';
 
 const ClientOnboarding: React.FC = () => {
     const { id } = useParams<{ id: string }>(); 
@@ -25,7 +26,7 @@ const ClientOnboarding: React.FC = () => {
         address: '',
         city: '',
         postalCode: '',
-        region: 'Costa del Sol',
+        region: 'Almería' as Client['region'],
         phone: '',
         email: '',
         accessInstructions: '',
@@ -56,7 +57,7 @@ const ClientOnboarding: React.FC = () => {
                 email: existingClient.email || '',
                 phone: existingClient.phone || '',
                 city: existingClient.city || '',
-                region: existingClient.region || 'Costa del Sol',
+                region: (displayRegion(existingClient.region) || 'Almería') as Client['region'],
             }));
         }
     }, [id]);

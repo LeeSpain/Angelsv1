@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { Staff, Region, ComplianceStatus, HRCase, Training, Contract, StaffDocument, EmploymentType, StaffAvailability, LeaveRequest, IncidentReport } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { useLanguage } from '../contexts/LanguageContext';
 import { usePermissions } from '../hooks/usePermissions';
 import Modal from '../components/Modal';
@@ -58,7 +59,7 @@ const HRPersonnel: React.FC = () => {
         lastName: '',
         role: 'Care Assistant',
         email: '',
-        region: 'Costa del Sol' as Region,
+        region: 'Almería' as Region,
         employmentType: 'Employee' as EmploymentType
     });
 
@@ -130,7 +131,7 @@ const HRPersonnel: React.FC = () => {
             });
             setStaffList([res, ...staffList]);
             setIsAddModalOpen(false);
-            setNewStaff({ firstName: '', lastName: '', role: 'Care Assistant', email: '', region: 'Costa del Sol', employmentType: 'Employee' });
+            setNewStaff({ firstName: '', lastName: '', role: 'Care Assistant', email: '', region: 'Almería' as Region, employmentType: 'Employee' as EmploymentType });
             setSelectedStaff(res);
         } catch (e) {
             alert("Intake Protocol Failed.");
@@ -205,7 +206,7 @@ const HRPersonnel: React.FC = () => {
     const filteredStaff = useMemo(() => {
         return staffList.filter(s => {
             const matchName = (s.firstName + ' ' + s.lastName).toLowerCase().includes(searchTerm.toLowerCase());
-            const matchRegion = filterRegion === 'All' || s.region === filterRegion;
+            const matchRegion = filterRegion === 'All' || displayRegion(s.region) === filterRegion;
             const matchCompliance = filterCompliance === 'All' || s.complianceStatus === filterCompliance;
             return matchName && matchRegion && matchCompliance;
         });
@@ -219,7 +220,7 @@ const HRPersonnel: React.FC = () => {
         const expiring = staffList.filter(s => s.complianceStatus === 'Docs Expiring').length;
         const pendingLeave = allLeaveRequests.filter(r => r.status === 'Pending').length;
         const byRegion: Record<string, number> = {};
-        staffList.forEach(s => { byRegion[s.region] = (byRegion[s.region] || 0) + 1; });
+        staffList.forEach(s => { const r = displayRegion(s.region); byRegion[r] = (byRegion[r] || 0) + 1; });
         const byRole: Record<string, number> = {};
         staffList.forEach(s => { byRole[s.role] = (byRole[s.role] || 0) + 1; });
         return { total, compliant, nonCompliant, expiring, pendingLeave, byRegion, byRole, complianceRate: total > 0 ? Math.round((compliant / total) * 100) : 0 };
@@ -287,9 +288,7 @@ const HRPersonnel: React.FC = () => {
                         <div className="flex gap-2">
                             <select value={filterRegion} onChange={e => setFilterRegion(e.target.value as any)} className="flex-1 bg-white border rounded-xl px-2 py-1.5 text-[10px] font-black uppercase tracking-widest outline-none">
                                 <option value="All">All Regions</option>
-                                <option value="Costa del Sol">Costa del Sol</option>
-                                <option value="Costa Blanca">Costa Blanca</option>
-                                <option value="Costa Almeria">Costa Almeria</option>
+                                {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                             </select>
                             <select value={filterCompliance} onChange={e => setFilterCompliance(e.target.value as any)} className="flex-1 bg-white border rounded-xl px-2 py-1.5 text-[10px] font-black uppercase tracking-widest outline-none">
                                 <option value="All">All Status</option>
@@ -349,7 +348,7 @@ const HRPersonnel: React.FC = () => {
                                                 {getComplianceBadge(activeStaff.complianceStatus)}
                                             </div>
                                             <div className="flex items-center gap-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
-                                                <span className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg"><MapPin size={12} className="text-primary"/> {activeStaff.region}</span>
+                                                <span className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg"><MapPin size={12} className="text-primary"/> {displayRegion(activeStaff.region)}</span>
                                                 <span className="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-lg"><Briefcase size={12} className="text-primary"/> {activeStaff.role}</span>
                                             </div>
                                         </div>
@@ -724,7 +723,7 @@ const HRPersonnel: React.FC = () => {
                                                         <div className="w-10 h-10 rounded-xl bg-red-50 text-red-400 flex items-center justify-center font-black text-xs border border-red-100">{s.firstName[0]}{s.lastName[0]}</div>
                                                         <div>
                                                             <p className="text-xs font-black text-slate-900 uppercase">{s.firstName} {s.lastName}</p>
-                                                            <p className="text-[9px] text-slate-400 font-bold uppercase">{s.role} • {s.region}</p>
+                                                            <p className="text-[9px] text-slate-400 font-bold uppercase">{s.role} • {displayRegion(s.region)}</p>
                                                         </div>
                                                     </div>
                                                     <ChevronRight size={16} className="text-slate-300 group-hover:text-red-600 transition-colors" />
@@ -780,9 +779,7 @@ const HRPersonnel: React.FC = () => {
                         <div className="space-y-1.5">
                             <label className={labelClasses}>Region</label>
                             <select className={inputClasses} value={newStaff.region} onChange={e => setNewStaff({...newStaff, region: e.target.value as Region})}>
-                                <option value="Costa del Sol">Costa del Sol</option>
-                                <option value="Costa Blanca">Costa Blanca</option>
-                                <option value="Costa Almeria">Costa Almeria</option>
+                                {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                             </select>
                         </div>
                     </div>

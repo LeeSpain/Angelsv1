@@ -86,6 +86,9 @@ const FinanceROI: React.FC = () => {
             subtitle="Corporate Yield • Regional Profitability • Fiscal Governance"
             actions={
                 <div className="flex items-center gap-3">
+                    <span className="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-black uppercase tracking-widest">
+                        {t('common.sample_data')}
+                    </span>
                     <button className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg hover:bg-primary transition-all flex items-center gap-2 active:scale-95">
                         <Plus size={16} /> New Transaction
                     </button>
@@ -280,9 +283,9 @@ const FinanceROI: React.FC = () => {
 
                              <DetailCard title="Regional Liability Breakdown">
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                    <PayrollItem label="Costa del Sol" value="€18,400" sub="12 Staff" />
-                                    <PayrollItem label="Costa Blanca" value="€12,100" sub="8 Staff" />
-                                    <PayrollItem label="Costa Almeria" value="€4,200" sub="3 Staff" />
+                                    <PayrollItem label="Almería" value="€18,400" sub="12 Staff" />
+                                    <PayrollItem label="Alicante" value="€12,100" sub="8 Staff" />
+                                    <PayrollItem label="Murcia" value="€4,200" sub="3 Staff" />
                                     <PayrollItem label="Autónomo Payouts" value="€9,850" sub="6 Partners" isSpecial />
                                 </div>
                              </DetailCard>
@@ -339,11 +342,11 @@ const FinanceROI: React.FC = () => {
                                     <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8">Regional Profit Split</h4>
                                     <div className="h-64 w-full">
                                         <ResponsiveContainer width="100%" height="100%">
-                                            <BarChart data={[{n:'Sol',v:4200},{n:'Blanca',v:3100},{n:'Almeria',v:1200},{n:'Calida',v:800}]}>
+                                            <BarChart data={[{n:'Almería',v:4200},{n:'Alicante',v:3100},{n:'Murcia',v:1200}]}>
                                                 <XAxis dataKey="n" axisLine={false} tickLine={false} tick={{fontSize:10, fontWeight:'bold'}} />
                                                 <Tooltip cursor={{fill:'#f8fafc'}} contentStyle={{borderRadius:'1rem', border:'none', boxShadow:'0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
                                                 <Bar dataKey="v" radius={[10, 10, 0, 0]}>
-                                                    {[0,1,2,3].map((_, i) => <Cell key={i} fill={['#ef4444','#3b82f6','#10b981','#f59e0b'][i]} />)}
+                                                    {[0,1,2].map((_, i) => <Cell key={i} fill={['#C93B2C','#3b82f6','#10b981'][i]} />)}
                                                 </Bar>
                                             </BarChart>
                                         </ResponsiveContainer>

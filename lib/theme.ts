@@ -37,7 +37,7 @@ export function hexToHsl(hex: string): string {
 
 export function loadDashboardTheme(): DashboardThemeSettings {
   const mode = (localStorage.getItem("dashboard_theme_mode") as DashboardThemeMode) || "system";
-  const brandColor = localStorage.getItem("dashboard_brand_color") || "#E74C3C";
+  const brandColor = localStorage.getItem("dashboard_brand_color") || "#C93B2C";
   return { mode, brandColor };
 }
 

@@ -7,6 +7,7 @@ import {
     AlertCircle, Info, MoreHorizontal, Eye
 } from 'lucide-react';
 import { CentralDocument, Region } from '../types';
+import { STAFF_REGIONS, displayRegion } from '../config/regions';
 import { api } from '../services/api';
 import { getMockCentralDocuments } from '../services/mockData';
 import Modal from '../components/Modal';
@@ -28,7 +29,7 @@ const Documents: React.FC = () => {
     const [newDoc, setNewDoc] = useState({
         name: '',
         category: 'Policies',
-        region: 'Costa del Sol' as Region,
+        region: 'Almería' as Region,
         visibility: 'Internal'
     });
 
@@ -72,7 +73,7 @@ const Documents: React.FC = () => {
         await api.documents.create(doc);
         setDocuments([doc, ...documents]);
         setIsUploadModalOpen(false);
-        setNewDoc({ name: '', category: 'Policies', region: 'Costa del Sol', visibility: 'Internal' });
+        setNewDoc({ name: '', category: 'Policies', region: 'Almería' as Region, visibility: 'Internal' });
     };
 
     const filteredDocs = useMemo(() => {
@@ -80,7 +81,7 @@ const Documents: React.FC = () => {
             const nameToSearch = (doc.title || doc.name).toLowerCase();
             const matchQuery = nameToSearch.includes(searchQuery.toLowerCase());
             const matchFolder = activeFolderId === 'all' || doc.categoryKey === activeFolderId;
-            const matchRegion = selectedRegion === 'All' || doc.region === selectedRegion;
+            const matchRegion = selectedRegion === 'All' || displayRegion(doc.region) === selectedRegion;
             return matchQuery && matchFolder && matchRegion;
         });
     }, [documents, searchQuery, activeFolderId, selectedRegion]);
@@ -101,8 +102,7 @@ const Documents: React.FC = () => {
                     <div className="relative">
                         <select value={selectedRegion} onChange={(e) => setSelectedRegion(e.target.value as any)} className="appearance-none bg-background border rounded-xl pl-9 pr-8 py-2 text-sm font-bold focus:ring-2 focus:ring-primary/20 outline-none cursor-pointer shadow-sm">
                             <option value="All">All Regions</option>
-                            <option value="Costa del Sol">Costa del Sol</option>
-                            <option value="Costa Blanca">Costa Blanca</option>
+                            {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                         </select>
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                     </div>
@@ -189,7 +189,7 @@ const Documents: React.FC = () => {
                                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{doc.category} • Updated {new Date(doc.date).toLocaleDateString()}</p>
                                         </div>
                                         <div className="flex items-center gap-4 pr-4">
-                                            {doc.region !== 'All' && <span className="flex items-center gap-1.5 text-[9px] font-black text-primary uppercase bg-primary/5 px-2 py-1 rounded-lg border border-primary/10"><MapPin size={10}/> {doc.region}</span>}
+                                            {doc.region !== 'All' && <span className="flex items-center gap-1.5 text-[9px] font-black text-primary uppercase bg-primary/5 px-2 py-1 rounded-lg border border-primary/10"><MapPin size={10}/> {displayRegion(doc.region)}</span>}
                                             <Download className="h-4 w-4 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
                                         </div>
                                     </div>
@@ -222,7 +222,7 @@ const Documents: React.FC = () => {
 
                         <div className="grid grid-cols-2 gap-6">
                             <DocMetaItem label="Regulatory Status" value={selectedDoc.status} icon={ShieldCheck} />
-                            <DocMetaItem label="Regional Scope" value={selectedDoc.region} icon={MapPin} />
+                            <DocMetaItem label="Regional Scope" value={displayRegion(selectedDoc.region)} icon={MapPin} />
                             <DocMetaItem label="Asset Type" value={selectedDoc.type} icon={FileDigit} />
                             <DocMetaItem label="Storage Visibility" value={selectedDoc.visibility} icon={Shield} />
                         </div>
@@ -274,8 +274,7 @@ const Documents: React.FC = () => {
                             <label className={labelClasses}>Regional Scope</label>
                             <select className={inputClasses} value={newDoc.region} onChange={e => setNewDoc({...newDoc, region: e.target.value as Region})}>
                                 <option value="All">Global (All Regions)</option>
-                                <option value="Costa del Sol">Costa del Sol</option>
-                                <option value="Costa Blanca">Costa Blanca</option>
+                                {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
                             </select>
                         </div>
                     </div>

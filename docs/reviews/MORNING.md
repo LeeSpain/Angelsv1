@@ -1,0 +1,31 @@
+# Morning summary (reviewer, updated 18 Nov 2026 evening)
+
+## Merge status
+Stack already merged into main. WS1 to WS6 were merged by the reviewer (072c18d). WS7 (7f332f6) and WS8 (0e605b6) were merged by another Claude session before the reviewer saw them. Reviewed afterwards: main at 0e605b6 is 10/10 GREEN, npm test 10/10. Nothing left to merge.
+
+## WS7 staff app refresh: ready for Lee
+Looks and wording done, regions fixed, EN/ES in parity. Missing: screenshots at 1440px and 320px. Please glance at the staff pages on a phone.
+
+## WS8 login fix, legal pages, applications list: ready, one decision for Lee
+- No brief existed, so no checklist. The code is clean (no automatic closing of applications).
+- The draft legal pages are public on main and nobody has checked them. Decide: keep live as drafts, or hide until the lawyer signs off.
+- Make sure the live Vercel build does not set VITE_DEMO_MODE=true, or Quick access would let anyone in without a password.
+
+## Still open from before
+Live-in price 145 euros to confirm; placeholders (lead nurse names, family quote, nursing tasks, dementia training wording); lawyer and gestor items in docs/LEGAL-CHECKS.md; Costa Blanca North towns vs live Alicante area.
+
+## Next
+Phase 0 (Supabase login) per docs/BUILD-PLAN.md. No further slice is waiting.
+
+---
+## WS1 to WS6: all ready for Lee
+Each slice passes verify (10/10) and the tests where they exist. Nothing needs changing.
+
+## What Lee may want to decide
+- Confirm the live-in by-the-day price of 145 euros (it is in the WS2 brief, but the platform brief says "To set").
+- Placeholders still open: lead nurse names, family quote, nursing tasks, dementia training wording.
+- Lawyer and gestor still to confirm items in docs/LEGAL-CHECKS.md before any real applicant data is taken.
+- Murcia page line "Growing team across Murcia": fine to keep?
+
+## Next
+WS7 (staff app refresh) is the next slice. See NEXT.md.

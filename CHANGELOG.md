@@ -1,5 +1,8 @@
 # Changelog
 
+## WS12 — Hero photo
+- Homepage hero now shows the balcony nurse-and-client photo (EN/ES alt text). AI-generated placeholder, to be replaced with a real photo before launch.
+
 All notable changes to the Angels Nursing Care platform. Newest first.
 
 ## 2026-11-19 — WS11: flat staff design

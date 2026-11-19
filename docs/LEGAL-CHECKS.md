@@ -55,3 +55,6 @@ Send it to the lawyer and gestor as it stands. Record each answer in the "Signed
 | Footer | "RGPD/GDPR compliant" | A compliance claim. Keep only once the lawyer confirms the privacy work is done |
 | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | Draft text written by Claude, with `[to confirm]` gaps | Lawyer to review and fill the gaps. Remove the "draft" banner only after sign-off |
 | Staff Quick access buttons | Demo only, shown in dev builds, hidden in production | Never switch on `VITE_DEMO_MODE` for the live site |
+
+## Hero photo (added 19 Nov 2026)
+The homepage hero photo (`public/images/hero-home.jpg`) is AI-generated (Gemini). It shows no real team member or client. Replace it with a real Angels photo, with consent, before launch, or keep it only if you are happy to use an AI-generated image on a care website.

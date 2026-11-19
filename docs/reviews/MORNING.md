@@ -1,6 +1,13 @@
-# Morning summary (reviewer, updated 18 Nov 2026 evening)
+# Morning summary (reviewer, updated 19 Nov 2026)
 
 ## Merge status
+Stack already merged into main. Main at 489d57b (WS14) is 10/10 GREEN and npm test 10/10. Nothing left to merge; no new branches are waiting.
+
+## WS9 to WS14: ready for Lee
+Staff redesign, role homes, flat design, hero photo, cleanup and Spanish staff pass. They were merged by other sessions before review. Checked: verify 10/10, tests pass, EN/ES parity, backend untouched, no automatic application decisions, no new public prices. No briefs exist for them, so no checklist. Please glance at the staff pages and hero photo on a phone, and make sure Vercel does not set VITE_DEMO_MODE=true.
+
+---
+## Earlier merge note
 Stack already merged into main. WS1 to WS6 were merged by the reviewer (072c18d). WS7 (7f332f6) and WS8 (0e605b6) were merged by another Claude session before the reviewer saw them. Reviewed afterwards: main at 0e605b6 is 10/10 GREEN, npm test 10/10. Nothing left to merge.
 
 ## WS7 staff app refresh: ready for Lee

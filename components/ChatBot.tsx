@@ -155,7 +155,7 @@ const ChatBot: React.FC = () => {
                 <span className="text-xs font-bold text-foreground tracking-tight group-hover:text-primary transition-colors uppercase truncate">{aiName}</span>
                 <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div>
             </div>
-            <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest truncate">Neural Partner</p>
+            <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest truncate">Angels assistant</p>
         </div>
         <ChevronDown size={14} className={`text-muted-foreground transition-transform duration-300 ${isOpen ? 'rotate-180 text-primary' : 'group-hover:text-foreground'}`} />
       </div>

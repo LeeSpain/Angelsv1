@@ -2,6 +2,45 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS3 amendment: answers applied, no pay, two consents
+Lee answered questions 2–6 (`docs/QUESTIONS.md`), and the updated
+`docs/briefs/WS3-careers-apply.md` asked for the following:
+- All four roles (live-in carer, home carer, night carer, registered nurse) are now
+  advertised in all three live areas — night carer gained Alicante.
+- Removed the pay line entirely from `/careers` (no placeholder either, per Lee's
+  decision). Each role card now shows one "Apply in [area]" link per area, each
+  prefilling both the role and that area on `/careers/apply` via router state.
+- `config/recruitment.ts`: added `RECRUITMENT_RETENTION_MONTHS = 12`.
+- `/careers/apply` now has two separate consents: a required one to process the
+  application, and an optional, unticked-by-default one to keep details for future
+  vacancies for the retention period. `types.ts` `JobApplication` updated
+  (`consentApplication` / `consentFutureVacancies` replace the single `consent` field).
+- The thank-you screen's reply promise is now "We will reply within two working days"
+  (EN/ES), replacing the `[time to confirm]` placeholder.
+- `docs/LEGAL-CHECKS.md` (new, from main) lists what still needs a lawyer/gestor
+  sign-off before this goes live on real applications — nothing here changes that.
+
+## 2026-11-18 — WS3: Careers, apply and routing
+- New `/careers` page (open roles — live-in carer, home carer, night carer, registered
+  nurse — "what it's like to work with us", the 7-step "what happens after you apply", and
+  a closing CTA), ported from `Careers.dc.html`.
+- `pages/JoinTeam.tsx` (`/careers/apply`, route unchanged) rewritten to match `Apply.dc.html`:
+  name/phone/email, area, role, languages, qualification, right to work, availability,
+  free text and a single consent with the retention period left as `[period to confirm]`.
+  No CV upload yet.
+- `config/recruitment.ts`: the area → lead-nurse routing table (Almería, Murcia, Alicante go
+  to their lead nurse; anywhere else — including Costa del Sol — goes to Nicki and Tracy),
+  the open-roles data, and `getApplicationReminder` — a pure function implementing "no reply
+  in 2 working days: reminder; at 4 days: Tracy is told," which never closes, ranks or
+  advances an application itself. Unit-tested in `config/recruitment.test.ts` (10 tests,
+  including the weekend-doesn't-count-as-waiting case) via a new `vitest` dev dependency
+  and `npm test` script.
+- `ApplicationStatus` (received → closed) and `JobApplication` added to `types.ts`.
+- New `api.application.create`, which stamps `status: "received"` and routes via
+  `config/recruitment.ts` — no code path advances a status past that.
+- Header "Careers" nav link and footer "Work with us" now go to `/careers` instead of the
+  homepage anchor.
+
 ## 2026-11-18 — WS2: Prices flow
 - New `/get-prices` form (care type, who it's for, area, timing, contact details, three
   separate consents for privacy/health information/contact). Saves through the new

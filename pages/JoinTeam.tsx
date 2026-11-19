@@ -1,293 +1,363 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, ArrowLeft, CheckCircle2, Loader2, HeartHandshake, GraduationCap, FileCheck } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
-import { PublicNav, PublicFooter, REGIONS } from "../components/public/PublicShell";
+import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
+import { OPEN_ROLES, RECRUITMENT_RETENTION_MONTHS, RoleId, routeApplication } from "../config/recruitment";
+
+const LANGUAGE_OPTIONS = ["English", "Spanish", "Dutch", "German", "Other"];
 
 const copy = {
   en: {
-    eyebrow: "Careers at Angels",
-    title: "Do the work you trained for — by the sea.",
-    text: "We hire nurses, carers and care coordinators across Spain's southern coast. Fair pay, small caseloads, real clinical support, and full help with TIE/NIE paperwork.",
-    perks: [
-      { icon: HeartHandshake, title: "Small caseloads", text: "Time to actually care — never back-to-back 15-minute calls." },
-      { icon: GraduationCap, title: "Paid training", text: "Ongoing clinical training and dementia-care certification." },
-      { icon: FileCheck, title: "Paperwork support", text: "TIE/NIE, homologación and registration — we help with all of it." },
-    ],
-    form: {
-      name: "Full name",
-      email: "Email",
-      phone: "Phone",
-      role: "Role you're applying for",
-      roleOptions: ["Registered Nurse (Enfermera/o)", "Care Assistant / Carer", "Live-in Carer", "Care Coordinator", "Physiotherapist", "Other"],
-      region: "Preferred region",
-      rightToWork: "Do you currently have the right to work in Spain?",
-      rightToWorkOptions: ["Yes — EU citizen", "Yes — TIE/NIE holder", "In progress", "Not yet"],
-      availability: "Availability",
-      availabilityOptions: ["Full-time", "Part-time", "Flexible", "Live-in"],
-      car: "Own car & driving licence?",
-      carOptions: ["Yes", "No"],
-      experienceRange: "Years of experience",
-      experienceRangeOptions: ["Less than 1 year", "1–3 years", "3–5 years", "5+ years"],
-      qualifications: "Qualifications / certificates",
-      qualificationsPlaceholder: "e.g. Registered Nurse, NVQ Level 3, SVQ, Auxiliar de Enfermería…",
-      cvNote: "After vetting, we'll email you a secure link to upload your CV and certificates.",
-      experience: "Tell us about your experience",
-      experiencePlaceholder: "Settings you've worked in, languages you speak, what kind of care you love doing…",
-      consent: "I agree to Angels Nursing Care storing my details for recruitment purposes (RGPD).",
-      submit: "Send my application",
-      sending: "Sending…",
-      sentTitle: "Application received — thank you.",
-      sentText: "Our recruitment team reviews every application personally and will reply within a few working days.",
-      back: "Back to home",
-      error: "Something went wrong. Please try again.",
-    },
+    back: "Back to careers",
+    title1: "Tell us about",
+    titleAccent: "you.",
+    text: "Five minutes. A lead nurse reads every application, and you will hear back.",
+    name: "Your full name",
+    phone: "Mobile phone",
+    email: "Email",
+    areaLabel: "Where do you live or want to work?",
+    areaOther: "Somewhere else",
+    areaComingSoonSuffix: "(opening soon)",
+    roleLabel: "Which role?",
+    roleNotSure: "Not sure yet",
+    languagesLegend: "Languages you can work in",
+    qualLabel: "Your qualifications",
+    qualOptions: ["Nursing degree, registered", "Auxiliar de enfermería or similar", "Social care certificate (SAD / Dependencia)", "Experience, no certificate yet", "Other"],
+    rightLabel: "Do you have the right to work in Spain?",
+    rightOptions: ["Yes", "I need to arrange it", "I would like to talk about it"],
+    whenLegend: "When can you work?",
+    whenOptions: ["Weekdays", "Weekends", "Nights", "Live-in weeks"],
+    noteLabel: "Tell us a little about you (optional)",
+    consentRequired: "I agree that Angels may use these details to process my application for this vacancy.",
+    consentFutureVacancies: (months: number) => `I would also like Angels to keep my details for ${months} months to consider me for future vacancies.`,
+    submit: "Send my application",
+    sending: "Sending…",
+    cvNote: "You can attach your CV and documents later, once we have spoken. We never ask for bank details at this stage.",
+    routingTitle: "Where your application goes",
+    routingText: "The area you choose decides who reads it.",
+    routingOffice: "Nicki and Tracy",
+    talkFirstTitle: "Prefer to talk first?",
+    talkFirstText: "Call",
+    error: "Something went wrong sending your application. Please try again, or call us.",
+    sentPrefix: "Thank you,",
+    sentTitleLeadNurse: (area: string) => `We have it. Your application has gone to the lead nurse for ${area}, [name]. We will reply within two working days. We have also sent this to your email.`,
+    sentTitleOffice: "We have it. Your application has gone to Nicki and Tracy in the office. We will reply within two working days. We have also sent this to your email.",
+    backToCareers: "Back to careers",
+    askQuestion: "Ask a question",
   },
   es: {
-    eyebrow: "Empleo en Angels",
-    title: "Haz el trabajo para el que te formaste — junto al mar.",
-    text: "Contratamos enfermeras, cuidadores y coordinadores en toda la costa sur de España. Salario justo, carga razonable, apoyo clínico real y ayuda completa con el TIE/NIE.",
-    perks: [
-      { icon: HeartHandshake, title: "Carga razonable", text: "Tiempo para cuidar de verdad — nunca visitas de 15 minutos encadenadas." },
-      { icon: GraduationCap, title: "Formación pagada", text: "Formación clínica continua y certificación en cuidado de demencia." },
-      { icon: FileCheck, title: "Ayuda con papeleo", text: "TIE/NIE, homologación y colegiación — te ayudamos con todo." },
-    ],
-    form: {
-      name: "Nombre completo",
-      email: "Email",
-      phone: "Teléfono",
-      role: "Puesto al que aplicas",
-      roleOptions: ["Enfermera/o titulada/o", "Auxiliar / Cuidador/a", "Cuidador/a interno/a", "Coordinador/a de cuidados", "Fisioterapeuta", "Otro"],
-      region: "Región preferida",
-      rightToWork: "¿Tienes permiso de trabajo en España?",
-      rightToWorkOptions: ["Sí — ciudadano UE", "Sí — con TIE/NIE", "En trámite", "Todavía no"],
-      availability: "Disponibilidad",
-      availabilityOptions: ["Jornada completa", "Media jornada", "Flexible", "Interna"],
-      car: "¿Coche propio y carnet de conducir?",
-      carOptions: ["Sí", "No"],
-      experienceRange: "Años de experiencia",
-      experienceRangeOptions: ["Menos de 1 año", "1–3 años", "3–5 años", "5+ años"],
-      qualifications: "Titulaciones / certificados",
-      qualificationsPlaceholder: "p. ej. Enfermera titulada, Auxiliar de Enfermería, SVQ…",
-      cvNote: "Tras la verificación, te enviaremos por email un enlace seguro para subir tu CV y certificados.",
-      experience: "Cuéntanos tu experiencia",
-      experiencePlaceholder: "Entornos en los que has trabajado, idiomas, qué tipo de cuidados te gusta hacer…",
-      consent: "Acepto que Angels Nursing Care guarde mis datos para el proceso de selección (RGPD).",
-      submit: "Enviar mi candidatura",
-      sending: "Enviando…",
-      sentTitle: "Candidatura recibida — gracias.",
-      sentText: "Nuestro equipo revisa cada candidatura personalmente y te responderá en pocos días laborables.",
-      back: "Volver al inicio",
-      error: "Algo salió mal. Inténtalo de nuevo.",
-    },
+    back: "Volver a empleo",
+    title1: "Cuéntanos sobre",
+    titleAccent: "ti.",
+    text: "Cinco minutos. Una enfermera referente lee cada solicitud, y tendrás respuesta.",
+    name: "Tu nombre completo",
+    phone: "Móvil",
+    email: "Email",
+    areaLabel: "¿Dónde vives o quieres trabajar?",
+    areaOther: "Otro lugar",
+    areaComingSoonSuffix: "(próxima apertura)",
+    roleLabel: "¿Qué puesto?",
+    roleNotSure: "Todavía no lo sé",
+    languagesLegend: "Idiomas en los que puedes trabajar",
+    qualLabel: "Tus titulaciones",
+    qualOptions: ["Grado en Enfermería, colegiado/a", "Auxiliar de enfermería o similar", "Certificado de atención sociosanitaria (SAD / Dependencia)", "Experiencia, sin certificado todavía", "Otro"],
+    rightLabel: "¿Tienes permiso de trabajo en España?",
+    rightOptions: ["Sí", "Necesito tramitarlo", "Me gustaría hablarlo"],
+    whenLegend: "¿Cuándo puedes trabajar?",
+    whenOptions: ["Entre semana", "Fines de semana", "Noches", "Semanas internas"],
+    noteLabel: "Cuéntanos un poco sobre ti (opcional)",
+    consentRequired: "Acepto que Angels use estos datos para tramitar mi solicitud para este puesto.",
+    consentFutureVacancies: (months: number) => `También me gustaría que Angels conservara mis datos durante ${months} meses para futuras vacantes.`,
+    submit: "Enviar mi solicitud",
+    sending: "Enviando…",
+    cvNote: "Podrás adjuntar tu CV y documentos más adelante, una vez hayamos hablado. Nunca pedimos datos bancarios en esta fase.",
+    routingTitle: "Dónde llega tu solicitud",
+    routingText: "La zona que elijas decide quién la lee.",
+    routingOffice: "Nicki y Tracy",
+    talkFirstTitle: "¿Prefieres hablar primero?",
+    talkFirstText: "Llama al",
+    error: "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo o llámanos.",
+    sentPrefix: "Gracias,",
+    sentTitleLeadNurse: (area: string) => `La tenemos. Tu solicitud ha llegado a la enfermera referente de ${area}, [nombre]. Te responderemos en un plazo de dos días laborables. También lo hemos enviado a tu email.`,
+    sentTitleOffice: "La tenemos. Tu solicitud ha llegado a Nicki y Tracy en la oficina. Te responderemos en un plazo de dos días laborables. También lo hemos enviado a tu email.",
+    backToCareers: "Volver a empleo",
+    askQuestion: "Hacer una pregunta",
   },
 };
 
 const inputCls =
-  "w-full rounded-xl border border-line bg-page px-4 py-3 text-[15px] outline-none transition-colors focus:border-red focus:bg-white focus:ring-2 focus:ring-red-soft";
+  "w-full rounded-xl border border-line bg-white px-4 py-3 text-[15px] outline-none transition-colors focus:border-red focus:ring-2 focus:ring-red-soft";
+const labelCls = "mb-1.5 block text-sm font-semibold text-ink-soft";
 
 export default function JoinTeam() {
   const { language } = useLanguage();
   const c = copy[language];
-  const f = c.form;
+  const location = useLocation();
+  const presetState = location.state as { role?: RoleId; area?: string } | null;
+  const presetRole = presetState?.role;
+  const presetArea = presetState?.area;
+  const validPresetArea = presetArea && [...REGIONS.map((r) => r.name), "Somewhere else"].includes(presetArea) ? presetArea : undefined;
 
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [routedTo, setRoutedTo] = useState<{ routeTo: "lead_nurse" | "office"; area: string } | null>(null);
+
   const [form, setForm] = useState({
     fullName: "",
-    email: "",
     phone: "",
-    role: f.roleOptions[0],
-    region: "Costa del Sol",
-    rightToWork: f.rightToWorkOptions[0],
-    availability: f.availabilityOptions[0],
-    hasCar: f.carOptions[0],
-    experienceRange: f.experienceRangeOptions[1],
-    qualifications: "",
-    experience: "",
-    consent: false,
+    email: "",
+    area: validPresetArea || REGIONS[0].name,
+    role: (presetRole as string) || OPEN_ROLES[0].id,
+    languages: ["English", "Spanish"] as string[],
+    qualification: c.qualOptions[0],
+    rightToWork: c.rightOptions[0],
+    availability: ["Weekdays"] as string[],
+    note: "",
+    consentApplication: false,
+    consentFutureVacancies: false,
   });
   const set = (k: string, v: unknown) => setForm((p) => ({ ...p, [k]: v }));
+  const toggle = (key: "languages" | "availability", value: string) =>
+    setForm((p) => ({ ...p, [key]: p[key].includes(value) ? p[key].filter((v) => v !== value) : [...p[key], value] }));
+
+  const firstName = form.fullName.split(" ")[0] || "";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      await api.recruitment.apply(form as unknown as Record<string, unknown>);
+      const routing = routeApplication(form.area);
+      await api.application.create({ ...form, routeTo: routing.routeTo, leadNurseName: routing.leadNurseName });
+      setRoutedTo({ routeTo: routing.routeTo, area: form.area });
       setSent(true);
       window.scrollTo({ top: 0 });
     } catch {
-      setError(f.error);
+      setError(c.error);
     } finally {
       setSubmitting(false);
     }
   };
 
+  if (sent && routedTo) {
+    return (
+      <div className="min-h-screen bg-white text-ink">
+        <PublicNav />
+        <section className="bg-warm py-16 lg:py-24">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+            <div className="flex flex-col items-start gap-5">
+              <span className="inline-flex items-center rounded-full bg-red-soft px-3.5 py-1.5 text-xs font-bold text-red-deep">
+                {language === "en" ? "What you see after you press Send" : "Lo que ves tras pulsar Enviar"}
+              </span>
+              <h1 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-6xl">
+                {c.sentPrefix} <em className="font-display font-medium italic text-red">{firstName || "—"}.</em>
+              </h1>
+              <p className="max-w-lg text-lg leading-relaxed text-ink-soft">
+                {routedTo.routeTo === "lead_nurse" ? c.sentTitleLeadNurse(routedTo.area) : c.sentTitleOffice}
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/careers" className="inline-flex min-h-[56px] items-center gap-2 rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
+                  <ArrowLeft className="h-4 w-4" /> {c.backToCareers}
+                </Link>
+                <Link to="/ask-angels" className="inline-flex min-h-[56px] items-center rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
+                  {c.askQuestion}
+                </Link>
+              </div>
+            </div>
+            <div className="flex flex-col gap-3 rounded-[26px] bg-white p-8 shadow-lift">
+              <CheckCircle2 className="h-9 w-9 text-red-dark" />
+              <span className="text-sm font-bold text-ink-mute">
+                {language === "en" ? "Email you receive" : "Email que recibes"}
+              </span>
+              <span className="text-xl font-bold">
+                {language === "en" ? `We have your application, ${firstName || ""}` : `Tenemos tu solicitud, ${firstName || ""}`}
+              </span>
+              <p className="text-[15px] leading-relaxed text-ink-soft">
+                {routedTo.routeTo === "lead_nurse" ? c.sentTitleLeadNurse(routedTo.area) : c.sentTitleOffice}
+              </p>
+            </div>
+          </div>
+        </section>
+        <PublicFooter />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
-      <section className="mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8 lg:py-24">
-        <div>
-          <p className="inline-flex items-center rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-dark">{c.eyebrow}</p>
-          <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.title}</h1>
-          <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.text}</p>
-
-          <div className="mt-10 space-y-4">
-            {c.perks.map((p) => (
-              <div key={p.title} className="flex gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft">
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-red-soft">
-                  <p.icon className="h-5 w-5 text-red" strokeWidth={1.7} />
-                </span>
-                <div>
-                  <p className="font-semibold">{p.title}</p>
-                  <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{p.text}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="bg-warm py-14">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:px-6 lg:px-8">
+          <Link to="/careers" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-ink hover:text-red-dark">
+            <ArrowLeft className="h-4 w-4" /> {c.back}
+          </Link>
+          <h1 className="text-5xl font-extrabold tracking-[-0.04em] sm:text-7xl">
+            {c.title1} <em className="font-display font-medium italic text-red">{c.titleAccent}</em>
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">{c.text}</p>
         </div>
+      </section>
 
-        <div className="rounded-[26px] border border-line bg-white p-8 shadow-lift sm:p-10">
-          {sent ? (
-            <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-soft">
-                <CheckCircle2 className="h-8 w-8 text-red" />
-              </span>
-              <h2 className="mt-6 text-2xl font-extrabold tracking-tight">{f.sentTitle}</h2>
-              <p className="mt-3 max-w-sm leading-relaxed text-ink-soft">{f.sentText}</p>
-              <Link to="/" className="mt-8 inline-flex items-center gap-2 font-semibold text-red-dark hover:text-red-dark">
-                <ArrowLeft className="h-4 w-4" /> {f.back}
-              </Link>
+      <section className="bg-white py-16">
+        <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <form onSubmit={submit} className="flex flex-col gap-5 rounded-2xl bg-page p-7 sm:p-9">
+            <label className="block">
+              <span className={labelCls}>{c.name} *</span>
+              <input required value={form.fullName} onChange={(e) => set("fullName", e.target.value)} className={inputCls} autoComplete="name" />
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={labelCls}>{c.phone} *</span>
+                <input required type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} className={inputCls} autoComplete="tel" />
+              </label>
+              <label className="block">
+                <span className={labelCls}>{c.email} *</span>
+                <input required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={inputCls} autoComplete="email" />
+              </label>
             </div>
-          ) : (
-            <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.name} *</span>
-                <input required value={form.fullName} onChange={(e) => set("fullName", e.target.value)} className={inputCls} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={labelCls}>{c.areaLabel}</span>
+                <select value={form.area} onChange={(e) => set("area", e.target.value)} className={inputCls}>
+                  {REGIONS.map((r) => (
+                    <option key={r.slug} value={r.name}>
+                      {r.name}
+                      {r.status === "comingSoon" ? ` ${c.areaComingSoonSuffix}` : ""}
+                    </option>
+                  ))}
+                  <option value="Somewhere else">{c.areaOther}</option>
+                </select>
               </label>
               <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.email} *</span>
-                <input type="email" required value={form.email} onChange={(e) => set("email", e.target.value)} className={inputCls} />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.phone} *</span>
-                <input required value={form.phone} onChange={(e) => set("phone", e.target.value)} className={inputCls} />
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.role}</span>
+                <span className={labelCls}>{c.roleLabel}</span>
                 <select value={form.role} onChange={(e) => set("role", e.target.value)} className={inputCls}>
-                  {f.roleOptions.map((o) => <option key={o}>{o}</option>)}
+                  {OPEN_ROLES.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r[language].title}
+                    </option>
+                  ))}
+                  <option value="not-sure">{c.roleNotSure}</option>
                 </select>
               </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.region}</span>
-                <select value={form.region} onChange={(e) => set("region", e.target.value)} className={inputCls}>
-                  {REGIONS.map((r) => <option key={r.slug}>{r.name}</option>)}
-                </select>
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.rightToWork}</span>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {f.rightToWorkOptions.map((o) => (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => set("rightToWork", o)}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
-                        form.rightToWork === o
-                          ? "border-red bg-red-soft text-red-dark"
-                          : "border-line bg-page text-ink-soft hover:border-red-tint"
-                      }`}
-                    >
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.availability}</span>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {f.availabilityOptions.map((o) => (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => set("availability", o)}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
-                        form.availability === o
-                          ? "border-red bg-red-soft text-red-dark"
-                          : "border-line bg-page text-ink-soft hover:border-red-tint"
-                      }`}
-                    >
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.car}</span>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {f.carOptions.map((o) => (
-                    <button
-                      key={o}
-                      type="button"
-                      onClick={() => set("hasCar", o)}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
-                        form.hasCar === o
-                          ? "border-red bg-red-soft text-red-dark"
-                          : "border-line bg-page text-ink-soft hover:border-red-tint"
-                      }`}
-                    >
-                      {o}
-                    </button>
-                  ))}
-                </div>
-              </label>
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.experienceRange}</span>
-                <select value={form.experienceRange} onChange={(e) => set("experienceRange", e.target.value)} className={inputCls}>
-                  {f.experienceRangeOptions.map((o) => <option key={o}>{o}</option>)}
-                </select>
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.qualifications}</span>
-                <input value={form.qualifications} onChange={(e) => set("qualifications", e.target.value)} placeholder={f.qualificationsPlaceholder} className={inputCls} />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="mb-1.5 block text-sm font-medium text-ink-soft">{f.experience} *</span>
-                <textarea
-                  rows={5}
-                  required
-                  placeholder={f.experiencePlaceholder}
-                  value={form.experience}
-                  onChange={(e) => set("experience", e.target.value)}
-                  className={`${inputCls} resize-none`}
-                />
-              </label>
-              <label className="flex items-start gap-3 sm:col-span-2">
-                <input type="checkbox" required checked={form.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]" />
-                <span className="text-sm leading-relaxed text-ink-mute">{f.consent}</span>
-              </label>
-              <p className="flex items-start gap-2 rounded-xl bg-page p-3.5 text-[13px] leading-relaxed text-ink-mute sm:col-span-2">
-                <FileCheck className="mt-0.5 h-4 w-4 flex-none text-red" /> {f.cvNote}
-              </p>
-              {error && <p className="text-sm font-medium text-red-deep sm:col-span-2">{error}</p>}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-red-dark px-7 py-3.5 text-base font-semibold text-white shadow-soft transition-all hover:bg-red-deep hover:shadow-lift disabled:opacity-60 sm:col-span-2"
-              >
-                {submitting ? (
-                  <><Loader2 className="h-[18px] w-[18px] animate-spin" /> {f.sending}</>
-                ) : (
-                  <>{f.submit} <ArrowRight className="h-[18px] w-[18px]" /></>
-                )}
-              </button>
-            </form>
-          )}
+            </div>
+
+            <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+              <legend className="mb-1 text-sm font-semibold text-ink">{c.languagesLegend}</legend>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LANGUAGE_OPTIONS.map((lng) => (
+                  <label key={lng} className="flex items-center gap-2.5">
+                    <input type="checkbox" checked={form.languages.includes(lng)} onChange={() => toggle("languages", lng)} className="h-[22px] w-[22px] flex-none accent-[#C93B2C]" />
+                    <span className="text-[15px]">{lng}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="block">
+              <span className={labelCls}>{c.qualLabel}</span>
+              <select value={form.qualification} onChange={(e) => set("qualification", e.target.value)} className={inputCls}>
+                {c.qualOptions.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className={labelCls}>{c.rightLabel}</span>
+              <select value={form.rightToWork} onChange={(e) => set("rightToWork", e.target.value)} className={inputCls}>
+                {c.rightOptions.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </label>
+
+            <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+              <legend className="mb-1 text-sm font-semibold text-ink">{c.whenLegend}</legend>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {c.whenOptions.map((o) => (
+                  <label key={o} className="flex items-center gap-2.5">
+                    <input type="checkbox" checked={form.availability.includes(o)} onChange={() => toggle("availability", o)} className="h-[22px] w-[22px] flex-none accent-[#C93B2C]" />
+                    <span className="text-[15px]">{o}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <label className="block">
+              <span className={labelCls}>{c.noteLabel}</span>
+              <textarea rows={4} value={form.note} onChange={(e) => set("note", e.target.value)} className={`${inputCls} resize-none`} />
+            </label>
+
+            <label className="flex items-start gap-3">
+              <input
+                required
+                type="checkbox"
+                checked={form.consentApplication}
+                onChange={(e) => set("consentApplication", e.target.checked)}
+                className="mt-1 h-[22px] w-[22px] flex-none accent-[#C93B2C]"
+              />
+              <span className="text-sm leading-relaxed text-ink-mute">{c.consentRequired}</span>
+            </label>
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={form.consentFutureVacancies}
+                onChange={(e) => set("consentFutureVacancies", e.target.checked)}
+                className="mt-1 h-[22px] w-[22px] flex-none accent-[#C93B2C]"
+              />
+              <span className="text-sm leading-relaxed text-ink-mute">{c.consentFutureVacancies(RECRUITMENT_RETENTION_MONTHS)}</span>
+            </label>
+
+            {error && <p className="text-sm font-semibold text-red-deep">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-red-dark text-[17px] font-semibold text-white shadow-red transition-all hover:bg-red-deep disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" /> {c.sending}
+                </>
+              ) : (
+                c.submit
+              )}
+            </button>
+            <p className="text-sm text-ink-mute">{c.cvNote}</p>
+          </form>
+
+          <div className="flex flex-col gap-7">
+            <div className="flex flex-col gap-2.5">
+              <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.routingTitle}</h2>
+              <p className="text-lg leading-relaxed text-ink-soft">{c.routingText}</p>
+            </div>
+            <ul className="flex flex-col">
+              {REGIONS.filter((r) => r.status === "live").map((r) => (
+                <li key={r.slug} className="flex items-center justify-between gap-4 border-t border-line py-3.5 text-[17px]">
+                  <span className="font-bold">{r.name}</span>
+                  <span className="text-ink-soft">[{language === "en" ? "Lead nurse name" : "Nombre de la enfermera referente"}]</span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-4 border-y border-line py-3.5 text-[17px]">
+                <span className="font-bold">{language === "en" ? "Anywhere else" : "Cualquier otro lugar"}</span>
+                <span className="text-ink-soft">{c.routingOffice}</span>
+              </li>
+            </ul>
+            <div className="flex flex-col gap-2 rounded-2xl bg-red-soft p-6">
+              <span className="text-lg font-bold">{c.talkFirstTitle}</span>
+              <span className="text-[15px] leading-relaxed text-ink">
+                {c.talkFirstText}{" "}
+                <a href={BRAND.phone1Href} className="font-bold text-red-deep">
+                  {BRAND.phone1}
+                </a>
+                . <Link to="/ask-angels" className="font-bold text-red-deep">Ask Angels</Link>
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 

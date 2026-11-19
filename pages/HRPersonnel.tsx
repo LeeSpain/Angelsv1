@@ -170,7 +170,7 @@ const HRPersonnel: React.FC = () => {
                 id: `au_${Date.now()}`,
                 timestamp: new Date().toISOString(),
                 user: 'HR Admin',
-                action: 'Dossier Synchronized',
+                action: 'Record updated',
                 details: `Administrative update to ${activeTab} records.`
             };
             const finalData = {
@@ -267,7 +267,7 @@ const HRPersonnel: React.FC = () => {
             subtitle="Professional Registry • Compliance Control • Dossier Management"
             actions={
                 <button onClick={() => setIsAddModalOpen(true)} className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg flex items-center gap-2">
-                    <UserPlus size={16} /> New Professional
+                    <UserPlus size={16} /> Add staff member
                 </button>
             }
         >
@@ -280,7 +280,7 @@ const HRPersonnel: React.FC = () => {
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors" size={16} />
                             <input
                                 className="w-full pl-11 pr-4 py-3 bg-white border rounded-[1.25rem] text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none"
-                                placeholder="Search identity..."
+                                placeholder="Search by name..."
                                 value={searchTerm}
                                 onChange={e => setSearchTerm(e.target.value)}
                             />
@@ -360,7 +360,7 @@ const HRPersonnel: React.FC = () => {
                                             className="px-4 py-3 bg-red-50 text-red-600 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-red-600 hover:text-white transition-all shadow-sm flex items-center gap-2"
                                         >
                                             {isAuditing ? <Loader2 size={14} className="animate-spin" /> : <BrainCircuit size={14} />} 
-                                            Neural Audit
+                                            Compliance check
                                         </button>
                                         {isEditing ? (
                                             <button onClick={handleSaveEdit} className="bg-emerald-600 text-white px-6 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg flex items-center gap-2 hover:bg-emerald-700 transition-all"><Save size={16} /> Sync Dossier</button>
@@ -583,8 +583,8 @@ const HRPersonnel: React.FC = () => {
                         <div className="flex-1 overflow-y-auto p-10 bg-slate-50/50 custom-scrollbar animate-in fade-in duration-500">
                             <div className="max-w-5xl mx-auto space-y-10">
                                 <div>
-                                    <h3 className="text-3xl font-black tracking-tighter uppercase text-slate-900">HR Command Centre</h3>
-                                    <p className="text-slate-400 mt-2 text-sm font-medium">Workforce analytics and compliance oversight.</p>
+                                    <h3 className="text-3xl font-black tracking-tighter uppercase text-slate-900">Team overview</h3>
+                                    <p className="text-slate-400 mt-2 text-sm font-medium">Who is working, and what needs attention.</p>
                                 </div>
 
                                 {/* KPI Cards */}

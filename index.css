@@ -106,3 +106,27 @@ body {
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }
 .delay-300 { animation-delay: 300ms; }
+
+/* ---- Staff app skin (Pure Angels) ----
+   The older staff screens were written with shouting labels (all caps, wide tracking, black weight,
+   9-11px text). This skin makes every staff screen read in plain sentence case at a readable size,
+   without rewriting each screen. Public pages are not affected. */
+.dashboard-root .uppercase,
+.staff-skin .uppercase { text-transform: none; }
+.dashboard-root [class*="tracking-"],
+.staff-skin [class*="tracking-"] { letter-spacing: normal; }
+.dashboard-root .font-black,
+.staff-skin .font-black { font-weight: 700; }
+.dashboard-root [class*="text-[9px]"], .staff-skin [class*="text-[9px]"],
+.dashboard-root [class*="text-[10px]"], .staff-skin [class*="text-[10px]"] { font-size: 12px; }
+.dashboard-root [class*="text-[11px]"], .staff-skin [class*="text-[11px]"] { font-size: 13px; }
+.dashboard-root h1, .dashboard-root h2, .dashboard-root h3,
+.staff-skin h1, .staff-skin h2, .staff-skin h3 { letter-spacing: -0.01em; }
+
+/* Primary actions in the staff app are Angels red, not black */
+.dashboard-root button.bg-slate-900, .staff-skin button.bg-slate-900,
+.dashboard-root button.bg-black, .staff-skin button.bg-black,
+.dashboard-root button.bg-foreground, .staff-skin button.bg-foreground,
+.dashboard-root button.bg-slate-950, .staff-skin button.bg-slate-950 { background-color: #C93B2C; color: #fff; }
+.dashboard-root button.bg-slate-900:hover, .staff-skin button.bg-slate-900:hover,
+.dashboard-root button.bg-black:hover, .staff-skin button.bg-black:hover { background-color: #A83024; }

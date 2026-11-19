@@ -383,6 +383,10 @@ export const api = {
     },
 
     appointment: {
+        list: async (): Promise<any[]> => {
+            await delay();
+            return db.get('leads', []);
+        },
         create: async (data: Record<string, unknown>) => {
             await delay();
             const leads = db.get('leads', []);
@@ -421,6 +425,10 @@ export const api = {
     },
 
     priceRequest: {
+        list: async (): Promise<any[]> => {
+            await delay();
+            return db.get('price_requests', []);
+        },
         /**
          * The "Get your prices" form. Saved BEFORE the prices page is shown —
          * see docs/briefs/WS2-prices-flow.md rule 4.

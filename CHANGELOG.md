@@ -2,6 +2,12 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-19 — WS9: staff app redesign
+- New admin home: what needs you today, using real enquiries, applications and the rota. No demo figures, no "Neural" wording.
+- New sidebar and page headers: plain sentence case, Angels red, bilingual page titles (Clients, Documents, Schedule, Team, Money, Messages, Settings).
+- Staff skin in `index.css` turns shouting labels into readable sentence case on every staff screen; primary buttons are Angels red.
+- Demo records use live regions only.
+
 ## 2026-11-18 — WS8: sign-in demo fix, legal pages, staff applications list
 - Quick access buttons now sign in with one click, in dev builds only (`isDemoMode`); hidden on production builds.
 - Draft Privacy, Terms and Cookies pages at `/legal/:doc` (EN/ES), linked from the footer and every consent box. Waiting for lawyer review (`docs/LEGAL-CHECKS.md`).

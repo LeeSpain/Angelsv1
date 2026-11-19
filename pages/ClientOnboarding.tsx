@@ -116,7 +116,7 @@ const ClientOnboarding: React.FC = () => {
                     </div>
                     <h1 className="text-3xl font-bold text-foreground mb-4">Identity Verified.</h1>
                     <p className="text-muted-foreground mb-10 text-lg leading-relaxed font-medium">
-                        Your clinical dossier has been synchronized. Our lead nurse will coordinate your initial assessment shortly.
+                        Your details have been received. Our lead nurse will coordinate your initial assessment shortly.
                     </p>
                     <div className="p-6 bg-muted/30 rounded-lg border mb-10 flex items-center justify-center gap-3">
                         <ShieldCheck size={18} className="text-status-active" />

@@ -58,13 +58,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { path: '/messages', label: t('nav.messages'), icon: MessageSquare },
     { 
       path: '/hr-personnel', 
-      label: 'HR Personnel', 
+      label: language === 'es' ? 'Equipo' : 'Team', 
       icon: UserCog, 
       permission: 'staff:view_all' 
     },
     { 
       path: '/finance-roi', 
-      label: 'Finance & ROI', 
+      label: language === 'es' ? 'Finanzas' : 'Money', 
       icon: Calculator, 
       permission: 'dashboard:view_finance' 
     },
@@ -72,7 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
     { path: '/clients', label: t('nav.clients'), icon: Users },
     { path: '/schedule', label: t('nav.schedule'), icon: Calendar },
     { path: '/documents', label: t('nav.documents'), icon: FileText },
-    { path: '/ai-assistant', label: t('nav.ai'), icon: Bot, adminOnly: true },
+    { path: '/ai-assistant', label: language === 'es' ? 'Asistente' : 'Assistant', icon: Bot, adminOnly: true },
     { path: '/settings', label: t('nav.settings'), icon: Settings },
   ].filter(item => {
     if (item.adminOnly && user.role !== 'super_admin' && user.role !== 'admin') return false;
@@ -102,10 +102,10 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
       )}
 
       <aside className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-primary/5 transition-transform duration-300 ease-in-out
+        fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-line transition-transform duration-300 ease-in-out
         ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 flex flex-col
       `}>
-        <div className="p-6 flex items-center justify-between border-b border-primary/5">
+        <div className="p-6 flex items-center justify-between border-b border-line">
           <Link to="/" className="brand-logo-lock flex items-center gap-3">
             {logoUrl ? (
                 <img src={logoUrl} alt="Angels" className="h-10 w-auto object-contain" />
@@ -134,27 +134,27 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={`
-                  flex items-center px-4 py-3 rounded-xl text-[11px] font-black uppercase tracking-tight transition-all group relative
+                  flex items-center px-4 py-2.5 rounded-xl text-[15px] font-semibold transition-all group relative
                   ${isActive 
-                    ? 'bg-primary/10 text-primary border-l-4 border-primary rounded-l-none shadow-sm' 
-                    : 'text-slate-500 hover:bg-slate-50 hover:text-primary'}
+                    ? 'bg-red-soft text-red-dark' 
+                    : 'text-ink-soft hover:bg-page hover:text-ink'}
                 `}
               >
-                <item.icon className={`mr-3 h-4 w-4 transition-colors ${isActive ? 'text-primary' : 'text-primary/40 group-hover:text-primary'}`} />
+                <item.icon className={`mr-3 h-[18px] w-[18px] transition-colors ${isActive ? 'text-red-dark' : 'text-ink-mute group-hover:text-ink'}`} />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-primary/5 space-y-4 bg-slate-50/50">
+        <div className="p-4 border-t border-line space-y-4 bg-page">
           <div className="flex items-center justify-between px-2 mb-2">
             <button 
               onClick={toggleQuickTheme}
-              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-primary flex items-center gap-2 w-full justify-start text-[10px] font-black uppercase tracking-tight"
+              className="p-2 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-primary flex items-center gap-2 w-full justify-start text-sm font-semibold"
             >
               {theme.mode === 'dark' ? <Sun size={16} className="text-primary" /> : <Moon size={16} className="text-primary" />}
-              Context Mode
+              {theme.mode === 'dark' ? (language === 'es' ? 'Modo claro' : 'Light mode') : (language === 'es' ? 'Modo oscuro' : 'Dark mode')}
             </button>
           </div>
           
@@ -163,13 +163,13 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
                {user.avatarUrl ? <img src={user.avatarUrl} alt="User" className="w-full h-full object-cover" /> : (user?.name || '?').charAt(0)}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-black uppercase tracking-tighter truncate text-slate-900">{user.name}</p>
-              <p className="text-[10px] font-bold text-primary truncate uppercase tracking-tight">{t(`role.${user.role}`) || user.role}</p>
+              <p className="text-sm font-bold truncate text-ink">{user.name}</p>
+              <p className="text-xs font-semibold text-red-dark truncate">{t(`role.${user.role}`) || user.role}</p>
             </div>
           </div>
           <button 
             onClick={onLogout}
-            className="w-full flex items-center justify-center px-4 py-3 bg-white text-slate-400 hover:text-primary text-[10px] font-black uppercase tracking-tight rounded-xl hover:bg-primary/5 transition-all border border-primary/5 shadow-sm"
+            className="w-full flex items-center justify-center px-4 py-2.5 bg-white text-ink-soft hover:text-red-dark text-sm font-semibold rounded-xl hover:bg-red-soft transition-all border border-line"
           >
             <LogOut className="mr-2 h-4 w-4 text-primary" /> {t('nav.logout')}
           </button>

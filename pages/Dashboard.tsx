@@ -1,289 +1,195 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Inbox, Briefcase, CalendarCheck, CalendarDays, ArrowRight, Phone } from "lucide-react";
+import { Client, Shift, User } from "../types";
+import { api } from "../services/api";
+import { useLanguage } from "../contexts/LanguageContext";
+import { STAFF_REGIONS, displayRegion } from "../config/regions";
+import { getApplicationReminder } from "../config/recruitment";
+import DashboardPage from "../components/dashboard/DashboardPage";
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { 
-  Users, UserCheck, AlertTriangle, MapPin, 
-  Activity, ArrowRight, Briefcase, Clock, 
-  Bot, Sparkles, Loader2, ClipboardList, ChevronRight, 
-  Calendar, Globe, TrendingUp, Landmark, Banknote, 
-  ShieldAlert, ShieldCheck, Calculator, Zap
-} from 'lucide-react';
-import { 
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
-} from 'recharts';
-import { Region, User, Shift, Client, Staff, Invoice, Expense } from '../types';
-import { STAFF_REGIONS, displayRegion } from '../config/regions';
-import { api } from '../services/api';
-import { useLanguage } from '../contexts/LanguageContext';
-import { useNavigate } from 'react-router-dom';
-import DashboardPage from '../components/dashboard/DashboardPage';
+const copy = {
+  en: {
+    hello: (n: string) => `Hello, ${n}`,
+    sub: "What needs you today.",
+    needs: "Needs you now",
+    enquiries: "New price enquiries",
+    enquiriesHint: "Last 7 days",
+    applications: "Job applications to read",
+    applicationsHint: (n: number) => (n > 0 ? `${n} waiting longer than 2 working days` : "None overdue"),
+    requests: "Booking requests",
+    requestsHint: "Assessments and requests from the website",
+    visits: "Visits today",
+    visitsHint: "From the rota",
+    latestEnquiries: "Latest price enquiries",
+    latestApplications: "Latest job applications",
+    todaysVisits: "Today's visits",
+    areas: "Clients by area",
+    none: "Nothing here yet. It appears as soon as someone uses the website.",
+    noVisits: "No visits on the rota today.",
+    open: "Open",
+    clients: (n: number) => `${n} client${n === 1 ? "" : "s"}`,
+    soon: "Wants care",
+    statuses: { received: "Received", read: "Read", called: "Called", meeting: "Meeting", offered: "Offered", joining: "Joining", cleared: "Cleared to start", closed: "Closed" } as Record<string, string>,
+  },
+  es: {
+    hello: (n: string) => `Hola, ${n}`,
+    sub: "Lo que te necesita hoy.",
+    needs: "Te necesita ahora",
+    enquiries: "Consultas de precios nuevas",
+    enquiriesHint: "Últimos 7 días",
+    applications: "Solicitudes de empleo por leer",
+    applicationsHint: (n: number) => (n > 0 ? `${n} esperando más de 2 días laborables` : "Ninguna atrasada"),
+    requests: "Solicitudes de cita",
+    requestsHint: "Valoraciones y solicitudes desde la web",
+    visits: "Visitas de hoy",
+    visitsHint: "Del cuadrante",
+    latestEnquiries: "Últimas consultas de precios",
+    latestApplications: "Últimas solicitudes de empleo",
+    todaysVisits: "Visitas de hoy",
+    areas: "Clientes por zona",
+    none: "Aún no hay nada. Aparece en cuanto alguien use la web.",
+    noVisits: "No hay visitas en el cuadrante hoy.",
+    open: "Abrir",
+    clients: (n: number) => `${n} cliente${n === 1 ? "" : "s"}`,
+    soon: "Quiere cuidados",
+    statuses: { received: "Recibida", read: "Leída", called: "Llamada", meeting: "Reunión", offered: "Oferta", joining: "Incorporación", cleared: "Lista para empezar", closed: "Cerrada" } as Record<string, string>,
+  },
+};
 
-interface DashboardProps {
-  user: User;
-}
+const card = "rounded-2xl border border-line bg-white p-5 shadow-soft";
 
-const Dashboard: React.FC<DashboardProps> = ({ user }) => {
-  const { t, language } = useLanguage();
-  const navigate = useNavigate();
-  const [selectedRegion, setSelectedRegion] = useState<Region | 'All'>('All');
-  const [loading, setLoading] = useState(true);
-  
-  // Data State
-  const [clients, setClients] = useState<Client[]>([]);
-  const [staff, setStaff] = useState<Staff[]>([]);
+const Dashboard: React.FC<{ user: User }> = ({ user }) => {
+  const { language } = useLanguage();
+  const c = copy[language === "es" ? "es" : "en"];
+  const [enquiries, setEnquiries] = useState<any[]>([]);
+  const [applications, setApplications] = useState<any[]>([]);
+  const [requests, setRequests] = useState<any[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-
-  const isAdminOrHQ = user.role === 'super_admin' || user.role === 'admin' || user.role === 'hr_finance' || user.role === 'accountant';
+  const [clients, setClients] = useState<Client[]>([]);
 
   useEffect(() => {
-    const loadMasterData = async () => {
-      setLoading(true);
-      try {
-        const [cRes, sRes, shRes, invRes, expRes] = await Promise.all([
-          api.clients.list(),
-          api.staff.list(),
-          api.shifts.list(),
-          api.invoices.list(),
-          api.expenses.list()
-        ]);
-        setClients(cRes);
-        setStaff(sRes);
-        setShifts(shRes);
-        setInvoices(invRes);
-        setExpenses(expRes);
-      } catch (e) {
-        console.error("Dashboard Synchronization Failed", e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadMasterData();
+    (async () => {
+      const [e, a, r, s, cl] = await Promise.all([
+        api.priceRequest.list(),
+        api.application.list(),
+        api.appointment.list(),
+        api.shifts.list(),
+        api.clients.list(),
+      ]);
+      setEnquiries(e); setApplications(a); setRequests(r); setShifts(s); setClients(cl);
+    })();
   }, []);
 
-  const metrics = useMemo(() => {
-    // Filter by region if not 'All'
-    const fClients = selectedRegion === 'All' ? clients : clients.filter(c => displayRegion(c.region) === selectedRegion);
-    const fStaff = selectedRegion === 'All' ? staff : staff.filter(s => displayRegion(s.region) === selectedRegion);
-    const fInvoices = selectedRegion === 'All' ? invoices : invoices.filter(i => displayRegion(i.clientRegion) === selectedRegion);
-    
-    const rev = fInvoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.total, 0);
-    const exp = expenses.filter(e => e.status === 'Paid' && (selectedRegion === 'All' || displayRegion(e.region) === selectedRegion)).reduce((s, e) => s + e.totalAmount, 0);
-    const receivables = fInvoices.filter(i => i.status !== 'Paid' && i.status !== 'Void').reduce((s, i) => s + i.total, 0);
-    
-    const activeClients = fClients.filter(c => c.status === 'Active').length;
-    const activeStaff = fStaff.filter(s => s.status === 'Active').length;
-    const nonCompliant = fStaff.filter(s => s.complianceStatus !== 'Compliant').length;
-    const incidents = fClients.reduce((acc, client) => acc + (client.recentNotes?.filter(n => n.isFlagged).length || 0), 0);
+  const today = new Date().toISOString().slice(0, 10);
+  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+  const recentEnquiries = enquiries.filter((x) => new Date(x.createdAt).getTime() >= weekAgo);
+  const unread = applications.filter((a) => a.status === "received");
+  const overdue = unread.filter((a) => getApplicationReminder(a).remindLeadNurse).length;
+  const todaysVisits = shifts.filter((s) => s.date === today);
+  const clientName = (id: string) => {
+    const cl = clients.find((x) => x.id === id);
+    return cl ? `${cl.firstName} ${cl.lastName}` : "—";
+  };
+  const byArea = useMemo(
+    () => STAFF_REGIONS.map((r) => ({ r, n: clients.filter((x) => displayRegion(x.region) === r).length })),
+    [clients]
+  );
+  const first = (user.name || "").split(" ")[0] || "there";
+  const dateLabel = new Date().toLocaleDateString(language === "es" ? "es-ES" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
 
-    return { 
-        activeClients, 
-        activeStaff, 
-        incidents, 
-        ebitda: rev - exp, 
-        receivables,
-        nonCompliant,
-        complianceExpiring: fStaff.filter(s => s.complianceStatus === 'Docs Expiring').length
-    };
-  }, [clients, staff, shifts, invoices, expenses, selectedRegion]);
-
-  if (loading) {
-    return (
-      <div className="h-screen flex flex-col items-center justify-center p-12 text-muted-foreground">
-        <Loader2 className="h-8 w-8 animate-spin mb-4 text-primary" />
-        <p className="text-[10px] font-black uppercase tracking-widest">Synchronizing Command Center...</p>
-      </div>
-    );
-  }
+  const tiles = [
+    { icon: Inbox, label: c.enquiries, hint: c.enquiriesHint, n: recentEnquiries.length, to: "/dashboard" },
+    { icon: Briefcase, label: c.applications, hint: c.applicationsHint(overdue), n: unread.length, to: "/applications", warn: overdue > 0 },
+    { icon: CalendarCheck, label: c.requests, hint: c.requestsHint, n: requests.length, to: "/dashboard" },
+    { icon: CalendarDays, label: c.visits, hint: c.visitsHint, n: todaysVisits.length, to: "/schedule" },
+  ];
 
   return (
-    <DashboardPage 
-      title="Operations Command" 
-      subtitle="Executive Intelligence • Global Roster & Fiscal Oversight"
-      actions={
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <select 
-              value={selectedRegion} 
-              onChange={(e) => setSelectedRegion(e.target.value as any)} 
-              className="appearance-none bg-background border rounded-xl pl-9 pr-8 py-2 text-[10px] font-black uppercase tracking-widest focus:ring-4 focus:ring-primary/5 outline-none transition-all cursor-pointer shadow-sm"
-            >
-              <option value="All">{t('common.all_regions')}</option>
-              {STAFF_REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-            </select>
-            <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
+    <DashboardPage title={c.hello(first)} subtitle={`${dateLabel}. ${c.sub}`}>
+      <section aria-label={c.needs} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {tiles.map((t) => (
+          <Link key={t.label} to={t.to} className={`${card} group transition-all hover:-translate-y-0.5 hover:border-red-tint ${t.warn ? "border-red-tint" : ""}`}>
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-soft text-red"><t.icon className="h-5 w-5" /></span>
+              <ArrowRight className="h-4 w-4 text-ink-mute transition-transform group-hover:translate-x-1" />
+            </div>
+            <div className="mt-4 text-4xl font-extrabold tracking-tight">{t.n}</div>
+            <div className="mt-1 text-sm font-bold">{t.label}</div>
+            <div className={`mt-0.5 text-xs ${t.warn ? "font-semibold text-red-dark" : "text-ink-mute"}`}>{t.hint}</div>
+          </Link>
+        ))}
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section className={card}>
+          <h2 className="text-lg font-bold">{c.latestEnquiries}</h2>
+          {enquiries.length === 0 ? <p className="mt-3 text-sm text-ink-mute">{c.none}</p> : (
+            <ul className="mt-3 divide-y divide-line">
+              {[...enquiries].reverse().slice(0, 5).map((e) => (
+                <li key={e.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <div>
+                    <div className="font-semibold">{e.fullName}</div>
+                    <div className="text-xs text-ink-mute">{e.area} · {e.careType} · {e.when}</div>
+                  </div>
+                  <a href={`tel:${e.phone}`} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-xs font-bold hover:border-red-tint"><Phone className="h-3.5 w-3.5" /> {e.phone}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className={card}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">{c.latestApplications}</h2>
+            <Link to="/applications" className="text-sm font-bold text-red-dark hover:underline">{c.open}</Link>
           </div>
-          <button className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg hover:bg-primary transition-all flex items-center gap-2 active:scale-95">
-            <Sparkles className="h-4 w-4" /> Run Neural Analysis
-          </button>
-        </div>
-      }
-    >
-      <div className="space-y-10 animate-in fade-in duration-700">
-        
-        {/* EXECUTIVE KPI ROW */}
-        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4">
-            <JointKpi label="Active Personnel" value={metrics.activeStaff} icon={Users} onClick={() => navigate('/hr-personnel')} />
-            <JointKpi label="Compliance Risk" value={metrics.nonCompliant} subValue={`${metrics.complianceExpiring} expiring`} icon={ShieldAlert} variant="error" onClick={() => navigate('/hr-personnel')} />
-            <JointKpi label="Monthly EBITDA" value={`€${metrics.ebitda.toLocaleString()}`} icon={TrendingUp} variant="active" onClick={() => navigate('/finance-roi')} />
-            <JointKpi label="Total Receivables" value={`€${metrics.receivables.toLocaleString()}`} icon={Landmark} variant="warning" onClick={() => navigate('/finance-roi')} />
-            <JointKpi label="Active Patients" value={metrics.activeClients} subValue={`${metrics.incidents} active flags`} icon={UserCheck} variant="info" onClick={() => navigate('/clients')} />
-        </div>
+          {applications.length === 0 ? <p className="mt-3 text-sm text-ink-mute">{c.none}</p> : (
+            <ul className="mt-3 divide-y divide-line">
+              {[...applications].reverse().slice(0, 5).map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <div>
+                    <div className="font-semibold">{a.fullName}</div>
+                    <div className="text-xs text-ink-mute">{a.role} · {a.area}</div>
+                  </div>
+                  <span className="rounded-full bg-red-soft px-3 py-1 text-xs font-bold text-red-dark">{c.statuses[a.status] || a.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* DEPARTMENTAL ALERT PANELS */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <AlertBox 
-                title="HR & Compliance Alerts" 
-                icon={ShieldCheck} 
-                color="text-red-600"
-                items={[
-                    { label: 'Unverified Dossiers', count: metrics.nonCompliant, action: () => navigate('/hr-personnel') },
-                    { label: 'Documents Expiring (30d)', count: metrics.complianceExpiring, action: () => navigate('/hr-personnel') },
-                    { label: 'Open HR Cases', count: 2, action: () => navigate('/hr-personnel') },
-                    { label: 'Staff Training Overdue', count: 5, action: () => navigate('/hr-personnel') }
-                ]}
-            />
-            <AlertBox 
-                title="Finance & ROI Alerts" 
-                icon={Calculator} 
-                color="text-blue-600"
-                items={[
-                    { label: 'Overdue Invoices', count: 12, action: () => navigate('/finance-roi') },
-                    { label: 'Accounts Maturity (60d+)', count: 3, action: () => navigate('/finance-roi') },
-                    { label: 'Expenses Pending Approval', count: 5, action: () => navigate('/finance-roi') },
-                    { label: 'VAT Position Generated', count: 'Ready', action: () => navigate('/finance-roi') }
-                ]}
-            />
-        </div>
+        <section className={card}>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">{c.todaysVisits}</h2>
+            <Link to="/schedule" className="text-sm font-bold text-red-dark hover:underline">{c.open}</Link>
+          </div>
+          {todaysVisits.length === 0 ? <p className="mt-3 text-sm text-ink-mute">{c.noVisits}</p> : (
+            <ul className="mt-3 divide-y divide-line">
+              {todaysVisits.slice(0, 6).map((s) => (
+                <li key={s.id} className="flex items-center justify-between py-3 text-sm">
+                  <span className="font-semibold">{clientName(s.clientId)}</span>
+                  <span className="text-ink-mute">{s.startTime}–{s.endTime}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        {/* MONITORING HUB (VOLUMES & ACTIVITY) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 space-y-6">
-                <div className="bg-white border border-slate-200 rounded-[3rem] p-10 shadow-sm overflow-hidden relative group">
-                    <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:scale-110 transition-transform"><Activity size={200}/></div>
-                    <div className="flex justify-between items-center mb-8 relative z-10">
-                        <div className="flex items-center gap-3">
-                            <Activity className="text-primary" size={20} />
-                            <h3 className="text-lg font-black uppercase tracking-tight text-slate-900">Operational Yield Trend</h3>
-                        </div>
-                        <div className="flex gap-2">
-                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[9px] font-black rounded-lg border border-emerald-100 uppercase tracking-widest">+12% Growth</span>
-                        </div>
-                    </div>
-                    <div className="h-[300px] w-full relative z-10">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={[
-                                { name: 'Mon', v: 400 }, { name: 'Tue', v: 520 }, { name: 'Wed', v: 480 },
-                                { name: 'Thu', v: 610 }, { name: 'Fri', v: 590 }, { name: 'Sat', v: 310 }, { name: 'Sun', v: 240 },
-                            ]}>
-                                <defs>
-                                    <linearGradient id="colVolume" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.1}/>
-                                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#f1f5f9" />
-                                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} />
-                                <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10, fontWeight: 'bold'}} />
-                                <Tooltip contentStyle={{borderRadius: '1rem', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'}} />
-                                <Area type="monotone" dataKey="v" stroke="#ef4444" strokeWidth={4} fill="url(#colVolume)" />
-                            </AreaChart>
-                        </ResponsiveContainer>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <DashboardShortcut label="Audit Clinical Dossiers" desc="Regulatory verification loop." icon={ClipboardList} onClick={() => navigate('/hr-personnel')} />
-                    <DashboardShortcut label="Master Rota Planner" desc="Regional shift orchestration." icon={Calendar} onClick={() => navigate('/schedule')} />
-                </div>
-            </div>
-
-            {/* LIVE ACTIVITY SIDEBAR */}
-            <div className="bg-white border border-slate-200 rounded-[3rem] shadow-sm flex flex-col overflow-hidden">
-                <div className="p-8 border-b bg-slate-50/50">
-                    <h3 className="text-sm font-black uppercase tracking-widest text-slate-800 flex items-center gap-3">
-                        <Clock className="text-primary" size={18} /> Live Shift Context
-                    </h3>
-                </div>
-                <div className="flex-1 overflow-y-auto p-6 space-y-3 custom-scrollbar">
-                    {shifts.slice(0, 12).map((s, idx) => (
-                        <div key={idx} className="flex items-center gap-4 p-4 rounded-2xl border border-slate-50 hover:bg-slate-50 hover:border-slate-100 transition-all group cursor-pointer">
-                            <div className={`h-2.5 w-2.5 rounded-full shrink-0 ${s.status === 'Completed' ? 'bg-emerald-500' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.3)]'}`}></div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs font-black text-slate-900 truncate uppercase tracking-tight">
-                                    {clients.find(c => c.id === s.clientId)?.firstName} • {s.type}
-                                </p>
-                                <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">{s.startTime} - {s.endTime}</p>
-                            </div>
-                            <ChevronRight className="h-4 w-4 text-slate-200 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                        </div>
-                    ))}
-                </div>
-                <button onClick={() => navigate('/schedule')} className="p-6 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-primary transition-colors border-t border-slate-50 bg-slate-50/30">View Full Regional Rota</button>
-            </div>
-        </div>
-
+        <section className={card}>
+          <h2 className="text-lg font-bold">{c.areas}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+            {byArea.map(({ r, n }) => (
+              <li key={r} className="rounded-xl bg-page p-4">
+                <div className="text-sm font-bold">{r}</div>
+                <div className="mt-1 text-xs text-ink-mute">{c.clients(n)}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </DashboardPage>
   );
 };
-
-// Internal Components
-const JointKpi = ({ label, value, subValue, icon: Icon, variant = 'slate', onClick }: any) => {
-    const vars = {
-        slate: 'bg-white text-slate-900 border-slate-200',
-        active: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-        warning: 'bg-amber-50 text-amber-700 border-amber-100',
-        error: 'bg-red-50 text-red-700 border-red-100',
-        info: 'bg-blue-50 text-blue-700 border-blue-100'
-    };
-    return (
-        <button onClick={onClick} className={`p-6 rounded-[2rem] border-2 transition-all text-left flex flex-col gap-4 shadow-sm hover:shadow-xl hover:-translate-y-1 active:scale-95 w-full ${vars[variant as keyof typeof vars]}`}>
-            <div className="flex justify-between items-start">
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">{label}</p>
-                <Icon size={16} className="opacity-40" />
-            </div>
-            <div>
-                <p className="text-3xl font-black tracking-tighter leading-none">{value}</p>
-                {subValue && <p className="text-[9px] font-bold uppercase opacity-50 mt-1">{subValue}</p>}
-            </div>
-        </button>
-    );
-};
-
-const AlertBox = ({ title, icon: Icon, color, items }: any) => (
-    <div className="bg-white border border-slate-200 rounded-[2.5rem] p-10 shadow-sm">
-        <div className="flex items-center gap-3 mb-10">
-            <div className={`w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center ${color}`}><Icon size={20} /></div>
-            <h3 className="text-lg font-black uppercase tracking-tight text-slate-900">{title}</h3>
-        </div>
-        <div className="space-y-4">
-            {items.map((item: any, i: number) => (
-                <button key={i} onClick={item.action} className="w-full flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-white hover:border-primary transition-all group">
-                    <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900 uppercase tracking-tight">{item.label}</span>
-                    <div className="flex items-center gap-3">
-                        <span className="px-3 py-1 bg-white border rounded-lg text-[10px] font-black shadow-sm">{item.count}</span>
-                        <ChevronRight size={14} className="text-slate-300 group-hover:text-primary transition-colors" />
-                    </div>
-                </button>
-            ))}
-        </div>
-    </div>
-);
-
-const DashboardShortcut = ({ label, desc, icon: Icon, onClick }: any) => (
-    <button onClick={onClick} className="flex items-center justify-between p-8 bg-white border border-slate-200 rounded-[2rem] hover:shadow-xl hover:border-primary transition-all group shadow-sm">
-        <div className="flex items-center gap-6">
-            <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                <Icon size={24} />
-            </div>
-            <div className="text-left">
-                <h4 className="text-sm font-black uppercase tracking-widest text-slate-900">{label}</h4>
-                <p className="text-[10px] font-bold text-slate-400 uppercase mt-0.5">{desc}</p>
-            </div>
-        </div>
-        <ChevronRight className="h-5 w-5 text-slate-200 group-hover:text-primary transition-all group-hover:translate-x-1" />
-    </button>
-);
 
 export default Dashboard;

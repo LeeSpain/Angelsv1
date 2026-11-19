@@ -114,7 +114,7 @@ const AIAssistant: React.FC = () => {
     return (
         <DashboardPage 
             title={t('ai.title')} 
-            subtitle={language === 'es' ? "Núcleo Neural • Gestión de Inteligencia Centralizada" : "Neural Core • Centralized Intelligence Management"}
+            subtitle={language === 'es' ? "Configura cómo responde el asistente" : "Set how the assistant answers"}
             actions={
                 <button 
                     onClick={handleSave}
@@ -122,7 +122,7 @@ const AIAssistant: React.FC = () => {
                     className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all flex items-center gap-2 ${isSaved ? 'bg-status-active text-white' : 'bg-primary text-white hover:opacity-90 active:scale-95'}`}
                 >
                     {isOptimizing ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <CheckCircle className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-                    {isOptimizing ? 'Optimizing...' : isSaved ? 'Pattern Locked' : 'Sync Neural Core'}
+                    {isOptimizing ? 'Saving...' : isSaved ? 'Saved' : 'Save assistant settings'}
                 </button>
             }
         >
@@ -182,7 +182,7 @@ const AIAssistant: React.FC = () => {
                                     <img src={currentAiAvatar} className="h-full w-full object-cover rounded-[2.2rem]" alt="AI" />
                                 </div>
                                 <h4 className="text-2xl font-black uppercase tracking-tighter text-white">{aiName}</h4>
-                                <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2">Neural Bridge Connected</p>
+                                <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2">Angels assistant</p>
                                 <div className="mt-8 pt-8 border-t border-white/5 w-full flex justify-center gap-6">
                                     <div className="text-center"><p className="text-xl font-black text-white">99.2%</p><p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Accuracy</p></div>
                                     <div className="text-center"><p className="text-xl font-black text-white">12ms</p><p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Latency</p></div>
@@ -378,7 +378,7 @@ const AIAssistant: React.FC = () => {
                     </div>
 
                     <button type="submit" className="w-full bg-red-600 text-white py-6 rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-slate-900 transition-all active:scale-95 mt-4">
-                        {editingSource?.id ? "Sync Changes to Matrix" : "Establish Neural Authorization"}
+                        {editingSource?.id ? "Save changes" : "Save source"}
                     </button>
                 </form>
             </Modal>

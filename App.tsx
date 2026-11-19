@@ -77,7 +77,7 @@ function AppContent() {
         <Route path="/ask-angels" element={<AskAngels />} />
         
         {/* PROTECTED ROUTES */}
-        <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
+        <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <div className="staff-skin"><StaffPortal onLogout={handleLogout} /></div> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
         <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
         
         {/* CONSOLIDATED HR & FINANCE MODULES */}
@@ -97,12 +97,12 @@ function AppContent() {
         <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
         
-        <Route path="/staff-portal" element={user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace />} />
-        <Route path="/visit/:visitsId" element={user ? <StaffVisitApp /> : <Navigate to="/auth" replace />} />
+        <Route path="/staff-portal" element={<div className="staff-skin">user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace /></div>} />
+        <Route path="/visit/:visitsId" element={<div className="staff-skin">user ? <StaffVisitApp /> : <Navigate to="/auth" replace /></div>} />
 
         <Route path="/regions/:slug" element={<RegionPage />} />
-        <Route path="/onboarding/:id" element={<ClientOnboarding />} />
-        <Route path="/staff-onboarding/:id" element={<StaffOnboarding />} />
+        <Route path="/onboarding/:id" element={<div className="staff-skin"><ClientOnboarding /></div>} />
+        <Route path="/staff-onboarding/:id" element={<div className="staff-skin"><StaffOnboarding /></div>} />
         
         <Route path="*" element={<NotFound />} />
       </Routes>

@@ -6,7 +6,7 @@ import { Client, Staff, Shift, Region, StaffAvailability, AIAuditLog, Conversati
  */
 export const mockClients: Client[] = [
     {
-        id: 'c1', firstName: 'Arthur', lastName: 'Thompson', region: 'Costa del Sol', city: 'Marbella', status: 'Active', careLevel: 'High', primaryCondition: 'Dementia',
+        id: 'c1', firstName: 'Arthur', lastName: 'Thompson', region: 'Costa Almeria', city: 'Mojácar', status: 'Active', careLevel: 'High', primaryCondition: 'Dementia',
         address: 'Villa Rosa, Calle 5', postalCode: '29600', dob: '1945-06-15', nationality: 'British', nie: 'X1234567A', billingType: 'Private',
         medicalConditions: [{ name: 'Hypertension', status: 'Active' }], medications: [], allergies: ['Penicillin'], dnrStatus: true,
         emergencyContacts: [], familyAccess: [], recentNotes: [], documents: [], careTasks: [], invoices: [],
@@ -28,7 +28,7 @@ export const mockClients: Client[] = [
  */
 export const mockStaff: Staff[] = [
     { 
-        id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'Registered Nurse', region: 'Costa del Sol', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 001', hourlyRate: 18.5, startDate: '2023-01-10', employmentType: 'contract', 
+        id: 's1', firstName: 'Elena', lastName: 'Rodriguez', email: 'elena.r@angels.es', role: 'Registered Nurse', region: 'Costa Almeria', status: 'Active', complianceStatus: 'Compliant', phone: '+34 600 000 001', hourlyRate: 18.5, startDate: '2023-01-10', employmentType: 'contract', 
         availability: [
             { day: 'Monday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
             { day: 'Tuesday', isAvailable: true, startTime: '09:00', endTime: '17:00' },
@@ -105,8 +105,8 @@ export const mockExpenses: Expense[] = [
         date: '2023-10-20', 
         dueDate: '2023-11-20',
         status: 'Paid', 
-        region: 'Costa del Sol',
-        costCentre: { region: 'Costa del Sol', department: 'Operations', serviceType: 'Home Care' },
+        region: 'Costa Almeria',
+        costCentre: { region: 'Costa Almeria', department: 'Operations', serviceType: 'Home Care' },
         approvalLog: []
     }
 ];
@@ -116,7 +116,7 @@ export const mockExpenses: Expense[] = [
  */
 export const ALL_INVOICES: Invoice[] = [
     // Fix: Added missing required property balanceRemaining
-    { id: 'inv1', number: 'ANC-2025-1001', clientId: 'c1', clientName: 'Arthur Thompson', clientRegion: 'Costa del Sol', date: '2025-01-01', dueDate: '2025-01-15', status: 'Paid', type: 'Service', taxRate: 21, subtotal: 100, taxAmount: 21, total: 121, balanceRemaining: 0, lineItems: [] }
+    { id: 'inv1', number: 'ANC-2025-1001', clientId: 'c1', clientName: 'Arthur Thompson', clientRegion: 'Costa Almeria', date: '2025-01-01', dueDate: '2025-01-15', status: 'Paid', type: 'Service', taxRate: 21, subtotal: 100, taxAmount: 21, total: 121, balanceRemaining: 0, lineItems: [] }
 ];
 
 /**

@@ -2,6 +2,9 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-19 — WS10: a different home screen for each role
+- Admin, HR manager, accountant and lead nurse/scheduler each see their own tiles and lists on the home screen (HR: applications, staff to check, leave; accountant: invoices and expenses; admin: everything).
+
 ## 2026-11-19 — WS9: staff app redesign
 - New admin home: what needs you today, using real enquiries, applications and the rota. No demo figures, no "Neural" wording.
 - New sidebar and page headers: plain sentence case, Angels red, bilingual page titles (Clients, Documents, Schedule, Team, Money, Messages, Settings).

@@ -635,20 +635,20 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 <p className="text-slate-500 font-medium text-lg">Your details, compliance and availability.</p>
                             </div>
 
-                            <div className="bg-white rounded-[3rem] border border-red-100 shadow-xl overflow-hidden">
-                                <div className="p-10 bg-slate-900 text-white flex items-center justify-between">
+                            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                                <div className="p-8 border-b border-slate-200 flex items-center justify-between">
                                     <div className="flex items-center gap-8">
-                                        <div className="w-24 h-24 bg-red-600 rounded-[2rem] flex items-center justify-center text-4xl font-black border-4 border-white/10 shadow-2xl">{currentUser.firstName[0]}</div>
+                                        <div className="w-20 h-20 bg-red-600 text-white rounded-2xl flex items-center justify-center text-3xl font-black">{currentUser.firstName[0]}</div>
                                         <div className="space-y-2">
-                                            <h3 className="text-3xl font-black tracking-tight uppercase leading-none">{currentUser.firstName} {currentUser.lastName}</h3>
-                                            <p className="text-[10px] font-black text-red-400 uppercase tracking-[0.4em]">{currentUser.role}</p>
+                                            <h3 className="text-2xl font-bold tracking-tight leading-none text-slate-900">{currentUser.firstName} {currentUser.lastName}</h3>
+                                            <p className="text-sm font-semibold text-red-600">{currentUser.role}</p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <span className="px-4 py-2 bg-emerald-600/20 text-emerald-400 rounded-xl text-[10px] font-black uppercase tracking-widest border border-emerald-600/30 flex items-center gap-2"><BadgeCheck size={14} /> Verified Member</span>
+                                        <span className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold border border-emerald-200 flex items-center gap-2"><BadgeCheck size={14} /> Verified Member</span>
                                     </div>
                                 </div>
-                                <div className="p-12">
+                                <div className="p-8">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                         <div className="space-y-8">
                                             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b pb-4 flex items-center gap-2"><User size={14} className="text-red-500"/> Core Records</h4>

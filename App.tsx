@@ -97,8 +97,8 @@ function AppContent() {
         <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
         <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
         
-        <Route path="/staff-portal" element={<div className="staff-skin">user ? <StaffPortal onLogout={handleLogout} /> : <Navigate to="/auth" replace /></div>} />
-        <Route path="/visit/:visitsId" element={<div className="staff-skin">user ? <StaffVisitApp /> : <Navigate to="/auth" replace /></div>} />
+        <Route path="/staff-portal" element={user ? <div className="staff-skin"><StaffPortal onLogout={handleLogout} /></div> : <Navigate to="/auth" replace />} />
+        <Route path="/visit/:visitsId" element={user ? <div className="staff-skin"><StaffVisitApp /></div> : <Navigate to="/auth" replace />} />
 
         <Route path="/regions/:slug" element={<RegionPage />} />
         <Route path="/onboarding/:id" element={<div className="staff-skin"><ClientOnboarding /></div>} />

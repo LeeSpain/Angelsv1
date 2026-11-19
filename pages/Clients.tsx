@@ -96,8 +96,8 @@ const Clients: React.FC = () => {
 
   return (
     <DashboardPage 
-        title="Patient Census" 
-        subtitle="Global Command Center • Registry Operations"
+        title="Clients" 
+        subtitle="Your clients and their records."
         actions={
             <button onClick={() => setIsAddModalOpen(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
                 <Plus className="h-4 w-4" /> New Admission
@@ -169,15 +169,15 @@ const Clients: React.FC = () => {
             ) : (
                 <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
                     <UserCircle className="h-12 w-12 text-muted mb-4" />
-                    <h3 className="text-lg font-semibold">Clinical Intake Hub</h3>
-                    <p className="text-sm text-muted-foreground max-w-xs mt-2">Select a patient from the directory to review their medical dossier, care plans, and schedules.</p>
+                    <h3 className="text-lg font-semibold">Select a client</h3>
+                    <p className="text-sm text-muted-foreground max-w-xs mt-2">Choose a client from the list to see their record, care plan and visits.</p>
                 </div>
             )}
           </div>
       </div>
 
       {/* NEW ADMISSION MODAL */}
-      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="Patient Admission Registry">
+      <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="New client details">
           <form onSubmit={handleAddClient} className="space-y-6">
               <div className="bg-primary/5 border border-primary/10 p-5 rounded-xl flex gap-4">
                   <ShieldCheck className="text-primary shrink-0" size={24} />
@@ -228,7 +228,7 @@ const Clients: React.FC = () => {
               </div>
 
               <button type="submit" className="w-full bg-primary text-white py-4 rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 mt-4">
-                  <Save size={18} /> Initialize Patient Record
+                  <Save size={18} /> Create client record
               </button>
           </form>
       </Modal>

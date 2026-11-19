@@ -91,7 +91,7 @@ const Messages: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="Communications Hub" 
+            title="Messages" 
             subtitle="Secure Clinical Messaging & System Alerts"
             actions={
                 <div className="flex items-center gap-3">
@@ -158,7 +158,7 @@ const Messages: React.FC = () => {
                 </div>
             </div>
 
-            <Modal isOpen={isNewChatOpen} onClose={() => setIsNewChatOpen(false)} title="Initialize Secure Channel">
+            <Modal isOpen={isNewChatOpen} onClose={() => setIsNewChatOpen(false)} title="Start conversation">
                 <div className="space-y-6">
                     <div className="flex p-1 bg-muted rounded-lg border">
                         <button onClick={() => setNewChatType('DM')} className={`flex-1 py-2 text-[10px] font-bold uppercase tracking-wider rounded-md transition-all ${newChatType === 'DM' ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground'}`}>Direct Message</button>

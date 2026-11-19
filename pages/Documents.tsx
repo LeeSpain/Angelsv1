@@ -91,8 +91,8 @@ const Documents: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="Angels Resource Vault" 
-            subtitle="Global Asset Repository • Operational Integrity"
+            title="Documents" 
+            subtitle="Company files and images."
             actions={
                 <div className="flex items-center gap-3">
                     <div className="flex p-1 bg-muted rounded-lg border">
@@ -107,7 +107,7 @@ const Documents: React.FC = () => {
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                     </div>
                     <button onClick={() => setIsUploadModalOpen(true)} className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg hover:opacity-90 transition-all flex items-center gap-2 active:scale-95">
-                        <Upload className="h-4 w-4" /> File Asset
+                        <Upload className="h-4 w-4" /> Add file
                     </button>
                 </div>
             }
@@ -133,7 +133,7 @@ const Documents: React.FC = () => {
                         >
                             <div className="flex items-center gap-3">
                                 <Archive className="h-4 w-4" />
-                                <span className="text-xs font-black uppercase tracking-widest">Master Library</span>
+                                <span className="text-xs font-black uppercase tracking-widest">File library</span>
                             </div>
                             <span className="text-[10px] font-black opacity-50">{documents.length}</span>
                         </button>
@@ -168,7 +168,7 @@ const Documents: React.FC = () => {
                         <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" : "space-y-3"}>
                             {filteredDocs.map(doc => (
                                 viewMode === 'grid' ? (
-                                    <div key={doc.id} onClick={() => setSelectedDoc(doc)} className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 hover:border-primary/20 hover:shadow-xl hover:bg-white transition-all cursor-pointer group relative overflow-hidden">
+                                    <div key={doc.id} onClick={() => setSelectedDoc(doc)} className="bg-slate-50 p-6 rounded-2xl border border-slate-100 hover:border-primary/20 hover:shadow-xl hover:bg-white transition-all cursor-pointer group relative overflow-hidden">
                                         <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:scale-110 transition-transform"><FileText size={80}/></div>
                                         <div className="h-12 w-12 bg-white rounded-xl flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors mb-6 shadow-sm border border-slate-100">
                                             <FileText className="h-6 w-6" />
@@ -206,10 +206,10 @@ const Documents: React.FC = () => {
                 </main>
             </div>
 
-            <Modal isOpen={!!selectedDoc} onClose={() => setSelectedDoc(null)} title="Asset Metadata Inspection">
+            <Modal isOpen={!!selectedDoc} onClose={() => setSelectedDoc(null)} title="File details">
                 {selectedDoc && (
                     <div className="space-y-8 p-2">
-                        <div className="p-8 bg-slate-900 rounded-[2.5rem] text-white flex justify-between items-center shadow-2xl relative overflow-hidden">
+                        <div className="p-8 bg-slate-900 rounded-2xl text-white flex justify-between items-center shadow-lg relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-8 opacity-10"><FileSignature size={100}/></div>
                             <div className="relative z-10">
                                 <h3 className="text-2xl font-black uppercase tracking-tighter">{selectedDoc.title || selectedDoc.name}</h3>
@@ -227,7 +227,7 @@ const Documents: React.FC = () => {
                             <DocMetaItem label="Storage Visibility" value={selectedDoc.visibility} icon={Shield} />
                         </div>
 
-                        <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 flex gap-4 items-start">
+                        <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 flex gap-4 items-start">
                             <Info size={20} className="text-primary mt-1" />
                             <p className="text-xs text-slate-500 font-medium leading-relaxed">This document is a certified Angels Nursing Care asset. All downloads are logged in the system audit trail for compliance purposes.</p>
                         </div>
@@ -245,9 +245,9 @@ const Documents: React.FC = () => {
             </Modal>
 
             {/* UPLOAD MODAL */}
-            <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title="Operational Asset Injection">
+            <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title="Add an image">
                 <form onSubmit={handleFileUpload} className="space-y-8 p-2">
-                    <div className="p-16 border-4 border-dashed border-slate-100 rounded-[3rem] bg-slate-50/50 flex flex-col items-center justify-center text-center group hover:border-primary/20 hover:bg-white transition-all cursor-pointer">
+                    <div className="p-16 border-4 border-dashed border-slate-100 rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center group hover:border-primary/20 hover:bg-white transition-all cursor-pointer">
                         <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform mb-6">
                             <Upload size={32} className="text-primary" />
                         </div>
@@ -279,7 +279,7 @@ const Documents: React.FC = () => {
                         </div>
                     </div>
 
-                    <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-primary transition-all flex items-center justify-center gap-3 mt-4 active:scale-95">
+                    <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-lg hover:bg-primary transition-all flex items-center justify-center gap-3 mt-4 active:scale-95">
                         <Save size={18} /> Register Official Asset
                     </button>
                 </form>

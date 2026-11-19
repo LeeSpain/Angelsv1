@@ -15,7 +15,7 @@ import DashboardPage from '../components/dashboard/DashboardPage';
 import { DashboardThemeMode, saveDashboardTheme, loadDashboardTheme } from '../lib/theme';
 
 const Toast: React.FC<{ message: string; onClose: () => void }> = ({ message, onClose }) => (
-    <div className="fixed bottom-10 right-10 bg-slate-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-4 z-[100] animate-in slide-in-from-right-10 fade-in border border-white/10">
+    <div className="fixed bottom-10 right-10 bg-slate-900 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-4 z-[100] animate-in slide-in-from-right-10 fade-in border border-white/10">
         <div className="w-8 h-8 bg-status-active rounded-lg flex items-center justify-center">
             <CheckCircle2 className="text-white" size={18} />
         </div>
@@ -88,7 +88,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
     const hasData = !!siteSettings[assetKey];
     
     return (
-        <div className="bg-card border p-6 rounded-[2rem] space-y-4 shadow-sm hover:shadow-md transition-all group border-slate-200">
+        <div className="bg-card border p-6 rounded-2xl space-y-4 shadow-sm hover:shadow-md transition-all group border-slate-200">
             <div className="flex justify-between items-start">
                 <div className="space-y-1">
                     <label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 block">{label}</label>
@@ -131,7 +131,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                 
                 <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                     <button onClick={() => fileInputRef.current?.click()} className="bg-white text-slate-900 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl flex items-center gap-2 active:scale-95 transition-all">
-                        <FileUp className="h-4 w-4" /> Inject New Asset
+                        <FileUp className="h-4 w-4" /> Add image
                     </button>
                 </div>
             </div>
@@ -157,13 +157,13 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
 
   return (
     <DashboardPage 
-        title="System Logistics" 
-        subtitle="Global Command Center • Infrastructure Management"
+        title="Settings" 
+        subtitle="Account and system settings."
         actions={
             <button 
                 onClick={handleSaveAll} 
                 disabled={isLoading} 
-                className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-2xl transition-all active:scale-95 disabled:opacity-50 flex items-center gap-3 ${isPendingChanges ? 'bg-primary text-white animate-pulse' : 'bg-white border text-slate-400 hover:text-slate-900'}`}
+                className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg transition-all active:scale-95 disabled:opacity-50 flex items-center gap-3 ${isPendingChanges ? 'bg-primary text-white animate-pulse' : 'bg-white border text-slate-400 hover:text-slate-900'}`}
             >
                 {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Synchronize Pattern
             </button>
@@ -235,7 +235,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             <SectionHeader id="regions" label="Regional Hub Visuals" icon={MapPin} />
                             {expandedSections.has('regions') && (
                                 <div className="space-y-12">
-                                    <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
+                                    <div className="bg-slate-50 p-8 rounded-2xl space-y-6">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Costa del Sol Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_sol_bg" aspectRatio="aspect-square" />
@@ -243,7 +243,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                             <ImageAssetControl label="Lead Portrait" assetKey="region_sol_portrait" aspectRatio="aspect-square" />
                                         </div>
                                     </div>
-                                    <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
+                                    <div className="bg-slate-50 p-8 rounded-2xl space-y-6">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Alicante Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_blanca_bg" aspectRatio="aspect-square" />
@@ -251,7 +251,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                             <ImageAssetControl label="Lead Portrait" assetKey="region_blanca_portrait" aspectRatio="aspect-square" />
                                         </div>
                                     </div>
-                                    <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
+                                    <div className="bg-slate-50 p-8 rounded-2xl space-y-6">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Almería Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_almeria_bg" aspectRatio="aspect-square" />
@@ -259,7 +259,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                             <ImageAssetControl label="Lead Portrait" assetKey="region_almeria_portrait" aspectRatio="aspect-square" />
                                         </div>
                                     </div>
-                                    <div className="bg-slate-50 p-8 rounded-[3rem] space-y-6">
+                                    <div className="bg-slate-50 p-8 rounded-2xl space-y-6">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Murcia Hub</h4>
                                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                             <ImageAssetControl label="Hub BG" assetKey="region_calida_bg" aspectRatio="aspect-square" />
@@ -280,7 +280,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             <h2 className="text-xl font-bold mb-6">Personal Administrative Profile</h2>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Admin Name</label><input className="w-full bg-slate-50 border rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none transition-all" value={user.name} onChange={e => { onUpdateUser({ name: e.target.value }); setIsPendingChanges(true); }} /></div>
-                                <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Login Email</label><input className="w-full bg-slate-50 border rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none transition-all" value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} /></div>
+                                <div className="space-y-1.5"><label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Sign-in email</label><input className="w-full bg-slate-50 border rounded-xl p-3 text-sm font-bold focus:ring-4 focus:ring-primary/5 outline-none transition-all" value={user.email} onChange={e => { onUpdateUser({ email: e.target.value }); setIsPendingChanges(true); }} /></div>
                             </div>
                         </div>
                     </div>
@@ -288,7 +288,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
 
                 {activeTab === 'appearance' && (
                     <div className="space-y-8 animate-in fade-in duration-500">
-                        <div className="bg-card border rounded-[2.5rem] p-10 shadow-sm space-y-8 border-slate-200">
+                        <div className="bg-card border rounded-2xl p-10 shadow-sm space-y-8 border-slate-200">
                             <h2 className="text-xl font-bold border-b pb-4">Internal Interface Control</h2>
                             <div className="grid grid-cols-3 gap-6">
                                 {[
@@ -299,7 +299,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                                     <button
                                         key={mode.id}
                                         onClick={() => { setSiteSettings({...siteSettings, settings_theme_mode: mode.id}); setIsPendingChanges(true); }}
-                                        className={`p-6 rounded-[2rem] border-2 flex flex-col items-center text-center gap-4 transition-all ${siteSettings.settings_theme_mode === mode.id ? 'border-primary bg-primary/5 ring-8 ring-primary/5 shadow-xl' : 'border-slate-100 hover:bg-slate-50'}`}
+                                        className={`p-6 rounded-2xl border-2 flex flex-col items-center text-center gap-4 transition-all ${siteSettings.settings_theme_mode === mode.id ? 'border-primary bg-primary/5 ring-8 ring-primary/5 shadow-xl' : 'border-slate-100 hover:bg-slate-50'}`}
                                     >
                                         <mode.icon className={`h-8 w-8 ${siteSettings.settings_theme_mode === mode.id ? 'text-primary' : 'text-slate-300'}`} />
                                         <span className="text-[10px] font-black uppercase tracking-widest leading-none">{mode.label}</span>
@@ -310,12 +310,12 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
                             {siteSettings.settings_theme_mode === 'system' && (
                                 <div className="pt-10 border-t border-slate-100 space-y-8 animate-in slide-in-from-top-2">
                                     <label className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Master Brand Color Token</label>
-                                    <div className="flex gap-10 items-center bg-slate-50 p-8 rounded-[2.5rem] border border-slate-100 shadow-inner">
+                                    <div className="flex gap-10 items-center bg-slate-50 p-8 rounded-2xl border border-slate-100 shadow-inner">
                                         <input 
                                             type="color" 
                                             value={siteSettings.dashboard_brand_color || '#C93B2C'}
                                             onChange={(e) => { setSiteSettings({...siteSettings, dashboard_brand_color: e.target.value}); setIsPendingChanges(true); }}
-                                            className="w-20 h-20 rounded-[1.5rem] border-4 border-white shadow-2xl cursor-pointer shrink-0"
+                                            className="w-20 h-20 rounded-[1.5rem] border-4 border-white shadow-lg cursor-pointer shrink-0"
                                         />
                                         <div className="flex-1">
                                             <p className="text-sm font-black uppercase tracking-tight text-slate-800 mb-1">Regional Color Mapping</p>

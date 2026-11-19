@@ -165,7 +165,7 @@ const ChatBot: React.FC = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 lg:p-12 animate-in fade-in duration-300">
           <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-md" onClick={() => setIsOpen(false)}></div>
 
-          <div className={`relative bg-card rounded-[2.5rem] shadow-[0_30px_100px_-20px_rgba(0,0,0,0.5)] border-2 border-white/20 flex flex-col overflow-hidden transition-all duration-500 ease-out 
+          <div className={`relative bg-card rounded-2xl shadow-[0_30px_100px_-20px_rgba(0,0,0,0.5)] border-2 border-white/20 flex flex-col overflow-hidden transition-all duration-500 ease-out 
                 ${isExpanded ? 'w-full h-full max-w-7xl' : 'w-full lg:w-[700px] h-[80vh] max-h-[850px]'}`}>
             
             {/* HEADER */}
@@ -197,7 +197,7 @@ const ChatBot: React.FC = () => {
             <div className="flex-1 overflow-y-auto p-8 lg:p-12 space-y-8 bg-muted/20 scroll-smooth custom-scrollbar">
               {messages.map((m, i) => (
                 <div key={i} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'} space-y-4`}>
-                  <div className={`max-w-[85%] lg:max-w-[70%] p-6 rounded-[2rem] text-sm lg:text-base leading-relaxed shadow-sm border ${
+                  <div className={`max-w-[85%] lg:max-w-[70%] p-6 rounded-2xl text-sm lg:text-base leading-relaxed shadow-sm border ${
                       m.role === 'user' 
                       ? 'bg-slate-900 text-white border-slate-800 rounded-br-none' 
                       : 'bg-card border-slate-200 text-foreground rounded-bl-none'
@@ -227,7 +227,7 @@ const ChatBot: React.FC = () => {
                   </div>
 
                   {m.entity && (
-                      <div className="w-full max-w-[400px] bg-card rounded-[2.5rem] border-2 border-primary/10 shadow-2xl overflow-hidden animate-in slide-in-from-left-6 duration-500">
+                      <div className="w-full max-w-[400px] bg-card rounded-2xl border-2 border-primary/10 shadow-lg overflow-hidden animate-in slide-in-from-left-6 duration-500">
                           <div className="p-6 bg-primary/5 flex items-center gap-5">
                               <div className="w-16 h-16 rounded-2xl bg-card shadow-lg border border-primary/20 overflow-hidden shrink-0">
                                   <img src={m.entity.image} className="w-full h-full object-cover" />
@@ -254,7 +254,7 @@ const ChatBot: React.FC = () => {
               ))}
               {isLoading && (
                 <div className="flex justify-start">
-                  <div className="bg-card border p-6 rounded-3xl rounded-tl-none shadow-sm flex gap-3 items-center">
+                  <div className="bg-card border p-6 rounded-2xl rounded-tl-none shadow-sm flex gap-3 items-center">
                     <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
                     <div className="w-2 h-2 bg-primary rounded-full animate-bounce delay-75"></div>
                     <div className="w-2 h-2 bg-primary rounded-full animate-bounce delay-150"></div>
@@ -295,7 +295,7 @@ const ChatBot: React.FC = () => {
                 <button 
                   type="submit" 
                   disabled={isLoading || !input.trim()} 
-                  className="bg-primary text-white p-5 rounded-[1.8rem] hover:opacity-90 disabled:opacity-50 transition-all shadow-2xl active:scale-90"
+                  className="bg-primary text-white p-5 rounded-[1.8rem] hover:opacity-90 disabled:opacity-50 transition-all shadow-lg active:scale-90"
                 >
                   <Send size={24} />
                 </button>

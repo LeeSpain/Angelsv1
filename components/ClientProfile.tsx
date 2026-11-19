@@ -307,7 +307,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
             <div className="flex flex-col md:flex-row justify-between items-start mb-6 gap-6">
                 <div className="flex items-center gap-6 w-full">
                     <div className="relative group shrink-0">
-                        <div className="h-20 w-20 rounded-[2rem] bg-red-100 flex items-center justify-center text-red-600 text-3xl font-bold border-4 border-white shadow-xl shadow-red-100/50">
+                        <div className="h-20 w-20 rounded-2xl bg-red-100 flex items-center justify-center text-red-600 text-3xl font-bold border-4 border-white shadow-xl shadow-red-100/50">
                             {(client.firstName || '?')[0]}{(client.lastName || '')[0]}
                         </div>
                     </div>
@@ -416,7 +416,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         {!isEditing && (
                             <button 
                                 onClick={() => setIsEditing(true)}
-                                className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-2xl hover:bg-red-600 transition-all flex items-center gap-3 active:scale-95"
+                                className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-black text-[10px] uppercase tracking-[0.2em] shadow-lg hover:bg-red-600 transition-all flex items-center gap-3 active:scale-95"
                             >
                                 <Edit size={16} /> Modify Master Rota Pattern
                             </button>
@@ -426,7 +426,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                     <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                         {/* Weekly Pattern Editor */}
                         <div className="xl:col-span-2 space-y-6">
-                            <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                                 <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                                     <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2">
                                         <Calendar size={14} className="text-red-500" /> Recurring Weekly Pattern
@@ -491,7 +491,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
 
                         {/* Summary & Activation */}
                         <div className="space-y-8">
-                            <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                            <div className="bg-slate-950 p-10 rounded-2xl text-white shadow-lg relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-110 transition-transform"><Briefcase size={140} /></div>
                                 <div className="relative z-10 space-y-8">
                                     <div>
@@ -547,15 +547,15 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     {isEditing && (
                                         <button 
                                             onClick={handleSaveChanges}
-                                            className="w-full bg-red-600 hover:bg-white hover:text-red-600 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3"
+                                            className="w-full bg-red-600 hover:bg-white hover:text-red-600 text-white py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg transition-all active:scale-95 flex items-center justify-center gap-3"
                                         >
-                                            <Save size={18} /> Update Regional Roster
+                                            <Save size={18} /> Update team list
                                         </button>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                            <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
                                 <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
                                     <Shield size={14} className="text-emerald-500" /> Clinical Logic
                                 </h4>
@@ -575,7 +575,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         </div>
                         <button 
                             onClick={() => setIsNoteModalOpen(true)}
-                            className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-2xl active:scale-95 flex items-center group"
+                            className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest hover:bg-red-600 transition-all shadow-lg active:scale-95 flex items-center group"
                         >
                             <Plus size={18} className="mr-2 group-hover:rotate-90 transition-transform" /> New Clinical Entry
                         </button>
@@ -585,7 +585,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         <div className="absolute left-10 top-0 bottom-0 w-1 bg-slate-100 -z-10 rounded-full"></div>
                         {(client.recentNotes || []).length > 0 ? (client.recentNotes || []).map((note, i) => (
                             <div key={note.id || i} className="flex gap-8 group">
-                                <div className={`w-20 h-20 rounded-[2rem] shrink-0 shadow-lg border-4 border-white flex flex-col items-center justify-center transition-transform group-hover:scale-105 ${
+                                <div className={`w-20 h-20 rounded-2xl shrink-0 shadow-lg border-4 border-white flex flex-col items-center justify-center transition-transform group-hover:scale-105 ${
                                     note.category === 'Clinical' ? 'bg-emerald-600 text-white' : 
                                     note.category === 'Emergency' ? 'bg-red-600 text-white' : 
                                     'bg-slate-100 text-slate-400'
@@ -593,7 +593,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                     <span className="text-[10px] font-black uppercase opacity-60 leading-none mb-1">{new Date(note.date).toLocaleDateString('en-GB', {month:'short'})}</span>
                                     <span className="text-2xl font-black leading-none">{new Date(note.date).getDate()}</span>
                                 </div>
-                                <div className={`flex-1 p-8 rounded-[2.5rem] bg-white border-2 border-slate-100 shadow-sm transition-all group-hover:shadow-xl group-hover:border-red-100 relative ${note.isFlagged ? 'ring-2 ring-red-500 border-red-500' : ''}`}>
+                                <div className={`flex-1 p-8 rounded-2xl bg-white border-2 border-slate-100 shadow-sm transition-all group-hover:shadow-xl group-hover:border-red-100 relative ${note.isFlagged ? 'ring-2 ring-red-500 border-red-500' : ''}`}>
                                     <div className="flex justify-between items-start mb-4">
                                         <div>
                                             <div className="flex items-center gap-3">
@@ -621,7 +621,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 </div>
                             </div>
                         )) : (
-                            <div className="py-32 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-200">
+                            <div className="py-32 text-center bg-white rounded-2xl border-2 border-dashed border-slate-200">
                                 <StickyNote size={48} className="text-slate-200 mx-auto mb-4" />
                                 <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">No clinical logs found</p>
                             </div>
@@ -682,7 +682,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
             {/* CLINICAL TAB - DIAGNOSIS & MEDS */}
             {activeTab === 'clinical' && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in slide-in-from-bottom-2 duration-500 max-w-5xl">
-                    <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10">
                         <div className="flex justify-between items-center mb-10 border-b border-slate-50 pb-6">
                             <h4 className="text-lg font-bold text-slate-900 flex items-center"><Activity size={22} className="mr-3 text-red-500" /> {L.diagnosed}</h4>
                             <button className="px-4 py-2 bg-slate-950 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-rose-600 transition-all active:scale-95 shadow-lg">+ New Entry</button>
@@ -703,7 +703,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         </div>
                     </div>
                     
-                    <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10">
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-10">
                         <div className="flex justify-between items-center mb-10 border-b border-slate-50 pb-6">
                             <h4 className="text-lg font-bold text-slate-900 flex items-center"><Pill size={22} className="mr-3 text-blue-500" /> {L.meds}</h4>
                             <button className="px-4 py-2 bg-slate-950 text-white text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-600 transition-all active:scale-95 shadow-lg">+ New RX</button>
@@ -727,7 +727,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                         </div>
                     </div>
 
-                    <div className="lg:col-span-2 bg-white rounded-[3rem] border border-slate-200 shadow-sm p-10">
+                    <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-10">
                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8 flex items-center"><Stethoscope size={20} className="mr-3 text-indigo-500" /> General Practitioner & Clinical Liaisons</h4>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
                             <div className="space-y-1">
@@ -845,7 +845,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 </div>
                                 
                                 {!aiSummary ? (
-                                    <div className="text-center py-12 bg-slate-50/50 rounded-[2rem] border border-slate-200 border-dashed flex flex-col items-center">
+                                    <div className="text-center py-12 bg-slate-50/50 rounded-2xl border border-slate-200 border-dashed flex flex-col items-center">
                                         <div className="w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-4 shadow-inner"><Activity size={28}/></div>
                                         <p className="text-sm font-medium text-slate-500 mb-6 max-w-md text-center px-4">Generate a secure clinical synthesis based on recent notes, active medications, and localized medical history.</p>
                                         <button onClick={handleAiAnalysis} disabled={isAiLoading} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-purple-100 flex items-center group active:scale-95">
@@ -911,7 +911,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
             {activeTab === 'billing' && (
                 <div className="max-w-5xl space-y-8 animate-in slide-in-from-bottom-2 duration-500">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div className="md:col-span-2 bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm">
+                        <div className="md:col-span-2 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm">
                             <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-6">Financial Context</h4>
                             <div className="space-y-6">
                                 <div>
@@ -946,7 +946,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-xl relative overflow-hidden flex flex-col justify-between h-full">
+                        <div className="bg-slate-900 p-8 rounded-2xl text-white shadow-xl relative overflow-hidden flex flex-col justify-between h-full">
                             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform"><DollarSign size={100}/></div>
                             <div className="relative z-10">
                                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 mb-6">Settlement Balance</p>
@@ -987,7 +987,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {(client.familyAccess || []).length > 0 ? (client.familyAccess || []).map(fam => (
-                            <div key={fam.id} className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+                            <div key={fam.id} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
                                 <div className="flex items-center gap-5 relative z-10">
                                     <div className="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-red-50 group-hover:text-red-600 transition-colors">
                                         <User size={24} />
@@ -1012,7 +1012,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                                 </div>
                             </div>
                         )) : (
-                            <div className="md:col-span-2 py-20 bg-white rounded-[3rem] border-2 border-dashed border-slate-100 flex flex-col items-center justify-center text-center">
+                            <div className="md:col-span-2 py-20 bg-white rounded-2xl border-2 border-dashed border-slate-100 flex flex-col items-center justify-center text-center">
                                 <Users size={48} className="text-slate-200 mb-4" />
                                 <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">{L.no_family}</p>
                                 <p className="text-slate-300 text-xs mt-1 max-w-xs leading-relaxed">{L.member_desc}</p>
@@ -1023,7 +1023,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
             )}
 
             {activeTab === 'messages' && (
-                <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden h-[700px] flex flex-col animate-in fade-in duration-500 max-w-5xl mx-auto">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden h-[700px] flex flex-col animate-in fade-in duration-500 max-w-5xl mx-auto">
                     {clientConversation ? (
                         <ChatWindow conversation={clientConversation} />
                     ) : (
@@ -1061,7 +1061,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
                     <textarea required className="w-full h-40 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium focus:bg-white focus:ring-4 focus:ring-red-500/5 outline-none resize-none" placeholder="Enter clinical observations, medications administered, or general updates..." value={newNote.content} onChange={e => setNewNote({...newNote, content: e.target.value})} />
                 </div>
                 <button type="submit" className="w-full bg-slate-950 text-white font-bold py-4 rounded-2xl hover:bg-rose-600 transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2">
-                    <Save size={18} /> Commit Entry to Log
+                    <Save size={18} /> Save entry
                 </button>
             </form>
         </Modal>
@@ -1143,7 +1143,7 @@ const ClientProfile: React.FC<ClientProfileProps> = ({ client, onClose, onUpdate
 
                 <div className="pt-4">
                     <button type="submit" className="w-full bg-slate-950 text-white font-bold py-4 rounded-2xl hover:bg-red-600 transition-all shadow-xl active:scale-95 flex items-center justify-center gap-2">
-                        <CheckCircle2 size={18} /> Authorize & Send Invitation
+                        <CheckCircle2 size={18} /> Send invitation
                     </button>
                 </div>
             </form>

@@ -182,7 +182,7 @@ const ContractManager: React.FC<ContractManagerProps> = ({ staff, contracts, onU
                     </div>
                 ))}
                 {contracts.length === 0 && (
-                  <div className="flex flex-col items-center justify-center py-16 bg-slate-50/50 rounded-[2rem] border-2 border-dashed border-slate-200 text-slate-400">
+                  <div className="flex flex-col items-center justify-center py-16 bg-slate-50/50 rounded-2xl border-2 border-dashed border-slate-200 text-slate-400">
                     <FileText size={48} strokeWidth={1} className="mb-4 opacity-20" />
                     <p className="text-xs font-bold uppercase tracking-widest">No employment history</p>
                   </div>

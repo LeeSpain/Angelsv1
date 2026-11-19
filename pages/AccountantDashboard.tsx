@@ -59,8 +59,8 @@ const AccountantDashboard: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="Fiscal Oversight" 
-            subtitle="Global Auditor Command Center • Compliance Verification"
+            title="Money" 
+            subtitle="Figures and checks for the accountant."
             actions={
                 <div className="flex items-center gap-3">
                     <span className="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-black uppercase tracking-widest">
@@ -74,13 +74,13 @@ const AccountantDashboard: React.FC = () => {
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-primary h-4 w-4" />
                     </div>
                     <button className="bg-primary text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg hover:opacity-90 transition-all flex items-center gap-2 active:scale-95">
-                        <Download className="h-4 w-4" /> Export Inspection File
+                        <Download className="h-4 w-4" /> Download inspection file
                     </button>
                 </div>
             }
         >
             <div className="flex border-b mb-8 bg-white rounded-t-3xl border-slate-200">
-                <button onClick={() => setActiveTab('overview')} className={tabClasses('overview')}><Activity size={14} className="mr-2 inline" /> Control Dashboard</button>
+                <button onClick={() => setActiveTab('overview')} className={tabClasses('overview')}><Activity size={14} className="mr-2 inline" /> Overview</button>
                 <button onClick={() => setActiveTab('packs')} className={tabClasses('packs')}><PackageOpen size={14} className="mr-2 inline" /> Accountant Packs</button>
                 <button onClick={() => setActiveTab('audit')} className={tabClasses('audit')}><History size={14} className="mr-2 inline" /> Audit Trail</button>
             </div>
@@ -89,11 +89,11 @@ const AccountantDashboard: React.FC = () => {
                 <div className="space-y-8 animate-in fade-in duration-500">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <FiscalKpi title="Total Revenue" value={`€${totals.rev.toLocaleString()}`} icon={BadgeEuro} color="text-status-active" />
-                        <FiscalKpi title="OpEx Burn" value={`€${totals.exp.toLocaleString()}`} icon={Receipt} color="text-status-error" />
+                        <FiscalKpi title="Running costs" value={`€${totals.exp.toLocaleString()}`} icon={Receipt} color="text-status-error" />
                         <FiscalKpi title="Net EBITDA" value={`€${totals.net.toLocaleString()}`} icon={Banknote} color="text-primary" />
                     </div>
 
-                    <div className="bg-card border rounded-[2.5rem] shadow-sm overflow-hidden border-slate-200">
+                    <div className="bg-card border rounded-2xl shadow-sm overflow-hidden border-slate-200">
                         <div className="p-8 border-b bg-muted/30 flex justify-between items-center">
                             <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 flex items-center gap-2"><History size={14}/> Recent Ledger Ingress</h3>
                             <div className="relative">
@@ -138,7 +138,7 @@ const AccountantDashboard: React.FC = () => {
             {activeTab === 'packs' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in slide-in-from-bottom-2">
                     {periods.map(p => (
-                        <div key={p.id} className={`bg-white p-8 rounded-[3rem] border shadow-sm group hover:shadow-xl transition-all relative overflow-hidden ${p.isLocked ? 'border-emerald-100' : 'border-slate-200 opacity-80'}`}>
+                        <div key={p.id} className={`bg-white p-8 rounded-2xl border shadow-sm group hover:shadow-xl transition-all relative overflow-hidden ${p.isLocked ? 'border-emerald-100' : 'border-slate-200 opacity-80'}`}>
                             <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform"><Archive size={80} /></div>
                             <div className="flex items-center gap-4 mb-8">
                                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shadow-lg ${p.isLocked ? 'bg-emerald-600' : 'bg-slate-400'}`}>
@@ -168,8 +168,8 @@ const AccountantDashboard: React.FC = () => {
             )}
 
             {activeTab === 'audit' && (
-                <div className="bg-white rounded-[2.5rem] border border-slate-200 p-10 shadow-sm animate-in fade-in">
-                    <h3 className="text-xl font-black uppercase tracking-tight mb-8">Fiscal Integrity Log</h3>
+                <div className="bg-white rounded-2xl border border-slate-200 p-10 shadow-sm animate-in fade-in">
+                    <h3 className="text-xl font-black uppercase tracking-tight mb-8">Money log</h3>
                     <div className="space-y-6 relative">
                         <div className="absolute left-[23px] top-4 bottom-4 w-0.5 bg-slate-100" />
                         {[
@@ -193,7 +193,7 @@ const AccountantDashboard: React.FC = () => {
 };
 
 const FiscalKpi = ({ title, value, icon: Icon, color }: any) => (
-    <div className="bg-card border rounded-[2rem] p-8 shadow-sm flex items-center gap-8 border-slate-200 hover:shadow-xl hover:border-primary/20 transition-all group">
+    <div className="bg-card border rounded-2xl p-8 shadow-sm flex items-center gap-8 border-slate-200 hover:shadow-xl hover:border-primary/20 transition-all group">
         <div className="h-16 w-16 rounded-2xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 group-hover:bg-primary/5 transition-colors">
             <Icon className={`h-8 w-8 ${color}`} />
         </div>

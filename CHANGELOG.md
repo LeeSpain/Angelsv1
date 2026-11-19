@@ -1,5 +1,10 @@
 # Changelog
 
+## WS14 — Staff screens final pass
+- Spanish for every staff screen (config/staffEs.ts + components/StaffTranslator.tsx; add a line there to cover new text).
+- Oversized rounded corners flattened across staff pages; remaining jargon replaced with plain wording (EN and ES).
+- Fixed staff routes that printed `user ?` text.
+
 ## WS12 — Hero photo
 - Homepage hero now shows the balcony nurse-and-client photo (EN/ES alt text). AI-generated placeholder, to be replaced with a real photo before launch.
 

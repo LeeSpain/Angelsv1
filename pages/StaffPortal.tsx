@@ -158,7 +158,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
         <div className="min-h-screen bg-red-50/40 flex font-sans antialiased text-slate-900 overflow-hidden">
             
             {/* SIDEBAR - DESKTOP */}
-            <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-red-100 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-2xl shadow-red-900/5`}>
+            <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-red-100 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-lg shadow-red-900/5`}>
                 <div className="p-6 border-b border-red-50">
                     <img src={BRAND.logo} alt="Angels Nursing Care" className="h-9 w-auto" />
                     <p className="mt-2 text-xs font-semibold text-red-dark">{t('nav.staff_portal')}</p>
@@ -238,7 +238,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 {(pendingShifts.length > 0 || notifications.filter(n => !n.isRead).length > 0) && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-600 rounded-full border-2 border-white animate-pulse"></span>}
                             </button>
                             {showNotifications && (
-                                <div className="absolute right-0 top-12 w-80 bg-white rounded-2xl border border-red-100 shadow-2xl z-50 overflow-hidden">
+                                <div className="absolute right-0 top-12 w-80 bg-white rounded-2xl border border-red-100 shadow-lg z-50 overflow-hidden">
                                     <div className="p-4 border-b bg-red-50/30 flex justify-between items-center">
                                         <h4 className="text-[10px] font-black text-slate-800 uppercase tracking-widest">Notifications</h4>
                                         <button onClick={() => setShowNotifications(false)} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
@@ -295,7 +295,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                         {pendingShifts.map(shift => {
                                             const client = mockClients.find(c => c.id === shift.clientId);
                                             return (
-                                                <div key={shift.id} className="min-w-[320px] bg-white p-8 rounded-[2.5rem] shadow-xl border-2 border-red-50 relative overflow-hidden group hover:border-red-200 transition-all">
+                                                <div key={shift.id} className="min-w-[320px] bg-white p-8 rounded-2xl shadow-xl border-2 border-red-50 relative overflow-hidden group hover:border-red-200 transition-all">
                                                     <div className="absolute top-0 right-0 p-4 opacity-5 rotate-12 group-hover:scale-110 transition-transform text-red-600"><Calendar size={100}/></div>
                                                     <div className="relative z-10 space-y-6">
                                                         <div>
@@ -324,7 +324,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 </div>
                             )}
 
-                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                 <div className="p-8 border-b border-red-50 flex justify-between items-center bg-red-50/30">
                                     <h3 className="font-black text-lg uppercase tracking-tight text-slate-800 flex items-center gap-3"><Clock className="text-red-600" size={20} /> {t('portal.confirmed_schedule')}</h3>
                                     <button onClick={() => setActiveTab('schedule')} className="text-[10px] font-black text-red-600 uppercase tracking-widest hover:underline">{t('portal.calendar_view')}</button>
@@ -379,7 +379,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 {Array.from(new Set(myShifts.map(s => s.date))).sort().map(date => {
                                     const dayShifts = myShifts.filter(s => s.date === date);
                                     return (
-                                        <div key={date} className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                                        <div key={date} className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                             <div className="px-8 py-4 bg-red-50/30 border-b border-red-50 flex justify-between items-center">
                                                 <h3 className="font-black text-sm uppercase tracking-widest text-red-600">{new Date(String(date)).toLocaleDateString(language === 'es' ? 'es-ES' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
                                                 <span className="text-[10px] font-bold text-slate-400 uppercase">{dayShifts.length} {t('nav.schedule')}</span>
@@ -423,7 +423,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                                 {assignedClients.map(client => (
-                                    <div key={client.id} className="bg-white p-8 rounded-[2.5rem] border border-red-50 shadow-xl hover:shadow-red-900/10 hover:border-red-200 transition-all group">
+                                    <div key={client.id} className="bg-white p-8 rounded-2xl border border-red-50 shadow-xl hover:shadow-red-900/10 hover:border-red-200 transition-all group">
                                         <div className="flex items-center gap-5 mb-8">
                                             <div className="w-16 h-16 rounded-[1.8rem] bg-red-50 flex items-center justify-center text-2xl font-black text-red-300 border border-red-100 group-hover:bg-red-600 group-hover:text-white transition-all">{client.firstName[0]}{client.lastName[0]}</div>
                                             <div>
@@ -483,7 +483,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 <p className="text-slate-500 font-medium text-lg">Hours logged from completed visits.</p>
                             </div>
 
-                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                 <div className="p-8 border-b bg-red-50/30 flex justify-between items-center">
                                     <h3 className="font-black text-sm uppercase tracking-widest text-red-600 flex items-center gap-3"><Clock className="text-red-600" size={18} /> Completed Visits</h3>
                                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
@@ -523,7 +523,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 </div>
                             </div>
                             {/* Also show all upcoming shifts as timesheet preview */}
-                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                 <div className="p-8 border-b bg-slate-50/50">
                                     <h3 className="font-black text-sm uppercase tracking-widest text-slate-600 flex items-center gap-3"><Calendar size={18} className="text-blue-500" /> Scheduled Hours</h3>
                                 </div>
@@ -569,7 +569,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 </button>
                             </div>
 
-                            <div className="bg-white rounded-[2.5rem] border border-red-100 shadow-xl overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                 <div className="divide-y divide-red-50">
                                     {leaveRequests.length === 0 ? (
                                         <div className="py-20 text-center text-slate-300">
@@ -612,7 +612,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                     { title: 'GDPR Data Compliance', size: '0.8MB', cat: 'Legal', date: 'Nov 20' },
                                     { title: 'Emergency Contact Grid', size: '0.4MB', cat: 'Emergency', date: 'Feb 01' }
                                 ].map((doc, idx) => (
-                                    <div key={idx} className="bg-white p-6 rounded-[2rem] border border-red-100 shadow-xl shadow-red-900/5 hover:shadow-red-900/10 transition-all flex items-center justify-between group">
+                                    <div key={idx} className="bg-white p-6 rounded-2xl border border-red-100 shadow-xl shadow-red-900/5 hover:shadow-red-900/10 transition-all flex items-center justify-between group">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 group-hover:bg-red-600 group-hover:text-white transition-all"><FileText size={20} /></div>
                                             <div>
@@ -651,7 +651,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                 <div className="p-8">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                         <div className="space-y-8">
-                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b pb-4 flex items-center gap-2"><User size={14} className="text-red-500"/> Core Records</h4>
+                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b pb-4 flex items-center gap-2"><User size={14} className="text-red-500"/> Contact details</h4>
                                             <div className="grid grid-cols-2 gap-y-8">
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Email</p><p className="font-bold text-slate-800 text-sm">{currentUser.email}</p></div>
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Phone</p><p className="font-bold text-slate-800 text-sm">{currentUser.phone}</p></div>
@@ -660,7 +660,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                                             </div>
                                         </div>
                                         <div className="space-y-8">
-                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b pb-4 flex items-center gap-2"><Landmark size={14} className="text-blue-500"/> Fiscal & Compliance</h4>
+                                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b pb-4 flex items-center gap-2"><Landmark size={14} className="text-blue-500"/> Tax and compliance</h4>
                                             <div className="grid grid-cols-2 gap-y-8">
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">DNI / NIE</p><p className="font-bold text-slate-800 text-sm uppercase">{currentUser.nif || 'On File'}</p></div>
                                                 <div><p className="text-[9px] font-black text-slate-400 uppercase mb-1">Compliance</p><p className={`font-bold text-sm ${currentUser.complianceStatus === 'Compliant' ? 'text-emerald-600' : 'text-amber-600'}`}>{currentUser.complianceStatus}</p></div>
@@ -673,7 +673,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                             </div>
 
                             {/* Availability Editor */}
-                            <div className="bg-white rounded-[3rem] border border-red-100 shadow-xl overflow-hidden">
+                            <div className="bg-white rounded-2xl border border-red-100 shadow-xl overflow-hidden">
                                 <div className="p-8 border-b bg-red-50/30 flex justify-between items-center">
                                     <h3 className="font-black text-sm uppercase tracking-widest text-red-600 flex items-center gap-3"><Clock size={18} /> Weekly Availability</h3>
                                     {isEditingAvailability ? (
@@ -739,7 +739,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
             {/* RESCHEDULE REQUEST MODAL */}
             <Modal isOpen={isChangeModalOpen} onClose={() => setIsChangeModalOpen(false)} title={language === 'es' ? "Solicitud de Cambio" : "Shift Change Request"}>
                 <form onSubmit={handleRequestChangeSubmit} className="space-y-6">
-                    <div className="bg-amber-50 p-6 rounded-3xl border border-amber-100 flex gap-4">
+                    <div className="bg-amber-50 p-6 rounded-2xl border border-amber-100 flex gap-4">
                         <ShieldAlert size={24} className="text-amber-600 shrink-0" />
                         <div>
                             <h4 className="text-xs font-black text-amber-900 uppercase tracking-widest">Amendment Protocol</h4>
@@ -752,7 +752,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                     </div>
                     <div className="flex gap-4">
                         <button type="button" onClick={() => setIsChangeModalOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-500 font-black rounded-2xl text-[10px] uppercase tracking-widest">Cancel</button>
-                        <button type="submit" className="flex-[2] py-4 bg-red-600 text-white font-black rounded-2xl shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest"><SendIcon size={16} /> Sync Request</button>
+                        <button type="submit" className="flex-[2] py-4 bg-red-600 text-white font-black rounded-2xl shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-2 text-[10px] uppercase tracking-widest"><SendIcon size={16} /> Send request</button>
                     </div>
                 </form>
             </Modal>
@@ -823,7 +823,7 @@ const KpiCardStaff = ({ title, value, icon: Icon, variant }: any) => {
     };
     
     return (
-        <div className={`bg-white p-6 rounded-3xl border border-red-100 shadow-xl shadow-red-900/5 flex flex-col gap-4 relative overflow-hidden group`}>
+        <div className={`bg-white p-6 rounded-2xl border border-red-100 shadow-xl shadow-red-900/5 flex flex-col gap-4 relative overflow-hidden group`}>
             <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:rotate-12 transition-transform"><Icon size={48} /></div>
             <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${variants[variant as keyof typeof variants]}`}><Icon className="h-5 w-5" /></div>
             <div className="relative z-10">

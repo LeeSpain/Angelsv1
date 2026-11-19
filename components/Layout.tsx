@@ -1,4 +1,5 @@
 
+import { StaffTranslator } from './StaffTranslator';
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
@@ -89,6 +90,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
   const logoUrl = visuals?.brand_logo_transparent;
 
   return (
+    <StaffTranslator className="contents">
     <div 
         className="dashboard-root flex h-screen bg-background text-foreground overflow-hidden font-sans transition-colors duration-300"
         data-dashboard-theme={theme.mode}
@@ -202,6 +204,7 @@ const Layout: React.FC<LayoutProps> = ({ children, user, onLogout }) => {
         </main>
       </div>
     </div>
+    </StaffTranslator>
   );
 };
 

@@ -220,7 +220,7 @@ const StaffVisitApp: React.FC = () => {
                 {/* TASKS VIEW */}
                 {activeTab === 'tasks' && (
                     <div className="space-y-8 animate-in fade-in duration-300">
-                        <div className="bg-white p-6 rounded-3xl border border-red-100 shadow-xl shadow-red-900/5">
+                        <div className="bg-white p-6 rounded-2xl border border-red-100 shadow-xl shadow-red-900/5">
                             <div className="flex justify-between items-end mb-4">
                                 <div>
                                     <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Visit Progress</h3>
@@ -245,7 +245,7 @@ const StaffVisitApp: React.FC = () => {
                                     <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.2em] px-2">{category}</h4>
                                     <div className="space-y-3">
                                         {catTasks.map(task => (
-                                            <div key={task.id} className={`bg-white p-5 rounded-3xl border transition-all flex items-center gap-5 group ${task.isCompleted ? 'border-emerald-100 bg-emerald-50/30' : 'border-red-50 shadow-md shadow-red-900/5 active:scale-[0.98]'}`}>
+                                            <div key={task.id} className={`bg-white p-5 rounded-2xl border transition-all flex items-center gap-5 group ${task.isCompleted ? 'border-emerald-100 bg-emerald-50/30' : 'border-red-50 shadow-md shadow-red-900/5 active:scale-[0.98]'}`}>
                                                 <button 
                                                     onClick={() => toggleTask(task.id)}
                                                     className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all ${
@@ -285,7 +285,7 @@ const StaffVisitApp: React.FC = () => {
                 {activeTab === 'medications' && (
                     <div className="space-y-8 animate-in fade-in duration-300">
                         {client.allergies && client.allergies.length > 0 && (
-                            <div className="bg-red-600 p-5 rounded-[2rem] text-white shadow-xl shadow-red-200 flex gap-4 items-center">
+                            <div className="bg-red-600 p-5 rounded-2xl text-white shadow-xl shadow-red-200 flex gap-4 items-center">
                                 <ShieldAlert size={32} className="shrink-0" />
                                 <div>
                                     <h4 className="text-xs font-black uppercase tracking-[0.2em] opacity-80">Allergy Warning</h4>
@@ -296,7 +296,7 @@ const StaffVisitApp: React.FC = () => {
 
                         <div className="space-y-4">
                             {marEntries.map(med => (
-                                <div key={med.id} className="bg-white p-8 rounded-[2.5rem] border border-red-50 shadow-xl shadow-red-900/5 space-y-6">
+                                <div key={med.id} className="bg-white p-8 rounded-2xl border border-red-50 shadow-xl shadow-red-900/5 space-y-6">
                                     <div className="flex justify-between items-start">
                                         <div className="min-w-0">
                                             <h3 className="text-2xl font-black text-slate-900 tracking-tighter leading-none">{med.medicationName}</h3>
@@ -354,13 +354,13 @@ const StaffVisitApp: React.FC = () => {
                         <div className="grid grid-cols-2 gap-4">
                             <button
                                 onClick={() => setIsNoteModalOpen(true)}
-                                className="p-5 bg-slate-950 text-white rounded-[2rem] font-black uppercase tracking-[0.15em] text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95 flex items-center justify-center gap-3"
+                                className="p-5 bg-slate-950 text-white rounded-2xl font-black uppercase tracking-[0.15em] text-[10px] shadow-lg hover:bg-red-600 transition-all active:scale-95 flex items-center justify-center gap-3"
                             >
                                 <Plus size={18} strokeWidth={3} /> Clinical Note
                             </button>
                             <button
                                 onClick={() => setIsIncidentModalOpen(true)}
-                                className="p-5 bg-red-600 text-white rounded-[2rem] font-black uppercase tracking-[0.15em] text-[10px] shadow-2xl hover:bg-red-700 transition-all active:scale-95 flex items-center justify-center gap-3"
+                                className="p-5 bg-red-600 text-white rounded-2xl font-black uppercase tracking-[0.15em] text-[10px] shadow-lg hover:bg-red-700 transition-all active:scale-95 flex items-center justify-center gap-3"
                             >
                                 <AlertTriangle size={18} strokeWidth={3} /> Report Incident
                             </button>
@@ -368,7 +368,7 @@ const StaffVisitApp: React.FC = () => {
 
                         <div className="space-y-4">
                             {notes.map(note => (
-                                <div key={note.id} className={`p-6 rounded-[2rem] bg-white border-2 shadow-xl shadow-red-900/5 ${note.isUrgent ? 'border-red-500 ring-4 ring-red-500/5' : 'border-red-50'}`}>
+                                <div key={note.id} className={`p-6 rounded-2xl bg-white border-2 shadow-xl shadow-red-900/5 ${note.isUrgent ? 'border-red-500 ring-4 ring-red-500/5' : 'border-red-50'}`}>
                                     <div className="flex justify-between items-start mb-3">
                                         <div className="flex items-center gap-2">
                                             <span className="px-2 py-0.5 bg-red-50 rounded text-[9px] font-black uppercase tracking-widest text-red-600">{note.type}</span>
@@ -395,7 +395,7 @@ const StaffVisitApp: React.FC = () => {
                         {/* Mood Rating */}
                         <div className="space-y-4">
                             <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">How is {client.firstName} today?</h4>
-                            <div className="flex justify-between bg-white p-5 rounded-[2.5rem] border border-red-50 shadow-xl shadow-red-900/5">
+                            <div className="flex justify-between bg-white p-5 rounded-2xl border border-red-50 shadow-xl shadow-red-900/5">
                                 {[1, 2, 3, 4, 5].map((rating) => {
                                     const Icons = [Frown, Meh, Smile, Smile, Smile];
                                     const Icon = Icons[rating - 1];
@@ -441,7 +441,7 @@ const StaffVisitApp: React.FC = () => {
                                 <textarea 
                                     required
                                     placeholder="Please describe the specific concern for the lead nurse..."
-                                    className="w-full p-6 bg-white border-2 border-red-500 rounded-[2rem] text-sm font-medium outline-none focus:ring-8 focus:ring-red-500/5 transition-all animate-in slide-in-from-top-2"
+                                    className="w-full p-6 bg-white border-2 border-red-500 rounded-2xl text-sm font-medium outline-none focus:ring-8 focus:ring-red-500/5 transition-all animate-in slide-in-from-top-2"
                                     rows={4}
                                 />
                             )}
@@ -454,13 +454,13 @@ const StaffVisitApp: React.FC = () => {
                                 value={handoverNotes}
                                 onChange={e => setHandoverNotes(e.target.value)}
                                 placeholder="Any important information for the next professional?"
-                                className="w-full p-6 bg-white border border-red-100 rounded-[2.5rem] text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all shadow-xl shadow-red-900/5 resize-none"
+                                className="w-full p-6 bg-white border border-red-100 rounded-2xl text-sm font-medium outline-none focus:ring-4 focus:ring-red-500/5 focus:bg-white transition-all shadow-xl shadow-red-900/5 resize-none"
                                 rows={4}
                             />
                         </div>
 
                         {/* Family Notification */}
-                        <div className="flex items-center gap-4 bg-white p-6 rounded-[2rem] border border-red-100 shadow-xl shadow-red-900/5">
+                        <div className="flex items-center gap-4 bg-white p-6 rounded-2xl border border-red-100 shadow-xl shadow-red-900/5">
                             <button 
                                 onClick={() => setFamilyNotified(!familyNotified)}
                                 className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 transition-all ${
@@ -480,7 +480,7 @@ const StaffVisitApp: React.FC = () => {
                         {/* Signature Placeholder */}
                         <div className="space-y-4">
                             <h4 className="text-[10px] font-black text-red-400 uppercase tracking-[0.3em] px-2">Validation</h4>
-                            <div className="h-40 bg-red-50/50 border-2 border-dashed border-red-200 rounded-[2.5rem] flex flex-col items-center justify-center text-red-300 text-center p-8">
+                            <div className="h-40 bg-red-50/50 border-2 border-dashed border-red-200 rounded-2xl flex flex-col items-center justify-center text-red-300 text-center p-8">
                                 <FileSignature size={32} className="mb-2 opacity-30" />
                                 <p className="text-[10px] font-black uppercase tracking-widest">Digital Signature Ready</p>
                             </div>
@@ -488,7 +488,7 @@ const StaffVisitApp: React.FC = () => {
 
                         <button 
                             onClick={() => setIsCheckoutModalOpen(true)}
-                            className="w-full py-6 bg-emerald-600 text-white rounded-[2.5rem] font-black uppercase tracking-[0.2em] text-sm shadow-2xl shadow-emerald-200 hover:bg-emerald-700 transition-all active:scale-95 flex items-center justify-center gap-3 mt-10"
+                            className="w-full py-6 bg-emerald-600 text-white rounded-2xl font-black uppercase tracking-[0.2em] text-sm shadow-lg shadow-emerald-200 hover:bg-emerald-700 transition-all active:scale-95 flex items-center justify-center gap-3 mt-10"
                         >
                             <CheckCircle size={24} /> Complete Clinical Visit
                         </button>
@@ -556,7 +556,7 @@ const StaffVisitApp: React.FC = () => {
                         />
                     </div>
                     <button type="submit" className="w-full py-4 bg-slate-950 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl hover:bg-emerald-600 transition-all active:scale-95">
-                        <Save size={18} className="inline mr-2" /> Commit Entry to Log
+                        <Save size={18} className="inline mr-2" /> Save entry
                     </button>
                 </form>
             </Modal>
@@ -580,7 +580,7 @@ const StaffVisitApp: React.FC = () => {
                     </div>
 
                     {requiredTasksPending && (
-                        <div className="bg-amber-50 border-2 border-amber-200 p-6 rounded-[2rem] flex gap-4 animate-in shake">
+                        <div className="bg-amber-50 border-2 border-amber-200 p-6 rounded-2xl flex gap-4 animate-in shake">
                             <AlertTriangle size={24} className="text-amber-600 shrink-0" />
                             <div>
                                 <h4 className="text-xs font-black text-amber-900 uppercase tracking-widest">Protocol Warning</h4>
@@ -590,7 +590,7 @@ const StaffVisitApp: React.FC = () => {
                     )}
 
                     {!moodRating && (
-                        <div className="bg-red-50 border-2 border-red-200 p-6 rounded-[2rem] flex gap-4">
+                        <div className="bg-red-50 border-2 border-red-200 p-6 rounded-2xl flex gap-4">
                             <AlertCircle size={24} className="text-red-600 shrink-0" />
                             <div>
                                 <h4 className="text-xs font-black text-red-900 uppercase tracking-widest">Missing Metadata</h4>
@@ -630,7 +630,7 @@ const StaffVisitApp: React.FC = () => {
                                     setIsSaving(false);
                                 }
                             }}
-                            className="w-full py-5 bg-red-600 text-white rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl shadow-red-100 hover:bg-slate-900 transition-all active:scale-95 disabled:opacity-50"
+                            className="w-full py-5 bg-red-600 text-white rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-lg shadow-red-100 hover:bg-slate-900 transition-all active:scale-95 disabled:opacity-50"
                         >{isSaving ? 'Synchronizing...' : 'Confirm Checkout & Synchronize'}</button>
                         <button
                             onClick={() => setIsCheckoutModalOpen(false)}

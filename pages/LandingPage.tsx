@@ -1,942 +1,554 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  HeartHandshake,
-  Stethoscope,
-  Brain,
-  Activity,
-  Sun,
-  Home,
-  ShieldCheck,
-  Users,
-  CalendarCheck,
-  ClipboardList,
-  Phone,
-  Mail,
-  MapPin,
-  Star,
-  CheckCircle2,
-  Loader2,
-  Quote,
-  Heart,
-  Moon,
-  Armchair,
-  X,
-} from "lucide-react";
-import { api } from "../services/api";
+import { ArrowRight, CheckCircle2, Clock3, Home, Stethoscope, Brain, BedDouble, Sun, PhoneCall, Phone } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { PublicNav, PublicFooter, SmartImage, REGIONS, BRAND } from "../components/public/PublicShell";
+import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
+import { ServiceSlug } from "../config/services";
+import { TabletMock, PhoneMock } from "./AppPage";
 
 /* ------------------------------------------------------------------ */
-/* Bilingual page copy                                                 */
+/* Bilingual page copy — ported from docs/design/website/Main.dc.html  */
 /* ------------------------------------------------------------------ */
 const copy = {
   en: {
-    heroEyebrow: "Lifestyle Supported Living",
-    heroTitle1: "Continue your life in Spain,",
-    heroTitleAccent: "beautifully",
-    heroTitle2: "supported.",
+    metaTitle: "Angels Nursing Care | Lifestyle Supported Living in Spain",
+    metaDescription:
+      "Home help, nursing and live-in care in English and Spanish across Almería, Murcia and Alicante. Every care plan starts with a visit from our lead nurse.",
+    heroEyebrow: "Home care on Spain's Costas",
+    heroTitle1: "Stay at home in Spain,",
+    heroTitleAccent: "safely",
+    heroTitle2: "cared for.",
     heroText:
-      "Nursing and home care from a team that speaks your language and knows your coast — so staying in the home you love never means managing alone.",
-    heroCta: "Book a free care assessment",
-    heroCta2: "Our services",
-    heroPricesLink: "Already know what you need? Get your prices",
-    heroChips: ["Licensed & insured in Spain", "Nurse-led team", "English & Spanish"],
-    heroCard1Title: "Care visit confirmed",
-    heroCard1Text: "Today · 09:30 · Marbella",
-    heroCard2Quote: "“They gave Dad his independence back — and gave us our sleep back.”",
-    heroCard2Who: "Family · Alicante",
-    heroFacesTitle: "Your local team",
-    heroFacesText: "real Angels, on your coast",
-    stats: [
-      { value: "24/7", label: "A real person answers, any hour" },
-      { value: "4", label: "Costas covered — Sol, Blanca, Almería, Cálida" },
-      { value: "500+", label: "Families supported to stay in Spain" },
-      { value: "100%", label: "Vetted, licensed & insured team" },
-    ],
-    servicesEyebrow: "What we do",
-    servicesTitle1: "Every kind of care,",
-    servicesAccent: "one",
-    servicesTitle2: "trusted team.",
-    servicesText:
-      "From an hour of home help to full private nursing, each care plan is built around one person: yours.",
-    servicesMore: "Learn more",
-    servicesModalCta: "Book a free assessment",
+      "Home help, nursing and live-in care in English and Spanish. Every care plan starts with a visit from our lead nurse, and the same small team looks after you from then on.",
+    heroCtaPrices: "Get your prices",
+    heroCtaCall: "Call",
+    heroTrust: ["English and Spanish speaking", "Care plans led by a nurse", "Your prices in two minutes"],
+    heroPhotoPlaceholder: "[Real Angels photo: a lead nurse with a client at home]",
+    heroTalkLabel: "Talk to our team",
+    servicesTitle: "Care that fits around your life",
+    servicesText: "From an hour's help in the morning to a carer who lives with you, every service is planned around your routine.",
     services: [
-      {
-        icon: HeartHandshake,
-        title: "Home Help & Personal Care",
-        text: "Washing, dressing, meals and companionship — delivered with dignity and warmth, on your schedule.",
-        long: "Our home care visits support independence while providing the practical help needed for a safe and comfortable life at home.",
-        benefits: ["Personal hygiene and dressing assistance", "Meal preparation and hydration support", "Light domestic duties and organisation", "Companionship and wellbeing checks", "Medication reminders and prompts"],
-      },
-      {
-        icon: Stethoscope,
-        title: "Private Nursing",
-        text: "Registered nurses for medication management, wound care, injections and complex clinical needs at home.",
-        long: "Clinical support delivered at home. Our nursing care focuses on safety, continuity, and collaboration with your GP or specialist.",
-        benefits: ["Post-operative recovery support", "Complex wound dressing and care", "Catheter and stoma management", "Vital signs monitoring and reporting", "Palliative and comfort-focused support"],
-      },
-      {
-        icon: Moon,
-        title: "Night Care",
-        text: "Sleeping or waking nights — reassurance, safety and support from dusk until morning.",
-        long: "Night-time can be the most challenging period. We offer both sleeping nights (reassurance) and waking nights (active support).",
-        benefits: ["Evening and morning routines", "Toileting and continence support", "Safety monitoring for dementia or wandering", "Reassurance and comfort through the night", "Respite for family caregivers"],
-      },
-      {
-        icon: Brain,
-        title: "Dementia & Alzheimer's Care",
-        text: "Specialist carers trained in memory care, keeping loved ones safe, settled and gently stimulated.",
-        long: "Specialist memory care built on routine, familiarity and patience — supporting your loved one and the whole family around them.",
-        benefits: ["Carers trained in dementia best practice", "Consistent, familiar faces and routines", "Gentle cognitive stimulation and activity", "Safety planning for the home", "Guidance and respite for family"],
-      },
-      {
-        icon: Activity,
-        title: "Post-operative Recovery",
-        text: "Support after surgery or hospital discharge — mobility, medication and confidence, back on your feet.",
-        long: "A safe bridge from hospital to home. We coordinate with your surgeon or hospital team so recovery stays on plan.",
-        benefits: ["Hospital discharge coordination", "Mobility and physiotherapy support", "Medication management", "Wound care with nursing oversight", "Progress updates for family and clinicians"],
-      },
-      {
-        icon: Sun,
-        title: "Respite & Holiday Care",
-        text: "Short-term cover so family carers can rest, or extra support while you enjoy Spain on holiday.",
-        long: "Short-term care with full-service standards — whether the family carer needs a break or you need support during a stay on the coast.",
-        benefits: ["Flexible short-term arrangements", "Holiday and travel support", "Full handover to and from family carers", "Same vetted team and standards", "Available across all four costas"],
-      },
-      {
-        icon: Home,
-        title: "Live-in Care",
-        text: "Round-the-clock reassurance from a carefully matched carer living alongside your loved one.",
-        long: "A high-quality alternative to residential care. A dedicated professional lives in the home to support daily life.",
-        benefits: ["Consistent one-to-one support", "Flexible daily scheduling", "Stay in familiar surroundings", "Household and lifestyle assistance", "Enhanced safety and fall prevention"],
-      },
-      {
-        icon: Armchair,
-        title: "Independent Living",
-        text: "Lifestyle support that keeps you in charge — help with the parts of life you choose to hand over.",
-        long: "Our Lifestyle Supported Living approach: you stay independent and in control, with a trusted team behind you for the rest.",
-        benefits: ["Errands, appointments and transport", "Home organisation and admin help", "Social connection and activities", "Wellbeing check-ins for family peace of mind", "Scales up smoothly if needs change"],
-      },
+      { slug: "home-help" as ServiceSlug, icon: Home, title: "Home help and personal care", text: "Washing, dressing, meals, medication reminders, shopping and company, in visits from one hour." },
+      { slug: "nursing" as ServiceSlug, icon: Stethoscope, title: "Private nursing", text: "Nursing care at home from our nurses, planned and reviewed by the lead nurse for your area." },
+      { slug: "dementia" as ServiceSlug, icon: Brain, title: "Dementia and Alzheimer's care", text: "Calm, familiar carers and a steady routine, so life at home stays recognisable." },
+      { slug: "live-in" as ServiceSlug, icon: BedDouble, title: "Live-in care", text: "A carer who lives with you, day and night, with handovers written down so nothing is missed." },
+      { slug: "respite" as ServiceSlug, icon: Sun, title: "Respite and holiday care", text: "Short stays so a family carer can rest, or care while relatives visit from abroad." },
     ],
-    howEyebrow: "How it works",
-    howTitle: "From first call to first visit, in three steps.",
+    welfareCard: { slug: "welfare-calls" as ServiceSlug, icon: PhoneCall, title: "Daily welfare calls", text: "A friendly call at the same time every day. If there's no answer, ICE Alarm's team steps in." },
+    readMore: "Read more",
+    getPrices: "Get prices",
+    findOutMore: "Find out more",
+    comingSoonBadge: "Coming soon",
+    howTitle: "How it works",
     how: [
-      {
-        icon: Phone,
-        title: "Talk to a nurse",
-        text: "A free, no-pressure conversation and home assessment — in English or Spanish, usually within 48 hours.",
-      },
-      {
-        icon: ClipboardList,
-        title: "Your personal care plan",
-        text: "We design a plan around routines, health needs and budget, and agree everything in writing first.",
-      },
-      {
-        icon: CalendarCheck,
-        title: "Matched carer & updates",
-        text: "We hand-match your carer and keep family informed with clear, regular updates — wherever they live.",
-      },
+      { title: "Talk to us", text: "Call or send the form. We'll talk through what's needed, in English or Spanish, and book a home visit." },
+      { title: "Our lead nurse visits", text: "She meets you at home, writes your care plan with you and gives you a clear price before anything starts." },
+      { title: "Care begins", text: "You sign online, meet your carers, and your lead nurse reviews the plan as your needs change." },
     ],
-    standardsEyebrow: "Our standards",
-    standardsTitle1: "The rigour of a clinic.",
-    standardsAccent: "warmth",
-    standardsTitle2: "The",
-    standardsTitle3: "of family.",
-    standards: [
-      { icon: ShieldCheck, title: "Licensed & insured", text: "Fully registered in Spain, RGPD-compliant, with verified credentials for every professional." },
-      { icon: Users, title: "Hand-picked team", text: "Background checks, clinical references and in-person interviews — we hire fewer than 1 in 10 applicants." },
-      { icon: Star, title: "Continuity of care", text: "The same familiar faces, not a rota of strangers. Your carer knows your name, your routine, your coffee order." },
+    appBadge: "Coming soon",
+    appTitle: "Your care, and your family,",
+    appTitleAccent: "connected",
+    appText: "Every member gets their own dashboard on a home tablet, phone or laptop. Family can follow visits, message the team and join video calls, seeing only what the member chooses to share.",
+    appBullets: [
+      { lead: "For members:", rest: "a simple tablet with large buttons for your week, your team, video calls and help." },
+      { lead: "For family:", rest: "live updates, messages and invoices on your phone, wherever you live." },
+      { lead: "Easy to start:", rest: "we set it up at the first visit, with short guides in English and Spanish." },
     ],
-    areasEyebrow: "Where we care",
-    areasTitle: "At home along Spain's southern coast.",
-    areasText: "Local teams in four regions — led by coordinators who know every town, clinic and hospital on their patch.",
-    areasCta: "View region",
-    teamEyebrow: "Your Angels",
-    teamTitle: "Real people, on your coast.",
-    teamText: "No call centres, no strangers — the team who answer the phone are the team who knock on the door.",
-    partnersTitle: "Proud to work alongside",
-    testimonialsEyebrow: "Families' words",
-    testimonialsTitle: "Trusted by families near and far.",
-    testimonials: [
-      {
-        quote:
-          "Mum is in Marbella; we're in Manchester. Angels send us an update after every visit and nothing is ever too much trouble. The peace of mind is priceless.",
-        name: "Sarah W.",
-        detail: "Daughter of a client, Costa del Sol",
-      },
-      {
-        quote:
-          "After Dad's hip operation their nurse had him walking to the beach café within six weeks. Professional, punctual, and genuinely kind.",
-        name: "James & Elena R.",
-        detail: "Family of a client, Alicante",
-      },
-      {
-        quote:
-          "Finding English-speaking dementia care in Spain felt impossible until we found Angels. Their carer is now part of our family.",
-        name: "Margaret H.",
-        detail: "Wife of a client, Murcia",
-      },
+    appCta: "See how the app works",
+    pricesEyebrow: "Prices",
+    pricesTitle: "Get your prices",
+    pricesText: "Tell us who needs care and what kind. Your prices open straight away, and we send a copy to your email.",
+    pricesBullets: [
+      "No obligation. Look at your prices and decide in your own time.",
+      "Your details are used only for your care enquiry, never sold or shared.",
+      "Your lead nurse confirms the exact price after a visit at home.",
     ],
-    careersEyebrow: "Careers",
-    careersTitle1: "Nurses & carers: do the work you",
-    careersAccent: "trained",
-    careersTitle2: "for.",
-    careersText:
-      "Fair pay, small caseloads and real clinical support — plus full help with TIE/NIE paperwork and ongoing training. Join a team that treats its people the way it treats its clients.",
-    careersCta: "Apply to join Angels",
-    contactEyebrow: "Contact",
-    contactTitle1: "Let's talk about the care your family",
-    contactAccent: "needs.",
-    contactText:
-      "Tell us a little about your situation and a care coordinator — not a call centre — will reply within one working day.",
-    form: {
-      name: "Full name",
-      email: "Email",
-      phone: "Phone (optional)",
-      region: "Region",
-      interest: "What do you need help with?",
-      interestOptions: ["Not sure yet", "Home help & personal care", "Private nursing", "Dementia care", "Post-operative recovery", "Respite / holiday care", "Live-in care"],
-      message: "Tell us about your situation",
-      consent: "I agree to be contacted about my enquiry and accept the privacy policy (RGPD).",
-      submit: "Send enquiry",
-      sending: "Sending…",
-      sentTitle: "Thank you — we've received your enquiry.",
-      sentText: "A care coordinator will contact you within one working day. If it's urgent, call us any time.",
-      error: "Something went wrong. Please try again or call us directly.",
+    pricesCallLine: "Rather talk? Call",
+    pricesCardTitle: "Ready in two minutes",
+    pricesCardText: "A few quick questions about the care you need, and your prices open straight away — no public price list, no obligation.",
+    pricesCardCta: "Get your prices",
+    areasTitle: "Where we care",
+    areasText: "Each area has its own lead nurse, who knows the local carers, doctors and hospitals.",
+    caringNow: "Caring now",
+    openingSoonBadge: "Opening soon",
+    openingSoonCta: "Tell me when you open",
+    welfareBadge: "Coming soon",
+    welfareTitle: "A daily call to check all is well",
+    welfareText: "For people who live alone and don't need visits yet. We ring at the same time each day and let the family know how it went. If there's no answer after three tries, ICE Alarm's team takes over.",
+    welfareBullets: ["A call every day, at a time you choose", "Family see each call in the Angels app", "Needs ICE Alarm membership"],
+    welfareCta: "Register your interest",
+    teamTitle: "The people who look after you",
+    teamText: "You'll know your lead nurse by name, and a small team of carers who get to know your routine.",
+    team: [
+      { name: "[Lead nurse name]", role: "Lead nurse, Almería" },
+      { name: "[Lead nurse name]", role: "Lead nurse, Murcia" },
+      { name: "[Lead nurse name]", role: "Lead nurse, Alicante" },
+      { name: "Nicki", role: "Care and family support" },
+    ],
+    quote: "[A real quote from an Angels family, used with their written permission]",
+    quoteCaption: "[First name, town]",
+    enquireTitle: "Prefer to talk to someone?",
+    enquireText: "Call us, or email",
+    careersTitle: "Are you a carer or nurse?",
+    careersText: "Join a team that gives you time to care. Apply in English or Spanish.",
+    careersCta: "See jobs",
+    tabletCopy: {
+      goodMorning: "Good morning,",
+      margaret: "Margaret",
+      today: "Wed 26 Nov",
+      nextVisit: "Next visit",
+      nextVisitDetail: "Maria, at 10:00",
+      nextVisitNote: "Shower, breakfast and a walk",
+      tiles: ["Video call family", "My week", "Messages", "My care plan"],
+      helpNow: "I need help now",
     },
-    orCall: "Prefer to talk?",
+    phoneCopy: {
+      phoneTitle: "Mum's care today",
+      phoneStatus: "All going well",
+      phoneEvents: [
+        { time: "10:02", tag: "Visit", title: "Maria arrived", text: "Morning visit started" },
+        { time: "10:40", tag: "Done", title: "Tablets taken", text: "Morning medication given" },
+        { time: "11:05", tag: "Note", title: "Note from Maria", text: "Good breakfast, we walked to the café." },
+        { time: "18:00", tag: "Due", title: "Next visit", text: "Evening visit with Ana" },
+      ],
+    },
   },
   es: {
-    heroEyebrow: "Lifestyle Supported Living",
-    heroTitle1: "Continúa tu vida en España,",
-    heroTitleAccent: "maravillosamente",
-    heroTitle2: "acompañada.",
+    metaTitle: "Angels Nursing Care | Lifestyle Supported Living en España",
+    metaDescription:
+      "Ayuda en casa, enfermería y cuidador interno en inglés y español en Almería, Murcia y Alicante. Cada plan de cuidados empieza con una visita de nuestra enfermera referente.",
+    heroEyebrow: "Cuidados a domicilio en las costas de España",
+    heroTitle1: "Quédate en casa en España,",
+    heroTitleAccent: "con seguridad",
+    heroTitle2: "y buen cuidado.",
     heroText:
-      "Enfermería y cuidados a domicilio de un equipo que habla tu idioma y conoce tu costa — para que quedarte en el hogar que amas nunca signifique arreglártelas solo.",
-    heroCta: "Solicitar valoración gratuita",
-    heroCta2: "Nuestros servicios",
-    heroPricesLink: "¿Ya sabes lo que necesitas? Consigue tus precios",
-    heroChips: ["Licencia y seguro en España", "Equipo liderado por enfermeras", "Inglés y español"],
-    heroCard1Title: "Visita confirmada",
-    heroCard1Text: "Hoy · 09:30 · Marbella",
-    heroCard2Quote: "“Le devolvieron a papá su independencia — y a nosotros el sueño.”",
-    heroCard2Who: "Familia · Alicante",
-    heroFacesTitle: "Tu equipo local",
-    heroFacesText: "Angels de verdad, en tu costa",
-    stats: [
-      { value: "24/7", label: "Una persona real responde, a cualquier hora" },
-      { value: "4", label: "Costas cubiertas — Sol, Blanca, Almería, Cálida" },
-      { value: "500+", label: "Familias apoyadas para quedarse en España" },
-      { value: "100%", label: "Equipo verificado, con licencia y seguro" },
-    ],
-    servicesEyebrow: "Qué hacemos",
-    servicesTitle1: "Todos los cuidados,",
-    servicesAccent: "un",
-    servicesTitle2: "equipo de confianza.",
-    servicesText:
-      "Desde una hora de ayuda en casa hasta enfermería privada completa, cada plan se construye alrededor de una persona: la tuya.",
-    servicesMore: "Más información",
-    servicesModalCta: "Solicitar valoración gratuita",
+      "Ayuda en casa, enfermería y cuidador interno en inglés y español. Cada plan de cuidados empieza con una visita de nuestra enfermera referente, y el mismo equipo reducido te cuida a partir de entonces.",
+    heroCtaPrices: "Consigue tus precios",
+    heroCtaCall: "Llamar al",
+    heroTrust: ["Hablamos inglés y español", "Planes de cuidados liderados por una enfermera", "Tus precios en dos minutos"],
+    heroPhotoPlaceholder: "[Foto real de Angels: una enfermera referente con un cliente en casa]",
+    heroTalkLabel: "Habla con nuestro equipo",
+    servicesTitle: "Cuidados que se adaptan a tu vida",
+    servicesText: "Desde una hora de ayuda por la mañana hasta un cuidador que vive contigo, cada servicio se planifica según tu rutina.",
     services: [
-      {
-        icon: HeartHandshake,
-        title: "Ayuda en Casa y Cuidado Personal",
-        text: "Aseo, vestido, comidas y compañía — con dignidad y calidez, según tu horario.",
-        long: "Nuestras visitas de cuidado en el hogar apoyan la independencia al tiempo que brindan la ayuda práctica necesaria para una vida segura y cómoda.",
-        benefits: ["Asistencia en higiene personal y vestido", "Preparación de comidas e hidratación", "Tareas domésticas ligeras", "Acompañamiento y control de bienestar", "Recordatorios de medicación"],
-      },
-      {
-        icon: Stethoscope,
-        title: "Enfermería Privada",
-        text: "Enfermeras tituladas para medicación, curas, inyecciones y necesidades clínicas complejas en casa.",
-        long: "Soporte clínico entregado en casa. Nuestra enfermería se centra en la seguridad, la continuidad y la colaboración con su médico.",
-        benefits: ["Soporte postoperatorio", "Curas de heridas complejas", "Gestión de catéteres y estomas", "Monitorización de constantes", "Soporte paliativo y de confort"],
-      },
-      {
-        icon: Moon,
-        title: "Cuidado Nocturno",
-        text: "Noches de descanso o de vigilia — tranquilidad, seguridad y apoyo hasta la mañana.",
-        long: "La noche puede ser el periodo más difícil. Ofrecemos tanto noches de acompañamiento como de vigilia activa.",
-        benefits: ["Rutinas de noche y mañana", "Asistencia para ir al baño", "Monitorización de seguridad (demencia)", "Tranquilidad y confort nocturno", "Respiro para cuidadores familiares"],
-      },
-      {
-        icon: Brain,
-        title: "Cuidado de Demencia y Alzheimer",
-        text: "Cuidadores especializados en memoria, manteniendo a sus seres queridos seguros y tranquilos.",
-        long: "Cuidado especializado en memoria basado en rutina, familiaridad y paciencia — apoyando a su ser querido y a toda la familia.",
-        benefits: ["Cuidadores formados en demencia", "Caras y rutinas consistentes", "Estimulación cognitiva suave", "Plan de seguridad para el hogar", "Orientación y respiro para la familia"],
-      },
-      {
-        icon: Activity,
-        title: "Recuperación Postoperatoria",
-        text: "Apoyo tras cirugía o alta hospitalaria — movilidad, medicación y confianza.",
-        long: "Un puente seguro del hospital a casa. Coordinamos con su cirujano o equipo hospitalario para que la recuperación siga el plan.",
-        benefits: ["Coordinación del alta hospitalaria", "Apoyo de movilidad y fisioterapia", "Gestión de la medicación", "Curas con supervisión de enfermería", "Informes para familia y médicos"],
-      },
-      {
-        icon: Sun,
-        title: "Respiro y Cuidados Vacacionales",
-        text: "Cobertura temporal para que los cuidadores familiares descansen, o apoyo extra durante sus vacaciones.",
-        long: "Cuidados temporales con estándares completos — para que el cuidador familiar descanse o para apoyarle durante su estancia en la costa.",
-        benefits: ["Acuerdos flexibles de corta duración", "Apoyo en vacaciones y viajes", "Traspaso completo con la familia", "El mismo equipo verificado", "Disponible en las cuatro costas"],
-      },
-      {
-        icon: Home,
-        title: "Cuidador Interno",
-        text: "Tranquilidad las 24 horas con un cuidador cuidadosamente seleccionado que convive con su ser querido.",
-        long: "Una alternativa de alta calidad a las residencias. Un profesional vive en el hogar para apoyar la vida diaria.",
-        benefits: ["Soporte uno a uno constante", "Horarios diarios flexibles", "Permanecer en un entorno familiar", "Asistencia en el hogar", "Mayor seguridad y prevención de caídas"],
-      },
-      {
-        icon: Armchair,
-        title: "Vida Independiente",
-        text: "Apoyo de estilo de vida que te mantiene al mando — ayuda solo en lo que tú decidas delegar.",
-        long: "Nuestro enfoque Lifestyle Supported Living: mantienes tu independencia y el control, con un equipo de confianza detrás para todo lo demás.",
-        benefits: ["Recados, citas y transporte", "Organización del hogar y gestiones", "Conexión social y actividades", "Controles de bienestar para la familia", "Se amplía fácilmente si cambian las necesidades"],
-      },
+      { slug: "home-help" as ServiceSlug, icon: Home, title: "Ayuda en casa y cuidado personal", text: "Aseo, vestido, comidas, recordatorios de medicación, compra y compañía, en visitas desde una hora." },
+      { slug: "nursing" as ServiceSlug, icon: Stethoscope, title: "Enfermería privada", text: "Cuidados de enfermería en casa, planificados y revisados por la enfermera referente de tu zona." },
+      { slug: "dementia" as ServiceSlug, icon: Brain, title: "Cuidado de demencia y Alzheimer", text: "Cuidadores conocidos y tranquilos, y una rutina estable, para que la vida en casa siga siendo familiar." },
+      { slug: "live-in" as ServiceSlug, icon: BedDouble, title: "Cuidador interno", text: "Un cuidador que vive contigo, día y noche, con relevos por escrito para que nada se pase por alto." },
+      { slug: "respite" as ServiceSlug, icon: Sun, title: "Respiro y cuidados vacacionales", text: "Estancias cortas para que un cuidador familiar descanse, o cuidados mientras los parientes visitan desde el extranjero." },
     ],
-    howEyebrow: "Cómo funciona",
-    howTitle: "De la primera llamada a la primera visita, en tres pasos.",
+    welfareCard: { slug: "welfare-calls" as ServiceSlug, icon: PhoneCall, title: "Llamadas diarias de bienestar", text: "Una llamada cercana a la misma hora cada día. Si no hay respuesta, interviene el equipo de ICE Alarm." },
+    readMore: "Más información",
+    getPrices: "Ver precios",
+    findOutMore: "Saber más",
+    comingSoonBadge: "Próximamente",
+    howTitle: "Cómo funciona",
     how: [
-      { icon: Phone, title: "Habla con una enfermera", text: "Una conversación y valoración a domicilio gratuita y sin compromiso — normalmente en 48 horas." },
-      { icon: ClipboardList, title: "Tu plan de cuidados personal", text: "Diseñamos un plan según rutinas, salud y presupuesto, todo acordado por escrito." },
-      { icon: CalendarCheck, title: "Cuidador asignado e informes", text: "Asignamos a tu cuidador y mantenemos informada a la familia con informes claros y regulares." },
+      { title: "Habla con nosotros", text: "Llama o envía el formulario. Hablaremos de lo que necesitas, en inglés o español, y reservaremos una visita a domicilio." },
+      { title: "Nuestra enfermera referente visita", text: "Te visita en casa, escribe tu plan de cuidados contigo y te da un precio claro antes de empezar nada." },
+      { title: "Empiezan los cuidados", text: "Firmas online, conoces a tus cuidadores, y tu enfermera referente revisa el plan según cambian tus necesidades." },
     ],
-    standardsEyebrow: "Nuestros estándares",
-    standardsTitle1: "El rigor de una clínica.",
-    standardsAccent: "calidez",
-    standardsTitle2: "La",
-    standardsTitle3: "de una familia.",
-    standards: [
-      { icon: ShieldCheck, title: "Licencia y seguro", text: "Registrados en España, cumplimiento RGPD y credenciales verificadas de cada profesional." },
-      { icon: Users, title: "Equipo seleccionado", text: "Antecedentes, referencias clínicas y entrevistas presenciales — contratamos a menos de 1 de cada 10." },
-      { icon: Star, title: "Continuidad de cuidados", text: "Las mismas caras conocidas, no un desfile de desconocidos. Tu cuidador conoce tu nombre y tu rutina." },
+    appBadge: "Próximamente",
+    appTitle: "Tus cuidados, y tu familia,",
+    appTitleAccent: "conectados",
+    appText: "Cada miembro tiene su propio panel en una tablet en casa, el móvil o el portátil. La familia puede seguir las visitas, escribir al equipo y unirse a videollamadas, viendo solo lo que el miembro elija compartir.",
+    appBullets: [
+      { lead: "Para miembros:", rest: "una tablet sencilla con botones grandes para tu semana, tu equipo, videollamadas y ayuda." },
+      { lead: "Para la familia:", rest: "actualizaciones en vivo, mensajes y facturas en tu móvil, estés donde estés." },
+      { lead: "Fácil de empezar:", rest: "lo configuramos en la primera visita, con guías breves en inglés y español." },
     ],
-    areasEyebrow: "Dónde cuidamos",
-    areasTitle: "En casa, a lo largo de la costa sur de España.",
-    areasText: "Equipos locales en cuatro regiones — con coordinadores que conocen cada pueblo, clínica y hospital de su zona.",
-    areasCta: "Ver región",
-    teamEyebrow: "Tus Angels",
-    teamTitle: "Personas reales, en tu costa.",
-    teamText: "Sin call centers, sin desconocidos — el equipo que responde al teléfono es el que llama a tu puerta.",
-    partnersTitle: "Orgullosos de colaborar con",
-    testimonialsEyebrow: "Palabras de familias",
-    testimonialsTitle: "La confianza de familias cercanas y lejanas.",
-    testimonials: [
-      { quote: "Mamá está en Marbella; nosotros en Manchester. Angels nos envía un informe tras cada visita. La tranquilidad no tiene precio.", name: "Sarah W.", detail: "Hija de una clienta, Costa del Sol" },
-      { quote: "Tras la operación de cadera de papá, su enfermera lo tenía caminando a la cafetería de la playa en seis semanas. Profesionales y amables.", name: "James y Elena R.", detail: "Familia de un cliente, Alicante" },
-      { quote: "Encontrar cuidado de demencia en inglés en España parecía imposible hasta que encontramos Angels. Su cuidadora ya es parte de la familia.", name: "Margaret H.", detail: "Esposa de un cliente, Murcia" },
+    appCta: "Ver cómo funciona la app",
+    pricesEyebrow: "Precios",
+    pricesTitle: "Consigue tus precios",
+    pricesText: "Cuéntanos quién necesita cuidados y de qué tipo. Tus precios se abren al momento, y te enviamos una copia por email.",
+    pricesBullets: [
+      "Sin compromiso. Mira tus precios y decide con calma.",
+      "Tus datos se usan solo para tu consulta de cuidados, nunca se venden ni comparten.",
+      "Tu enfermera referente confirma el precio exacto tras una visita a domicilio.",
     ],
-    careersEyebrow: "Empleo",
-    careersTitle1: "Enfermeras y cuidadores: haced el trabajo para el que os",
-    careersAccent: "formasteis.",
-    careersTitle2: "",
-    careersText:
-      "Salario justo, carga de trabajo razonable y apoyo clínico real — además de ayuda completa con el TIE/NIE y formación continua.",
-    careersCta: "Únete a Angels",
-    contactEyebrow: "Contacto",
-    contactTitle1: "Hablemos de los cuidados que tu familia",
-    contactAccent: "necesita.",
-    contactText:
-      "Cuéntanos tu situación y un coordinador de cuidados — no un call center — te responderá en un día laborable.",
-    form: {
-      name: "Nombre completo",
-      email: "Email",
-      phone: "Teléfono (opcional)",
-      region: "Región",
-      interest: "¿En qué necesitas ayuda?",
-      interestOptions: ["No estoy seguro", "Ayuda en casa y cuidado personal", "Enfermería privada", "Cuidado de demencia", "Recuperación postoperatoria", "Respiro / vacaciones", "Cuidador interno"],
-      message: "Cuéntanos tu situación",
-      consent: "Acepto ser contactado sobre mi consulta y la política de privacidad (RGPD).",
-      submit: "Enviar consulta",
-      sending: "Enviando…",
-      sentTitle: "Gracias — hemos recibido tu consulta.",
-      sentText: "Un coordinador te contactará en un día laborable. Si es urgente, llámanos a cualquier hora.",
-      error: "Algo salió mal. Inténtalo de nuevo o llámanos directamente.",
+    pricesCallLine: "¿Prefieres hablar? Llama al",
+    pricesCardTitle: "Listo en dos minutos",
+    pricesCardText: "Unas preguntas rápidas sobre los cuidados que necesitas, y tus precios se abren al momento — sin lista pública de precios, sin compromiso.",
+    pricesCardCta: "Consigue tus precios",
+    areasTitle: "Dónde cuidamos",
+    areasText: "Cada zona tiene su propia enfermera referente, que conoce a los cuidadores, médicos y hospitales locales.",
+    caringNow: "Cuidando ahora",
+    openingSoonBadge: "Próxima apertura",
+    openingSoonCta: "Avísame cuando abráis",
+    welfareBadge: "Próximamente",
+    welfareTitle: "Una llamada diaria para comprobar que todo va bien",
+    welfareText: "Para personas que viven solas y todavía no necesitan visitas. Llamamos a la misma hora cada día y avisamos a la familia de cómo fue. Si no hay respuesta tras tres intentos, el equipo de ICE Alarm interviene.",
+    welfareBullets: ["Una llamada cada día, a la hora que elijas", "La familia ve cada llamada en la app de Angels", "Necesita membresía de ICE Alarm"],
+    welfareCta: "Registrar mi interés",
+    teamTitle: "Las personas que te cuidan",
+    teamText: "Conocerás a tu enfermera referente por su nombre, y a un equipo reducido de cuidadores que conoce tu rutina.",
+    team: [
+      { name: "[Nombre de la enfermera referente]", role: "Enfermera referente, Almería" },
+      { name: "[Nombre de la enfermera referente]", role: "Enfermera referente, Murcia" },
+      { name: "[Nombre de la enfermera referente]", role: "Enfermera referente, Alicante" },
+      { name: "Nicki", role: "Cuidados y apoyo familiar" },
+    ],
+    quote: "[Una cita real de una familia de Angels, usada con su permiso por escrito]",
+    quoteCaption: "[Nombre, localidad]",
+    enquireTitle: "¿Prefieres hablar con alguien?",
+    enquireText: "Llámanos, o escribe a",
+    careersTitle: "¿Eres cuidador/a o enfermero/a?",
+    careersText: "Únete a un equipo que te da tiempo para cuidar. Solicita en inglés o español.",
+    careersCta: "Ver puestos",
+    tabletCopy: {
+      goodMorning: "Buenos días,",
+      margaret: "Margaret",
+      today: "Mié 26 nov",
+      nextVisit: "Próxima visita",
+      nextVisitDetail: "Maria, a las 10:00",
+      nextVisitNote: "Ducha, desayuno y un paseo",
+      tiles: ["Videollamada familia", "Mi semana", "Mensajes", "Mi plan de cuidados"],
+      helpNow: "Necesito ayuda ahora",
     },
-    orCall: "¿Prefieres hablar?",
+    phoneCopy: {
+      phoneTitle: "Los cuidados de mamá hoy",
+      phoneStatus: "Todo va bien",
+      phoneEvents: [
+        { time: "10:02", tag: "Visita", title: "Maria ha llegado", text: "Empieza la visita de la mañana" },
+        { time: "10:40", tag: "Hecho", title: "Pastillas tomadas", text: "Medicación de la mañana administrada" },
+        { time: "11:05", tag: "Nota", title: "Nota de Maria", text: "Buen desayuno, paseamos hasta la cafetería." },
+        { time: "18:00", tag: "Pendiente", title: "Próxima visita", text: "Visita de la tarde con Ana" },
+      ],
+    },
   },
 };
-
-const TEAM_FACES = [
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg",
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg",
-  "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg",
-];
-
-const TEAM = [
-  { name: "Nikki Wakeman", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/nikki-wakeman-300x300.jpg" },
-  { name: "Helen Wilkins", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/helen_wilkins-300x300.jpg" },
-  { name: "Kath Pope", region: "Almería", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/kath-pope-costa-almeria-1-300x300.jpg" },
-  { name: "Shannon", region: "Alicante", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/shannon-costa-blanca-300x300.jpg" },
-  { name: "Lara", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/Lara-300x300.jpg" },
-  { name: "Jayne", region: "Angels Nursing Care", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg" },
-  { name: "Andrew Bartram", region: "Murcia", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/andrew-bartram-costa-calida-300x300.jpg" },
-];
-
-const PARTNERS = [
-  { name: "Cudeca", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cudeca-logo-colored-1.jpg" },
-  { name: "TCS", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/cropped-cropped-TCS-Web-Logo-1-1.png" },
-  { name: "Heniam & Associates", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/HENIAM-ASSOCIATES.svg" },
-  { name: "Collyfer", img: "https://angelsnursingcare.com/wp-content/uploads/2021/08/collyfer.png" },
-];
-
-const HERO_PHOTO = "https://angelsnursingcare.com/wp-content/uploads/2026/04/nurse-messaging-cropped.jpg";
-
-const regionImages: Record<string, string> = {
-  "costa-del-sol": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=900",
-  alicante: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=900",
-  almeria: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=900",
-  murcia: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=900",
-};
-
-/* ------------------------------------------------------------------ */
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-dark">
-      <Heart className="h-3 w-3" fill="currentColor" strokeWidth={0} /> {children}
+    <p className="inline-flex items-center rounded-full bg-red-soft px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red-dark">
+      {children}
     </p>
   );
 }
-
-const inputCls =
-  "w-full rounded-xl border border-line bg-page px-4 py-3 text-[15px] outline-none transition-colors focus:border-red focus:bg-white focus:ring-2 focus:ring-red-soft";
 
 export default function LandingPage() {
   const { language } = useLanguage();
   const c = copy[language];
 
-  const [submitting, setSubmitting] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [selectedService, setSelectedService] = useState<(typeof c.services)[number] | null>(null);
-  const [form, setForm] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    region: "Costa del Sol",
-    serviceInterest: "Not sure yet",
-    message: "",
-    consent: false,
-  });
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      await api.public.contact(form as unknown as Record<string, unknown>);
-      setSent(true);
-    } catch {
-      setError(c.form.error);
-    } finally {
-      setSubmitting(false);
+  useEffect(() => {
+    document.title = c.metaTitle;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "description");
+      document.head.appendChild(meta);
     }
-  };
+    meta.setAttribute("content", c.metaDescription);
+  }, [c]);
 
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
       {/* ============ HERO ============ */}
-      <section className="relative overflow-hidden">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-16">
-          <div className="animate-fade-up">
+      <section className="bg-white py-14 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:px-8">
+          <div className="flex flex-col items-start gap-6">
             <Eyebrow>{c.heroEyebrow}</Eyebrow>
-            <h1 className="mt-6 text-[44px] font-extrabold leading-[1.03] tracking-[-0.03em] sm:text-6xl lg:text-[68px]">
-              {c.heroTitle1}
-              <br />
-              <em className="font-display font-medium italic tracking-normal text-red">{c.heroTitleAccent}</em>{" "}
-              {c.heroTitle2}
+            <h1 className="text-[38px] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-[58px]">
+              {c.heroTitle1} <em className="font-display font-medium italic text-red">{c.heroTitleAccent}</em> {c.heroTitle2}
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-soft">{c.heroText}</p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <p className="max-w-lg text-lg leading-relaxed text-ink-soft">{c.heroText}</p>
+            <div className="flex flex-wrap gap-3">
               <Link
-                to="/appointment-request"
-                className="group inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
+                to="/get-prices"
+                className="group inline-flex min-h-[56px] items-center gap-2.5 rounded-2xl bg-red-dark px-7 text-[17px] font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
               >
-                {c.heroCta}
+                {c.heroCtaPrices}
                 <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
               </Link>
-              <a
-                href="#services"
-                className="inline-flex items-center gap-2 rounded-2xl border-[1.5px] border-line bg-white px-7 py-4 text-[15.5px] font-bold text-ink transition-colors hover:border-red-dark hover:text-red-dark"
-              >
-                {c.heroCta2}
+              <a href={BRAND.phone1Href} className="inline-flex min-h-[56px] items-center rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
+                {c.heroCtaCall} {BRAND.phone1}
               </a>
             </div>
-
-            <Link to="/get-prices" className="group mt-5 inline-flex items-center gap-1.5 text-[15px] font-bold text-red-dark hover:text-red-deep">
-              {c.heroPricesLink}
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-            </Link>
-
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-              {c.heroChips.map((chip) => (
-                <span key={chip} className="inline-flex items-center gap-2 text-sm font-semibold text-ink-soft">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red">✓</span>
-                  {chip}
+            <div className="flex flex-wrap gap-x-6 gap-y-2.5">
+              {c.heroTrust.map((item) => (
+                <span key={item} className="inline-flex items-center gap-2 text-[15px] font-medium text-ink-soft">
+                  <CheckCircle2 className="h-[18px] w-[18px] text-red-dark" />
+                  {item}
                 </span>
               ))}
             </div>
           </div>
 
-          {/* Hero visual */}
-          <div className="relative mx-auto w-full max-w-md animate-fade-up delay-200 lg:max-w-none">
-            <div className="absolute -right-16 -top-14 -z-10 h-80 w-80 rounded-full bg-red-soft" />
-            <SmartImage
-              src={HERO_PHOTO}
-              alt="Angels nurse caring for a client at home"
-              className="aspect-[4/4.6] w-full rounded-[26px] shadow-lift"
-            />
-            {/* visit confirmed */}
-            <div className="absolute -left-4 top-10 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-lift sm:-left-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-soft">
-                <Heart className="h-[18px] w-[18px] text-red" fill="currentColor" strokeWidth={0} />
+          <div className="relative pb-7 pl-7">
+            <div aria-hidden="true" className="absolute bottom-0 left-0 -z-10 h-[70%] w-[70%] rounded-[26px] bg-red-soft" />
+            <div role="img" aria-label="Photo placeholder" className="relative flex aspect-[5/4] items-center justify-center rounded-[26px] bg-red-tint p-8 text-center">
+              <span className="max-w-xs text-[15px] font-semibold text-red-deep">{c.heroPhotoPlaceholder}</span>
+            </div>
+            <div className="absolute -bottom-2 right-[-8px] flex items-center gap-3.5 rounded-2xl bg-white p-4 shadow-lift">
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-red-soft">
+                <Phone className="h-[22px] w-[22px] text-red-dark" />
               </span>
-              <div>
-                <p className="text-sm font-bold">{c.heroCard1Title}</p>
-                <p className="text-xs text-ink-mute">{c.heroCard1Text}</p>
+              <div className="flex flex-col">
+                <span className="text-sm text-ink-mute">{c.heroTalkLabel}</span>
+                <a href={BRAND.phone1Href} className="text-lg font-bold">
+                  {BRAND.phone1}
+                </a>
               </div>
             </div>
-            {/* team faces */}
-            <div className="absolute -left-4 bottom-16 flex items-center gap-3 rounded-full bg-white py-2 pl-2.5 pr-5 shadow-lift sm:-left-8">
-              <div className="flex -space-x-2.5">
-                {TEAM_FACES.map((f) => (
-                  <span key={f} className="h-9 w-9 overflow-hidden rounded-full border-[2.5px] border-white bg-gradient-to-br from-red-tint to-page">
-                    <img src={f} alt="" className="h-full w-full object-cover" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} />
-                  </span>
-                ))}
-              </div>
-              <div className="text-[12.5px] font-bold leading-tight">
-                {c.heroFacesTitle}
-                <span className="block font-medium text-ink-mute">{c.heroFacesText}</span>
-              </div>
-            </div>
-            {/* charcoal review */}
-            <div className="absolute -right-3 bottom--6 -bottom-6 max-w-[250px] rounded-2xl bg-char px-5 py-4 text-white shadow-lift sm:-right-5">
-              <div className="flex gap-0.5 text-gold-star">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
-                ))}
-              </div>
-              <p className="mt-2 text-[13.5px] leading-snug text-white/90">{c.heroCard2Quote}</p>
-              <p className="mt-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-greylt">{c.heroCard2Who}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats strip */}
-        <div className="border-y border-line bg-page">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-line px-4 sm:px-6 md:grid-cols-4 lg:px-8">
-            {c.stats.map((s) => (
-              <div key={s.label} className="flex items-center gap-4 px-5 py-6">
-                <p className="text-2xl font-extrabold tracking-tight text-red sm:text-[26px]">{s.value}</p>
-                <p className="text-[12.5px] font-semibold leading-snug text-ink-soft">{s.label}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
 
       {/* ============ SERVICES ============ */}
-      <section id="services" className="scroll-mt-24 py-20 lg:py-28">
+      <section id="services" className="scroll-mt-24 bg-page py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <Eyebrow>{c.servicesEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">
-              {c.servicesTitle1} <em className="font-display font-medium italic text-red">{c.servicesAccent}</em> {c.servicesTitle2}
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.servicesText}</p>
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.servicesTitle}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-ink-soft">{c.servicesText}</p>
           </div>
 
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {c.services.map((s) => (
-              <button
-                type="button"
-                key={s.title}
-                onClick={() => setSelectedService(s)}
-                className="group rounded-3xl border border-line bg-white p-7 text-left shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-red-tint hover:shadow-lift"
-              >
-                <span className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-2xl bg-red-soft">
-                  <s.icon className="h-6 w-6 text-red" strokeWidth={1.8} />
+              <div key={s.slug} className="flex flex-col gap-3.5 rounded-2xl bg-white p-7 shadow-soft">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-soft">
+                  <s.icon className="h-6 w-6 text-red-dark" strokeWidth={1.8} />
                 </span>
-                <h3 className="mt-5 text-[17px] font-bold leading-snug tracking-tight">{s.title}</h3>
-                <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-soft">{s.text}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
-                  {c.servicesMore}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </span>
-              </button>
+                <h3 className="text-xl font-bold tracking-tight">
+                  <Link to={`/services/${s.slug}`} className="text-ink hover:text-red-dark">
+                    {s.title}
+                  </Link>
+                </h3>
+                <p className="text-[15px] leading-relaxed text-ink-soft">{s.text}</p>
+                <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[15px] font-bold">
+                  <Link to={`/services/${s.slug}`} className="text-red-dark">
+                    {c.readMore}
+                  </Link>
+                  <Link to="/get-prices" className="text-ink">
+                    {c.getPrices}
+                  </Link>
+                </div>
+              </div>
             ))}
+
+            <div className="flex flex-col gap-3.5 rounded-2xl bg-char p-7">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-char-2">
+                  <c.welfareCard.icon className="h-6 w-6 text-white" strokeWidth={1.8} />
+                </span>
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">{c.comingSoonBadge}</span>
+              </div>
+              <h3 className="text-xl font-bold tracking-tight">
+                <Link to={`/services/${c.welfareCard.slug}`} className="text-white">
+                  {c.welfareCard.title}
+                </Link>
+              </h3>
+              <p className="text-[15px] leading-relaxed text-white/70">{c.welfareCard.text}</p>
+              <Link to={`/services/${c.welfareCard.slug}`} className="mt-auto pt-2 text-[15px] font-bold text-white">
+                {c.findOutMore}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ============ HOW IT WORKS ============ */}
-      <section className="border-y border-line bg-page py-20 lg:py-28">
+      <section id="how" className="scroll-mt-24 bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>{c.howEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.howTitle}</h2>
-          </div>
-
-          <div className="relative mt-16 grid gap-10 md:grid-cols-3">
-            <div className="absolute left-[16.6%] right-[16.6%] top-7 hidden border-t-2 border-dashed border-red-tint md:block" />
+          <h2 className="max-w-2xl text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.howTitle}</h2>
+          <div className="mt-10 grid gap-8 sm:grid-cols-3">
             {c.how.map((step, i) => (
-              <div key={step.title} className="relative text-center">
-                <div className="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red shadow-red">
-                  <step.icon className="h-6 w-6 text-white" strokeWidth={1.8} />
-                </div>
-                <p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-ink-mute">
-                  {language === "en" ? "Step" : "Paso"} {i + 1}
-                </p>
-                <h3 className="mt-2 text-xl font-bold tracking-tight">{step.title}</h3>
-                <p className="mx-auto mt-3 max-w-xs leading-relaxed text-ink-soft">{step.text}</p>
+              <div key={step.title} className="flex flex-col gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red text-lg font-bold text-white">{i + 1}</span>
+                <h3 className="text-xl font-bold tracking-tight">{step.title}</h3>
+                <p className="text-[15px] leading-relaxed text-ink-soft">{step.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ============ STANDARDS ============ */}
-      <section id="standards" className="scroll-mt-24 py-20 lg:py-28">
+      {/* ============ APP TEASER ============ */}
+      <section id="app" className="bg-page py-20 lg:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div className="relative order-2 lg:order-1">
-            <div className="absolute -left-10 -top-10 -z-10 h-64 w-64 rounded-full bg-red-soft" />
-            <SmartImage
-              src="https://images.unsplash.com/photo-1544910403-1a48c48a7b68?auto=format&fit=crop&q=80&w=900"
-              alt="Caring hands"
-              className="aspect-[4/3] rounded-[26px] shadow-lift"
-            />
-          </div>
-          <div className="order-1 lg:order-2">
-            <Eyebrow>{c.standardsEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">
-              {c.standardsTitle1}
-              <br />
-              {c.standardsTitle2} <em className="font-display font-medium italic text-red">{c.standardsAccent}</em> {c.standardsTitle3}
+          <div className="flex flex-col items-start gap-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-char px-3.5 py-1.5 text-xs font-bold text-white">
+              <Clock3 className="h-3.5 w-3.5" /> {c.appBadge}
+            </span>
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">
+              {c.appTitle} <em className="font-display font-medium italic text-red">{c.appTitleAccent}</em>
             </h2>
-            <div className="mt-10 space-y-8">
-              {c.standards.map((s) => (
-                <div key={s.title} className="flex gap-5">
-                  <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-red-soft">
-                    <s.icon className="h-[22px] w-[22px] text-red" strokeWidth={1.8} />
+            <p className="text-lg leading-relaxed text-ink-soft">{c.appText}</p>
+            <ul className="flex flex-col gap-3">
+              {c.appBullets.map((b) => (
+                <li key={b.lead} className="flex items-start gap-3 text-[15px] leading-relaxed text-ink">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-red-dark" />
+                  <span>
+                    <strong className="text-ink">{b.lead}</strong> {b.rest}
                   </span>
-                  <div>
-                    <h3 className="text-lg font-bold">{s.title}</h3>
-                    <p className="mt-1.5 leading-relaxed text-ink-soft">{s.text}</p>
-                  </div>
-                </div>
+                </li>
               ))}
+            </ul>
+            <Link to="/app" className="inline-flex min-h-[56px] items-center rounded-2xl bg-red-dark px-7 text-[17px] font-semibold text-white shadow-red transition-all hover:bg-red-deep">
+              {c.appCta}
+            </Link>
+          </div>
+          <div className="flex items-end justify-center gap-0 lg:scale-90">
+            <TabletMock c={c.tabletCopy} />
+            <div className="-ml-16 -mb-4 hidden sm:block">
+              <PhoneMock c={c.phoneCopy} />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ============ REGIONS ============ */}
-      <section id="areas" className="scroll-mt-24 border-y border-line bg-page py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <Eyebrow>{c.areasEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.areasTitle}</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.areasText}</p>
-          </div>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {REGIONS.map((r) => (
-              <Link
-                key={r.slug}
-                to={`/regions/${r.slug}`}
-                className="group overflow-hidden rounded-3xl border border-line bg-white shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-lift"
-              >
-                <SmartImage
-                  src={regionImages[r.slug]}
-                  alt={r.name}
-                  className="aspect-[16/11]"
-                  imgClassName="transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="p-6">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-red" />
-                    <h3 className="text-lg font-bold tracking-tight">{r.name}</h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-mute">{r.towns}</p>
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-red-dark">
-                    {c.areasCta}
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ TESTIMONIALS ============ */}
-      <section className="py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>{c.testimonialsEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.testimonialsTitle}</h2>
-          </div>
-
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {c.testimonials.map((t) => (
-              <figure key={t.name} className="flex flex-col rounded-3xl border border-line bg-white p-8 shadow-soft">
-                <Quote className="h-8 w-8 text-red-tint" fill="currentColor" strokeWidth={0} />
-                <blockquote className="mt-4 flex-1 leading-relaxed text-ink-soft">“{t.quote}”</blockquote>
-                <figcaption className="mt-6 border-t border-line pt-5">
-                  <p className="font-bold">{t.name}</p>
-                  <p className="text-sm text-ink-mute">{t.detail}</p>
-                  <div className="mt-2 flex gap-0.5 text-gold-star">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5" fill="currentColor" strokeWidth={0} />
-                    ))}
-                  </div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ TEAM & PARTNERS ============ */}
-      <section id="team" className="scroll-mt-24 border-y border-line bg-page py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>{c.teamEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">{c.teamTitle}</h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.teamText}</p>
-          </div>
-
-          <div className="mt-14 flex flex-wrap items-start justify-center gap-x-10 gap-y-10">
-            {TEAM.map((m) => (
-              <div key={m.name} className="w-28 text-center sm:w-32">
-                <div className="mx-auto h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-gradient-to-br from-red-tint to-page shadow-soft sm:h-28 sm:w-28">
-                  <img
-                    src={m.img}
-                    alt={m.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                    onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                  />
-                </div>
-                <p className="mt-3 text-sm font-bold leading-tight">{m.name}</p>
-                <p className="mt-0.5 text-xs text-ink-mute">{m.region}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-16 border-t border-line pt-10">
-            <p className="text-center text-xs font-bold uppercase tracking-[0.24em] text-ink-mute">{c.partnersTitle}</p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-              {PARTNERS.map((p) => (
-                <img
-                  key={p.name}
-                  src={p.img}
-                  alt={p.name}
-                  loading="lazy"
-                  className="h-10 w-auto max-w-[140px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0 sm:h-12"
-                  onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
-                />
+      {/* ============ GET YOUR PRICES TEASER ============ */}
+      <section id="prices" className="scroll-mt-24 bg-warm py-20 lg:py-28">
+        <div className="mx-auto grid max-w-7xl items-start gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div className="flex flex-col gap-5">
+            <span className="inline-flex w-fit items-center rounded-full bg-red-soft px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-red-dark">{c.pricesEyebrow}</span>
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.pricesTitle}</h2>
+            <p className="text-lg leading-relaxed text-ink-soft">{c.pricesText}</p>
+            <ul className="flex flex-col gap-3">
+              {c.pricesBullets.map((b) => (
+                <li key={b} className="flex items-start gap-3 text-[15px] leading-relaxed text-ink">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-none text-red-dark" />
+                  {b}
+                </li>
               ))}
+            </ul>
+            <div className="mt-2 border-t border-line pt-5 text-[15px]">
+              {c.pricesCallLine}{" "}
+              <a href={BRAND.phone1Href} className="font-bold text-red-dark">
+                {BRAND.phone1}
+              </a>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ============ CAREERS ============ */}
-      <section id="careers" className="scroll-mt-24 bg-char py-20 text-white lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_0.8fr] lg:px-8">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-[11.5px] font-bold uppercase tracking-[0.2em] text-red">
-              <Heart className="h-3 w-3" fill="currentColor" strokeWidth={0} /> {c.careersEyebrow}
-            </p>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] text-white sm:text-5xl">
-              {c.careersTitle1} <em className="font-display font-medium italic text-red">{c.careersAccent}</em> {c.careersTitle2}
-            </h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">{c.careersText}</p>
+          <div className="flex flex-col gap-4 rounded-2xl bg-white p-8 shadow-lift sm:p-10">
+            <h3 className="text-2xl font-extrabold tracking-tight">{c.pricesCardTitle}</h3>
+            <p className="text-[15px] leading-relaxed text-ink-soft">{c.pricesCardText}</p>
             <Link
-              to="/careers/apply"
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
+              to="/get-prices"
+              className="group mt-2 inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 text-[17px] font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
             >
-              {c.careersCta}
+              {c.pricesCardCta}
               <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
-          <SmartImage
-            src="https://angelsnursingcare.com/wp-content/uploads/2021/08/jayne-sensara-300x300.jpg"
-            alt="Angels care professional"
-            className="aspect-square max-w-sm rounded-[26px] border-4 border-white/10 shadow-lift lg:justify-self-end"
-          />
         </div>
       </section>
 
-      {/* ============ CONTACT ============ */}
-      <section id="contact" className="scroll-mt-24 py-20 lg:py-28">
-        <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:px-8">
-          <div>
-            <Eyebrow>{c.contactEyebrow}</Eyebrow>
-            <h2 className="mt-5 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">
-              {c.contactTitle1} <em className="font-display font-medium italic text-red">{c.contactAccent}</em>
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-ink-soft">{c.contactText}</p>
-
-            <div className="mt-10 space-y-4">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-ink-mute">{c.orCall}</p>
-              <a href={BRAND.phone1Href} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
-                  <Phone className="h-5 w-5 text-red" />
-                </span>
-                <div>
-                  <p className="font-bold">{BRAND.phone1}</p>
-                  <p className="text-sm text-ink-mute">24/7</p>
-                </div>
-              </a>
-              <a href={BRAND.phone2Href} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
-                  <Phone className="h-5 w-5 text-red" />
-                </span>
-                <div>
-                  <p className="font-bold">{BRAND.phone2}</p>
-                  <p className="text-sm text-ink-mute">{language === "en" ? "Office hours" : "Horario de oficina"}</p>
-                </div>
-              </a>
-              <a href={BRAND.emailHref} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-5 shadow-soft transition-colors hover:border-red-tint">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-soft">
-                  <Mail className="h-5 w-5 text-red" />
-                </span>
-                <div>
-                  <p className="font-bold">{BRAND.email}</p>
-                  <p className="text-sm text-ink-mute">RGPD/GDPR</p>
-                </div>
-              </a>
-            </div>
+      {/* ============ AREAS ============ */}
+      <section id="areas" className="scroll-mt-24 bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.areasTitle}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-ink-soft">{c.areasText}</p>
           </div>
-
-          <div className="rounded-[26px] border border-line bg-white p-8 shadow-lift sm:p-10">
-            {sent ? (
-              <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-soft">
-                  <CheckCircle2 className="h-8 w-8 text-red" />
-                </span>
-                <h3 className="mt-6 text-2xl font-extrabold tracking-tight">{c.form.sentTitle}</h3>
-                <p className="mt-3 max-w-sm leading-relaxed text-ink-soft">{c.form.sentText}</p>
-              </div>
-            ) : (
-              <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.name} *</span>
-                  <input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={inputCls} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.email} *</span>
-                  <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.phone}</span>
-                  <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.region}</span>
-                  <select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className={inputCls}>
-                    {REGIONS.map((r) => (
-                      <option key={r.slug}>{r.name}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.interest}</span>
-                  <select value={form.serviceInterest} onChange={(e) => setForm({ ...form, serviceInterest: e.target.value })} className={inputCls}>
-                    {c.form.interestOptions.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink-soft">{c.form.message}</span>
-                  <textarea rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={`${inputCls} resize-none`} />
-                </label>
-                <label className="flex items-start gap-3 sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={form.consent}
-                    onChange={(e) => setForm({ ...form, consent: e.target.checked })}
-                    className="mt-1 h-4 w-4 rounded border-line accent-[#E74C3C]"
-                  />
-                  <span className="text-sm leading-relaxed text-ink-mute">{c.form.consent}</span>
-                </label>
-                {error && <p className="text-sm font-semibold text-red-deep sm:col-span-2">{error}</p>}
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep disabled:opacity-60 sm:col-span-2"
-                >
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-[18px] w-[18px] animate-spin" /> {c.form.sending}
-                    </>
-                  ) : (
-                    <>
-                      {c.form.submit} <ArrowRight className="h-[18px] w-[18px]" />
-                    </>
-                  )}
-                </button>
-              </form>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {REGIONS.map((r) =>
+              r.status === "live" ? (
+                <Link key={r.slug} to={`/regions/${r.slug}`} className="flex flex-col gap-2.5 rounded-2xl bg-page p-6 transition-colors hover:bg-red-soft/40">
+                  <span className="inline-flex w-fit items-center rounded-full bg-status-ok-soft px-3 py-1 text-[13px] font-bold text-status-ok">{c.caringNow}</span>
+                  <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
+                  <p className="text-[15px] text-ink-soft">{r.towns}</p>
+                </Link>
+              ) : (
+                <div key={r.slug} className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-ink-mute bg-white p-6">
+                  <span className="inline-flex w-fit items-center rounded-full bg-status-due-soft px-3 py-1 text-[13px] font-bold text-status-due">{c.openingSoonBadge}</span>
+                  <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
+                  <Link to="/get-prices" className="text-[15px] font-semibold text-red-dark">
+                    {c.openingSoonCta}
+                  </Link>
+                </div>
+              )
             )}
           </div>
         </div>
       </section>
 
-      {/* ============ SERVICE DETAIL MODAL ============ */}
-      {selectedService && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-char/60 p-4 backdrop-blur-sm sm:items-center"
-          onClick={() => setSelectedService(null)}
-        >
-          <div
-            className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[26px] border border-line bg-white p-8 shadow-lift sm:p-10"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <span className="inline-flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-red-soft">
-                <selectedService.icon className="h-6 w-6 text-red" strokeWidth={1.8} />
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedService(null)}
-                className="rounded-full p-2 text-ink-mute transition-colors hover:bg-page hover:text-ink"
-                aria-label="Close"
-              >
-                <X className="h-5 w-5" />
-              </button>
+      {/* ============ WELFARE CALLS BANNER ============ */}
+      <section className="bg-white pb-20 lg:pb-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-9 rounded-[26px] bg-char p-8 sm:grid-cols-2 lg:p-12">
+            <div className="flex flex-col items-start gap-4">
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-ink">{c.welfareBadge}</span>
+              <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-white sm:text-3xl">{c.welfareTitle}</h2>
+              <p className="text-[15px] leading-relaxed text-white/70">{c.welfareText}</p>
             </div>
-            <h3 className="mt-5 text-2xl font-extrabold tracking-tight">{selectedService.title}</h3>
-            <p className="mt-3 leading-relaxed text-ink-soft">{selectedService.long}</p>
-            <ul className="mt-6 space-y-3">
-              {selectedService.benefits.map((b) => (
-                <li key={b} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full bg-red-soft text-[11px] font-extrabold text-red">✓</span>
-                  <span className="text-[15px] leading-relaxed text-ink-soft">{b}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              to="/appointment-request"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
-            >
-              {c.servicesModalCta} <ArrowRight className="h-[18px] w-[18px]" />
-            </Link>
+            <div className="flex flex-col items-start gap-3.5">
+              <ul className="flex flex-col gap-2.5">
+                {c.welfareBullets.map((b) => (
+                  <li key={b} className="flex items-center gap-2.5 text-[15px] text-white">
+                    <CheckCircle2 className="h-[18px] w-[18px] flex-none text-red" />
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <Link to="/get-prices" className="mt-1 inline-flex min-h-[52px] items-center rounded-2xl bg-red-dark px-6 text-[15px] font-semibold text-white">
+                {c.welfareCta}
+              </Link>
+            </div>
           </div>
         </div>
-      )}
+      </section>
+
+      {/* ============ TEAM ============ */}
+      <section className="bg-page py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.teamTitle}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-ink-soft">{c.teamText}</p>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {c.team.map((m) => (
+              <div key={m.role} className="flex flex-col gap-3">
+                <div role="img" aria-label="Photo placeholder" className="flex aspect-square items-center justify-center rounded-3xl bg-red-tint p-5 text-center text-[13px] font-semibold text-red-deep">
+                  [{language === "en" ? "Photo" : "Foto"}]
+                </div>
+                <span className="text-lg font-bold">{m.name}</span>
+                <span className="-mt-2 text-[15px] text-ink-soft">{m.role}</span>
+              </div>
+            ))}
+          </div>
+          <figure className="mt-10 flex flex-col gap-3 rounded-2xl border-[1.5px] border-dashed border-ink-mute bg-white p-8">
+            <blockquote className="font-display text-2xl italic leading-snug text-ink">{c.quote}</blockquote>
+            <figcaption className="text-[15px] font-semibold text-ink-mute">{c.quoteCaption}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* ============ ENQUIRE ============ */}
+      <section id="contact" className="scroll-mt-24 bg-white py-14">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-2xl font-extrabold tracking-[-0.02em]">{c.enquireTitle}</h2>
+            <p className="text-[17px] leading-relaxed text-ink-soft">
+              {c.enquireText}{" "}
+              <a href={BRAND.emailHref} className="font-bold text-red-dark">
+                {BRAND.email}
+              </a>
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a href={BRAND.phone1Href} className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl border-[1.5px] border-ink-mute px-6 text-[17px] font-bold text-ink">
+              <Phone className="h-4 w-4" /> {BRAND.phone1}
+            </a>
+            <a href={BRAND.phone2Href} className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl border-[1.5px] border-ink-mute px-6 text-[17px] font-bold text-ink">
+              <Phone className="h-4 w-4" /> {BRAND.phone2}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ============ CAREERS TEASER ============ */}
+      <section id="careers" className="scroll-mt-24 bg-red-soft py-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="text-xl font-bold tracking-tight">{c.careersTitle}</h2>
+            <p className="text-[15px] leading-relaxed text-ink">{c.careersText}</p>
+          </div>
+          <Link to="/careers" className="inline-flex min-h-[48px] items-center rounded-2xl border-[1.5px] border-ink-mute bg-white px-6 text-[15px] font-semibold text-ink">
+            {c.careersCta}
+          </Link>
+        </div>
+      </section>
 
       <PublicFooter />
     </div>

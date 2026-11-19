@@ -2,6 +2,29 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS6: Homepage, version 1
+- `pages/LandingPage.tsx` rebuilt from scratch to match `Main.dc.html` (Lee chose
+  version 1 on 18 Nov — `docs/QUESTIONS.md` #1): hero, services, how it works, the
+  app teaser, a "Get your prices" teaser, areas, a welfare-calls banner, a team
+  section and a careers teaser, then the shared footer.
+- The old 8-service grid with click-through modals (including Night Care and
+  Independent Living, which aren't part of the six canonical services) is gone.
+  Each service card's title and "Read more" link now open its real
+  `/services/:slug` page (WS4); "Get prices" on every card goes to `/get-prices`.
+- The app teaser links to `/app` and reuses the tablet/phone mockups built for WS5
+  (now exported from `pages/AppPage.tsx` as `TabletMock`/`PhoneMock`), so the two
+  pages show the exact same example dashboard.
+- The "Get your prices" section is a short intro and a single CTA into `/get-prices`
+  — it does not duplicate the multi-step form.
+- Areas pull live from `REGIONS`: Almería, Murcia and Alicante show "Caring now" and
+  link to their region page; Costa del Sol shows "Opening soon" and links to
+  `/get-prices` instead.
+- The careers teaser links to `/careers` (WS3).
+- Kept every placeholder in brackets (`[Real Angels photo: …]`, `[Lead nurse name]`,
+  `[A real quote from an Angels family…]`).
+- Sets `document.title` and `<meta name="description">`; exactly one `<h1>` on the
+  page.
+
 ## 2026-11-18 — WS5: The app page and Ask Angels
 - `pages/AppPage.tsx` (`/app`): the member tablet dashboard and the family phone view,
   both drawn entirely with HTML/Tailwind (no images) — "For members" and "For family"

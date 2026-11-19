@@ -211,8 +211,8 @@ const StaffOnboarding: React.FC = () => {
     if (isSubmitted) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-emerald-600 to-emerald-900 flex items-center justify-center p-8 font-sans">
-                <div className="bg-white p-12 rounded-[3rem] shadow-2xl max-w-lg w-full text-center border-4 border-white/20 animate-in zoom-in-95 duration-500">
-                    <div className="w-24 h-24 bg-emerald-100 rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-inner">
+                <div className="bg-white p-12 rounded-2xl shadow-lg max-w-lg w-full text-center border-4 border-white/20 animate-in zoom-in-95 duration-500">
+                    <div className="w-24 h-24 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-inner">
                         <CheckCircle className="text-emerald-600" size={48} />
                     </div>
                     <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tighter uppercase">
@@ -223,7 +223,7 @@ const StaffOnboarding: React.FC = () => {
                             ? 'Gracias por completar su registro. Hemos enviado una copia del acuerdo de políticas a su email. Nuestro equipo de HR revisará su información pronto.'
                             : 'Thank you for completing your onboarding. We have sent a copy of the policy agreement to your email. Our HR team will review your information shortly.'}
                     </p>
-                    <div className="bg-slate-50 p-6 rounded-[2rem] text-left space-y-3 mb-10 border border-slate-100 shadow-inner">
+                    <div className="bg-slate-50 p-6 rounded-2xl text-left space-y-3 mb-10 border border-slate-100 shadow-inner">
                         <div className="flex justify-between text-xs font-bold">
                             <span className="text-slate-400 uppercase tracking-widest">{t('onboarding.policies.full_name')}</span>
                             <span className="text-slate-900">{signatureData.fullName}</span>
@@ -300,7 +300,7 @@ const StaffOnboarding: React.FC = () => {
                     ))}
                 </div>
 
-                <div className="bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 overflow-hidden relative">
+                <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden relative">
                     <div className="h-1.5 bg-slate-100">
                         <div className="h-full bg-red-600 transition-all duration-1000 ease-out" style={{ width: `${(step / 7) * 100}%` }}></div>
                     </div>
@@ -327,7 +327,7 @@ const StaffOnboarding: React.FC = () => {
                         {step === 2 && (
                             <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
                                 <div className="border-b pb-6"><h2 className="text-2xl font-black text-slate-900 tracking-tight uppercase">{t('onboarding.phase.employment').split(':')[1]}</h2><p className="text-xs font-bold text-slate-400 mt-1 uppercase tracking-widest">{t('onboarding.phase.employment').split(':')[0]}</p></div>
-                                <div className="bg-blue-50 p-6 rounded-3xl border border-blue-100 flex gap-4">
+                                <div className="bg-blue-50 p-6 rounded-2xl border border-blue-100 flex gap-4">
                                     <ShieldCheck size={28} className="text-blue-600 shrink-0 mt-1" />
                                     <div>
                                         <p className="text-sm font-bold text-blue-900">{language === 'es' ? 'Requisito de Seguridad Social' : 'Spanish Social Security Requirement'}</p>
@@ -418,7 +418,7 @@ const StaffOnboarding: React.FC = () => {
                                         const isUploaded = uploadedDocs.has(docType);
                                         const fileInfo = uploadedFiles[docType];
                                         return (
-                                            <div key={docType} className={`flex items-center justify-between p-6 rounded-3xl border-2 transition-all ${isUploaded ? 'border-emerald-200 bg-emerald-50/50' : 'border-dashed border-slate-300 bg-slate-50 hover:bg-white hover:border-red-200'}`}>
+                                            <div key={docType} className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all ${isUploaded ? 'border-emerald-200 bg-emerald-50/50' : 'border-dashed border-slate-300 bg-slate-50 hover:bg-white hover:border-red-200'}`}>
                                                 <div className="flex items-center">
                                                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mr-6 shadow-sm ${isUploaded ? 'bg-emerald-500 text-white' : 'bg-white text-slate-300 border'}`}>
                                                         {isUploaded ? <Check size={24} strokeWidth={3} /> : <FileText size={24} />}
@@ -463,7 +463,7 @@ const StaffOnboarding: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <div className="bg-red-50 p-6 rounded-[2rem] border border-red-100 flex items-start gap-4">
+                                <div className="bg-red-50 p-6 rounded-2xl border border-red-100 flex items-start gap-4">
                                     <ShieldCheck className="text-red-600 shrink-0 mt-0.5" size={24} />
                                     <p className="text-sm font-bold text-red-900 leading-relaxed uppercase tracking-wide">
                                         {t('onboarding.policies.accept_all_required')}
@@ -475,7 +475,7 @@ const StaffOnboarding: React.FC = () => {
                                         const isExpanded = expandedPolicies.has(policy.id);
                                         const isAccepted = acceptedPolicies.has(policy.id);
                                         return (
-                                            <div key={policy.id} className={`border-2 rounded-[2rem] overflow-hidden transition-all ${isAccepted ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'}`}>
+                                            <div key={policy.id} className={`border-2 rounded-2xl overflow-hidden transition-all ${isAccepted ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'}`}>
                                                 <button
                                                     type="button"
                                                     onClick={() => togglePolicyExpanded(policy.id)}
@@ -502,7 +502,7 @@ const StaffOnboarding: React.FC = () => {
                                                 
                                                 {isExpanded && (
                                                     <div className="px-8 pb-8 space-y-6 animate-in slide-in-from-top-4 duration-300">
-                                                        <div className="bg-slate-900 p-8 rounded-[2rem] border border-white/5 max-h-72 overflow-y-auto custom-scrollbar shadow-2xl">
+                                                        <div className="bg-slate-900 p-8 rounded-2xl border border-white/5 max-h-72 overflow-y-auto custom-scrollbar shadow-lg">
                                                             <pre className="whitespace-pre-wrap text-sm text-slate-300 font-sans leading-relaxed font-medium">
                                                                 {language === 'es' ? policy.contentES : policy.contentEN}
                                                             </pre>
@@ -578,7 +578,7 @@ const StaffOnboarding: React.FC = () => {
                                         </div>
                                     </div>
 
-                                    <label className="flex items-start gap-5 p-6 bg-red-600/10 border border-red-500/20 rounded-[2rem] cursor-pointer hover:bg-red-600/20 transition-all group relative">
+                                    <label className="flex items-start gap-5 p-6 bg-red-600/10 border border-red-500/20 rounded-2xl cursor-pointer hover:bg-red-600/20 transition-all group relative">
                                         <input
                                             type="checkbox"
                                             checked={signatureData.agreedToAll}
@@ -592,7 +592,7 @@ const StaffOnboarding: React.FC = () => {
                                 </div>
 
                                 {!allPoliciesAccepted && (
-                                    <div className="bg-amber-50 p-6 rounded-[2rem] border-2 border-amber-200 flex items-center gap-4 animate-in shake">
+                                    <div className="bg-amber-50 p-6 rounded-2xl border-2 border-amber-200 flex items-center gap-4 animate-in shake">
                                         <AlertTriangle className="text-amber-600 shrink-0" size={28} />
                                         <p className="text-xs font-black text-amber-900 uppercase tracking-widest">
                                             {t('onboarding.policies.accept_all_required')} ({COMPANY_POLICIES.filter(p => p.isRequired).length - acceptedPolicies.size} {t('onboarding.policies.policies_remaining')})
@@ -610,14 +610,14 @@ const StaffOnboarding: React.FC = () => {
                             ) : (<div></div>)}
 
                             {step < 7 ? (
-                                <button type="button" onClick={nextStep} className="bg-red-600 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center shadow-2xl hover:bg-slate-950 transition-all group active:scale-95">
+                                <button type="button" onClick={nextStep} className="bg-red-600 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center shadow-lg hover:bg-slate-950 transition-all group active:scale-95">
                                     {step === 6 ? (language === 'es' ? 'Revisión Final y Políticas' : 'Final Review & Policies') : t('common.next')} <ArrowRight size={18} className="ml-3 group-hover:translate-x-1 transition-transform" />
                                 </button>
                             ) : (
                                 <button 
                                     type="submit" 
                                     disabled={!canSign || isSubmitting}
-                                    className={`px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center shadow-2xl transition-all active:scale-95 ${
+                                    className={`px-12 py-5 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center shadow-lg transition-all active:scale-95 ${
                                         canSign && !isSubmitting
                                             ? 'bg-emerald-600 text-white hover:bg-slate-950 shadow-emerald-200' 
                                             : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'

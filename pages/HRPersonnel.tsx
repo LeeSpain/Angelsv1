@@ -263,7 +263,7 @@ const HRPersonnel: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="HR Personnel" 
+            title="Team" 
             subtitle="Staff records, compliance and documents."
             actions={
                 <button onClick={() => setIsAddModalOpen(true)} className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg flex items-center gap-2">
@@ -328,7 +328,7 @@ const HRPersonnel: React.FC = () => {
                                 <div className="flex flex-wrap justify-between items-start gap-4">
                                     <div className="flex items-center gap-8">
                                         <div className="relative group">
-                                            <div className="h-20 w-20 rounded-2xl bg-slate-900 flex items-center justify-center text-4xl font-black text-white shadow-2xl border-4 border-white ring-8 ring-slate-50 transition-transform group-hover:scale-105">
+                                            <div className="h-20 w-20 rounded-2xl bg-slate-900 flex items-center justify-center text-4xl font-black text-white shadow-lg border-4 border-white ring-8 ring-slate-50 transition-transform group-hover:scale-105">
                                                 {activeStaff.firstName[0]}{activeStaff.lastName[0]}
                                             </div>
                                             <div className="absolute -bottom-1 -right-1 p-2 bg-emerald-500 text-white rounded-xl shadow-lg border-2 border-white">
@@ -387,7 +387,7 @@ const HRPersonnel: React.FC = () => {
                                 <div className="max-w-4xl mx-auto space-y-10 pb-20">
 
                                     {auditResult && (
-                                        <div className="mb-8 p-8 bg-slate-950 text-white rounded-[2.5rem] shadow-2xl relative overflow-hidden animate-in slide-in-from-top-4 duration-500 border border-white/10">
+                                        <div className="mb-8 p-8 bg-slate-950 text-white rounded-2xl shadow-lg relative overflow-hidden animate-in slide-in-from-top-4 duration-500 border border-white/10">
                                             <div className="absolute top-0 right-0 p-8 opacity-10"><Bot size={120} /></div>
                                             <div className="flex items-center gap-3 mb-6">
                                                 <Sparkles className="text-primary" size={20} />
@@ -426,7 +426,7 @@ const HRPersonnel: React.FC = () => {
                                                         <EditInfoBlock isEditing={isEditing} label="SSN" value={activeStaff.socialSecurityNumber || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.socialSecurityNumber} onChange={e => updateField('socialSecurityNumber', e.target.value)} />} />
                                                         <EditInfoBlock isEditing={isEditing} label="Hourly Rate" value={`€${activeStaff.hourlyRate}`} icon={TrendingUp} editContent={<input type="number" className={editInputClasses} value={activeStaff.hourlyRate} onChange={e => updateField('hourlyRate', parseFloat(e.target.value))} />} />
                                                     </div>
-                                                    <div className="bg-slate-50 p-8 rounded-[2rem] border-2 border-slate-100 space-y-6">
+                                                    <div className="bg-slate-50 p-8 rounded-2xl border-2 border-slate-100 space-y-6">
                                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Settlement (Bank)</h4>
                                                         <EditInfoBlock isEditing={isEditing} label="IBAN" value={activeStaff.bankDetails?.iban || 'Missing'} isAlert={!activeStaff.bankDetails?.iban} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.iban} onChange={e => updateField('bankDetails.iban', e.target.value)} />} />
                                                         <EditInfoBlock isEditing={isEditing} label="SWIFT" value={activeStaff.bankDetails?.swift || 'Missing'} editContent={<input className={editInputClasses} value={activeStaff.bankDetails?.swift} onChange={e => updateField('bankDetails.swift', e.target.value)} />} />
@@ -496,15 +496,15 @@ const HRPersonnel: React.FC = () => {
                                     )}
 
                                     {activeTab === 'contracts' && (
-                                        <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8 shadow-sm animate-in fade-in duration-500">
+                                        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm animate-in fade-in duration-500">
                                             <ContractManager staff={activeStaff} contracts={activeStaff.contracts || []} userRole="admin" onUpdate={(c) => updateField('contracts', c)} />
                                         </div>
                                     )}
 
                                     {activeTab === 'availability' && (
-                                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in fade-in duration-500">
+                                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in duration-500">
                                             <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
-                                                <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><Clock size={16} className="text-primary" /> Weekly Capacity Matrix</h4>
+                                                <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><Clock size={16} className="text-primary" /> Weekly capacity</h4>
                                             </div>
                                             <div className="divide-y divide-slate-100">
                                                 {(activeStaff.availability || []).map((slot, idx) => (
@@ -551,9 +551,9 @@ const HRPersonnel: React.FC = () => {
                                     )}
 
                                     {activeTab === 'audit' && (
-                                        <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in fade-in duration-500">
+                                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in duration-500">
                                             <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
-                                                <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><History size={16} className="text-primary" /> Dossier Audit Trail</h4>
+                                                <h4 className="text-[11px] font-black text-slate-800 uppercase tracking-widest flex items-center gap-2"><History size={16} className="text-primary" /> Record history</h4>
                                             </div>
                                             <div className="p-8 space-y-6 relative">
                                                 <div className="absolute left-[45px] top-10 bottom-10 w-0.5 bg-slate-100" />
@@ -562,7 +562,7 @@ const HRPersonnel: React.FC = () => {
                                                         <div className="w-10 h-10 rounded-xl bg-white border-2 border-slate-100 flex items-center justify-center text-[10px] font-black text-slate-400 group-hover:border-primary group-hover:text-primary transition-all shadow-sm">
                                                             {idx + 1}
                                                         </div>
-                                                        <div className="flex-1 bg-slate-50/50 p-6 rounded-[2rem] border border-transparent hover:border-slate-100 hover:bg-white hover:shadow-xl transition-all">
+                                                        <div className="flex-1 bg-slate-50/50 p-6 rounded-2xl border border-transparent hover:border-slate-100 hover:bg-white hover:shadow-xl transition-all">
                                                             <div className="flex flex-col md:flex-row md:items-center justify-between mb-2">
                                                                 <p className="text-sm font-black text-slate-900 uppercase tracking-tight">{log.action}</p>
                                                                 <span className="text-[10px] font-mono text-slate-400">{new Date(log.timestamp).toLocaleString()}</span>
@@ -589,7 +589,7 @@ const HRPersonnel: React.FC = () => {
 
                                 {/* KPI Cards */}
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                                         <div className="flex items-center justify-between mb-4">
                                             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600"><Users size={20} /></div>
                                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total</span>
@@ -597,7 +597,7 @@ const HRPersonnel: React.FC = () => {
                                         <p className="text-3xl font-black text-slate-900">{kpis.total}</p>
                                         <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Active Staff</p>
                                     </div>
-                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                                         <div className="flex items-center justify-between mb-4">
                                             <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600"><ShieldCheck size={20} /></div>
                                             <span className="text-[9px] font-black text-emerald-600 uppercase tracking-widest">{kpis.complianceRate}%</span>
@@ -605,7 +605,7 @@ const HRPersonnel: React.FC = () => {
                                         <p className="text-3xl font-black text-emerald-600">{kpis.compliant}</p>
                                         <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Compliant</p>
                                     </div>
-                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                                         <div className="flex items-center justify-between mb-4">
                                             <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600"><AlertTriangle size={20} /></div>
                                             <span className="text-[9px] font-black text-red-600 uppercase tracking-widest">Action</span>
@@ -613,7 +613,7 @@ const HRPersonnel: React.FC = () => {
                                         <p className="text-3xl font-black text-red-600">{kpis.nonCompliant}</p>
                                         <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">Non-Compliant</p>
                                     </div>
-                                    <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm">
+                                    <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                                         <div className="flex items-center justify-between mb-4">
                                             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600"><Clock size={20} /></div>
                                             <span className="text-[9px] font-black text-amber-600 uppercase tracking-widest">Pending</span>
@@ -625,7 +625,7 @@ const HRPersonnel: React.FC = () => {
 
                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                     {/* Regional Breakdown */}
-                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><MapPin size={14} className="text-primary" /> Regional Distribution</h4>
                                         <div className="space-y-4">
                                             {Object.entries(kpis.byRegion).sort((a,b) => b[1] - a[1]).map(([region, count]) => (
@@ -643,7 +643,7 @@ const HRPersonnel: React.FC = () => {
                                     </div>
 
                                     {/* Role Breakdown */}
-                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><Briefcase size={14} className="text-primary" /> Role Distribution</h4>
                                         <div className="space-y-4">
                                             {Object.entries(kpis.byRole).sort((a,b) => b[1] - a[1]).map(([role, count]) => (
@@ -663,7 +663,7 @@ const HRPersonnel: React.FC = () => {
 
                                 {/* Pending Leave Requests */}
                                 {allLeaveRequests.filter(r => r.status === 'Pending').length > 0 && (
-                                    <div className="bg-white rounded-[2rem] border border-amber-200 shadow-sm overflow-hidden">
+                                    <div className="bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
                                         <div className="p-6 border-b bg-amber-50/50 flex items-center gap-3">
                                             <AlertTriangle size={18} className="text-amber-600" />
                                             <h4 className="text-[10px] font-black text-amber-800 uppercase tracking-widest">Pending Leave Approvals</h4>
@@ -693,7 +693,7 @@ const HRPersonnel: React.FC = () => {
 
                                 {/* Recent Incidents */}
                                 {recentIncidents.length > 0 && (
-                                    <div className="bg-white rounded-[2rem] border border-red-200 shadow-sm overflow-hidden">
+                                    <div className="bg-white rounded-2xl border border-red-200 shadow-sm overflow-hidden">
                                         <div className="p-6 border-b bg-red-50/50 flex items-center gap-3">
                                             <ShieldAlert size={18} className="text-red-600" />
                                             <h4 className="text-[10px] font-black text-red-800 uppercase tracking-widest">Recent Incident Reports</h4>
@@ -714,7 +714,7 @@ const HRPersonnel: React.FC = () => {
 
                                 {/* Compliance Action Items */}
                                 {kpis.nonCompliant > 0 && (
-                                    <div className="bg-white rounded-[2rem] border border-slate-200 shadow-sm p-8">
+                                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
                                         <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-6 flex items-center gap-2"><AlertCircle size={14} className="text-red-500" /> Non-Compliant Staff — Action Required</h4>
                                         <div className="space-y-3">
                                             {staffList.filter(s => s.complianceStatus === 'Non-Compliant').map(s => (
@@ -784,8 +784,8 @@ const HRPersonnel: React.FC = () => {
                         </div>
                     </div>
 
-                    <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-primary transition-all flex items-center justify-center gap-3 mt-4 active:scale-[0.98]">
-                        <UserPlus size={18} /> Initiate Recruitment Cycle
+                    <button type="submit" className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-lg hover:bg-primary transition-all flex items-center justify-center gap-3 mt-4 active:scale-[0.98]">
+                        <UserPlus size={18} /> Start recruitment
                     </button>
                 </form>
             </Modal>
@@ -795,7 +795,7 @@ const HRPersonnel: React.FC = () => {
 
 // --- RESTORED INTERNAL COMPONENTS ---
 const DetailCard = ({ title, children }: any) => (
-    <div className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm space-y-6">
+    <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
         <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b border-slate-50 pb-4">{title}</h3>
         {children}
     </div>

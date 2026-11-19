@@ -119,7 +119,7 @@ const AIAssistant: React.FC = () => {
                 <button 
                     onClick={handleSave}
                     disabled={isOptimizing}
-                    className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all flex items-center gap-2 ${isSaved ? 'bg-status-active text-white' : 'bg-primary text-white hover:opacity-90 active:scale-95'}`}
+                    className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg transition-all flex items-center gap-2 ${isSaved ? 'bg-status-active text-white' : 'bg-primary text-white hover:opacity-90 active:scale-95'}`}
                 >
                     {isOptimizing ? <Loader2 className="h-4 w-4 animate-spin" /> : isSaved ? <CheckCircle className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                     {isOptimizing ? 'Saving...' : isSaved ? 'Saved' : 'Save assistant settings'}
@@ -147,9 +147,9 @@ const AIAssistant: React.FC = () => {
                 {activeTab === 'persona' && (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in duration-500">
                         <div className="lg:col-span-2 space-y-8">
-                            <div className="bg-card border rounded-[2.5rem] p-10 shadow-sm space-y-8 border-slate-200">
+                            <div className="bg-card border rounded-2xl p-10 shadow-sm space-y-8 border-slate-200">
                                 <div className="flex justify-between items-center border-b border-slate-50 pb-6">
-                                    <h3 className="text-xl font-black uppercase tracking-tight text-slate-900">Daisy Intelligence Entity</h3>
+                                    <h3 className="text-xl font-black uppercase tracking-tight text-slate-900">Angels assistant</h3>
                                     <button onClick={resetAvatar} className="text-[10px] font-black text-primary flex items-center gap-2 hover:underline">
                                         <RotateCcw size={14}/> {t('ai.reset_default')}
                                     </button>
@@ -168,30 +168,30 @@ const AIAssistant: React.FC = () => {
                                         </div>
                                     </div>
                                     <div className="md:col-span-2 space-y-2">
-                                        <label className={labelClasses}>Master Identity Script</label>
-                                        <textarea className="w-full h-48 bg-slate-50 border border-slate-200 rounded-[2rem] p-8 text-sm font-medium outline-none focus:ring-8 focus:ring-primary/5 focus:border-primary focus:bg-white transition-all resize-none shadow-inner leading-relaxed" value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
+                                        <label className={labelClasses}>How the assistant introduces itself</label>
+                                        <textarea className="w-full h-48 bg-slate-50 border border-slate-200 rounded-2xl p-8 text-sm font-medium outline-none focus:ring-8 focus:ring-primary/5 focus:border-primary focus:bg-white transition-all resize-none shadow-inner leading-relaxed" value={systemPrompt} onChange={e => setSystemPrompt(e.target.value)} />
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
                         <div className="space-y-8">
-                            <div className="bg-slate-950 p-10 rounded-[3rem] text-white shadow-2xl relative overflow-hidden flex flex-col items-center group">
+                            <div className="bg-slate-950 p-10 rounded-2xl text-white shadow-lg relative overflow-hidden flex flex-col items-center group">
                                 <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><ShieldCheck className="h-32 w-32" /></div>
-                                <div className="h-40 w-40 rounded-[3rem] border-8 border-white/5 p-1 mb-8 overflow-hidden bg-white/10 backdrop-blur-xl shadow-2xl relative group-hover:scale-105 transition-transform">
+                                <div className="h-40 w-40 rounded-2xl border-8 border-white/5 p-1 mb-8 overflow-hidden bg-white/10 backdrop-blur-xl shadow-lg relative group-hover:scale-105 transition-transform">
                                     <img src={currentAiAvatar} className="h-full w-full object-cover rounded-[2.2rem]" alt="AI" />
                                 </div>
                                 <h4 className="text-2xl font-black uppercase tracking-tighter text-white">{aiName}</h4>
                                 <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mt-2">Angels assistant</p>
                                 <div className="mt-8 pt-8 border-t border-white/5 w-full flex justify-center gap-6">
                                     <div className="text-center"><p className="text-xl font-black text-white">99.2%</p><p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Accuracy</p></div>
-                                    <div className="text-center"><p className="text-xl font-black text-white">12ms</p><p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Latency</p></div>
+                                    <div className="text-center"><p className="text-xl font-black text-white">12ms</p><p className="text-[8px] font-bold text-slate-500 uppercase mt-1">Response speed</p></div>
                                 </div>
                             </div>
-                            <div className="bg-emerald-50 border border-emerald-100 rounded-[2rem] p-8 flex gap-5">
+                            <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-8 flex gap-5">
                                 <ShieldCheck className="h-8 w-8 text-emerald-600 shrink-0 mt-1" />
                                 <div className="space-y-2">
-                                    <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Authoritative Safety Lock</p>
+                                    <p className="text-sm font-black text-emerald-900 uppercase tracking-tight">Safety limits</p>
                                     <p className="text-xs text-emerald-700 leading-loose font-medium">Non-clinical advice is strictly enforced. All legal responses are grounded in the verified matrix sources.</p>
                                 </div>
                             </div>
@@ -201,7 +201,7 @@ const AIAssistant: React.FC = () => {
 
                 {activeTab === 'directives' && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in fade-in duration-500">
-                        <div className="bg-white border rounded-[2.5rem] p-10 shadow-sm space-y-10 border-slate-200">
+                        <div className="bg-white border rounded-2xl p-10 shadow-sm space-y-10 border-slate-200">
                             <h3 className="text-lg font-black uppercase tracking-tight flex items-center gap-3"><Sliders className="h-5 w-5 text-primary" /> Reasoning Parameters</h3>
                             <div className="space-y-8">
                                 <div className="space-y-4">
@@ -211,7 +211,7 @@ const AIAssistant: React.FC = () => {
                                 </div>
                             </div>
                         </div>
-                        <div className="bg-white border rounded-[2.5rem] p-10 shadow-sm space-y-8 border-slate-200">
+                        <div className="bg-white border rounded-2xl p-10 shadow-sm space-y-8 border-slate-200">
                             <h3 className="text-lg font-black uppercase tracking-tight flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-emerald-500" /> Compliance Logic</h3>
                             <div className="space-y-4">
                                 {[
@@ -219,7 +219,7 @@ const AIAssistant: React.FC = () => {
                                     { label: 'AEPD DATA PROTOCOL', desc: 'Strict adherence to Spanish LOPDGDD 3/2018.', active: true, toggle: () => {} },
                                     { label: 'NON-CLINICAL AIR-GAP', desc: 'Mandatory referral to Lead Nurse for treatment topics.', active: true, toggle: () => {} }
                                 ].map(item => (
-                                    <div key={item.label} className="flex items-center justify-between p-6 bg-slate-50 border border-slate-100 rounded-3xl hover:bg-white hover:shadow-md transition-all group">
+                                    <div key={item.label} className="flex items-center justify-between p-6 bg-slate-50 border border-slate-100 rounded-2xl hover:bg-white hover:shadow-md transition-all group">
                                         <div className="min-w-0 pr-4">
                                             <p className="text-[11px] font-black text-slate-900 group-hover:text-primary transition-colors">{item.label}</p>
                                             <p className="text-[10px] text-slate-500 font-medium mt-0.5">{item.desc}</p>
@@ -241,14 +241,14 @@ const AIAssistant: React.FC = () => {
                                  { label: 'SEPE Contracts', icon: FileCheck, val: 'SYNCED', color: 'text-emerald-500', bg: 'bg-emerald-50' },
                                  { label: 'TGSS Records', icon: Landmark, val: 'LIVE', color: 'text-amber-500', bg: 'bg-amber-50' }
                              ].map(stat => (
-                                <div key={stat.label} className="bg-white border border-slate-100 rounded-[2rem] p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all">
+                                <div key={stat.label} className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex items-center gap-5 hover:shadow-md transition-all">
                                     <div className={`h-12 w-12 rounded-2xl ${stat.bg} flex items-center justify-center ${stat.color} shadow-inner`}><stat.icon size={24} /></div>
                                     <div><p className="text-base font-black text-slate-900 leading-none tracking-tight">{stat.val}</p><p className="text-[8px] font-black text-slate-400 uppercase tracking-widest mt-1.5">{stat.label}</p></div>
                                 </div>
                              ))}
                         </div>
 
-                        <div className="bg-white border border-slate-200 rounded-[2.5rem] shadow-xl overflow-hidden">
+                        <div className="bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
                             <div className="p-10 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                                 <div>
                                     <h3 className="text-2xl font-black uppercase tracking-tighter text-slate-900">Grounding Matrix</h3>
@@ -256,7 +256,7 @@ const AIAssistant: React.FC = () => {
                                 </div>
                                 <button 
                                     onClick={() => { setEditingSource({}); setIsSourceModalOpen(true); }}
-                                    className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-red-600 transition-all active:scale-95 flex items-center gap-3"
+                                    className="bg-slate-950 text-white px-8 py-4 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-lg hover:bg-red-600 transition-all active:scale-95 flex items-center gap-3"
                                 >
                                     <Plus size={18} /> Add Official Source
                                 </button>
@@ -321,7 +321,7 @@ const AIAssistant: React.FC = () => {
             {/* SOURCE MANAGEMENT MODAL */}
             <Modal isOpen={isSourceModalOpen} onClose={() => setIsSourceModalOpen(false)} title={editingSource?.id ? "Update Authority Parameters" : "Authorize New Agency Reference"}>
                 <form onSubmit={handleAddOrEditSource} className="space-y-8 p-2">
-                    <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white flex gap-6 relative overflow-hidden group shadow-2xl">
+                    <div className="bg-slate-900 p-8 rounded-2xl text-white flex gap-6 relative overflow-hidden group shadow-lg">
                         <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:rotate-12 transition-transform"><Gavel size={100} /></div>
                         <div className="w-14 h-14 bg-red-600 rounded-2xl flex items-center justify-center shadow-lg shrink-0 relative z-10"><Shield size={28} /></div>
                         <div className="relative z-10">
@@ -377,7 +377,7 @@ const AIAssistant: React.FC = () => {
                         </div>
                     </div>
 
-                    <button type="submit" className="w-full bg-red-600 text-white py-6 rounded-[2rem] font-black uppercase tracking-[0.2em] text-[10px] shadow-2xl hover:bg-slate-900 transition-all active:scale-95 mt-4">
+                    <button type="submit" className="w-full bg-red-600 text-white py-6 rounded-2xl font-black uppercase tracking-[0.2em] text-[10px] shadow-lg hover:bg-slate-900 transition-all active:scale-95 mt-4">
                         {editingSource?.id ? "Save changes" : "Save source"}
                     </button>
                 </form>

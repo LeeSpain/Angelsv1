@@ -109,7 +109,7 @@ const ClientOnboarding: React.FC = () => {
     if (isSubmitted) {
         return (
             <div className="min-h-screen bg-muted/30 flex flex-col items-center justify-center p-6 font-sans">
-                <div className="bg-card p-12 rounded-xl shadow-2xl text-center max-w-xl w-full border animate-in zoom-in-95 duration-700 relative">
+                <div className="bg-card p-12 rounded-xl shadow-lg text-center max-w-xl w-full border animate-in zoom-in-95 duration-700 relative">
                     <div className="absolute top-0 left-0 w-full h-1 bg-status-active"></div>
                     <div className="w-20 h-20 bg-status-active/10 rounded-full flex items-center justify-center mx-auto mb-8">
                         <CheckCircle size={40} className="text-status-active" />
@@ -247,7 +247,7 @@ const ClientOnboarding: React.FC = () => {
                         {step === 5 && (
                             <div className="p-10 md:p-16 space-y-10 animate-in fade-in slide-in-from-right-4">
                                 <div className="border-b border-border pb-6">
-                                    <h2 className="text-2xl font-bold tracking-tight">Fiscal Architecture</h2>
+                                    <h2 className="text-2xl font-bold tracking-tight">Money setup</h2>
                                     <p className="text-muted-foreground text-xs font-black uppercase tracking-widest mt-1">Settlement Preferences • Section 05</p>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

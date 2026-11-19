@@ -82,8 +82,8 @@ const FinanceROI: React.FC = () => {
 
     return (
         <DashboardPage 
-            title="Finance & ROI" 
-            subtitle="Corporate Yield • Regional Profitability • Fiscal Governance"
+            title="Money" 
+            subtitle="Income, costs and profit by area."
             actions={
                 <div className="flex items-center gap-3">
                     <span className="px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-black uppercase tracking-widest">
@@ -106,7 +106,7 @@ const FinanceROI: React.FC = () => {
                     <button onClick={() => setActiveTab('expenses')} className={tabClasses('expenses')}>Expenses</button>
                     <button onClick={() => setActiveTab('payroll')} className={tabClasses('payroll')}>Payroll Outputs</button>
                     <button onClick={() => setActiveTab('vat')} className={tabClasses('vat')}>VAT/IVA</button>
-                    <button onClick={() => setActiveTab('reports')} className={tabClasses('reports')}>ROI & Reports</button>
+                    <button onClick={() => setActiveTab('reports')} className={tabClasses('reports')}>Reports</button>
                     <button onClick={() => setActiveTab('accountant')} className={tabClasses('accountant')}>Handover</button>
                     <button onClick={() => setActiveTab('month_close')} className={tabClasses('month_close')}>Month Close</button>
                 </div>
@@ -119,7 +119,7 @@ const FinanceROI: React.FC = () => {
                                 <FinanceStat label="Realized Revenue" value={`€${totals.rev.toLocaleString()}`} icon={TrendingUp} color="text-emerald-600" />
                                 <FinanceStat label="Total Expenditure" value={`€${totals.exp.toLocaleString()}`} icon={TrendingDown} color="text-rose-600" />
                                 <FinanceStat label="Accounts Receivable" value={`€${totals.outstanding.toLocaleString()}`} icon={Clock} color="text-amber-600" />
-                                <div className="bg-slate-900 rounded-[2rem] p-8 text-white flex flex-col justify-between shadow-xl relative overflow-hidden group">
+                                <div className="bg-slate-900 rounded-2xl p-8 text-white flex flex-col justify-between shadow-xl relative overflow-hidden group">
                                     <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:scale-110 transition-transform"><Activity size={80}/></div>
                                     <p className="text-[9px] font-black uppercase tracking-[0.3em] opacity-50 relative z-10">Monthly ROI Margin</p>
                                     <p className="text-4xl font-black tracking-tighter relative z-10">{((totals.net/(totals.rev||1))*100).toFixed(1)}%</p>
@@ -127,7 +127,7 @@ const FinanceROI: React.FC = () => {
                             </div>
 
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                                <ChartPanel title="Fiscal Yield Trend">
+                                <ChartPanel title="Income trend">
                                     <div className="h-64 w-full">
                                         <ResponsiveContainer width="100%" height="100%">
                                             <AreaChart data={[{n:'Jan',r:4000,e:2400},{n:'Feb',r:3000,e:1398},{n:'Mar',r:5000,e:3800}]}>
@@ -143,7 +143,7 @@ const FinanceROI: React.FC = () => {
                                     </div>
                                 </ChartPanel>
 
-                                <div className="bg-slate-50 rounded-[2.5rem] p-10 border border-slate-100 flex flex-col justify-between group hover:shadow-xl transition-all">
+                                <div className="bg-slate-50 rounded-2xl p-10 border border-slate-100 flex flex-col justify-between group hover:shadow-xl transition-all">
                                     <div>
                                         <h3 className="text-sm font-black uppercase tracking-widest text-slate-800 mb-8 flex items-center gap-3">
                                             <AlertTriangle size={18} className="text-amber-500" /> Aging Exposure
@@ -162,7 +162,7 @@ const FinanceROI: React.FC = () => {
 
                     {activeTab === 'income' && (
                         <div className="space-y-8 animate-in fade-in duration-500">
-                            <div className="flex justify-between items-center bg-slate-50 p-6 rounded-[2rem] border border-slate-100">
+                            <div className="flex justify-between items-center bg-slate-50 p-6 rounded-2xl border border-slate-100">
                                 <div className="flex p-1 bg-white rounded-xl border">
                                     {['All', 'Sent', 'Overdue', 'Paid'].map(f => (
                                         <button key={f} onClick={()=>setInvoiceFilter(f as any)} className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${invoiceFilter === f ? 'bg-slate-900 text-white shadow-lg' : 'text-slate-400 hover:text-slate-600'}`}>{f}</button>
@@ -218,7 +218,7 @@ const FinanceROI: React.FC = () => {
                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                                 <div className="lg:col-span-2 space-y-6">
                                     <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-2 px-2"><Receipt size={14}/> Recent OpEx Log</h3>
-                                    <div className="overflow-x-auto bg-white border border-slate-100 rounded-[2.5rem] shadow-sm">
+                                    <div className="overflow-x-auto bg-white border border-slate-100 rounded-2xl shadow-sm">
                                         <table className="w-full text-left">
                                             <thead className="bg-slate-50 text-[9px] font-black uppercase tracking-[0.3em] text-slate-400 border-b">
                                                 <tr>
@@ -247,7 +247,7 @@ const FinanceROI: React.FC = () => {
                                     </div>
                                 </div>
                                 <div className="space-y-8">
-                                    <div className="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden group">
+                                    <div className="bg-slate-900 p-8 rounded-2xl text-white shadow-lg relative overflow-hidden group">
                                         <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:rotate-12 transition-transform"><Building2 size={80}/></div>
                                         <h3 className="text-xs font-black text-primary uppercase tracking-[0.3em] mb-8">Regional Suppliers</h3>
                                         <div className="space-y-4">
@@ -267,7 +267,7 @@ const FinanceROI: React.FC = () => {
 
                     {activeTab === 'payroll' && (
                         <div className="space-y-10 animate-in fade-in duration-500">
-                             <div className="bg-slate-950 p-12 rounded-[3.5rem] text-white shadow-2xl relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-10">
+                             <div className="bg-slate-950 p-12 rounded-[3.5rem] text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-10">
                                 <div className="absolute top-0 right-0 p-10 opacity-5"><Banknote size={200}/></div>
                                 <div className="space-y-4 relative z-10">
                                     <h3 className="text-4xl font-black uppercase tracking-tighter">Payroll Readiness</h3>
@@ -278,7 +278,7 @@ const FinanceROI: React.FC = () => {
                                         <div><p className="text-2xl font-black text-amber-400">18h</p><p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">In Review</p></div>
                                     </div>
                                 </div>
-                                <button className="bg-primary text-white px-10 py-5 rounded-[2rem] font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-white hover:text-slate-900 transition-all active:scale-95 shrink-0 relative z-10">Generate Payroll Pack</button>
+                                <button className="bg-primary text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg hover:bg-white hover:text-slate-900 transition-all active:scale-95 shrink-0 relative z-10">Generate Payroll Pack</button>
                              </div>
 
                              <DetailCard title="Regional Liability Breakdown">
@@ -295,30 +295,30 @@ const FinanceROI: React.FC = () => {
                     {activeTab === 'vat' && (
                         <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-500">
                             <div className="text-center space-y-2">
-                                <div className="w-20 h-20 bg-indigo-50 rounded-[2rem] flex items-center justify-center text-indigo-600 mx-auto mb-6 shadow-inner border border-indigo-100"><Calculator size={32}/></div>
-                                <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-900">VAT/IVA Position Matrix</h2>
+                                <div className="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mx-auto mb-6 shadow-inner border border-indigo-100"><Calculator size={32}/></div>
+                                <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-900">VAT (IVA) position</h2>
                                 <p className="text-slate-500 font-medium">Aggregated clinical tax collection vs operational input credits.</p>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 text-center">
+                                <div className="p-8 bg-slate-50 rounded-2xl border border-slate-100 text-center">
                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">VAT Collected (Output)</p>
                                     <p className="text-3xl font-black text-slate-900">€{totals.vatCollected.toLocaleString()}</p>
                                 </div>
-                                <div className="p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 text-center">
+                                <div className="p-8 bg-slate-50 rounded-2xl border border-slate-100 text-center">
                                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">VAT Paid (Input)</p>
                                     <p className="text-3xl font-black text-slate-900">€{totals.vatPaid.toLocaleString()}</p>
                                 </div>
-                                <div className="p-10 bg-indigo-600 rounded-[3rem] text-white shadow-2xl shadow-indigo-100 text-center flex flex-col justify-center">
+                                <div className="p-10 bg-indigo-600 rounded-2xl text-white shadow-lg shadow-indigo-100 text-center flex flex-col justify-center">
                                     <p className="text-[10px] font-black uppercase tracking-[0.3em] opacity-60 mb-2">Net Position</p>
                                     <p className="text-4xl font-black tracking-tighter">€{totals.netVat.toLocaleString()}</p>
                                     <p className="text-[8px] font-bold uppercase mt-4 tracking-widest">Period: 2025-Q1</p>
                                 </div>
                             </div>
 
-                            <div className="bg-white border-2 border-dashed border-slate-200 rounded-[3rem] p-10 flex flex-col items-center justify-center text-center group hover:border-indigo-400 transition-all cursor-pointer">
+                            <div className="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-10 flex flex-col items-center justify-center text-center group hover:border-indigo-400 transition-all cursor-pointer">
                                 <Download size={40} className="text-slate-300 mb-6 group-hover:text-indigo-600 transition-colors" />
-                                <h4 className="text-lg font-black uppercase tracking-tight text-slate-900">Generate Hacienda Export</h4>
+                                <h4 className="text-lg font-black uppercase tracking-tight text-slate-900">Create tax export</h4>
                                 <p className="text-xs text-slate-500 max-w-xs mt-2">Download a structured XML file for Modelo 303 submission.</p>
                             </div>
                         </div>
@@ -328,7 +328,7 @@ const FinanceROI: React.FC = () => {
                         <div className="space-y-10 animate-in fade-in duration-500">
                              <div className="flex justify-between items-end border-b border-slate-100 pb-8">
                                 <div>
-                                    <h3 className="text-3xl font-black uppercase tracking-tighter text-slate-900 leading-none">Fiscal Intelligence Reports</h3>
+                                    <h3 className="text-3xl font-black uppercase tracking-tighter text-slate-900 leading-none">Money reports</h3>
                                     <p className="text-slate-500 font-medium text-lg mt-3">High-fidelity analysis of operational yield across Southern Spain.</p>
                                 </div>
                                 <div className="flex gap-4">
@@ -338,7 +338,7 @@ const FinanceROI: React.FC = () => {
                              </div>
 
                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                                <div className="bg-white border border-slate-100 p-10 rounded-[3rem] shadow-sm">
+                                <div className="bg-white border border-slate-100 p-10 rounded-2xl shadow-sm">
                                     <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8">Regional Profit Split</h4>
                                     <div className="h-64 w-full">
                                         <ResponsiveContainer width="100%" height="100%">
@@ -352,7 +352,7 @@ const FinanceROI: React.FC = () => {
                                         </ResponsiveContainer>
                                     </div>
                                 </div>
-                                <div className="bg-slate-900 p-10 rounded-[3rem] text-white flex flex-col justify-between group overflow-hidden relative shadow-2xl">
+                                <div className="bg-slate-900 p-10 rounded-2xl text-white flex flex-col justify-between group overflow-hidden relative shadow-lg">
                                     <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform"><Target size={120} /></div>
                                     <div>
                                         <h4 className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mb-6">Service Type Performance</h4>
@@ -371,7 +371,7 @@ const FinanceROI: React.FC = () => {
 
                     {activeTab === 'accountant' && (
                         <div className="max-w-4xl mx-auto space-y-10 animate-in fade-in duration-500">
-                            <div className="bg-slate-900 p-12 rounded-[3.5rem] text-white shadow-2xl relative overflow-hidden">
+                            <div className="bg-slate-900 p-12 rounded-[3.5rem] text-white shadow-lg relative overflow-hidden">
                                 <div className="absolute top-0 right-0 p-10 opacity-10"><PackageOpen size={160}/></div>
                                 <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-10">
                                     <div className="space-y-4">
@@ -382,7 +382,7 @@ const FinanceROI: React.FC = () => {
                                             <span className="flex items-center gap-2 px-3 py-1.5 bg-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest border border-white/10"><Check size={14} className="text-emerald-400" /> Receipts Zip Ready</span>
                                         </div>
                                     </div>
-                                    <button className="bg-primary text-white w-full md:w-auto px-12 py-6 rounded-[2rem] font-black uppercase tracking-widest text-xs shadow-2xl hover:bg-white hover:text-slate-900 transition-all active:scale-95 shrink-0">Compile & Dispatch</button>
+                                    <button className="bg-primary text-white w-full md:w-auto px-12 py-6 rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg hover:bg-white hover:text-slate-900 transition-all active:scale-95 shrink-0">Compile & Dispatch</button>
                                 </div>
                             </div>
                             <DetailCard title="Accountant Notes & Feedback Loop">
@@ -396,10 +396,10 @@ const FinanceROI: React.FC = () => {
 
                     {activeTab === 'month_close' && (
                         <div className="max-w-4xl mx-auto animate-in slide-in-from-bottom-4 duration-500">
-                            <div className="bg-white border-2 border-slate-100 rounded-[3rem] p-12 shadow-2xl space-y-12">
+                            <div className="bg-white border-2 border-slate-100 rounded-2xl p-12 shadow-lg space-y-12">
                                 <div className="text-center space-y-2">
-                                    <div className="w-20 h-20 bg-slate-950 rounded-[2rem] flex items-center justify-center text-white mx-auto mb-6 shadow-xl"><LockKeyhole size={32}/></div>
-                                    <h2 className="text-3xl font-black uppercase tracking-tighter">Period Settlement Protocol</h2>
+                                    <div className="w-20 h-20 bg-slate-950 rounded-2xl flex items-center justify-center text-white mx-auto mb-6 shadow-xl"><LockKeyhole size={32}/></div>
+                                    <h2 className="text-3xl font-black uppercase tracking-tighter">Close the period</h2>
                                     <p className="text-slate-500 font-medium">Finalize and seal all ledger entries for the active operational period.</p>
                                 </div>
                                 <div className="space-y-3">
@@ -410,7 +410,7 @@ const FinanceROI: React.FC = () => {
                                     <ProtocolStep label="Accountant pack dispatch verified" />
                                 </div>
                                 <div className="pt-10 border-t border-slate-50">
-                                    <button className="w-full py-6 bg-slate-900 text-white rounded-[2rem] font-black uppercase tracking-[0.3em] text-xs shadow-2xl hover:bg-red-600 transition-all active:scale-98">Lock Ledger & Archive Period</button>
+                                    <button className="w-full py-6 bg-slate-900 text-white rounded-2xl font-black uppercase tracking-[0.3em] text-xs shadow-lg hover:bg-red-600 transition-all active:scale-98">Close and archive period</button>
                                 </div>
                             </div>
                         </div>
@@ -424,7 +424,7 @@ const FinanceROI: React.FC = () => {
 
 // --- INTERNAL HELPERS ---
 const FinanceStat = ({ label, value, icon: Icon, color }: any) => (
-    <div className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
+    <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all group">
         <div className="flex justify-between items-start mb-6">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{label}</p>
             <div className={`p-2 rounded-xl bg-slate-50 ${color} group-hover:scale-110 transition-transform`}><Icon size={18} /></div>
@@ -434,7 +434,7 @@ const FinanceStat = ({ label, value, icon: Icon, color }: any) => (
 );
 
 const ChartPanel = ({ title, children }: any) => (
-    <div className="bg-white border border-slate-100 rounded-[3rem] p-10 shadow-sm hover:shadow-xl transition-all">
+    <div className="bg-white border border-slate-100 rounded-2xl p-10 shadow-sm hover:shadow-xl transition-all">
         <h3 className="text-sm font-black uppercase tracking-widest text-slate-800 mb-10 flex items-center gap-3">
             <Activity size={18} className="text-primary" /> {title}
         </h3>
@@ -455,14 +455,14 @@ const AgingProgress = ({ label, value, total, color }: any) => (
 );
 
 const DetailCard = ({ title, children }: any) => (
-    <div className="bg-white border border-slate-200 rounded-[2.5rem] p-10 shadow-sm space-y-8">
+    <div className="bg-white border border-slate-200 rounded-2xl p-10 shadow-sm space-y-8">
         <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] border-b border-slate-50 pb-6">{title}</h3>
         {children}
     </div>
 );
 
 const PayrollItem = ({ label, value, sub, isSpecial }: any) => (
-    <div className={`p-6 rounded-[2rem] border transition-all ${isSpecial ? 'bg-slate-900 text-white border-slate-800' : 'bg-slate-50 border-slate-100 hover:bg-white hover:shadow-md'}`}>
+    <div className={`p-6 rounded-2xl border transition-all ${isSpecial ? 'bg-slate-900 text-white border-slate-800' : 'bg-slate-50 border-slate-100 hover:bg-white hover:shadow-md'}`}>
         <p className={`text-[10px] font-black uppercase tracking-widest mb-1 ${isSpecial ? 'text-primary' : 'text-slate-400'}`}>{label}</p>
         <p className="text-2xl font-black tracking-tighter">{value}</p>
         <p className={`text-[9px] font-bold uppercase mt-2 ${isSpecial ? 'text-slate-500' : 'text-slate-400'}`}>{sub}</p>
@@ -477,7 +477,7 @@ const PerformanceRow = ({ label, val }: any) => (
 );
 
 const ProtocolStep = ({ label, done }: { label: string, done?: boolean }) => (
-    <div className={`p-6 rounded-[2rem] border-2 transition-all flex items-center justify-between ${done ? 'bg-emerald-50/50 border-emerald-100 opacity-60' : 'bg-white border-slate-100 shadow-md group hover:border-primary/20'}`}>
+    <div className={`p-6 rounded-2xl border-2 transition-all flex items-center justify-between ${done ? 'bg-emerald-50/50 border-emerald-100 opacity-60' : 'bg-white border-slate-100 shadow-md group hover:border-primary/20'}`}>
         <span className={`text-xs font-black uppercase tracking-tight ${done ? 'text-emerald-700' : 'text-slate-900'}`}>{label}</span>
         {done ? <CheckCircle2 size={20} className="text-emerald-500" /> : <div className="w-5 h-5 rounded-full border-2 border-slate-200" />}
     </div>

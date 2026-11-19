@@ -74,8 +74,8 @@ const Schedule: React.FC = () => {
 
   return (
     <DashboardPage 
-        title="Clinical Roster" 
-        subtitle="Global Command Center • Rota Planner & Regional Logistics"
+        title="Rota" 
+        subtitle="Plan visits and shifts by area."
         actions={
             <div className="flex items-center gap-3">
                 <div className="relative">

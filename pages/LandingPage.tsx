@@ -41,6 +41,7 @@ const copy = {
       "Nursing and home care from a team that speaks your language and knows your coast — so staying in the home you love never means managing alone.",
     heroCta: "Book a free care assessment",
     heroCta2: "Our services",
+    heroPricesLink: "Already know what you need? Get your prices",
     heroChips: ["Licensed & insured in Spain", "Nurse-led team", "English & Spanish"],
     heroCard1Title: "Care visit confirmed",
     heroCard1Text: "Today · 09:30 · Marbella",
@@ -217,6 +218,7 @@ const copy = {
       "Enfermería y cuidados a domicilio de un equipo que habla tu idioma y conoce tu costa — para que quedarte en el hogar que amas nunca signifique arreglártelas solo.",
     heroCta: "Solicitar valoración gratuita",
     heroCta2: "Nuestros servicios",
+    heroPricesLink: "¿Ya sabes lo que necesitas? Consigue tus precios",
     heroChips: ["Licencia y seguro en España", "Equipo liderado por enfermeras", "Inglés y español"],
     heroCard1Title: "Visita confirmada",
     heroCard1Text: "Hoy · 09:30 · Marbella",
@@ -468,6 +470,11 @@ export default function LandingPage() {
                 {c.heroCta2}
               </a>
             </div>
+
+            <Link to="/get-prices" className="group mt-5 inline-flex items-center gap-1.5 text-[15px] font-bold text-red-dark hover:text-red-deep">
+              {c.heroPricesLink}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            </Link>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
               {c.heroChips.map((chip) => (

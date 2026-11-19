@@ -24,6 +24,10 @@ import JoinTeam from './pages/JoinTeam';
 import LandingPage from './pages/LandingPage';
 import NotFound from './pages/NotFound';
 import RegionPage from './pages/RegionPage';
+import GetPrices from './pages/GetPrices';
+import Prices from './pages/Prices';
+import BookAssessment from './pages/BookAssessment';
+import RequestAssessment from './pages/RequestAssessment';
 import { User } from './types';
 import { useLanguage } from './contexts/LanguageContext';
 
@@ -57,6 +61,10 @@ function AppContent() {
         <Route path="/auth" element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" replace />} />
         <Route path="/appointment-request" element={<RequestCare />} />
         <Route path="/careers/apply" element={<JoinTeam />} />
+        <Route path="/get-prices" element={<GetPrices />} />
+        <Route path="/prices" element={<Prices />} />
+        <Route path="/book" element={<BookAssessment />} />
+        <Route path="/request" element={<RequestAssessment />} />
         
         {/* PROTECTED ROUTES */}
         <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffPortal onLogout={handleLogout} /> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />

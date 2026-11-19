@@ -23,8 +23,8 @@ The full reasoning is in `docs/PLATFORM-BRIEF.md`. This file is the working view
 
 | Id | Slice | Depends on | Status |
 |----|-------|-----------|--------|
-| WS1 | Brand, tokens, logo, regions | none | ready |
-| WS2 | Prices flow: form, prices page, booking, request | WS1 | ready |
+| WS1 | Brand, tokens, logo, regions | none | done |
+| WS2 | Prices flow: form, prices page, booking, request | WS1 | done |
 | WS3 | Careers, apply and applicant routing | WS1 | ready |
 | WS4 | Service pages (six, data-driven) | WS1 | ready |
 | WS5 | The app page and Ask Angels page | WS1 | ready |

@@ -26,6 +26,7 @@ const shellCopy = {
     areas: "Care Areas",
     careers: "Careers",
     contact: "Contact",
+    getPrices: "Get prices",
     login: "Log in",
     requestCare: "Request Care",
     topbar: "Lifestyle Supported Living · Almería · Murcia · Alicante",
@@ -52,6 +53,7 @@ const shellCopy = {
     areas: "Zonas",
     careers: "Empleo",
     contact: "Contacto",
+    getPrices: "Ver precios",
     login: "Acceder",
     requestCare: "Solicitar Cuidados",
     topbar: "Lifestyle Supported Living · Almería · Murcia · Alicante",
@@ -243,6 +245,9 @@ export function PublicNav() {
 
           <div className="hidden items-center gap-4 lg:flex">
             <LangToggle />
+            <Link to="/get-prices" className="text-[15px] font-semibold text-red-dark hover:text-red-deep">
+              {c.getPrices}
+            </Link>
             <Link to="/auth" className="text-[15px] font-semibold text-ink-soft hover:text-red-dark">
               {c.login}
             </Link>
@@ -272,6 +277,9 @@ export function PublicNav() {
               <a href={BRAND.phone1Href} className="inline-flex items-center gap-2 text-base font-semibold text-red-dark">
                 <Phone className="h-4 w-4" /> {BRAND.phone1}
               </a>
+              <Link to="/get-prices" onClick={() => setOpen(false)} className="text-base font-semibold text-red-dark">
+                {c.getPrices}
+              </Link>
               <div className="flex items-center justify-between border-t border-line pt-4">
                 <Link to="/auth" onClick={() => setOpen(false)} className="font-semibold text-ink-soft">
                   {c.login}

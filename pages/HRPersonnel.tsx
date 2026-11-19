@@ -271,7 +271,7 @@ const HRPersonnel: React.FC = () => {
                 </button>
             }
         >
-            <div className="flex h-[calc(100vh-180px)] border rounded-[2rem] bg-card shadow-2xl overflow-hidden relative border-slate-200">
+            <div className="flex h-[calc(100vh-180px)] overflow-hidden relative">
                 
                 {/* DIRECTORY SIDEBAR */}
                 <div className={`w-full md:w-80 border-r flex flex-col shrink-0 transition-all ${selectedStaff ? 'hidden md:flex' : 'flex'}`}>

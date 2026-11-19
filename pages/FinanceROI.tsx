@@ -98,7 +98,7 @@ const FinanceROI: React.FC = () => {
                 </div>
             }
         >
-            <div className="bg-white border border-slate-200 rounded-[2.5rem] shadow-2xl overflow-hidden min-h-[750px] flex flex-col">
+            <div className="min-h-[750px] flex flex-col">
                 {/* SUB NAVIGATION */}
                 <div className="flex border-b overflow-x-auto no-scrollbar bg-slate-50/50">
                     <button onClick={() => setActiveTab('overview')} className={tabClasses('overview')}>Summary</button>

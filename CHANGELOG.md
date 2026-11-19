@@ -2,6 +2,12 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-19 — WS11: flat staff design
+- Removed the giant framed shells around Team, Documents, Settings and Money. Content sits on the page.
+- Cards are 16px with soft shadows; dark blocks are charcoal, not navy; heavy shadows and thick borders removed (`index.css` staff skin).
+- Staff portal uses the Angels logo and palette instead of pink-tinted red. Profile title is plain.
+- No longer forces Spanish for HR and accountant roles (screens are mostly English).
+
 ## 2026-11-19 — WS10: a different home screen for each role
 - Admin, HR manager, accountant and lead nurse/scheduler each see their own tiles and lists on the home screen (HR: applications, staff to check, leave; accountant: invoices and expenses; admin: everything).
 

@@ -169,7 +169,7 @@ const Settings: React.FC<SettingsProps> = ({ user, onUpdateUser }) => {
             </button>
         }
     >
-      <div className="flex h-[calc(100vh-180px)] border rounded-[2rem] bg-card shadow-2xl overflow-hidden relative">
+      <div className="flex h-[calc(100vh-180px)] overflow-hidden relative">
         <aside className="w-64 border-r flex flex-col shrink-0 bg-slate-50/50">
           <nav className="flex-1 p-3 space-y-1 overflow-y-auto custom-scrollbar">
               <div className="px-3 mb-2 text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] pt-4">Assistant</div>

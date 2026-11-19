@@ -23,7 +23,7 @@ const copy = {
     heroCtaPrices: "Get your prices",
     heroCtaCall: "Call",
     heroTrust: ["English and Spanish speaking", "Care plans led by a nurse", "Your prices in two minutes"],
-    heroPhotoPlaceholder: "[Real Angels photo: a lead nurse with a client at home]",
+    heroPhotoAlt: "A nurse and an older woman laughing together on a sunny balcony overlooking the Mediterranean",
     heroTalkLabel: "Talk to our team",
     servicesTitle: "Care that fits around your life",
     servicesText: "From an hour's help in the morning to a carer who lives with you, every service is planned around your routine.",
@@ -126,7 +126,7 @@ const copy = {
     heroCtaPrices: "Consigue tus precios",
     heroCtaCall: "Llamar al",
     heroTrust: ["Hablamos inglés y español", "Planes de cuidados liderados por una enfermera", "Tus precios en dos minutos"],
-    heroPhotoPlaceholder: "[Foto real de Angels: una enfermera referente con un cliente en casa]",
+    heroPhotoAlt: "Una enfermera y una mujer mayor riendo juntas en un balcón soleado con vistas al Mediterráneo",
     heroTalkLabel: "Habla con nuestro equipo",
     servicesTitle: "Cuidados que se adaptan a tu vida",
     servicesText: "Desde una hora de ayuda por la mañana hasta un cuidador que vive contigo, cada servicio se planifica según tu rutina.",
@@ -278,9 +278,14 @@ export default function LandingPage() {
 
           <div className="relative pb-7 pl-7">
             <div aria-hidden="true" className="absolute bottom-0 left-0 -z-10 h-[70%] w-[70%] rounded-[26px] bg-red-soft" />
-            <div role="img" aria-label="Photo placeholder" className="relative flex aspect-[5/4] items-center justify-center rounded-[26px] bg-red-tint p-8 text-center">
-              <span className="max-w-xs text-[15px] font-semibold text-red-deep">{c.heroPhotoPlaceholder}</span>
-            </div>
+            <img
+              src="/images/hero-home.jpg"
+              alt={c.heroPhotoAlt}
+              width={928}
+              height={1152}
+              fetchPriority="high"
+              className="relative aspect-[5/4] w-full rounded-[26px] bg-red-tint object-cover object-[50%_38%]"
+            />
             <div className="absolute -bottom-2 right-[-8px] flex items-center gap-3.5 rounded-2xl bg-white p-4 shadow-lift">
               <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-red-soft">
                 <Phone className="h-[22px] w-[22px] text-red-dark" />

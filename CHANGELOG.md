@@ -2,6 +2,26 @@
 
 All notable changes to the Angels Nursing Care platform. Newest first.
 
+## 2026-11-18 — WS4: Service pages
+- One template (`pages/ServicePage.tsx`), six data sets (`config/services.ts`), route
+  `/services/:slug` — home-help, nursing, dementia, live-in, respite, welfare-calls. Ported
+  from the six `Service-*.dc.html` design files: hero, what's included, who it's for, how
+  it works (plus the shared "led by a nurse / small steady team / English+Spanish / clear
+  and fair" standards block), common questions (native `<details>`/`<summary>`, keyboard
+  operable), a "see your prices" CTA and three related-service cards, then the shared footer.
+- Every CTA goes to `/get-prices`; welfare calls keeps its "Coming soon" badge and a
+  "Register your interest" label on that same link, per the brief.
+- Kept the design's bracket placeholders verbatim: `[Nursing tasks Angels offers, to
+  confirm]`, `[Training and experience to confirm]`, `[Minimum stay to confirm]`,
+  `[Price to be set before launch]`.
+- An unknown slug renders the existing `NotFound` page directly.
+- Sets `document.title` and the page's `<meta name="description">` per service, in the
+  active language.
+- Footer "Care" column now links to the six real service pages (added Respite and Welfare
+  Calls, which weren't linked before) instead of the homepage `#services` anchor. The
+  homepage's own service cards and their detail modals are left as they are, as the brief
+  allows, until WS6.
+
 ## 2026-11-18 — WS3 amendment: answers applied, no pay, two consents
 Lee answered questions 2–6 (`docs/QUESTIONS.md`), and the updated
 `docs/briefs/WS3-careers-apply.md` asked for the following:

@@ -26,7 +26,7 @@ The full reasoning is in `docs/PLATFORM-BRIEF.md`. This file is the working view
 | WS1 | Brand, tokens, logo, regions | none | done |
 | WS2 | Prices flow: form, prices page, booking, request | WS1 | done |
 | WS3 | Careers, apply and applicant routing | WS1 | done |
-| WS4 | Service pages (six, data-driven) | WS1 | ready |
+| WS4 | Service pages (six, data-driven) | WS1 | done |
 | WS5 | The app page and Ask Angels page | WS1 | ready |
 | WS6 | Homepage, version 1 (`Main.dc.html`) | WS1, WS2, WS4 | ready after those |
 | WS7 | Staff app refresh: new look and regions on the old dashboards | WS1 to WS6 | ready after those |

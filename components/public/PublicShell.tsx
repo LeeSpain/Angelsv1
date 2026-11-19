@@ -42,6 +42,8 @@ const shellCopy = {
       nursing: "Private Nursing",
       dementia: "Dementia Care",
       livein: "Live-in Care",
+      respite: "Respite Care",
+      welfare: "Welfare Calls",
       about: "Our Standards",
       careers: "Work with us",
       contact: "Contact",
@@ -69,6 +71,8 @@ const shellCopy = {
       nursing: "Enfermería Privada",
       dementia: "Cuidado de Demencia",
       livein: "Cuidador Interno",
+      respite: "Respiro y Vacaciones",
+      welfare: "Llamadas de Bienestar",
       about: "Nuestros Estándares",
       careers: "Trabaja con nosotros",
       contact: "Contacto",
@@ -345,10 +349,12 @@ export function PublicFooter() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCare}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.personal}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.nursing}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.dementia}</a></li>
-              <li><a href="/#services" className="hover:text-white">{c.footerLinks.livein}</a></li>
+              <li><Link to="/services/home-help" className="hover:text-white">{c.footerLinks.personal}</Link></li>
+              <li><Link to="/services/nursing" className="hover:text-white">{c.footerLinks.nursing}</Link></li>
+              <li><Link to="/services/dementia" className="hover:text-white">{c.footerLinks.dementia}</Link></li>
+              <li><Link to="/services/live-in" className="hover:text-white">{c.footerLinks.livein}</Link></li>
+              <li><Link to="/services/respite" className="hover:text-white">{c.footerLinks.respite}</Link></li>
+              <li><Link to="/services/welfare-calls" className="hover:text-white">{c.footerLinks.welfare}</Link></li>
             </ul>
           </div>
 

@@ -130,3 +130,36 @@ body {
 .dashboard-root button.bg-slate-950, .staff-skin button.bg-slate-950 { background-color: #C93B2C; color: #fff; }
 .dashboard-root button.bg-slate-900:hover, .staff-skin button.bg-slate-900:hover,
 .dashboard-root button.bg-black:hover, .staff-skin button.bg-black:hover { background-color: #A83024; }
+
+/* ---- Staff app shape: one flat page, 16px cards, soft shadows, charcoal for dark blocks ----
+   docs/DESIGN-SYSTEM.md: cards 16px, buttons 14px, charcoal #23262B. No giant rounded shells,
+   no heavy shadows, no navy. */
+.dashboard-root, .staff-skin { --staff-radius: 16px; }
+.dashboard-root [class*="rounded-[2rem]"], .staff-skin [class*="rounded-[2rem]"],
+.dashboard-root [class*="rounded-[2.5rem]"], .staff-skin [class*="rounded-[2.5rem]"],
+.dashboard-root [class*="rounded-[3rem]"], .staff-skin [class*="rounded-[3rem]"],
+.dashboard-root [class*="rounded-[3.5rem]"], .staff-skin [class*="rounded-[3.5rem]"],
+.dashboard-root [class*="rounded-[1.8rem]"], .staff-skin [class*="rounded-[1.8rem]"],
+.dashboard-root [class*="rounded-[2.2rem]"], .staff-skin [class*="rounded-[2.2rem]"],
+.dashboard-root [class*="rounded-[26px]"], .staff-skin [class*="rounded-[26px]"],
+.dashboard-root .rounded-3xl, .staff-skin .rounded-3xl { border-radius: var(--staff-radius); }
+.dashboard-root [class*="shadow-2xl"], .staff-skin [class*="shadow-2xl"],
+.dashboard-root [class*="shadow-xl"], .staff-skin [class*="shadow-xl"],
+.dashboard-root [class*="shadow-lg"], .staff-skin [class*="shadow-lg"] { box-shadow: 0 2px 20px -6px rgba(27, 29, 33, 0.10); }
+.dashboard-root .bg-slate-900, .staff-skin .bg-slate-900,
+.dashboard-root .bg-slate-950, .staff-skin .bg-slate-950,
+.dashboard-root [class*="bg-[#0"], .staff-skin [class*="bg-[#0"] { background-color: #23262B; }
+.dashboard-root .bg-muted\/30, .staff-skin .bg-muted\/30 { background-color: #F7F8F9; }
+.dashboard-root [class*="border-4"], .staff-skin [class*="border-4"],
+.dashboard-root [class*="border-8"], .staff-skin [class*="border-8"] { border-width: 1px; }
+
+/* Staff portal (carers and nurses) used Tailwind's pink-tinted red. Map it to the Angels palette. */
+.staff-skin .bg-red-600 { background-color: #C93B2C; }
+.staff-skin .bg-red-700, .staff-skin .hover\:bg-red-700:hover { background-color: #A83024; }
+.staff-skin .text-red-600, .staff-skin .text-red-500 { color: #C93B2C; }
+.staff-skin .text-red-700 { color: #A83024; }
+.staff-skin [class*="border-red-"] { border-color: #E6E8EA; }
+.staff-skin [class*="bg-red-50/"] { background-color: #F7F8F9; }
+.staff-skin .bg-red-50 { background-color: #FDEDEA; }
+.staff-skin .bg-red-100 { background-color: #FDEDEA; }
+.staff-skin.bg-red-50\/40, .staff-skin .min-h-screen { background-color: #F7F8F9; }

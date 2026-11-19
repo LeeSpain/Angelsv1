@@ -112,7 +112,7 @@ const Documents: React.FC = () => {
                 </div>
             }
         >
-            <div className="flex h-[calc(100vh-180px)] border rounded-[2rem] bg-card shadow-2xl overflow-hidden relative">
+            <div className="flex h-[calc(100vh-180px)] overflow-hidden relative">
                 <aside className="w-80 border-r flex flex-col shrink-0 bg-slate-50/50">
                     <div className="p-6 border-b">
                         <div className="relative group">

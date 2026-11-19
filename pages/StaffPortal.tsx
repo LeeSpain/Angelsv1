@@ -20,6 +20,7 @@ import Modal from '../components/Modal';
 import { useLanguage } from '../contexts/LanguageContext';
 import ConversationList from '../components/messages/ConversationList';
 import ChatWindow from '../components/messages/ChatWindow';
+import { BRAND } from '../components/public/PublicShell';
 
 interface StaffPortalProps {
     onLogout?: () => void;
@@ -159,15 +160,8 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
             {/* SIDEBAR - DESKTOP */}
             <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-red-100 transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'} flex flex-col shadow-2xl shadow-red-900/5`}>
                 <div className="p-6 border-b border-red-50">
-                    <div className="flex items-center gap-3 mb-1">
-                        <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <HeartHandshake className="text-white" size={24} />
-                        </div>
-                        <div>
-                            <h2 className="font-black text-xl leading-none uppercase tracking-tighter text-slate-900">Angels Care</h2>
-                            <p className="text-[9px] font-black text-red-600 uppercase tracking-widest mt-1.5">{t('nav.staff_portal')}</p>
-                        </div>
-                    </div>
+                    <img src={BRAND.logo} alt="Angels Nursing Care" className="h-9 w-auto" />
+                    <p className="mt-2 text-xs font-semibold text-red-dark">{t('nav.staff_portal')}</p>
                 </div>
 
                 <div className="p-4 border-b border-red-50">
@@ -638,7 +632,7 @@ const StaffPortal: React.FC<StaffPortalProps> = ({ onLogout }) => {
                         <div className="p-8 space-y-10 animate-in fade-in duration-500 max-w-5xl">
                             <div className="space-y-1">
                                 <h2 className="text-4xl font-black tracking-tight text-slate-900">{t('portal.identity_registry')}</h2>
-                                <p className="text-slate-500 font-medium text-lg">Your professional clinical record.</p>
+                                <p className="text-slate-500 font-medium text-lg">Your details, compliance and availability.</p>
                             </div>
 
                             <div className="bg-white rounded-[3rem] border border-red-100 shadow-xl overflow-hidden">

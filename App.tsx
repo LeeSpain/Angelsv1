@@ -49,7 +49,7 @@ function AppContent() {
   const handleLogin = (loggedInUser: User) => {
     setUser(loggedInUser);
     localStorage.setItem('angels_platform_user', JSON.stringify(loggedInUser));
-    if (loggedInUser.role === 'accountant' || loggedInUser.role === 'hr_finance') setLanguage('es');
+
   };
 
   const handleLogout = () => {

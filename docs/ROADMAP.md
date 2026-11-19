@@ -28,6 +28,21 @@
 - [x] **WS1 — Brand, tokens, logo, regions.** New Nov 2026 logo and button red wired into the
       public shell, login and favicon. Live regions are now Almería, Murcia and Alicante;
       Costa del Sol shows "opening soon". Fifth region name still open — `docs/QUESTIONS.md` #8.
+- [x] **WS2 — Prices flow.** `/get-prices` → `/prices` → `/book` or `/request`, all reading
+      from one `config/rates.ts`. The enquiry saves before prices are shown; Costa del Sol
+      and other areas get an honest "not there yet" message instead of prices or slots.
+- [x] **WS3 — Careers, apply and routing.** `/careers` and `/careers/apply`, routed by area
+      via `config/recruitment.ts`; the 2-day/4-day reminder rule is a unit-tested pure
+      function (first `vitest` tests in this repo, run with `npm test` — not part of the
+      10-check `npm run verify` loop). Pay, reply time and retention period still open —
+      `docs/QUESTIONS.md` #2–6.
+- [x] **WS4 — Service pages.** One template (`pages/ServicePage.tsx`), six data sets
+      (`config/services.ts`) at `/services/:slug`. Every CTA goes to `/get-prices`.
+- [x] **WS5 — The app page and Ask Angels.** `/app` (member tablet + family phone views,
+      drawn in Tailwind, no images) and `/ask-angels` (three labelled example
+      conversations, the assistant's six rules). Both "coming soon"; no live chat widget.
+- [ ] **WS6 — Homepage.** Still blocked on Lee's choice between `Main.dc.html` and
+      `Home-v2.dc.html` — `docs/QUESTIONS.md` #1.
 
 ## Phase 2 — Real backend (Supabase) + platform rebuild
 - [ ] Lee creates Supabase project; schema migrated from `backend/prisma/schema.prisma`.

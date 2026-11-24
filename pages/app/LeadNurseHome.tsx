@@ -140,7 +140,7 @@ const LeadNurseHome: React.FC = () => {
           </section>
 
           <section className={card}>
-            <SectionHead title={c.recruiting} right={<Link to="/recruiting" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.pipeline}</Link>} />
+            <SectionHead title={c.recruiting} right={<Link to="/recruiting" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.pipeline}</Link>} />
             <div className="mt-3 grid grid-cols-4 gap-2 text-center">
               {c.stages.map((s, i) => (
                 <div key={s} className="rounded-xl bg-page px-1 py-3">

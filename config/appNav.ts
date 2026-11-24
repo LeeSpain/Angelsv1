@@ -47,13 +47,15 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   ],
   senior: [
     T('/dashboard', 'Overview', 'Resumen'),
-    T('/client-record', 'Client record', 'Ficha de cliente'),
-    T('/remote-calls', 'Welfare calls', 'Llamadas de bienestar'),
     T('/clients', 'Clients', 'Clientes'),
     T('/team', 'Team', 'Equipo'),
     T('/rota', 'Rota', 'Cuadrante'),
+    T('/recruiting', 'Recruiting', 'Selección'),
+    T('/joining', 'Joining', 'Altas'),
+    T('/money', 'Money', 'Finanzas'),
     T('/messages', 'Messages', 'Mensajes'),
     T('/documents', 'Documents', 'Documentos'),
+    T('/emails', 'Emails', 'Correos'),
     T('/settings', 'Settings', 'Ajustes'),
   ],
   leadNurse: [
@@ -99,7 +101,6 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   member: [],
   remote: [
     T('/dashboard', "Today's calls", 'Llamadas de hoy'),
-    T('/messages', 'Messages', 'Mensajes'),
   ],
 };
 
@@ -108,7 +109,7 @@ export const TABS: Record<AppGroup, AppTab[]> = {
  * have no login of their own until the database exists, so this is how they are reached.
  */
 export const VIEW_AS: Array<{ key: string; group: AppGroup; path: string; en: string; es: string }> = [
-  { key: 'senior', group: 'senior', path: '/dashboard', en: 'Nicki, all regions', es: 'Nicki, todas las zonas' },
+  { key: 'senior', group: 'senior', path: '/dashboard', en: 'Nicki, clinical advisor', es: 'Nicki, asesora clínica' },
   { key: 'leadNurse', group: 'leadNurse', path: '/dashboard', en: 'Lead nurse', es: 'Enfermera responsable' },
   { key: 'office', group: 'office', path: '/dashboard', en: 'Tracy, office', es: 'Tracy, oficina' },
   { key: 'carer', group: 'carer', path: '/dashboard', en: 'Carer phone', es: 'Móvil del cuidador' },

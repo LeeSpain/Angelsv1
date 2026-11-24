@@ -13,6 +13,7 @@ const copy = {
   en: {
     title: 'Emails and notifications,', accent: 'every template', sub: 'Each message the app sends, with its switches · sample list',
     notLive: 'Nothing is sent yet. Email and SMS switch on when the Resend account and the database are connected.',
+    readOnly: 'You can read every template. Only the owner changes the switches.',
     pause: 'Pause all optional messages', resume: 'Resume optional messages', paused: 'Optional messages paused on this screen',
     groups: ['All', 'Enquiries', 'Clients and families', 'Staff joining', 'Staff day to day', 'Money', 'Alerts'], onlyJoining: 'Only the staff-joining templates are drawn so far.',
     cols: ['Message', 'Goes to', 'Email', 'SMS', 'App alert'], on: 'On', off: 'Off', always: 'Always on', notUsed: 'Not used', noApp: 'No app yet',
@@ -23,6 +24,7 @@ const copy = {
   es: {
     title: 'Correos y avisos,', accent: 'todas las plantillas', sub: 'Cada mensaje que envía la aplicación, con sus interruptores · lista de ejemplo',
     notLive: 'Aún no se envía nada. El correo y los SMS se activan cuando se conecten la cuenta de Resend y la base de datos.',
+    readOnly: 'Puedes leer todas las plantillas. Solo el propietario cambia los interruptores.',
     pause: 'Pausar todos los mensajes opcionales', resume: 'Reanudar los mensajes opcionales', paused: 'Mensajes opcionales en pausa en esta pantalla',
     groups: ['Todos', 'Consultas', 'Clientes y familias', 'Incorporaciones', 'Día a día del personal', 'Finanzas', 'Alertas'], onlyJoining: 'De momento solo están dibujadas las plantillas de incorporación.',
     cols: ['Mensaje', 'Para', 'Correo', 'SMS', 'Aviso en la app'], on: 'Sí', off: 'No', always: 'Siempre', notUsed: 'No se usa', noApp: 'Aún sin app',
@@ -48,7 +50,7 @@ const EMAIL = {
   es: { subject: 'Tu contrato está listo para firmar', h: 'Tu contrato está listo,', name: '[nombre]', p1: 'Tu contrato como [puesto] en [zona] está listo para que lo leas y lo firmes. Son unos minutos desde el móvil.', p2: 'Tu fecha de inicio es el [fecha de inicio]. Recibirás tu copia firmada por correo en cuanto firmemos nosotros.', cta: 'Leer y firmar', q: '¿Dudas? Responde a este correo o llama al [teléfono de la oficina].' },
 };
 
-const AdminEmails: React.FC = () => {
+const AdminEmails: React.FC<{ readOnly?: boolean }> = ({ readOnly }) => {
   const { language } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
@@ -64,7 +66,7 @@ const AdminEmails: React.FC = () => {
     if (v === 'noapp') return <span className="text-sm text-ink-mute">{c.noApp}</span>;
     const on = v === 'on' && !paused;
     return (
-      <button type="button" role="switch" aria-checked={on} disabled={paused}
+      <button type="button" role="switch" aria-checked={on} disabled={paused || readOnly}
         aria-label={`${tx(TEMPLATES[row].name, lang)}: ${c.cols[key === 'email' ? 2 : key === 'sms' ? 3 : 4]}`}
         onClick={() => setState(state.map((s, i) => (i === row ? { ...s, [key]: v === 'on' ? 'off' : 'on' } : s)))}
         className={`min-h-[40px] min-w-[64px] rounded-full border px-3 text-sm font-bold disabled:opacity-60 ${on ? 'border-status-ok bg-status-ok-soft text-status-ok' : 'border-[#C9CDD2] bg-white text-ink-soft'}`}>
@@ -77,9 +79,10 @@ const AdminEmails: React.FC = () => {
   return (
     <>
       <PageHead title={c.title} accent={c.accent} sub={c.sub}>
-        <button type="button" aria-pressed={paused} onClick={() => setPaused(!paused)} className={btnSecondary}>{paused ? c.resume : c.pause}</button>
+        {!readOnly && <button type="button" aria-pressed={paused} onClick={() => setPaused(!paused)} className={btnSecondary}>{paused ? c.resume : c.pause}</button>}
       </PageHead>
       <p className="rounded-2xl border border-[#EBD3A0] bg-status-due-soft px-4 py-3 font-semibold text-status-due">{c.notLive}</p>
+      {readOnly && <p className="rounded-2xl border border-[#BCD3EE] bg-status-info-soft px-4 py-3 font-semibold text-status-info">{c.readOnly}</p>}
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={c.title}>
         {c.groups.map((g, i) => (

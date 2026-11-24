@@ -24,6 +24,7 @@ const copy = {
     times: 'Reply times', waiting: 'Family messages waiting', longest: 'Longest wait', hours: '2 hours',
     escalate: 'A family message with no reply after 4 working hours goes to the office.',
     back: 'All conversations', empty: 'No conversations in this group.',
+    oversight: 'You are reading this conversation. The lead nurse answers the family; you can leave a staff-only note.',
   },
   es: {
     title: 'Mensajes,', accent: 'hoy', sub: 'Una conversación por cliente, compartida con la familia · datos de ejemplo',
@@ -37,6 +38,7 @@ const copy = {
     times: 'Tiempos de respuesta', waiting: 'Mensajes de familias en espera', longest: 'Mayor espera', hours: '2 horas',
     escalate: 'Un mensaje de una familia sin respuesta tras 4 horas laborables pasa a la oficina.',
     back: 'Todas las conversaciones', empty: 'No hay conversaciones en este grupo.',
+    oversight: 'Estás leyendo esta conversación. La enfermera responsable responde a la familia; tú puedes dejar una nota interna.',
   },
 };
 
@@ -100,12 +102,12 @@ const CONVS: Conv[] = [
   },
 ];
 
-const AppMessages: React.FC = () => {
+const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
   const { language } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
   const [filter, setFilter] = useState(0);
-  const [openId, setOpenId] = useState<string | null>('sarah');
+  const [openId, setOpenId] = useState<string | null>(oversight ? 'leads' : 'sarah');
   const [phoneList, setPhoneList] = useState(true);
   const [mode, setMode] = useState<'reply' | 'note'>('reply');
   const [draft, setDraft] = useState('');
@@ -116,7 +118,9 @@ const AppMessages: React.FC = () => {
   const conv = CONVS.find((x) => x.id === openId) || CONVS[0];
   const thread = [...conv.thread, ...(added[conv.id] || [])];
   const isFamily = conv.group === 'family';
-  const noteMode = isFamily && mode === 'note';
+  // Oversight (Lee, Nicki): family conversations can be read and annotated, not answered.
+  const lockedToNote = isFamily && !!oversight;
+  const noteMode = isFamily && (mode === 'note' || lockedToNote);
 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,7 +172,7 @@ const AppMessages: React.FC = () => {
         {/* The conversation */}
         <section aria-label={tx(conv.heading, lang)} className={`${card} ${phoneList ? 'hidden lg:flex' : 'flex'} flex-col p-0`}>
           <div className="border-b border-line p-4">
-            <button type="button" onClick={() => setPhoneList(true)} className="mb-2 text-sm font-bold text-red-dark lg:hidden">← {c.back}</button>
+            <button type="button" onClick={() => setPhoneList(true)} className="mb-1 min-h-[44px] text-sm font-bold text-red-dark lg:hidden">← {c.back}</button>
             <h2 className="text-[18px] font-bold">{tx(conv.heading, lang)}</h2>
             <p className="text-sm text-ink-soft">{tx(conv.meta, lang)}</p>
           </div>
@@ -194,7 +198,8 @@ const AppMessages: React.FC = () => {
           </ol>
 
           <form onSubmit={send} className="border-t border-line p-4">
-            {isFamily && (
+            {lockedToNote && <p className="mb-2 rounded-xl bg-status-info-soft px-3 py-2 text-sm font-semibold text-status-info">{c.oversight}</p>}
+            {isFamily && !lockedToNote && (
               <div className="mb-2 flex gap-2" role="group" aria-label={c.writeLabel}>
                 <button type="button" aria-pressed={mode === 'reply'} onClick={() => setMode('reply')} className={`min-h-[40px] rounded-full border px-3.5 text-sm font-semibold ${mode === 'reply' ? 'border-char bg-char text-white' : 'border-[#C9CDD2] bg-white text-ink-soft'}`}>{c.reply}</button>
                 <button type="button" aria-pressed={mode === 'note'} onClick={() => setMode('note')} className={`min-h-[40px] rounded-full border px-3.5 text-sm font-semibold ${mode === 'note' ? 'border-status-due bg-status-due-soft text-status-due' : 'border-[#C9CDD2] bg-white text-ink-soft'}`}>{c.note}</button>

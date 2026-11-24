@@ -11,7 +11,7 @@ import CarerToday from './pages/app/CarerToday';
 import LeadNurseDiary from './pages/app/LeadNurseDiary';
 import AppMessages from './pages/app/AppMessages';
 import StaffJoining from './pages/app/StaffJoining';
-import ClientRecord from './pages/app/ClientRecord';
+import ClientFile from './pages/app/ClientFile';
 import CarerVisit from './pages/app/CarerVisit';
 import LiveInTablet from './pages/app/LiveInTablet';
 import Family from './pages/app/Family';
@@ -124,15 +124,15 @@ function AppContent() {
         
         {/* SIGNED-IN APP: each role has its own home (config/appNav.ts) */}
         <Route path="/dashboard" element={dashboard()} />
-        <Route path="/all-regions" element={only(['owner', 'senior'], fresh(<NickiHome />))} />
-        <Route path="/client-record" element={only(['owner', 'senior'], fresh(<ClientRecord />))} />
+        <Route path="/all-regions" element={only(['owner', 'senior'], fresh(<NickiHome owner={group === 'owner'} />))} />
+        <Route path="/client-record" element={<Navigate to="/clients" replace />} />
         <Route path="/diary" element={only(['leadNurse'], fresh(<LeadNurseDiary />))} />
-        <Route path="/care-review" element={only(['leadNurse', 'senior'], fresh(<VideoCareReview />))} />
-        <Route path="/messages" element={fresh(<AppMessages />)} />
+        <Route path="/care-review" element={only(['leadNurse'], fresh(<VideoCareReview />))} />
+        <Route path="/messages" element={only(OFFICE, fresh(<AppMessages oversight={group === 'owner' || group === 'senior'} />))} />
         <Route path="/sign-off" element={only(['owner', 'office'], fresh(<TracySignOff />))} />
-        <Route path="/joining" element={only(['owner', 'office', 'hr'], fresh(<StaffJoining />))} />
-        <Route path="/emails" element={only(['owner'], fresh(<AdminEmails />))} />
-        <Route path="/remote-calls" element={only(['senior', 'remote'], fresh(<RemoteCalls />))} />
+        <Route path="/joining" element={only(OFFICE, fresh(<StaffJoining />))} />
+        <Route path="/emails" element={only(['owner', 'senior'], fresh(<AdminEmails readOnly={group !== 'owner'} />))} />
+        <Route path="/remote-calls" element={<Navigate to="/dashboard" replace />} />
         <Route path="/visit-app" element={only(['carer'], <CarerVisit />)} />
         <Route path="/home-tablet" element={only(['carer'], <LiveInTablet onLogout={handleLogout} />)} />
         <Route path="/family/call" element={only(['family', 'member'], <VideoCallPhone />)} />
@@ -141,12 +141,13 @@ function AppContent() {
 
         {/* WORKING SCREENS: real records, same frame and layout as the role screens */}
         <Route path="/clients" element={only(OFFICE, fresh(<AppClients />))} />
+        <Route path="/clients/:id" element={user ? only(OFFICE, fresh(<ClientFile user={user} canMoney={group === 'owner' || group === 'office' || group === 'senior'} />)) : toLogin} />
         <Route path="/rota" element={only(OFFICE, fresh(<AppRota />))} />
         <Route path="/team" element={user ? only(OFFICE, fresh(<AppTeam user={user} />)) : toLogin} />
         <Route path="/recruiting" element={user ? only(OFFICE, fresh(<AppRecruiting user={user} />)) : toLogin} />
-        <Route path="/money" element={only(['owner', 'office', 'accountant'], fresh(<AppMoney readOnly={group === 'accountant'} />))} />
-        <Route path="/documents" element={fresh(<AppDocuments />)} />
-        <Route path="/settings" element={user ? fresh(<AppSettings user={user} onUpdateUser={updateUser} onLogout={handleLogout} />) : toLogin} />
+        <Route path="/money" element={only(['owner', 'office', 'accountant', 'senior'], fresh(<AppMoney readOnly={group === 'accountant' || group === 'senior'} />))} />
+        <Route path="/documents" element={only([...OFFICE, 'accountant'], fresh(<AppDocuments />))} />
+        <Route path="/settings" element={user ? only([...OFFICE, 'accountant'], fresh(<AppSettings user={user} onUpdateUser={updateUser} onLogout={handleLogout} showEmails={group === 'owner' || group === 'senior'} />)) : toLogin} />
         <Route path="/my-rota" element={user ? only(['carer'], <CarerMore user={user} onLogout={handleLogout} tab="rota" />) : toLogin} />
         <Route path="/me" element={user ? only(['carer'], <CarerMore user={user} onLogout={handleLogout} tab="me" />) : toLogin} />
         <Route path="/legal/:doc" element={<Legal />} />

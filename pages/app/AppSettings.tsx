@@ -24,8 +24,8 @@ const copy = {
     c: [['Brand name', 'Angels Nursing Care'], ['Legal entity', 'Andalucia Nursing Care, S.L.U.'], ['CIF', 'B09987256'], ['Registered address', 'Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería']],
     phones: 'Phones', mail: 'Email',
     access: 'Sign-in and access', accessText: 'Passwords, two-step login and adding or removing people arrive with the real login. Until then this app holds sample data only, so please do not put real client or staff details into it.',
-    emails: 'Emails and notifications', signOut: 'Sign out',
-    roles: { owner: 'Owner', senior: 'Care and business adviser', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer', family: 'Family', member: 'Member', remote: 'Remote team' } as Record<string, string>,
+    emails: 'Emails and notifications', website: 'Open the website', signOut: 'Sign out',
+    roles: { owner: 'Owner', senior: 'Clinical advisor', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer', family: 'Family', member: 'Member', remote: 'Remote team' } as Record<string, string>,
   },
   es: {
     title: 'Ajustes,', accent: 'tu cuenta', sub: 'Tus datos, tu idioma y los datos de la empresa que aparecen en los documentos.',
@@ -35,19 +35,18 @@ const copy = {
     c: [['Marca', 'Angels Nursing Care'], ['Entidad legal', 'Andalucia Nursing Care, S.L.U.'], ['CIF', 'B09987256'], ['Domicilio social', 'Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería']],
     phones: 'Teléfonos', mail: 'Correo',
     access: 'Acceso y permisos', accessText: 'Las contraseñas, el acceso en dos pasos y añadir o quitar personas llegan con el acceso real. Hasta entonces la aplicación solo contiene datos de ejemplo, así que no introduzcas datos reales de clientes ni de personal.',
-    emails: 'Correos y avisos', signOut: 'Cerrar sesión',
-    roles: { owner: 'Propietario', senior: 'Asesora de cuidados y negocio', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador', family: 'Familia', member: 'Cliente', remote: 'Equipo remoto' } as Record<string, string>,
+    emails: 'Correos y avisos', website: 'Abrir la web', signOut: 'Cerrar sesión',
+    roles: { owner: 'Propietario', senior: 'Asesora clínica', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador', family: 'Familia', member: 'Cliente', remote: 'Equipo remoto' } as Record<string, string>,
   },
 };
 
-const AppSettings: React.FC<{ user: User; onUpdateUser: (data: Partial<User>) => void; onLogout: () => void }> = ({ user, onUpdateUser, onLogout }) => {
+const AppSettings: React.FC<{ user: User; onUpdateUser: (data: Partial<User>) => void; onLogout: () => void; showEmails?: boolean }> = ({ user, onUpdateUser, onLogout, showEmails }) => {
   const { language, setLanguage } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [saved, setSaved] = useState(false);
-  const isOwner = user.role === 'super_admin';
 
   const save = (e: React.FormEvent) => { e.preventDefault(); onUpdateUser({ name: name.trim(), email: email.trim() }); setSaved(true); };
 
@@ -82,7 +81,8 @@ const AppSettings: React.FC<{ user: User; onUpdateUser: (data: Partial<User>) =>
             <SectionHead title={c.access} />
             <p className="mt-1 text-ink-soft">{c.accessText}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {isOwner && <Link to="/emails" className={btnSecondary}>{c.emails}</Link>}
+              {showEmails && <Link to="/emails" className={btnSecondary}>{c.emails}</Link>}
+              <Link to="/" className={btnSecondary}>{c.website}</Link>
               <button type="button" onClick={onLogout} className={btnSecondary}>{c.signOut}</button>
             </div>
           </section>

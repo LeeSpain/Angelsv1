@@ -50,3 +50,10 @@ These need the database, a provider or a decision, so they were left out and not
 - Staff joining: send invite, check documents, send revised contract, sign for Angels;
 - Emails: brand settings, delivery log, edit wording, send test, earlier versions; Dutch text;
 - real video calls; placing welfare calls and the ICE handover; joining ICE from the member dashboard.
+
+## Screens that are not on the canvas
+The canvas has no drawing for these, so they were built in the same frame and components as the
+canvas screens (`components/app/ui.tsx`): Clients and enquiries, Rota, Team, Recruiting, Money,
+Documents, Settings, and the carer's "My rota" and "Me". They work on real records from
+`services/api.ts`. Still to be drawn and then extended: the rota planner, care plan and medication
+editors, invoice and credit note screens (listed in `docs/PLATFORM-BRIEF.md`, "Screens not drawn yet").

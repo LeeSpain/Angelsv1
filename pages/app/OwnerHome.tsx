@@ -60,7 +60,7 @@ const copy = {
 
 const DECISIONS: Array<{ tone: Tone; tag: Bi; title: Bi; detail: Bi; action: Bi; to: string }> = [
   { tone: 'red', tag: L('Unpaid', 'Impago'), title: L('€945.00 unpaid for 13 days', '945,00 € sin pagar desde hace 13 días'), detail: L('Client CL0571 · final notice sent · comes to you at 14 days, tomorrow', 'Cliente CL0571 · último aviso enviado · pasa a ti a los 14 días, mañana'), action: L('Open sign-off', 'Abrir cierre'), to: '/sign-off' },
-  { tone: 'due', tag: L('Signature', 'Firma'), title: L('A staff contract needs a company signature', 'Un contrato de personal necesita la firma de la empresa'), detail: L('Rosa L. · carer, Almería · starts 23 Nov · you, Nicki or Tracy can sign', 'Rosa L. · cuidadora, Almería · empieza el 23 nov · puedes firmar tú, Nicki o Tracy'), action: L('Open team', 'Abrir equipo'), to: '/hr-personnel' },
+  { tone: 'due', tag: L('Signature', 'Firma'), title: L('A staff contract needs a company signature', 'Un contrato de personal necesita la firma de la empresa'), detail: L('Rosa L. · carer, Almería · starts 23 Nov · you, Nicki or Tracy can sign', 'Rosa L. · cuidadora, Almería · empieza el 23 nov · puedes firmar tú, Nicki o Tracy'), action: L('Open team', 'Abrir equipo'), to: '/team' },
   { tone: 'red', tag: L('Complaint', 'Queja'), title: L('Complaint opened by a family', 'Queja abierta por una familia'), detail: L('Alicante · client CL0619 · about carer changes · with Nicki', 'Alicante · cliente CL0619 · por cambios de cuidadora · la lleva Nicki'), action: L('Open regions', 'Abrir zonas'), to: '/all-regions' },
 ];
 
@@ -121,7 +121,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link to="/clients" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openEnquiries}</Link>
-            <Link to="/applications" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openApps}</Link>
+            <Link to="/recruiting" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openApps}</Link>
           </div>
           <p className="mt-3 text-sm text-ink-mute">{c.webNote}</p>
         </section>
@@ -172,7 +172,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           </ul>
         </section>
         <section className={card}>
-          <SectionHead title={c.people} right={<Link to="/hr-personnel" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.peopleLink}</Link>} />
+          <SectionHead title={c.people} right={<Link to="/team" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.peopleLink}</Link>} />
           <ul className="mt-2 divide-y divide-line">
             {c.p.map((label, i) => (
               <li key={label} className="flex items-center justify-between gap-3 py-3">

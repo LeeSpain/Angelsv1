@@ -80,8 +80,8 @@ const StaffJoining: React.FC = () => {
   return (
     <>
       <PageHead title={c.title} accent={c.accent} sub={c.sub}>
-        <Btn to="/applications">{c.recruiting}</Btn>
-        <Btn to="/hr-personnel" primary>{c.team}</Btn>
+        <Btn to="/recruiting">{c.recruiting}</Btn>
+        <Btn to="/team" primary>{c.team}</Btn>
       </PageHead>
 
       <section className="flex flex-wrap gap-4">

@@ -79,7 +79,7 @@ const TracySignOff: React.FC = () => {
   return (
     <>
       <PageHead title={c.title(w.number)} accent={c.accent} sub={c.sub}>
-        <Btn to="/finance-roi" primary>{c.exportHours}</Btn>
+        <Btn to="/money" primary>{c.exportHours}</Btn>
       </PageHead>
 
       <section className="flex flex-wrap gap-4">
@@ -146,7 +146,7 @@ const TracySignOff: React.FC = () => {
                   <div className="text-sm text-ink-soft">{tx(u.note, lang)}</div>
                 </div>
                 <Chip tone={u.tone}>{c.days(u.days)}</Chip>
-                <Link to="/finance-roi" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.exportHours}</Link>
+                <Link to="/money" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.exportHours}</Link>
               </li>
             ))}
           </ul>

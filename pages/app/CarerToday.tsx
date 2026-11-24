@@ -85,7 +85,7 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLo
           <div className="text-sm text-[#C9CDD2]">{c.tasks}</div>
           <div className="mt-4 flex gap-2">
             <Link to="/visit-app" className={`${btnPrimary} min-h-[48px] flex-1`}>{c.clockIn}</Link>
-            <Link to="/staff-portal" className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] border border-[#5B616B] px-4 text-[15px] font-semibold text-white">{c.rota}</Link>
+            <Link to="/my-rota" className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] border border-[#5B616B] px-4 text-[15px] font-semibold text-white">{c.rota}</Link>
           </div>
         </section>
 
@@ -127,8 +127,8 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLo
 
       <nav aria-label={c.nav} className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-[480px] border-t border-line bg-white">
         <Link to="/dashboard" aria-current="page" className={`${navItem} text-red-dark`}><Home className="h-5 w-5" />{c.navToday}</Link>
-        <Link to="/staff-portal" className={`${navItem} text-ink-soft`}><CalendarDays className="h-5 w-5" />{c.navRota}</Link>
-        <Link to="/staff-portal" className={`${navItem} text-ink-soft`}><UserRound className="h-5 w-5" />{c.navMe}</Link>
+        <Link to="/my-rota" className={`${navItem} text-ink-soft`}><CalendarDays className="h-5 w-5" />{c.navRota}</Link>
+        <Link to="/my-rota" className={`${navItem} text-ink-soft`}><UserRound className="h-5 w-5" />{c.navMe}</Link>
       </nav>
     </div>
   );

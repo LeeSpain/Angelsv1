@@ -220,7 +220,7 @@ const AppMessages: React.FC = () => {
               <p className="text-sm text-ink-soft">{tx(conv.client.detail, lang)}</p>
               <p className="mt-1 text-sm text-ink-soft">{tx(conv.client.carer, lang)}</p>
               <div className="mt-3 flex flex-col gap-2">
-                <Link to="/schedule" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openRota}</Link>
+                <Link to="/rota" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openRota}</Link>
                 <Link to="/clients" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openClient}</Link>
               </div>
             </section>

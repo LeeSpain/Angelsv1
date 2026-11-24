@@ -106,7 +106,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
           <Field label={c.email}><input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} /></Field>
           <Field label={c.phone}><input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} /></Field>
           <Field label={c.role}><select value={form.role} onChange={(e) => setForm({ ...form, role: Number(e.target.value) })} className={inputCls}>{c.roles.map((r, i) => <option key={r} value={i}>{r}</option>)}</select></Field>
-          <Field label={c.region}><select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+          <Field label={c.region}><select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r} value={r}>{displayRegion(r, lang)}</option>)}</select></Field>
           <p className="text-sm text-ink-mute sm:col-span-2 lg:col-span-3">{c.newNote}</p>
           <div className="sm:col-span-2 lg:col-span-3"><button type="submit" disabled={saving} className={btnPrimary}>{saving ? c.saving : c.save}</button></div>
         </form>
@@ -116,7 +116,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
         <section className={card}>
           <div className="flex flex-wrap items-center gap-3">
             <label className="min-w-[220px] flex-1"><span className="sr-only">{c.search}</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.search} className={inputCls} /></label>
-            <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS]} value={region} onChange={setRegion} />
+            <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS.map((r) => displayRegion(r, lang))]} value={region} onChange={setRegion} />
           </div>
           {shown.length === 0 ? <div className="mt-4"><Empty>{c.none}</Empty></div> : (
             <div className="mt-3 overflow-x-auto">
@@ -127,7 +127,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
                     <tr key={x.id} className={openId === x.id ? 'bg-red-soft' : ''}>
                       <td className={tdCls}><button type="button" onClick={() => setOpenId(x.id)} className="text-left font-semibold underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{x.firstName} {x.lastName}</button></td>
                       <td className={tdCls}>{roleLabel(x.role)}</td>
-                      <td className={tdCls}>{displayRegion(x.region)}</td>
+                      <td className={tdCls}>{displayRegion(x.region, lang)}</td>
                       <td className={tdCls}><Chip tone={compTone[x.complianceStatus] || 'grey'}>{c.comp[x.complianceStatus] || x.complianceStatus}</Chip></td>
                     </tr>
                   ))}
@@ -141,7 +141,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
           {!open ? <Empty>{c.pick}</Empty> : (
             <>
               <SectionHead title={`${open.firstName} ${open.lastName}`} right={<Chip tone={open.complianceStatus === 'Compliant' ? 'ok' : 'red'}>{open.complianceStatus === 'Compliant' ? c.canRota : c.cannotRota}</Chip>} />
-              <p className="text-ink-soft">{roleLabel(open.role)} · {displayRegion(open.region)}</p>
+              <p className="text-ink-soft">{roleLabel(open.role)} · {displayRegion(open.region, lang)}</p>
               <dl className="mt-3 divide-y divide-line">
                 {[[c.contact, [open.phone, open.email].filter(Boolean).join(' · ')], [c.started, fmtDate(open.startDate, lang)], [c.employment, String(open.employmentType || '')]].filter(([, v]) => v).map(([k, v]) => (
                   <div key={k} className="grid gap-1 py-2.5 sm:grid-cols-[120px_1fr]"><dt className="text-sm font-semibold text-ink-soft">{k}</dt><dd className="break-words">{v}</dd></div>

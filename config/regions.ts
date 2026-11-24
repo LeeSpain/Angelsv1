@@ -4,7 +4,12 @@
  * (see components/public/PublicShell.tsx REGIONS) and must never appear here —
  * there is no team to assign anyone to yet. See docs/briefs/WS7-staff-app-refresh.md.
  */
-export const STAFF_REGIONS = ['Almería', 'Murcia', 'Alicante'] as const;
+/**
+ * Live-in care can be arranged anywhere in Spain, at extra cost (Lee, 24 Nov 2026). A client, enquiry or live-in
+ * carer outside the three areas is filed under ELSEWHERE. It is for live-in care only: there is no local team.
+ */
+export const ELSEWHERE = 'Elsewhere in Spain';
+export const STAFF_REGIONS = ['Almería', 'Murcia', 'Alicante', ELSEWHERE] as const;
 export type StaffRegion = (typeof STAFF_REGIONS)[number];
 
 /**
@@ -18,9 +23,11 @@ const LEGACY_REGION_MAP: Record<string, string> = {
   'Costa Calida': 'Murcia',
   'Costa Almeria': 'Almería',
   'Costa Almería': 'Almería',
+  'Somewhere else': ELSEWHERE,
 };
 
-export function displayRegion(region?: string | null): string {
+export function displayRegion(region?: string | null, lang: 'en' | 'es' = 'en'): string {
   if (!region) return '';
-  return LEGACY_REGION_MAP[region] || region;
+  const r = LEGACY_REGION_MAP[region] || region;
+  return r === ELSEWHERE && lang === 'es' ? 'Resto de España' : r;
 }

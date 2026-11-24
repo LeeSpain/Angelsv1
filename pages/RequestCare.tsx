@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ArrowRight,
   ArrowLeft,
@@ -18,6 +18,7 @@ import {
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
+import { OTHER_AREA, isLiveInOutsideAreas } from "../config/rates";
 
 /* ------------------------------------------------------------------ */
 /* Bilingual copy                                                      */
@@ -45,6 +46,8 @@ const copy = {
     lastName: "Last name",
     city: "Town / city",
     region: "Region",
+    regionOther: "Somewhere else in Spain",
+    liveInNote: "Live-in care is available anywhere in Spain. Outside our areas there are extra costs, which we agree with you before anything starts.",
     step3Title: "What type of care is needed?",
     step3Text: "Choose the closest fit — the assessment will refine it together.",
     careTypes: [
@@ -90,6 +93,8 @@ const copy = {
     lastName: "Apellidos",
     city: "Municipio / ciudad",
     region: "Región",
+    regionOther: "Otro lugar de España",
+    liveInNote: "El cuidado interno está disponible en cualquier lugar de España. Fuera de nuestras zonas hay costes adicionales, que acordamos contigo antes de empezar.",
     step3Title: "¿Qué tipo de cuidados se necesitan?",
     step3Text: "Elige la opción más cercana — la valoración lo afinará juntos.",
     careTypes: [
@@ -122,6 +127,9 @@ const labelCls = "mb-1.5 block text-sm font-semibold text-ink-soft";
 export default function RequestCare() {
   const { language } = useLanguage();
   const c = copy[language];
+  // Details already given on "Get your prices" arrive with the visitor, so they are not asked for twice.
+  const given = (useLocation().state || {}) as { area?: string; town?: string; careType?: string; fullName?: string; email?: string; phone?: string };
+  const givenRegion = [...REGIONS.map((r) => r.name), OTHER_AREA].includes(given.area || "") ? (given.area as string) : "Costa del Sol";
 
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -130,14 +138,14 @@ export default function RequestCare() {
 
   const [form, setForm] = useState({
     bookingFor: "Family" as "Self" | "Family",
-    requesterName: "",
-    requesterEmail: "",
-    requesterPhone: "",
+    requesterName: given.fullName || "",
+    requesterEmail: given.email || "",
+    requesterPhone: given.phone || "",
     patientFirstName: "",
     patientLastName: "",
-    patientCity: "",
-    region: "Costa del Sol",
-    careType: "",
+    patientCity: given.town || "",
+    region: givenRegion,
+    careType: given.careType === "live-in" ? "Live-in" : "",
     preferredStartDate: "",
     situation: "",
     consent: false,
@@ -314,9 +322,13 @@ export default function RequestCare() {
                             {REGIONS.map((r) => (
                               <option key={r.slug}>{r.name}</option>
                             ))}
+                            <option value={OTHER_AREA}>{c.regionOther}</option>
                           </select>
                         </label>
                       </div>
+                      {isLiveInOutsideAreas(form.careType, form.region) && (
+                        <p className="mt-4 rounded-2xl bg-red-soft px-4 py-3 text-[15px] font-semibold text-red-deep">{c.liveInNote}</p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -348,6 +360,9 @@ export default function RequestCare() {
                         </button>
                       ))}
                     </div>
+                    {isLiveInOutsideAreas(form.careType, form.region) && (
+                      <p className="mt-5 rounded-2xl bg-red-soft px-4 py-3 text-[15px] font-semibold text-red-deep">{c.liveInNote}</p>
+                    )}
                     <label className="mt-7 block sm:max-w-xs">
                       <span className={labelCls}>{c.startDate} *</span>
                       <input type="date" required value={form.preferredStartDate} onChange={(e) => set("preferredStartDate", e.target.value)} className={inputCls} />

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-24 — CV upload, live-in care anywhere in Spain, area image prompts
+- Apply form: an optional CV (PDF or Word, up to 5 MB) with checks for the wrong kind and too large a file. The lead nurse downloads it from Recruiting. It is deleted when an application is closed unless the applicant ticked the keep box. Until the database exists the file stays in the browser it was sent from.
+- Live-in care can be arranged anywhere in Spain, at extra cost. Said the same way on: the Get prices form (new "town" box and note), the price page (live-in price in our areas, extra costs elsewhere, no amounts), the request form (now pre-filled from the prices form), the live-in service page FAQ, every area page, and the homepage Areas section. Coming-soon area pages now list only live-in care as available. Staff: enquiries outside our areas are flagged "quote the extra costs"; Clients, Team and Rota have an "Elsewhere in Spain" region (Resto de España).
+- `docs/design/IMAGE-PROMPTS.md`: Gemini prompts for the five area hero images and a separate Careers photo. Area pages use `public/images/regions/<area>.jpg` once it exists and the current stock photo until then.
+
 ## 2026-11-24 — Areas and Careers redesigned with visuals, fewer boxes
 - Homepage "Where we care": a map of the south-east coast with a pin for each area (red = caring now, hollow = opening soon) and the five areas as one plain list instead of five boxes. Hovering a row lights its pin. On phones the map comes first.
 - Careers: a photograph beside the opening words; one area switch (Almería, Murcia, Alicante) and one button per role instead of twelve small buttons; a picture of a carer's phone instead of four bordered columns.

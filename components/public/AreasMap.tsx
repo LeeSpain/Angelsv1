@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BedDouble } from "lucide-react";
 import { REGIONS } from "./PublicShell";
 
 /**
@@ -21,7 +21,7 @@ const PINS: Record<string, { x: number; y: number; label: Record<"en" | "es", st
   "costa-blanca-north": [{ x: 589, y: 52, label: { en: "Dénia", es: "Dénia" }, side: "l" }],
 };
 
-interface Copy { title: string; text: string; caringNow: string; soon: string; soonCta: string; mapLabel: string; sea: string; }
+interface Copy { title: string; text: string; caringNow: string; soon: string; soonCta: string; mapLabel: string; sea: string; liveIn: string; liveInLink: string; }
 
 export default function AreasMap({ c, language }: { c: Copy; language: "en" | "es" }) {
   const [active, setActive] = useState<string | null>(null);
@@ -67,6 +67,10 @@ export default function AreasMap({ c, language }: { c: Copy; language: "en" | "e
         </ul>
         <p className="mt-4 text-[15px] text-ink-soft">
           <Link to="/get-prices" className="font-semibold text-red-dark hover:text-red-deep">{c.soonCta}</Link>
+        </p>
+        <p className="mt-6 flex items-start gap-3 text-[16px] leading-relaxed text-ink">
+          <span aria-hidden="true" className="mt-1 flex h-6 w-6 flex-none items-center justify-center rounded-full bg-red-soft text-red-dark"><BedDouble className="h-3.5 w-3.5" /></span>
+          <span>{c.liveIn}{" "}<Link to="/get-prices" className="font-bold text-red-dark hover:text-red-deep">{c.liveInLink}</Link></span>
         </p>
       </div>
 

@@ -46,6 +46,29 @@ const DEMO_USERS: Array<{ id: string; name: string; email: string; role: UserRol
 // Simulation Latency
 const delay = (ms: number = 200) => new Promise(resolve => setTimeout(resolve, ms));
 
+
+/**
+ * File storage for the mock. A CV can be several megabytes, far past what localStorage holds, so files
+ * live in IndexedDB under a key and the application record keeps only that key and the file's details.
+ * Phase 2 replaces this with Supabase Storage behind the same api.cv calls (docs/BUILD-PLAN.md).
+ */
+const FILE_DB = 'angels_files';
+const openFileDb = (): Promise<IDBDatabase> =>
+    new Promise((resolve, reject) => {
+        const req = indexedDB.open(FILE_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('files');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+const fileTx = async <T,>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
+    const dbh = await openFileDb();
+    return new Promise<T>((resolve, reject) => {
+        const req = run(dbh.transaction('files', mode).objectStore('files'));
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+};
+
 export const api = {
     auth: {
         login: async (email: string, password: string) => {
@@ -483,6 +506,28 @@ export const api = {
         },
     },
 
+    cv: {
+        /** Largest CV accepted, in bytes. Checked here as well as on the form. */
+        maxBytes: 5 * 1024 * 1024,
+        /** Kinds of file accepted: PDF and Word. */
+        accept: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+        save: async (file: File) => {
+            await delay();
+            const key = `cv${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
+            await fileTx('readwrite', (st) => st.put(file, key));
+            return { key, name: file.name, size: file.size, type: file.type };
+        },
+        get: async (key: string): Promise<Blob | undefined> => {
+            await delay();
+            return fileTx('readonly', (st) => st.get(key));
+        },
+        remove: async (key: string) => {
+            await delay();
+            await fileTx('readwrite', (st) => st.delete(key));
+            return { success: true };
+        },
+    },
+
     application: {
         /**
          * A careers application from /careers/apply. Routing (lead nurse vs office) and
@@ -503,6 +548,13 @@ export const api = {
          * A person moves an application on (including closing it). Nothing in the code calls this
          * by itself: no automatic closing, ranking or rejecting (see docs/briefs/WS3).
          */
+        /** Forget a deleted CV on its application record (the file itself is removed by api.cv.remove). */
+        clearCv: async (id: string) => {
+            await delay();
+            const current = db.get('job_applications', []);
+            db.set('job_applications', current.map((a: any) => a.id === id ? { ...a, cv: undefined } : a));
+            return { success: true };
+        },
         updateStatus: async (id: string, status: string, changedBy: string) => {
             await delay();
             const current = db.get('job_applications', []);

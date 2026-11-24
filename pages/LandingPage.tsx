@@ -75,6 +75,8 @@ const copy = {
     openingSoonCta: "Tell me when you open",
     areasMapLabel: "Map of the south-east coast of Spain showing where Angels cares: Almería, Murcia and Alicante, with Costa del Sol and Costa Blanca North opening soon",
     areasSea: "Mediterranean",
+    areasLiveIn: "Live-in care is available anywhere in Spain, with extra costs outside these areas.",
+    areasLiveInLink: "Get live-in prices",
     welfareBadge: "Coming soon",
     welfareTitle: "A daily call to check all is well",
     welfareText: "For people who live alone and don't need visits yet. We ring at the same time each day and let the family know how it went. If there's no answer after three tries, ICE Alarm's team takes over.",
@@ -180,6 +182,8 @@ const copy = {
     openingSoonCta: "Avísame cuando abráis",
     areasMapLabel: "Mapa de la costa sureste de España con las zonas donde cuida Angels: Almería, Murcia y Alicante, y próximamente Costa del Sol y Costa Blanca Norte",
     areasSea: "Mediterráneo",
+    areasLiveIn: "El cuidado interno está disponible en cualquier lugar de España, con costes adicionales fuera de estas zonas.",
+    areasLiveInLink: "Ver precios de cuidado interno",
     welfareBadge: "Próximamente",
     welfareTitle: "Una llamada diaria para comprobar que todo va bien",
     welfareText: "Para personas que viven solas y todavía no necesitan visitas. Llamamos a la misma hora cada día y avisamos a la familia de cómo fue. Si no hay respuesta tras tres intentos, el equipo de ICE Alarm interviene.",
@@ -449,7 +453,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <AreasMap
             language={language === "es" ? "es" : "en"}
-            c={{ title: c.areasTitle, text: c.areasText, caringNow: c.caringNow, soon: c.openingSoonBadge, soonCta: c.openingSoonCta, mapLabel: c.areasMapLabel, sea: c.areasSea }}
+            c={{ title: c.areasTitle, text: c.areasText, caringNow: c.caringNow, soon: c.openingSoonBadge, soonCta: c.openingSoonCta, mapLabel: c.areasMapLabel, sea: c.areasSea, liveIn: c.areasLiveIn, liveInLink: c.areasLiveInLink }}
           />
         </div>
       </section>

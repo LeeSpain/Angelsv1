@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
-import { STAFF_REGIONS } from '../../config/regions';
+import { STAFF_REGIONS, displayRegion } from '../../config/regions';
+import { isLiveInOutsideAreas } from '../../config/rates';
 import { Chip, Empty, Field, FilterPills, PageHead, Stat, Tone, btnPrimary, card, fmtDate, inputCls } from '../../components/app/ui';
 
 /**
@@ -16,7 +17,7 @@ const copy = {
     title: 'Enquiries,', accent: 'from first contact', sub: 'Website forms and phone calls in one list. Aim: call back within one working day.',
     add: 'Type in a phone enquiry', close: 'Close', s: ['New, not called yet', 'Called', 'Assessment booked', 'Became clients'],
     steps: ['New', 'Called', 'Assessment booked', 'Became a client', 'Closed'], all: 'All', filter: 'Step', move: 'Move to',
-    name: 'Name of the caller', phone: 'Phone', email: 'Email (optional)', area: 'Area', who: 'Who needs care, and what do they need?', save: 'Save enquiry',
+    liveInOut: 'Live-in outside our areas: quote the extra costs', name: 'Name of the caller', phone: 'Phone', email: 'Email (optional)', area: 'Area', who: 'Who needs care, and what do they need?', save: 'Save enquiry',
     empty: 'No enquiries yet. They appear here when a visitor sends a form, or when you type one in.', noneIn: 'No enquiries at this step.',
     src: { price: 'Price form', booking: 'Booked a time online', request: 'Asked for a call', phone: 'Phone call', other: 'Website form' } as Record<string, string>,
     received: 'Received', slot: 'Time chosen', device: 'Enquiries are stored on this device only until the database is connected, so the rest of the team cannot see them yet.',
@@ -25,7 +26,7 @@ const copy = {
     title: 'Consultas,', accent: 'desde el primer contacto', sub: 'Formularios de la web y llamadas en una sola lista. Objetivo: devolver la llamada en un día laborable.',
     add: 'Anotar una consulta telefónica', close: 'Cerrar', s: ['Nuevas, sin llamar', 'Llamadas', 'Valoración reservada', 'Ya son clientes'],
     steps: ['Nueva', 'Llamada', 'Valoración reservada', 'Ya es cliente', 'Cerrada'], all: 'Todas', filter: 'Paso', move: 'Mover a',
-    name: 'Nombre de quien llama', phone: 'Teléfono', email: 'Correo (opcional)', area: 'Zona', who: '¿Quién necesita cuidados y qué necesita?', save: 'Guardar consulta',
+    liveInOut: 'Interno fuera de nuestras zonas: presupuestar los extras', name: 'Nombre de quien llama', phone: 'Teléfono', email: 'Correo (opcional)', area: 'Zona', who: '¿Quién necesita cuidados y qué necesita?', save: 'Guardar consulta',
     empty: 'Aún no hay consultas. Aparecen aquí cuando un visitante envía un formulario o cuando anotas una.', noneIn: 'No hay consultas en este paso.',
     src: { price: 'Formulario de precios', booking: 'Reservó hora en la web', request: 'Pidió una llamada', phone: 'Llamada telefónica', other: 'Formulario de la web' } as Record<string, string>,
     received: 'Recibida', slot: 'Hora elegida', device: 'Las consultas se guardan solo en este dispositivo hasta que se conecte la base de datos, así que el resto del equipo aún no puede verlas.',
@@ -78,7 +79,7 @@ const AppEnquiries: React.FC = () => {
           <Field label={c.name}><input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} className={inputCls} /></Field>
           <Field label={c.phone}><input type="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} /></Field>
           <Field label={c.email}><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} /></Field>
-          <Field label={c.area}><select value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+          <Field label={c.area}><select value={form.area} onChange={(e) => setForm({ ...form, area: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r} value={r}>{displayRegion(r, lang)}</option>)}</select></Field>
           <Field label={c.who} className="sm:col-span-2"><textarea rows={2} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={`${inputCls} py-2.5`} /></Field>
           <div className="sm:col-span-2"><button type="submit" className={btnPrimary}>{c.save}</button></div>
         </form>
@@ -91,10 +92,11 @@ const AppEnquiries: React.FC = () => {
           {shown.map((e) => (
             <article key={e.id} className={card}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><h2 className="text-lg font-bold">{nameOf(e)}</h2><p className="text-sm text-ink-soft">{[c.src[e.source], e.area || e.region, e.careType || e.serviceType].filter(Boolean).join(' · ')}</p></div>
+                <div><h2 className="text-lg font-bold">{nameOf(e)}</h2><p className="text-sm text-ink-soft">{[c.src[e.source], displayRegion(e.area || e.region, lang), e.town, e.careType || e.serviceType].filter(Boolean).join(' · ')}</p></div>
                 <Chip tone={tone[stateOf(e.id)]}>{c.steps[STEPS.indexOf(stateOf(e.id))]}</Chip>
               </div>
               <p className="mt-2 break-words">{[e.phone, e.email].filter(Boolean).join(' · ')}</p>
+              {isLiveInOutsideAreas(e.careType || e.serviceType, e.area || e.region) && <p className="mt-2"><Chip tone="info">{c.liveInOut}</Chip></p>}
               {(e.note || e.who || e.urgency) && <p className="mt-1 break-words text-ink-soft">{[e.who, e.urgency, e.note].filter(Boolean).join(' · ')}</p>}
               <p className="mt-1 text-sm text-ink-mute">{[e.createdAt ? `${c.received} ${fmtDate(e.createdAt, lang)}` : '', e.slot ? `${c.slot}: ${typeof e.slot === 'string' ? e.slot : [e.slot.day, e.slot.time].filter(Boolean).join(' ')}` : ''].filter(Boolean).join(' · ')}</p>
               <Field label={c.move} className="mt-3 max-w-[280px]">

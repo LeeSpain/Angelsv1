@@ -93,7 +93,7 @@ const AppClients: React.FC = () => {
           <Field label={c.first}><input required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className={inputCls} /></Field>
           <Field label={c.last}><input required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} className={inputCls} /></Field>
           <Field label={c.region}>
-            <select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r}>{r}</option>)}</select>
+            <select value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} className={inputCls}>{STAFF_REGIONS.map((r) => <option key={r} value={r}>{displayRegion(r, lang)}</option>)}</select>
           </Field>
           <Field label={c.town}><input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className={inputCls} /></Field>
           <Field label={c.phone}><input type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={inputCls} /></Field>
@@ -107,7 +107,7 @@ const AppClients: React.FC = () => {
             <label className="min-w-[220px] flex-1"><span className="sr-only">{c.search}</span>
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.search} className={inputCls} />
             </label>
-            <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS]} value={region} onChange={setRegion} />
+            <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS.map((r) => displayRegion(r, lang))]} value={region} onChange={setRegion} />
           </div>
           {shown.length === 0 ? <div className="mt-4"><Empty>{c.none}</Empty></div> : (
             <div className="mt-3 overflow-x-auto">
@@ -120,7 +120,7 @@ const AppClients: React.FC = () => {
                         <Link to={`/clients/${x.id}`} className="font-semibold text-ink underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{x.firstName} {x.lastName}</Link>
                         <div className="text-sm text-ink-soft">{x.city}</div>
                       </td>
-                      <td className={tdCls}>{displayRegion(x.region)}</td>
+                      <td className={tdCls}>{displayRegion(x.region, lang)}</td>
                       <td className={tdCls}>{x.primaryCondition}</td>
                       <td className={tdCls}><Chip tone={statusTone[x.status] || 'grey'}>{c.status[x.status] || x.status}</Chip></td>
                       <td className={tdCls}>{c.level[x.careLevel] || x.careLevel}</td>

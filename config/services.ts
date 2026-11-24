@@ -299,7 +299,7 @@ export const SERVICES: ServiceContent[] = [
     related: ["respite", "dementia", "nursing"],
     en: {
       metaTitle: "Live-in care | Angels Nursing Care",
-      metaDescription: "A carer who lives in your home, day and night — an alternative to a care home, in Almería, Murcia and Alicante.",
+      metaDescription: "A carer who lives in your home, day and night — an alternative to a care home. In Almería, Murcia and Alicante, and anywhere in Spain on request.",
       eyebrow: "Live-in care",
       titleBefore: "Someone there, day and",
       titleAccent: "night",
@@ -330,6 +330,7 @@ export const SERVICES: ServiceContent[] = [
         { q: "Does the carer need a room?", a: "Yes, a private bedroom for the carer." },
         { q: "What happens when the carer has time off?", a: "Another carer from your team covers, with a written handover." },
         { q: "Can we try it for a short time?", a: "Yes. Live-in care is also available by the day for short stays." },
+        { q: "Can I have live-in care outside your areas?", a: "Yes. Live-in care is available anywhere in Spain. Outside Almería, Murcia and Alicante there are extra costs, which we agree with you in writing before anything starts. Call us or send the form and tell us where you are." },
       ],
       ctaTitle: "See your prices for live-in care",
       ctaText: "Two minutes, no obligation. Then book a home visit from your lead nurse.",
@@ -337,7 +338,7 @@ export const SERVICES: ServiceContent[] = [
     },
     es: {
       metaTitle: "Cuidador interno | Angels Nursing Care",
-      metaDescription: "Un cuidador que vive en tu casa, día y noche — una alternativa a una residencia, en Almería, Murcia y Alicante.",
+      metaDescription: "Un cuidador que vive en tu casa, día y noche — una alternativa a una residencia, en Almería, Murcia y Alicante, y en cualquier lugar de España a petición.",
       eyebrow: "Cuidador interno",
       titleBefore: "Alguien ahí, día y",
       titleAccent: "noche",
@@ -368,6 +369,7 @@ export const SERVICES: ServiceContent[] = [
         { q: "¿El cuidador necesita una habitación?", a: "Sí, un dormitorio privado para el cuidador." },
         { q: "¿Qué pasa cuando el cuidador libra?", a: "Otro cuidador de tu equipo cubre, con un relevo por escrito." },
         { q: "¿Podemos probarlo poco tiempo?", a: "Sí. El cuidador interno también está disponible por día para estancias cortas." },
+        { q: "¿Puedo tener cuidador interno fuera de vuestras zonas?", a: "Sí. El cuidador interno está disponible en cualquier lugar de España. Fuera de Almería, Murcia y Alicante hay costes adicionales, que acordamos contigo por escrito antes de empezar. Llámanos o envía el formulario y cuéntanos dónde estás." },
       ],
       ctaTitle: "Consigue tus precios de cuidador interno",
       ctaText: "Dos minutos, sin compromiso. Después reserva una visita a domicilio de tu enfermera referente.",

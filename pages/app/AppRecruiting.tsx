@@ -22,7 +22,7 @@ const copy = {
     all: 'All', step: 'Step', move: 'Move to', routedTo: 'Goes to', leadNurse: 'Lead nurse', office: 'Nicki and Tracy',
     remindNurse: 'No first read after 2 working days: remind the lead nurse', remindTracy: 'Still unread after 4 working days: Tracy is told',
     keep: `Agreed to be kept on file for ${RECRUITMENT_RETENTION_MONTHS} months`, del: 'Delete at the end of this selection',
-    contact: 'Contact', languages: 'Languages', qualification: 'Qualification', rightToWork: 'Right to work', availability: 'Availability', applied: 'Applied',
+    contact: 'Contact', languages: 'Languages', qualification: 'Qualification', rightToWork: 'Right to work', availability: 'Availability', applied: 'Applied', cv: 'CV', noCv: 'No CV attached', download: 'Download', cvGone: 'CV deleted with the closed application',
     statuses: { received: 'Received', read: 'Read', called: 'Called', meeting: 'Meeting', offered: 'Offered', joining: 'Joining', cleared: 'Cleared to start', closed: 'Closed' } as Record<string, string>,
     device: 'Applications are stored on this device only until the database is connected.',
   },
@@ -33,7 +33,7 @@ const copy = {
     all: 'Todas', step: 'Paso', move: 'Mover a', routedTo: 'Va a', leadNurse: 'Enfermera responsable', office: 'Nicki y Tracy',
     remindNurse: 'Sin primera lectura tras 2 días laborables: avisar a la enfermera responsable', remindTracy: 'Sin leer tras 4 días laborables: se avisa a Tracy',
     keep: `Aceptó que se guarden sus datos ${RECRUITMENT_RETENTION_MONTHS} meses`, del: 'Borrar al terminar esta selección',
-    contact: 'Contacto', languages: 'Idiomas', qualification: 'Titulación', rightToWork: 'Derecho a trabajar', availability: 'Disponibilidad', applied: 'Recibida',
+    contact: 'Contacto', languages: 'Idiomas', qualification: 'Titulación', rightToWork: 'Derecho a trabajar', availability: 'Disponibilidad', applied: 'Recibida', cv: 'CV', noCv: 'Sin CV adjunto', download: 'Descargar', cvGone: 'CV eliminado al cerrar la candidatura',
     statuses: { received: 'Recibida', read: 'Leída', called: 'Llamada', meeting: 'Reunión', offered: 'Oferta', joining: 'Incorporación', cleared: 'Lista para empezar', closed: 'Cerrada' } as Record<string, string>,
     device: 'Las candidaturas se guardan solo en este dispositivo hasta que se conecte la base de datos.',
   },
@@ -53,7 +53,22 @@ const AppRecruiting: React.FC<{ user: User }> = ({ user }) => {
     setItems([...list].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)));
   };
   useEffect(() => { load().catch(() => setItems([])); }, []);
-  const move = async (id: string, status: string) => { await api.application.updateStatus(id, status, user.email); await load(); };
+  const move = async (id: string, status: string) => {
+    await api.application.updateStatus(id, status, user.email);
+    // Promise made on the apply form: details are deleted at the end of selection unless the applicant ticked the keep box.
+    const a = items.find((x) => x.id === id);
+    if (status === 'closed' && a?.cv && !a.consentFutureVacancies) { await api.cv.remove(a.cv.key); await api.application.clearCv(id); }
+    await load();
+  };
+  const download = async (a: JobApplication) => {
+    if (!a.cv) return;
+    const blob = await api.cv.get(a.cv.key);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = a.cv.name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   const shown = filter === 0 ? items : items.filter((a) => a.status === STATUSES[filter - 1]);
   const count = (s: string) => items.filter((a) => a.status === s).length;
@@ -87,6 +102,15 @@ const AppRecruiting: React.FC<{ user: User }> = ({ user }) => {
                     <div key={String(k)} className="grid gap-1 py-2 sm:grid-cols-[130px_1fr]"><dt className="text-sm font-semibold text-ink-soft">{k}</dt><dd className="break-words">{v}</dd></div>
                   ))}
                 </dl>
+                <div className="grid items-center gap-1 border-t border-line py-2 sm:grid-cols-[130px_1fr]">
+                  <span className="text-sm font-semibold text-ink-soft">{c.cv}</span>
+                  {a.cv ? (
+                    <span className="flex min-w-0 flex-wrap items-center gap-3">
+                      <span className="min-w-0 break-words">{a.cv.name}</span>
+                      <button type="button" onClick={() => download(a)} className={btnSecondary + ' min-h-[44px]'}>{c.download}</button>
+                    </span>
+                  ) : <span className="text-ink-mute">{a.status === 'closed' && !a.consentFutureVacancies ? c.cvGone : c.noCv}</span>}
+                </div>
                 <Field label={c.move} className="mt-3 max-w-[280px]">
                   <select value={a.status} onChange={(e) => move(a.id, e.target.value)} className={inputCls}>{STATUSES.map((s) => <option key={s} value={s}>{c.statuses[s]}</option>)}</select>
                 </Field>

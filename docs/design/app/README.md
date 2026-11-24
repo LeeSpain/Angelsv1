@@ -13,8 +13,8 @@ one as a React page in `pages/app/` with Tailwind, inside `components/app/AppShe
 | `Tracy.dc.html` | Weekly sign-off (laptop and tablet) | Tracy | APP1 |
 | `TracyPhone.dc.html` | Weekly sign-off (phone) | Tracy | APP1 (responsive) |
 | `CarerToday.dc.html` | Carer phone, today | Carer, nurse | APP1 |
-| `LeadNurseDiary.dc.html`, `LeadNurseDiaryPhone.dc.html` | Diary | Lead nurse | no |
-| `Messages.dc.html`, `MessagesPhone.dc.html` | Messages | All staff | no |
+| `LeadNurseDiary.dc.html`, `LeadNurseDiaryPhone.dc.html` | Diary | Lead nurse | APP2 |
+| `Messages.dc.html`, `MessagesPhone.dc.html` | Messages | All staff | APP2 (replies kept in memory only) |
 | `NickiStepThrough.dc.html` | Stepped through to a client | Nicki, Lee | no |
 | `StaffJoining.dc.html` | Staff joining | Tracy | no |
 | `AdminEmails.dc.html` | Emails and notifications | Lee | no |

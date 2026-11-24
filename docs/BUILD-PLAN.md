@@ -58,14 +58,17 @@ screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) un
 | Id | Slice | Status |
 |----|-------|--------|
 | APP1 | New frame, per-role tabs, owner overview, lead nurse today, Nicki all regions, Tracy sign-off, carer today | done |
-| APP2 | Lead nurse diary, Messages | next |
-| APP3 | Tracy staff joining, Nicki step-through to a client | |
+| APP2 | Lead nurse diary, Messages | done |
+| APP3 | Tracy staff joining, Nicki step-through to a client | next |
 | APP4 | Carer visit (five parts), live-in home tablet | |
 | APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | |
 | APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | |
 
 ## Done so far
 
+- APP2 (24 Nov 2026): lead nurse diary (week grid on laptop, list by day on phone) and the new
+  Messages screen (family, staff and team conversations, staff-only notes). Replies are kept in
+  memory only; nothing is sent. The old Messages page is no longer routed. 8 of 26 screens built.
 - APP1 (24 Nov 2026): app designs added to the repo; new app frame with a menu per role; owner
   overview (designed in code, not on the canvas), lead nurse today, Nicki all regions, Tracy weekly
   sign-off and carer today built in EN and ES; owner "View as". 6 of 26 screens built. Old screens

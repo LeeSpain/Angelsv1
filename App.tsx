@@ -9,6 +9,8 @@ import NickiHome from './pages/app/NickiHome';
 import LeadNurseHome from './pages/app/LeadNurseHome';
 import TracySignOff from './pages/app/TracySignOff';
 import CarerToday from './pages/app/CarerToday';
+import LeadNurseDiary from './pages/app/LeadNurseDiary';
+import AppMessages from './pages/app/AppMessages';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
@@ -19,7 +21,6 @@ import Legal from './pages/Legal';
 import HRPersonnel from './pages/HRPersonnel';
 import FinanceROI from './pages/FinanceROI';
 import Schedule from './pages/Schedule';
-import Messages from './pages/Messages';
 import Login from './pages/Login';
 import Settings from './pages/Settings';
 import Documents from './pages/Documents';
@@ -110,6 +111,8 @@ function AppContent() {
         {/* SIGNED-IN APP: each role has its own home (config/appNav.ts) */}
         <Route path="/dashboard" element={dashboard()} />
         <Route path="/all-regions" element={group === 'owner' || group === 'senior' ? fresh(<NickiHome />) : user ? home : toLogin} />
+        <Route path="/diary" element={group === 'leadNurse' ? fresh(<LeadNurseDiary />) : user ? home : toLogin} />
+        <Route path="/messages" element={fresh(<AppMessages />)} />
         <Route path="/sign-off" element={group === 'owner' || group === 'office' ? fresh(<TracySignOff />) : user ? home : toLogin} />
 
         {/* OLD DASHBOARD SCREENS, in the new frame until each is rebuilt from the canvas */}
@@ -121,7 +124,6 @@ function AppContent() {
         <Route path="/schedule" element={legacy(<Schedule />)} />
         <Route path="/applications" element={user ? legacy(<Applications user={user} />) : toLogin} />
         <Route path="/legal/:doc" element={<Legal />} />
-        <Route path="/messages" element={legacy(<Messages />)} />
         <Route path="/documents" element={legacy(<Documents />)} />
         <Route path="/settings" element={user ? legacy(<Settings user={user} onUpdateUser={()=>{}} />) : toLogin} />
         <Route path="/ai-assistant" element={legacy(<AIAssistant />)} />

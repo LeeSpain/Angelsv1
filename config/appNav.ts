@@ -53,6 +53,7 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   ],
   leadNurse: [
     T('/dashboard', 'Today', 'Hoy'),
+    T('/diary', 'Diary', 'Agenda'),
     T('/schedule', 'Rota', 'Cuadrante'),
     T('/clients', 'Clients', 'Clientes'),
     T('/hr-personnel', 'Staff', 'Personal'),

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-24 — APP2: lead nurse diary and messages
+- Lead nurse diary: week grid with assessments, reviews, interviews and visits; a list by day on phones (EN and ES).
+- New Messages screen: conversation list with filters, staff-only notes marked so they are never mistaken for a reply. Replies stay in memory; nothing is sent until the database and email exist.
+
 ## 2026-11-24 — APP1: the app, rebuilt from the dashboards canvas (first six screens)
 - Added the 25 approved app designs to `docs/design/app/`. They had never been in the repository.
 - New app frame: charcoal top bar and a row of tabs that belongs to each role. The old shared sidebar is no longer used.

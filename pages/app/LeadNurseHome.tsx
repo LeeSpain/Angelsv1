@@ -15,7 +15,7 @@ const copy = {
     accent: 'today', sample: 'sample data', newAssessment: 'New assessment', addShift: 'Add shift',
     todayTag: 'TODAY', nextTitle: 'Initial assessment in 45 minutes',
     nextDetail: 'Enquiry E-1047, Mojácar · leave by 14:35 · 2 more assessments this week',
-    openRota: 'Open rota', openEnquiries: 'Open clients',
+    openRota: 'Open diary', openEnquiries: 'Open clients',
     visits: 'Visits today', visitsHint: '24 done, 5 under way, 2 to come',
     carers: 'Carers on shift', carersHint: '1 late to clock in',
     noCover: 'Shifts without cover', noCoverHint: 'This week, needs action',
@@ -36,7 +36,7 @@ const copy = {
     accent: 'hoy', sample: 'datos de ejemplo', newAssessment: 'Nueva valoración', addShift: 'Añadir turno',
     todayTag: 'HOY', nextTitle: 'Valoración inicial en 45 minutos',
     nextDetail: 'Consulta E-1047, Mojácar · salir a las 14:35 · 2 valoraciones más esta semana',
-    openRota: 'Abrir cuadrante', openEnquiries: 'Abrir clientes',
+    openRota: 'Abrir agenda', openEnquiries: 'Abrir clientes',
     visits: 'Visitas de hoy', visitsHint: '24 hechas, 5 en curso, 2 pendientes',
     carers: 'Cuidadores de turno', carersHint: '1 ha fichado tarde',
     noCover: 'Turnos sin cubrir', noCoverHint: 'Esta semana, requiere acción',
@@ -103,7 +103,7 @@ const LeadNurseHome: React.FC = () => {
           <div className="text-sm text-red-deep">{c.nextDetail}</div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/schedule" className={btnSecondary}>{c.openRota}</Link>
+          <Link to="/diary" className={btnSecondary}>{c.openRota}</Link>
           <Link to="/clients" className={btnPrimary}>{c.openEnquiries}</Link>
         </div>
       </section>

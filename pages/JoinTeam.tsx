@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
-import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
+import { PublicNav, PublicFooter, REGIONS } from "../components/public/PublicShell";
 import { OPEN_ROLES, RECRUITMENT_RETENTION_MONTHS, RoleId, routeApplication } from "../config/recruitment";
 
 const LANGUAGE_OPTIONS = ["English", "Spanish", "Dutch", "German", "Other"];
@@ -35,11 +35,6 @@ const copy = {
     submit: "Send my application",
     sending: "Sending…",
     cvNote: "You can attach your CV and documents later, once we have spoken. We never ask for bank details at this stage.",
-    routingTitle: "Where your application goes",
-    routingText: "The area you choose decides who reads it.",
-    routingOffice: "Nicki and Tracy",
-    talkFirstTitle: "Prefer to talk first?",
-    talkFirstText: "Call",
     error: "Something went wrong sending your application. Please try again, or call us.",
     sentPrefix: "Thank you,",
     sentTitleLeadNurse: (area: string) => `We have it. Your application has gone to the lead nurse for ${area}, [name]. We will reply within two working days. You can check where it has reached at any time.`,
@@ -73,11 +68,6 @@ const copy = {
     submit: "Enviar mi solicitud",
     sending: "Enviando…",
     cvNote: "Podrás adjuntar tu CV y documentos más adelante, una vez hayamos hablado. Nunca pedimos datos bancarios en esta fase.",
-    routingTitle: "Dónde llega tu solicitud",
-    routingText: "La zona que elijas decide quién la lee.",
-    routingOffice: "Nicki y Tracy",
-    talkFirstTitle: "¿Prefieres hablar primero?",
-    talkFirstText: "Llama al",
     error: "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo o llámanos.",
     sentPrefix: "Gracias,",
     sentTitleLeadNurse: (area: string) => `La tenemos. Tu solicitud ha llegado a la enfermera referente de ${area}, [nombre]. Te responderemos en un plazo de dos días laborables. Puedes ver en qué punto está cuando quieras.`,
@@ -206,7 +196,7 @@ export default function JoinTeam() {
       </section>
 
       <section className="bg-white py-16">
-        <div className="mx-auto grid max-w-7xl gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <form onSubmit={submit} className="flex flex-col gap-5 rounded-2xl bg-page p-7 sm:p-9">
             <label className="block">
               <span className={labelCls}>{c.name} *</span>
@@ -332,35 +322,6 @@ export default function JoinTeam() {
             </button>
             <p className="text-sm text-ink-mute">{c.cvNote}</p>
           </form>
-
-          <div className="flex flex-col gap-7">
-            <div className="flex flex-col gap-2.5">
-              <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.routingTitle}</h2>
-              <p className="text-lg leading-relaxed text-ink-soft">{c.routingText}</p>
-            </div>
-            <ul className="flex flex-col">
-              {REGIONS.filter((r) => r.status === "live").map((r) => (
-                <li key={r.slug} className="flex items-center justify-between gap-4 border-t border-line py-3.5 text-[17px]">
-                  <span className="font-bold">{r.name}</span>
-                  <span className="text-ink-soft">[{language === "en" ? "Lead nurse name" : "Nombre de la enfermera referente"}]</span>
-                </li>
-              ))}
-              <li className="flex items-center justify-between gap-4 border-y border-line py-3.5 text-[17px]">
-                <span className="font-bold">{language === "en" ? "Anywhere else" : "Cualquier otro lugar"}</span>
-                <span className="text-ink-soft">{c.routingOffice}</span>
-              </li>
-            </ul>
-            <div className="flex flex-col gap-2 rounded-2xl bg-red-soft p-6">
-              <span className="text-lg font-bold">{c.talkFirstTitle}</span>
-              <span className="text-[15px] leading-relaxed text-ink">
-                {c.talkFirstText}{" "}
-                <a href={BRAND.phone1Href} className="font-bold text-red-deep">
-                  {BRAND.phone1}
-                </a>
-                . <Link to="/ask-angels" className="font-bold text-red-deep">Ask Angels</Link>
-              </span>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-24 — Areas and Careers redesigned with visuals, fewer boxes
+- Homepage "Where we care": a map of the south-east coast with a pin for each area (red = caring now, hollow = opening soon) and the five areas as one plain list instead of five boxes. Hovering a row lights its pin. On phones the map comes first.
+- Careers: a photograph beside the opening words; one area switch (Almería, Murcia, Alicante) and one button per role instead of twelve small buttons; a picture of a carer's phone instead of four bordered columns.
+- Apply page: removed the "Where your application goes" panel (with its [Lead nurse name] placeholders) and the call prompt; the form is now one centred column.
+- Roles can now carry a starting pay line (`pay` in `config/recruitment.ts`). Empty until Lee supplies the figures (QUESTIONS 10), so nothing new shows.
+
 ## 2026-11-24 — APP9: the gaps found by walking through as each person
 - Carers: a Messages tab to their lead nurse, a "Running late?" button (10, 20 or 30 minutes), an incident report form, and "Ask to swap" on a shift. One bottom menu on every carer screen.
 - Families: messages with the team, a form to ask for a change, and a page to choose which notices they want (saved; nothing is sent until email exists, and the page says so).

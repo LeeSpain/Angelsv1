@@ -2,7 +2,8 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Clock3, Home, Stethoscope, Brain, BedDouble, Sun, PhoneCall, Phone } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
-import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
+import { PublicNav, PublicFooter, BRAND } from "../components/public/PublicShell";
+import AreasMap from "../components/public/AreasMap";
 import { ServiceSlug } from "../config/services";
 import { TabletMock, PhoneMock } from "./AppPage";
 
@@ -72,6 +73,8 @@ const copy = {
     caringNow: "Caring now",
     openingSoonBadge: "Opening soon",
     openingSoonCta: "Tell me when you open",
+    areasMapLabel: "Map of the south-east coast of Spain showing where Angels cares: Almería, Murcia and Alicante, with Costa del Sol and Costa Blanca North opening soon",
+    areasSea: "Mediterranean",
     welfareBadge: "Coming soon",
     welfareTitle: "A daily call to check all is well",
     welfareText: "For people who live alone and don't need visits yet. We ring at the same time each day and let the family know how it went. If there's no answer after three tries, ICE Alarm's team takes over.",
@@ -175,6 +178,8 @@ const copy = {
     caringNow: "Cuidando ahora",
     openingSoonBadge: "Próxima apertura",
     openingSoonCta: "Avísame cuando abráis",
+    areasMapLabel: "Mapa de la costa sureste de España con las zonas donde cuida Angels: Almería, Murcia y Alicante, y próximamente Costa del Sol y Costa Blanca Norte",
+    areasSea: "Mediterráneo",
     welfareBadge: "Próximamente",
     welfareTitle: "Una llamada diaria para comprobar que todo va bien",
     welfareText: "Para personas que viven solas y todavía no necesitan visitas. Llamamos a la misma hora cada día y avisamos a la familia de cómo fue. Si no hay respuesta tras tres intentos, el equipo de ICE Alarm interviene.",
@@ -442,29 +447,10 @@ export default function LandingPage() {
       {/* ============ AREAS ============ */}
       <section id="areas" className="scroll-mt-24 bg-white py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.areasTitle}</h2>
-            <p className="mt-3 text-lg leading-relaxed text-ink-soft">{c.areasText}</p>
-          </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {REGIONS.map((r) =>
-              r.status === "live" ? (
-                <Link key={r.slug} to={`/regions/${r.slug}`} className="flex flex-col gap-2.5 rounded-2xl bg-page p-6 transition-colors hover:bg-red-soft/40">
-                  <span className="inline-flex w-fit items-center rounded-full bg-status-ok-soft px-3 py-1 text-[13px] font-bold text-status-ok">{c.caringNow}</span>
-                  <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
-                  <p className="text-[15px] text-ink-soft">{r.towns}</p>
-                </Link>
-              ) : (
-                <div key={r.slug} className="flex flex-col gap-2.5 rounded-2xl border-[1.5px] border-dashed border-ink-mute bg-white p-6">
-                  <span className="inline-flex w-fit items-center rounded-full bg-status-due-soft px-3 py-1 text-[13px] font-bold text-status-due">{c.openingSoonBadge}</span>
-                  <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
-                  <Link to="/get-prices" className="text-[15px] font-semibold text-red-dark">
-                    {c.openingSoonCta}
-                  </Link>
-                </div>
-              )
-            )}
-          </div>
+          <AreasMap
+            language={language === "es" ? "es" : "en"}
+            c={{ title: c.areasTitle, text: c.areasText, caringNow: c.caringNow, soon: c.openingSoonBadge, soonCta: c.openingSoonCta, mapLabel: c.areasMapLabel, sea: c.areasSea }}
+          />
         </div>
       </section>
 

@@ -32,7 +32,11 @@ export function routeApplication(area: string): RoutingEntry {
  */
 export const RECRUITMENT_RETENTION_MONTHS = 12;
 
-/** Open roles shown on /careers. Adverts never show pay — see docs/QUESTIONS.md #4. */
+/**
+ * Open roles shown on /careers. Real Decreto-ley 39/2026 (in force 19 Nov 2026) says adverts must state
+ * the starting pay. Lee has not supplied it yet (docs/QUESTIONS.md #10), so `pay` is empty and nothing is
+ * shown. When Lee supplies it, fill `pay` on each role and /careers shows it under the role. Never invent it.
+ */
 export type RoleId = "live-in-carer" | "home-carer" | "night-carer" | "registered-nurse";
 
 export interface RoleOption {
@@ -40,6 +44,8 @@ export interface RoleOption {
   areas: string[];
   en: { title: string; text: string };
   es: { title: string; text: string };
+  /** Starting pay or band, exactly as Lee supplies it. Leave undefined until then. */
+  pay?: { en: string; es: string };
 }
 
 export const OPEN_ROLES: RoleOption[] = [

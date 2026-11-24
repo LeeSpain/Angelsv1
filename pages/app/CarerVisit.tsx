@@ -14,7 +14,7 @@ import { Chip, btnPrimary, btnSecondary, card } from '../../components/app/ui';
 const copy = {
   en: {
     back: 'Today', client: 'Client CL0604 · Arboleas', clocked: 'Clocked in 09:02 · sample visit', done: (n: number) => `${n} of 5 done`,
-    facts: 'Key facts: allergies, conditions, contacts', factsBody: '[Key facts come from the client record: allergies, conditions, GP, emergency contacts]',
+    facts: 'Key facts: allergies, conditions, contacts', factsBody: '[Key facts come from the client record: address and how to get in, allergies, conditions, GP, emergency contacts]',
     p1: '1. Tasks', left: (n: number) => `${n} left`, tasks: ['Wash and dress', 'Breakfast and a drink', 'Tidy the kitchen'],
     p2: '2. Medication', med: 'Morning tablets', medSub: 'From the blister pack, Wednesday morning', medOpts: ['Given', 'Refused', 'Not given'],
     reason: 'Reason (needed when not given or refused)',
@@ -30,7 +30,7 @@ const copy = {
   },
   es: {
     back: 'Hoy', client: 'Cliente CL0604 · Arboleas', clocked: 'Entrada fichada 09:02 · visita de ejemplo', done: (n: number) => `${n} de 5 hechas`,
-    facts: 'Datos clave: alergias, enfermedades, contactos', factsBody: '[Los datos clave vienen de la ficha del cliente: alergias, enfermedades, médico, contactos de urgencia]',
+    facts: 'Datos clave: alergias, enfermedades, contactos', factsBody: '[Los datos clave vienen de la ficha del cliente: dirección y cómo entrar, alergias, enfermedades, médico, contactos de urgencia]',
     p1: '1. Tareas', left: (n: number) => `faltan ${n}`, tasks: ['Aseo y vestido', 'Desayuno y bebida', 'Recoger la cocina'],
     p2: '2. Medicación', med: 'Pastillas de la mañana', medSub: 'Del blíster, miércoles por la mañana', medOpts: ['Dada', 'Rechazada', 'No dada'],
     reason: 'Motivo (necesario si no se ha dado o la ha rechazado)',
@@ -59,7 +59,6 @@ const CarerVisit: React.FC = () => {
   const [how, setHow] = useState<Array<number | null>>([0, 1, 0]);
   const [note, setNote] = useState('');
   const [showFacts, setShowFacts] = useState(false);
-  const [told, setTold] = useState(false);
   const [finished, setFinished] = useState(false);
 
   const d1 = tasks.every(Boolean);
@@ -146,8 +145,7 @@ const CarerVisit: React.FC = () => {
           <section className="rounded-2xl border border-red-tint bg-red-soft p-4">
             <h2 className="font-bold text-red-deep">{c.changed}</h2>
             <p className="mt-1 text-[15px] text-red-deep">{c.changedSub}</p>
-            <button type="button" onClick={() => setTold(true)} className={`${btnPrimary} mt-3`}>{c.tell}</button>
-            {told && <p role="status" className="mt-2 text-sm font-semibold text-red-deep">{c.told}</p>}
+            <Link to="/report-incident" className={`${btnPrimary} mt-3`}>{c.tell}</Link>
           </section>
 
           <section className={card}>

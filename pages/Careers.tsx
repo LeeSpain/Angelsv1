@@ -39,6 +39,7 @@ const copy = {
     ],
     readyTitle: "Ready? It takes five minutes.",
     applyNow: "Apply now",
+    already: "Already applied? See where it is",
   },
   es: {
     eyebrow: "Empleo en Angels",
@@ -73,6 +74,7 @@ const copy = {
     ],
     readyTitle: "¿Listo? Son cinco minutos.",
     applyNow: "Solicitar ahora",
+    already: "¿Ya te postulaste? Mira cómo va",
   },
 };
 
@@ -179,9 +181,14 @@ export default function Careers() {
       <section className="bg-red py-20">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           <h2 className="max-w-2xl text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-white sm:text-6xl">{c.readyTitle}</h2>
-          <Link to="/careers/apply" className="inline-flex min-h-[64px] items-center rounded-2xl bg-char px-9 text-lg font-semibold text-white">
-            {c.applyNow}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/careers/apply" className="inline-flex min-h-[64px] items-center rounded-2xl bg-char px-9 text-lg font-semibold text-white">
+              {c.applyNow}
+            </Link>
+            <Link to="/careers/application" className="inline-flex min-h-[64px] items-center rounded-2xl border-2 border-white px-7 text-lg font-semibold text-white">
+              {c.already}
+            </Link>
+          </div>
         </div>
       </section>
 

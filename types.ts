@@ -725,7 +725,7 @@ export interface Visit {
 }
 
 export type IncidentSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
-export type IncidentCategory = 'Clinical' | 'Behavioral' | 'Fall' | 'Medication' | 'Environmental' | 'Other';
+export type IncidentCategory = 'Clinical' | 'Behavioral' | 'Fall' | 'Medication' | 'Environmental' | 'Complaint' | 'Safeguarding' | 'Other';
 
 export interface IncidentReport {
     id: string;

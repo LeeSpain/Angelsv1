@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LiveCounts from '../../components/app/LiveCounts';
 import { SAMPLE_WEEK } from '../../config/sampleDay';
 import { Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, L, tx, Bi } from '../../components/app/ui';
 
@@ -81,6 +82,8 @@ const TracySignOff: React.FC = () => {
       <PageHead title={c.title(w.number)} accent={c.accent} sub={c.sub}>
         <Btn to="/money" primary>{c.exportHours}</Btn>
       </PageHead>
+
+      <LiveCounts lang={lang} />
 
       <section className="flex flex-wrap gap-4">
         <Stat label={c.clean} value={String(w.cleanLines)} hint={c.cleanHint} />

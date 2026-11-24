@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-24 — APP9: the gaps found by walking through as each person
+- Carers: a Messages tab to their lead nurse, a "Running late?" button (10, 20 or 30 minutes), an incident report form, and "Ask to swap" on a shift. One bottom menu on every carer screen.
+- Families: messages with the team, a form to ask for a change, and a page to choose which notices they want (saved; nothing is sent until email exists, and the page says so).
+- Members: their care plan in plain words with "I agree" or "I want to talk about it", "I am out today", ask to change a visit, messages, and care feedback that is saved. Photo placeholders for the carer.
+- Office: an Enquiries list (price requests, appointments and phone enquiries typed in, moved through five steps), an Incidents and complaints log (an outcome is required to close one), and a Requests inbox for everything carers, families and members send.
+- Home screens for Lee, Nicki, lead nurses and Tracy now start with three live counts: new enquiries, requests to answer, incidents open.
+- Applicants: a "Where is my application?" page. The apply page no longer says a confirmation was emailed, because no email is sent yet.
+- Legal: `docs/LEGAL-CHECKS.md` now records the new pay-in-adverts law (19 Nov 2026) as not done, and two questions were added for Lee.
+- Still true: there is no database or email. Everything above is saved in the browser it was typed in, so a carer's phone and the office computer do not see each other's records yet.
+
 ## 2026-11-24 — APP8: everything connects; one client record; Nicki as clinical advisor; phone and tablet fit
 - Every link and button on the public site and in the app was followed as every role. Fixed: the footer link to a section that did not exist, links that bounced a lead nurse back to her home, and a link shown to roles who could not open it.
 - The separate sample "Client record" tab is gone. Clients is one list; each client opens a full record with nine working tabs (overview, care plan, visits, medication, family, care team, messages, documents, invoices) on real records. Notes, care plan tasks, medicines and contacts can be added.

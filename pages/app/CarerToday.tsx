@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Home, LogOut, UserRound } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { User } from '../../types';
-import { ViewAsBar } from '../../components/app/AppShell';
+import CarerFrame from '../../components/app/CarerFrame';
+import { api } from '../../services/api';
 import { Chip, Tone, btnPrimary, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
 
 /**
@@ -20,7 +20,7 @@ const copy = {
     finishTitle: '1 thing to finish', finish: 'Yesterday 18:00, CL0583: the visit note is missing.', finishBtn: 'Finish it now',
     today: 'Today', hours: 'My hours this week', hoursHint: 'All visits complete',
     docs: 'My documents', docsVal: 'All in date', docsHint: 'Next renewal in 4 months',
-    navToday: 'Today', navRota: 'My rota', navMe: 'Me', signOut: 'Sign out', language: 'Language', nav: 'Carer app',
+    lateTitle: 'Running late?', lateMins: (m: number) => `${m} min`, lateSent: (m: number) => `Sent: you are about ${m} minutes late. Your lead nurse can see it.`, incident: 'Report an incident',
   },
   es: {
     hello: 'Hola,', sub: (d: string) => `${d} · 4 visitas hoy · datos de ejemplo`,
@@ -29,7 +29,7 @@ const copy = {
     finishTitle: '1 cosa por terminar', finish: 'Ayer 18:00, CL0583: falta la nota de la visita.', finishBtn: 'Terminarla ahora',
     today: 'Hoy', hours: 'Mis horas esta semana', hoursHint: 'Todas las visitas completas',
     docs: 'Mis documentos', docsVal: 'Todos en vigor', docsHint: 'Próxima renovación en 4 meses',
-    navToday: 'Hoy', navRota: 'Mi cuadrante', navMe: 'Yo', signOut: 'Cerrar sesión', language: 'Idioma', nav: 'Aplicación del cuidador',
+    lateTitle: '¿Llegas tarde?', lateMins: (m: number) => `${m} min`, lateSent: (m: number) => `Enviado: llegas unos ${m} minutos tarde. Tu enfermera responsable puede verlo.`, incident: 'Comunicar un incidente',
   },
 };
 
@@ -41,35 +41,20 @@ const VISITS: Array<{ time: string; client: string; detail: Bi; status: Bi; tone
 ];
 
 const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLogout }) => {
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
   const first = (user.name || '').split(' ')[0] || '';
 
-  const langBtn = (code: 'es' | 'en') => (
-    <button type="button" onClick={() => setLanguage(code)} aria-pressed={lang === code}
-      className={`min-h-[44px] min-w-[44px] rounded-[10px] border text-sm ${lang === code ? 'border-white bg-white font-bold text-char' : 'border-[#5B616B] font-semibold text-white'}`}>
-      {code.toUpperCase()}
-    </button>
-  );
-  const navItem = 'flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-semibold';
+  const [late, setLate] = useState<string | null>(null);
+  const runningLate = async (mins: number) => {
+    await api.requests.create({ kind: 'late', from: user.name, fromRole: 'carer', text: String(mins), about: 'CL0604 · Arboleas · 09:00' });
+    setLate(c.lateSent(mins));
+  };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-page font-sans text-ink">
-      <header className="flex items-center justify-between gap-3 bg-char px-4 py-3 text-white">
-        <img src="/brand/angels-logo-horizontal-white.svg" alt="Angels Nursing Care" className="h-8 w-auto" />
-        <div className="flex items-center gap-2" role="group" aria-label={c.language}>
-          {langBtn('es')}{langBtn('en')}
-          <button type="button" onClick={onLogout} aria-label={c.signOut} title={c.signOut} className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] border border-[#5B616B]">
-            <LogOut className="h-[18px] w-[18px]" />
-          </button>
-        </div>
-      </header>
-
-      <ViewAsBar />
-
-      <main className="flex flex-1 flex-col gap-4 p-4 pb-24">
-        <div>
+    <CarerFrame active="today" onLogout={onLogout}>
+      <div>
           <h1 className="text-[28px] font-extrabold leading-[34px] tracking-[-0.02em]">
             {c.hello} <span className="font-display font-normal italic text-red-deep">{first}</span>
           </h1>
@@ -87,6 +72,15 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLo
             <Link to="/visit-app" className={`${btnPrimary} min-h-[48px] flex-1`}>{c.clockIn}</Link>
             <Link to="/my-rota" className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] border border-[#5B616B] px-4 text-[15px] font-semibold text-white">{c.rota}</Link>
           </div>
+        </section>
+
+        <section className={card}>
+          <h2 className="font-bold">{c.lateTitle}</h2>
+          <div className="mt-2 flex gap-2" role="group" aria-label={c.lateTitle}>
+            {[10, 20, 30].map((m) => <button key={m} type="button" onClick={() => runningLate(m)} className={`${btnSecondary} flex-1`}>{c.lateMins(m)}</button>)}
+          </div>
+          {late && <p role="status" className="mt-2 text-sm font-semibold text-status-ok">{late}</p>}
+          <Link to="/report-incident" className={`${btnSecondary} mt-3 w-full border-red-tint text-red-deep`}>{c.incident}</Link>
         </section>
 
         <section className="rounded-2xl border border-[#EBD3A0] bg-status-due-soft p-4">
@@ -123,14 +117,7 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLo
             <div className="text-sm text-ink-mute">{c.docsHint}</div>
           </section>
         </div>
-      </main>
-
-      <nav aria-label={c.nav} className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-[480px] border-t border-line bg-white">
-        <Link to="/dashboard" aria-current="page" className={`${navItem} text-red-dark`}><Home className="h-5 w-5" />{c.navToday}</Link>
-        <Link to="/my-rota" className={`${navItem} text-ink-soft`}><CalendarDays className="h-5 w-5" />{c.navRota}</Link>
-        <Link to="/my-rota" className={`${navItem} text-ink-soft`}><UserRound className="h-5 w-5" />{c.navMe}</Link>
-      </nav>
-    </div>
+    </CarerFrame>
   );
 };
 

@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Standalone from '../../components/app/Standalone';
+import { FamilyTabs } from './FamilyExtras';
+import { api } from '../../services/api';
+import { User } from '../../types';
 import { BRAND } from '../../components/public/PublicShell';
 import { Chip, Tone, btnPrimary, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
 
@@ -15,7 +18,7 @@ const copy = {
   en: {
     title: "Mum's care,", accent: 'today', sub: (d: string) => `${d} · live, updated 08:50 · sample data`,
     change: 'Ask for a change', message: 'Message the team', call: 'Video call',
-    later: 'Messages and requests open with the family phase. For anything urgent, call the office.',
+    changeLabel: 'What would you like changed?', changePh: 'For example: could Friday’s visit start at 10:00?', changeSend: 'Send to the team', changeSent: 'Sent. The lead nurse or the office will answer in Messages or by phone.',
     with: 'Ana is with Mum now', withSub: 'Arrived 07:58 · leaves about 09:00 · her regular carer since March', about: 'About Ana',
     aboutBody: 'Ana M. · regular carer · speaks English and Spanish. [Photo and experience come from her staff profile]',
     going: 'How today is going', g: ['Mood', 'Breakfast', 'Morning tablets', 'Moving about'], gv: ['Good', 'Ate a little', 'Taken', 'As usual'],
@@ -31,7 +34,7 @@ const copy = {
   es: {
     title: 'El cuidado de mamá,', accent: 'hoy', sub: (d: string) => `${d} · en directo, actualizado 08:50 · datos de ejemplo`,
     change: 'Pedir un cambio', message: 'Escribir al equipo', call: 'Videollamada',
-    later: 'Los mensajes y las peticiones se abren con la fase de familias. Para algo urgente, llama a la oficina.',
+    changeLabel: '¿Qué te gustaría cambiar?', changePh: 'Por ejemplo: ¿podría empezar la visita del viernes a las 10:00?', changeSend: 'Enviar al equipo', changeSent: 'Enviado. La enfermera responsable o la oficina responderán en Mensajes o por teléfono.',
     with: 'Ana está ahora con mamá', withSub: 'Llegó a las 07:58 · se va sobre las 09:00 · su cuidadora habitual desde marzo', about: 'Sobre Ana',
     aboutBody: 'Ana M. · cuidadora habitual · habla inglés y español. [La foto y la experiencia vienen de su perfil de personal]',
     going: 'Cómo va el día', g: ['Ánimo', 'Desayuno', 'Pastillas de la mañana', 'Movilidad'], gv: ['Bien', 'Comió poco', 'Tomadas', 'Como siempre'],
@@ -65,26 +68,42 @@ const TEAM: Array<[Bi, Bi]> = [
   [L('Lead Nurse 1 · in charge of her care', 'Lead Nurse 1 · responsable de su cuidado'), L('Next care plan review in 4 months', 'Próxima revisión del plan en 4 meses')],
 ];
 
-const Family: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
+const Family: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLogout }) => {
   const { language } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
   const [note, setNote] = useState<string | null>(null);
   const [about, setAbout] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [change, setChange] = useState('');
+  const sendChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await api.requests.create({ kind: 'family-change', from: user.name, fromRole: 'family', text: change.trim() });
+    setChange(''); setAsking(false); setNote(c.changeSent);
+  };
 
   return (
     <Standalone warm onLogout={onLogout}>
+      <FamilyTabs active={0} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[30px] font-extrabold leading-9 tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]">{c.title} <span className="font-display font-normal italic text-red">{c.accent}</span></h1>
           <p className="mt-1 text-lg text-ink-soft">{c.sub(dateLabel(lang))}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => setNote(c.later)} className={btnSecondary}>{c.change}</button>
+          <button type="button" aria-expanded={asking} onClick={() => { setAsking(!asking); setNote(null); }} className={btnSecondary}>{c.change}</button>
           <Link to="/family/call" className={btnSecondary}>{c.call}</Link>
-          <button type="button" onClick={() => setNote(c.later)} className={btnPrimary}>{c.message}</button>
+          <Link to="/family/messages" className={btnPrimary}>{c.message}</Link>
         </div>
       </div>
+      {asking && (
+        <form onSubmit={sendChange} className={`${card} flex flex-col gap-3`}>
+          <label className="block"><span className="mb-1 block font-semibold">{c.changeLabel}</span>
+            <textarea required rows={3} value={change} onChange={(e) => setChange(e.target.value)} placeholder={c.changePh} className="w-full rounded-xl border border-[#C9CDD2] px-3 py-2.5 outline-none focus:border-red-dark" />
+          </label>
+          <button type="submit" className={`${btnPrimary} self-start`}>{c.changeSend}</button>
+        </form>
+      )}
       {note && <p role="status" className="rounded-xl bg-white p-3 text-ink-soft">{note}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">

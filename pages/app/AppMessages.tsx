@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { api } from '../../services/api';
+import Thread from '../../components/app/Thread';
 import { Chip, PageHead, SampleNote, btnPrimary, btnSecondary, card, L, tx, Bi } from '../../components/app/ui';
 
 /**
@@ -23,7 +25,8 @@ const copy = {
     carersNote: 'Carers are not in family conversations. Nicki and Lee can open any conversation.',
     times: 'Reply times', waiting: 'Family messages waiting', longest: 'Longest wait', hours: '2 hours',
     escalate: 'A family message with no reply after 4 working hours goes to the office.',
-    back: 'All conversations', empty: 'No conversations in this group.',
+    back: 'All conversations', empty: 'No conversations in this group.', realCarer: 'carer', realFamily: 'family', realMember: 'member', waitingReply: 'Needs reply', answered: 'Answered',
+    oversightReal: 'You are reading this conversation. The lead nurse or the office answers.',
     oversight: 'You are reading this conversation. The lead nurse answers the family; you can leave a staff-only note.',
   },
   es: {
@@ -37,7 +40,8 @@ const copy = {
     carersNote: 'Los cuidadores no están en las conversaciones con familias. Nicki y Lee pueden abrir cualquier conversación.',
     times: 'Tiempos de respuesta', waiting: 'Mensajes de familias en espera', longest: 'Mayor espera', hours: '2 horas',
     escalate: 'Un mensaje de una familia sin respuesta tras 4 horas laborables pasa a la oficina.',
-    back: 'Todas las conversaciones', empty: 'No hay conversaciones en este grupo.',
+    back: 'Todas las conversaciones', empty: 'No hay conversaciones en este grupo.', realCarer: 'cuidador', realFamily: 'familia', realMember: 'cliente', waitingReply: 'Por responder', answered: 'Respondida',
+    oversightReal: 'Estás leyendo esta conversación. Responde la enfermera responsable o la oficina.',
     oversight: 'Estás leyendo esta conversación. La enfermera responsable responde a la familia; tú puedes dejar una nota interna.',
   },
 };
@@ -102,7 +106,7 @@ const CONVS: Conv[] = [
   },
 ];
 
-const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
+const AppMessages: React.FC<{ oversight?: boolean; userName: string }> = ({ oversight, userName }) => {
   const { language } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
@@ -113,7 +117,23 @@ const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
   const [draft, setDraft] = useState('');
   const [added, setAdded] = useState<Record<string, Msg[]>>({});
 
-  const needs = CONVS.filter((x) => x.needsReply).length;
+  // Real conversations with carers, families and members (services/api.ts threads).
+  const [real, setReal] = useState<Array<{ id: string; threadId: string; group: Group; name: string; last: any; waiting: boolean }>>([]);
+  useEffect(() => {
+    api.threads.all().then((all) => {
+      setReal(Object.keys(all).filter((k) => all[k].length).map((k) => {
+        const msgs = all[k]; const last = msgs[msgs.length - 1];
+        const who = (msgs.find((m: any) => m.side === 'them') || last).from;
+        const kind = k.split(':')[0];
+        const label = kind === 'carer' ? c.realCarer : kind === 'family' ? c.realFamily : c.realMember;
+        return { id: `real:${k}`, threadId: k, group: (kind === 'carer' ? 'staff' : 'family') as Group, name: `${who} · ${label}`, last, waiting: last.side === 'them' };
+      }));
+    }).catch(() => setReal([]));
+  }, [openId, lang]);
+  const realOpen = real.find((r) => r.id === openId);
+  const realShown = real.filter((x) => (filter === 1 ? x.waiting : filter === 2 ? x.group === 'family' : filter === 3 ? x.group === 'staff' : filter === 4 ? false : true));
+
+  const needs = CONVS.filter((x) => x.needsReply).length + real.filter((r) => r.waiting).length;
   const shown = CONVS.filter((x) => (filter === 1 ? x.needsReply : filter === 2 ? x.group === 'family' : filter === 3 ? x.group === 'staff' : filter === 4 ? x.group === 'team' : true));
   const conv = CONVS.find((x) => x.id === openId) || CONVS[0];
   const thread = [...conv.thread, ...(added[conv.id] || [])];
@@ -147,11 +167,23 @@ const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
               </button>
             ))}
           </div>
-          {shown.length === 0 && <p className="p-3 text-sm text-ink-mute">{c.empty}</p>}
+          {shown.length + realShown.length === 0 && <p className="p-3 text-sm text-ink-mute">{c.empty}</p>}
           <ul>
+            {realShown.map((r) => (
+              <li key={r.id}>
+                <button type="button" onClick={() => { setOpenId(r.id); setPhoneList(false); }} aria-current={openId === r.id ? 'true' : undefined}
+                  className={`flex w-full flex-col gap-0.5 rounded-xl px-3 py-2.5 text-left ${openId === r.id ? 'bg-red-soft' : 'hover:bg-page'}`}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-semibold">{r.name}</span>
+                    <span className={`shrink-0 text-[13px] ${r.waiting ? 'font-bold text-status-due' : 'text-ink-mute'}`}>{r.waiting ? c.waitingReply : c.answered}</span>
+                  </span>
+                  <span className="line-clamp-1 text-sm text-ink-soft">{r.last.text}</span>
+                </button>
+              </li>
+            ))}
             {shown.map((x) => {
               const last = x.thread[x.thread.length - 1];
-              const active = x.id === conv.id;
+              const active = !realOpen && x.id === conv.id;
               return (
                 <li key={x.id}>
                   <button type="button" onClick={() => { setOpenId(x.id); setPhoneList(false); setMode('reply'); }}
@@ -169,8 +201,17 @@ const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
           </ul>
         </section>
 
+        {realOpen && (
+          <div className={`${phoneList ? 'hidden lg:flex' : 'flex'} min-w-0 flex-col gap-3`}>
+            <button type="button" onClick={() => setPhoneList(true)} className="min-h-[44px] self-start text-sm font-bold text-red-dark lg:hidden">← {c.back}</button>
+            <h2 className="text-[18px] font-bold">{realOpen.name}</h2>
+            <Thread threadId={realOpen.threadId} me={userName} side="team" title={realOpen.name} lang={lang}
+              readOnly={oversight && realOpen.group === 'family' ? c.oversightReal : undefined} />
+          </div>
+        )}
+
         {/* The conversation */}
-        <section aria-label={tx(conv.heading, lang)} className={`${card} ${phoneList ? 'hidden lg:flex' : 'flex'} flex-col p-0`}>
+        <section aria-label={tx(conv.heading, lang)} className={`${card} ${realOpen ? 'hidden' : phoneList ? 'hidden lg:flex' : 'flex'} flex-col p-0`}>
           <div className="border-b border-line p-4">
             <button type="button" onClick={() => setPhoneList(true)} className="mb-1 min-h-[44px] text-sm font-bold text-red-dark lg:hidden">← {c.back}</button>
             <h2 className="text-[18px] font-bold">{tx(conv.heading, lang)}</h2>
@@ -218,7 +259,7 @@ const AppMessages: React.FC<{ oversight?: boolean }> = ({ oversight }) => {
         </section>
 
         {/* Context */}
-        <aside aria-label={c.about} className="hidden flex-col gap-5 xl:flex">
+        <aside aria-label={c.about} className={`hidden flex-col gap-5 ${realOpen ? '' : 'xl:flex'}`}>
           {conv.client && (
             <section className={card}>
               <h3 className="text-lg font-bold">{conv.client.title}</h3>

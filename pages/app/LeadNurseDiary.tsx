@@ -11,25 +11,25 @@ import { Btn, Chip, PageHead, SampleNote, SectionHead, Tone, btnPrimary, btnSeco
 
 const copy = {
   en: {
-    title: 'Diary,', accent: 'this week', sub: 'Monday 16 to Sunday 22 November · sample data', book: 'Book assessment',
+    title: 'Diary,', accent: 'this week', sub: 'Monday 16 to Sunday 22 November · sample data', book: 'Open enquiries', review: 'Care review by video',
     todayTag: 'TODAY', nextTitle: 'Initial assessment in 45 minutes',
     nextDetail: "Enquiry E-1047, Mojácar · daughter attending by video · leave by 14:35, 20 minutes' drive",
     openClient: 'Open clients', today: 'today',
     days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], week: 'Week calendar', nothing: 'Nothing booked',
     legend: ['Initial assessment', 'Assessment, not confirmed', 'Care plan review', 'Staff interview', 'My visits and handovers'],
     assessments: 'Assessments this week',
-    waiting: 'Waiting for a slot', waitingText: '2 new enquiries in your region have no assessment booked.', offer: 'Open clients',
+    waiting: 'Waiting for a slot', waitingText: '2 new enquiries in your region have no assessment booked.', offer: 'Open enquiries',
     reminded: 'How you are reminded',
   },
   es: {
-    title: 'Agenda,', accent: 'esta semana', sub: 'Lunes 16 a domingo 22 de noviembre · datos de ejemplo', book: 'Reservar valoración',
+    title: 'Agenda,', accent: 'esta semana', sub: 'Lunes 16 a domingo 22 de noviembre · datos de ejemplo', book: 'Abrir consultas', review: 'Revisión por vídeo',
     todayTag: 'HOY', nextTitle: 'Valoración inicial en 45 minutos',
     nextDetail: 'Consulta E-1047, Mojácar · la hija asiste por vídeo · salir a las 14:35, 20 minutos en coche',
     openClient: 'Abrir clientes', today: 'hoy',
     days: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], week: 'Calendario semanal', nothing: 'Nada reservado',
     legend: ['Valoración inicial', 'Valoración sin confirmar', 'Revisión del plan', 'Entrevista de personal', 'Mis visitas y relevos'],
     assessments: 'Valoraciones esta semana',
-    waiting: 'A la espera de hueco', waitingText: '2 consultas nuevas de tu zona no tienen valoración reservada.', offer: 'Abrir clientes',
+    waiting: 'A la espera de hueco', waitingText: '2 consultas nuevas de tu zona no tienen valoración reservada.', offer: 'Abrir consultas',
     reminded: 'Cómo se te avisa',
   },
 };
@@ -97,7 +97,8 @@ const LeadNurseDiary: React.FC = () => {
   return (
     <>
       <PageHead title={c.title} accent={c.accent} sub={c.sub}>
-        <Btn to="/clients" primary>{c.book}</Btn>
+        <Btn to="/care-review">{c.review}</Btn>
+        <Btn to="/enquiries" primary>{c.book}</Btn>
       </PageHead>
 
       <section aria-label={c.nextTitle} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-red-tint bg-red-soft px-5 py-4">
@@ -185,7 +186,7 @@ const LeadNurseDiary: React.FC = () => {
           <div className="mt-3 rounded-xl bg-page p-4">
             <div className="font-semibold">{c.waiting}</div>
             <p className="text-sm text-ink-soft">{c.waitingText}</p>
-            <Link to="/clients" className={`${btnSecondary} mt-3 min-h-[40px] text-sm`}>{c.offer}</Link>
+            <Link to="/enquiries" className={`${btnSecondary} mt-3 min-h-[40px] text-sm`}>{c.offer}</Link>
           </div>
         </section>
 

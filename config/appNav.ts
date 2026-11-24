@@ -8,7 +8,7 @@ import { UserRole } from '../types';
  * Tabs only ever point at a screen that exists. Screens still waiting to be rebuilt from the
  * canvas (diary, joining board, emails...) are not listed until they are built.
  */
-export type AppGroup = 'owner' | 'senior' | 'leadNurse' | 'office' | 'hr' | 'accountant' | 'carer';
+export type AppGroup = 'owner' | 'senior' | 'leadNurse' | 'office' | 'hr' | 'accountant' | 'carer' | 'family' | 'member' | 'remote';
 
 export const groupForRole = (role: UserRole): AppGroup => {
   switch (role) {
@@ -21,6 +21,7 @@ export const groupForRole = (role: UserRole): AppGroup => {
     case 'accountant': return 'accountant';
     case 'nurse':
     case 'carer': return 'carer';
+    case 'family_member': return 'family';
     default: return 'office';
   }
 };
@@ -33,7 +34,9 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   owner: [
     T('/dashboard', 'Overview', 'Resumen'),
     T('/all-regions', 'Regions', 'Zonas'),
+    T('/client-record', 'Client record', 'Ficha de cliente'),
     T('/sign-off', 'Weekly sign-off', 'Cierre semanal'),
+    T('/joining', 'Staff joining', 'Incorporaciones'),
     T('/finance-roi', 'Money', 'Finanzas'),
     T('/hr-personnel', 'People', 'Equipo'),
     T('/applications', 'Recruiting', 'Selección'),
@@ -41,10 +44,13 @@ export const TABS: Record<AppGroup, AppTab[]> = {
     T('/schedule', 'Rota', 'Cuadrante'),
     T('/messages', 'Messages', 'Mensajes'),
     T('/documents', 'Documents', 'Documentos'),
+    T('/emails', 'Emails and notifications', 'Correos y avisos'),
     T('/settings', 'Settings', 'Ajustes'),
   ],
   senior: [
     T('/dashboard', 'Overview', 'Resumen'),
+    T('/client-record', 'Client record', 'Ficha de cliente'),
+    T('/remote-calls', 'Welfare calls', 'Llamadas de bienestar'),
     T('/clients', 'Clients', 'Clientes'),
     T('/hr-personnel', 'Staff', 'Personal'),
     T('/schedule', 'Rota', 'Cuadrante'),
@@ -54,6 +60,7 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   leadNurse: [
     T('/dashboard', 'Today', 'Hoy'),
     T('/diary', 'Diary', 'Agenda'),
+    T('/care-review', 'Care review', 'Revisión por vídeo'),
     T('/schedule', 'Rota', 'Cuadrante'),
     T('/clients', 'Clients', 'Clientes'),
     T('/hr-personnel', 'Staff', 'Personal'),
@@ -63,6 +70,7 @@ export const TABS: Record<AppGroup, AppTab[]> = {
   ],
   office: [
     T('/dashboard', 'This week', 'Esta semana'),
+    T('/joining', 'Staff joining', 'Incorporaciones'),
     T('/finance-roi', 'Invoices and payments', 'Facturas y pagos'),
     T('/clients', 'Clients', 'Clientes'),
     T('/hr-personnel', 'Staff admin', 'Gestión de personal'),
@@ -87,12 +95,26 @@ export const TABS: Record<AppGroup, AppTab[]> = {
     T('/documents', 'Documents', 'Documentos'),
   ],
   carer: [],
+  family: [],
+  member: [],
+  remote: [
+    T('/dashboard', "Today's calls", 'Llamadas de hoy'),
+    T('/messages', 'Messages', 'Mensajes'),
+  ],
 };
 
-/** The screens the owner can open with "View as". */
-export const VIEW_AS: Array<{ role: UserRole; en: string; es: string }> = [
-  { role: 'regional_manager', en: 'Nicki, all regions', es: 'Nicki, todas las zonas' },
-  { role: 'lead_nurse', en: 'Lead nurse', es: 'Enfermera responsable' },
-  { role: 'admin', en: 'Tracy, office', es: 'Tracy, oficina' },
-  { role: 'carer', en: 'Carer phone', es: 'Móvil del cuidador' },
+/**
+ * The screens the owner can open with "View as". Members, the home tablet and Angels Remote
+ * have no login of their own until the database exists, so this is how they are reached.
+ */
+export const VIEW_AS: Array<{ key: string; group: AppGroup; path: string; en: string; es: string }> = [
+  { key: 'senior', group: 'senior', path: '/dashboard', en: 'Nicki, all regions', es: 'Nicki, todas las zonas' },
+  { key: 'leadNurse', group: 'leadNurse', path: '/dashboard', en: 'Lead nurse', es: 'Enfermera responsable' },
+  { key: 'office', group: 'office', path: '/dashboard', en: 'Tracy, office', es: 'Tracy, oficina' },
+  { key: 'carer', group: 'carer', path: '/dashboard', en: 'Carer phone', es: 'Móvil del cuidador' },
+  { key: 'liveIn', group: 'carer', path: '/home-tablet', en: 'Home tablet, live-in carer', es: 'Tableta del hogar, interna' },
+  { key: 'family', group: 'family', path: '/dashboard', en: 'Family', es: 'Familia' },
+  { key: 'member', group: 'member', path: '/dashboard', en: 'Member', es: 'Cliente' },
+  { key: 'memberTablet', group: 'member', path: '/member/tablet', en: 'Member, home tablet', es: 'Cliente, tableta del hogar' },
+  { key: 'remote', group: 'remote', path: '/dashboard', en: 'Angels Remote, welfare calls', es: 'Angels Remote, llamadas' },
 ];

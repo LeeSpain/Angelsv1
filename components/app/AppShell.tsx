@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Eye, ArrowLeft } from 'lucide-react';
-import { User, UserRole } from '../../types';
+import { User } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { StaffTranslator } from '../StaffTranslator';
 import { SAMPLE_LEAD_NURSE_REGION } from '../../config/sampleDay';
@@ -16,15 +16,15 @@ import { groupForRole, TABS, VIEW_AS } from '../../config/appNav';
  */
 
 interface AppState {
-  viewAs: UserRole | null;
-  setViewAs: (r: UserRole | null) => void;
+  viewAs: string | null;            // a key from VIEW_AS
+  setViewAs: (key: string | null) => void;
 }
 const Ctx = createContext<AppState>({ viewAs: null, setViewAs: () => {} });
 export const useAppState = () => useContext(Ctx);
 
 /** Held in memory only: "View as" resets when the page is reloaded. */
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [viewAs, setViewAs] = useState<UserRole | null>(null);
+  const [viewAs, setViewAs] = useState<string | null>(null);
   return <Ctx.Provider value={{ viewAs, setViewAs }}>{children}</Ctx.Provider>;
 };
 
@@ -34,15 +34,33 @@ const copy = {
     viewAs: 'View as', viewAsLabel: 'View the app as another role', mine: 'My own view',
     viewing: (who: string) => `You are viewing the app as: ${who}.`, back: 'Back to my view',
     signOut: 'Sign out', sections: 'Sections', language: 'Language', home: 'Angels Nursing Care, home',
-    roles: { owner: 'Owner', senior: 'Care and business adviser', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer' },
+    roles: { owner: 'Owner', senior: 'Care and business adviser', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer', family: 'Family', member: 'Member', remote: 'Remote team' },
+    remoteBrand: 'Angels Remote',
   },
   es: {
     allRegions: 'Todas las zonas', region: (r: string) => `Zona de ${r}`,
     viewAs: 'Ver como', viewAsLabel: 'Ver la aplicación como otro perfil', mine: 'Mi propia vista',
     viewing: (who: string) => `Estás viendo la aplicación como: ${who}.`, back: 'Volver a mi vista',
     signOut: 'Cerrar sesión', sections: 'Secciones', language: 'Idioma', home: 'Angels Nursing Care, inicio',
-    roles: { owner: 'Propietario', senior: 'Asesora de cuidados y negocio', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador' },
+    roles: { owner: 'Propietario', senior: 'Asesora de cuidados y negocio', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador', family: 'Familia', member: 'Cliente', remote: 'Equipo remoto' },
+    remoteBrand: 'Angels Remote',
   },
+};
+
+/** For screens outside the frame (phones, tablets): the owner's way back from "View as". */
+export const ViewAsBar: React.FC = () => {
+  const { viewAs, setViewAs } = useAppState();
+  const { language } = useLanguage();
+  const navigate = useNavigate();
+  const lang = language === 'es' ? 'es' : 'en';
+  const v = VIEW_AS.find((x) => x.key === viewAs);
+  if (!v) return null;
+  return (
+    <button type="button" onClick={() => { setViewAs(null); navigate('/dashboard'); }}
+      className="flex min-h-[44px] w-full items-center justify-center gap-2 bg-status-info-soft px-4 text-[15px] font-semibold text-status-info">
+      <ArrowLeft className="h-4 w-4" /> {copy[lang].viewing(v[lang])} {copy[lang].back}
+    </button>
+  );
 };
 
 const initials = (name: string) => (name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
@@ -61,14 +79,14 @@ const AppShell: React.FC<{
   const { viewAs, setViewAs } = useAppState();
 
   const isOwner = user.role === 'super_admin';
-  const role = isOwner && viewAs ? viewAs : user.role;
-  const group = groupForRole(role);
+  const viewingAs = isOwner && viewAs ? VIEW_AS.find((v) => v.key === viewAs) : undefined;
+  const group = viewingAs ? viewingAs.group : groupForRole(user.role);
   const tabs = TABS[group];
-  const viewingAs = isOwner && viewAs ? VIEW_AS.find((v) => v.role === viewAs) : undefined;
 
   const pickView = (value: string) => {
-    setViewAs(value ? (value as UserRole) : null);
-    navigate('/dashboard');
+    const v = VIEW_AS.find((x) => x.key === value);
+    setViewAs(v ? v.key : null);
+    navigate(v ? v.path : '/dashboard');
   };
 
   const langBtn = (code: 'es' | 'en') => (
@@ -90,7 +108,7 @@ const AppShell: React.FC<{
         </Link>
 
         <span className="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#5B616B] px-3.5 text-[15px] font-semibold">
-          {group === 'leadNurse' ? c.region(SAMPLE_LEAD_NURSE_REGION) : c.allRegions}
+          {group === 'leadNurse' ? c.region(SAMPLE_LEAD_NURSE_REGION) : group === 'remote' ? c.remoteBrand : c.allRegions}
         </span>
 
         <div className="flex-1" />
@@ -105,7 +123,7 @@ const AppShell: React.FC<{
               className="min-h-[44px] rounded-[10px] border border-[#5B616B] bg-char px-3 text-[15px] font-semibold text-white"
             >
               <option value="">{c.viewAs}: {c.mine}</option>
-              {VIEW_AS.map((v) => <option key={v.role} value={v.role}>{c.viewAs}: {v[lang]}</option>)}
+              {VIEW_AS.map((v) => <option key={v.key} value={v.key}>{c.viewAs}: {v[lang]}</option>)}
             </select>
           </label>
         )}

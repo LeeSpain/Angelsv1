@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Home, LogOut, UserRound } from 'lucide-react';
+import { CalendarDays, Home, LogOut, UserRound } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { User } from '../../types';
+import { ViewAsBar } from '../../components/app/AppShell';
 import { Chip, Tone, btnPrimary, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
 
 /**
@@ -19,7 +20,7 @@ const copy = {
     finishTitle: '1 thing to finish', finish: 'Yesterday 18:00, CL0583: the visit note is missing.', finishBtn: 'Finish it now',
     today: 'Today', hours: 'My hours this week', hoursHint: 'All visits complete',
     docs: 'My documents', docsVal: 'All in date', docsHint: 'Next renewal in 4 months',
-    navToday: 'Today', navRota: 'My rota', navMe: 'Me', signOut: 'Sign out', language: 'Language', nav: 'Carer app', back: 'Viewing as a carer. Back to my view',
+    navToday: 'Today', navRota: 'My rota', navMe: 'Me', signOut: 'Sign out', language: 'Language', nav: 'Carer app',
   },
   es: {
     hello: 'Hola,', sub: (d: string) => `${d} · 4 visitas hoy · datos de ejemplo`,
@@ -28,7 +29,7 @@ const copy = {
     finishTitle: '1 cosa por terminar', finish: 'Ayer 18:00, CL0583: falta la nota de la visita.', finishBtn: 'Terminarla ahora',
     today: 'Hoy', hours: 'Mis horas esta semana', hoursHint: 'Todas las visitas completas',
     docs: 'Mis documentos', docsVal: 'Todos en vigor', docsHint: 'Próxima renovación en 4 meses',
-    navToday: 'Hoy', navRota: 'Mi cuadrante', navMe: 'Yo', signOut: 'Cerrar sesión', language: 'Idioma', nav: 'Aplicación del cuidador', back: 'Viendo como cuidador. Volver a mi vista',
+    navToday: 'Hoy', navRota: 'Mi cuadrante', navMe: 'Yo', signOut: 'Cerrar sesión', language: 'Idioma', nav: 'Aplicación del cuidador',
   },
 };
 
@@ -39,7 +40,7 @@ const VISITS: Array<{ time: string; client: string; detail: Bi; status: Bi; tone
   { time: '18:00', client: 'CL0583 · Turre', detail: L('1 hour', '1 hora'), status: L('Later', 'Después'), tone: 'grey' },
 ];
 
-const CarerToday: React.FC<{ user: User; onLogout: () => void; onBack?: () => void }> = ({ user, onLogout, onBack }) => {
+const CarerToday: React.FC<{ user: User; onLogout: () => void }> = ({ user, onLogout }) => {
   const { language, setLanguage } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
@@ -65,11 +66,7 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void; onBack?: () => vo
         </div>
       </header>
 
-      {onBack && (
-        <button type="button" onClick={onBack} className="flex min-h-[44px] items-center justify-center gap-2 bg-status-info-soft px-4 text-[15px] font-semibold text-status-info">
-          <ArrowLeft className="h-4 w-4" /> {c.back}
-        </button>
-      )}
+      <ViewAsBar />
 
       <main className="flex flex-1 flex-col gap-4 p-4 pb-24">
         <div>
@@ -87,7 +84,7 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void; onBack?: () => vo
           <div className="mt-1 font-semibold">{c.client}</div>
           <div className="text-sm text-[#C9CDD2]">{c.tasks}</div>
           <div className="mt-4 flex gap-2">
-            <Link to="/visit/sample-cl0604" className={`${btnPrimary} min-h-[48px] flex-1`}>{c.clockIn}</Link>
+            <Link to="/visit-app" className={`${btnPrimary} min-h-[48px] flex-1`}>{c.clockIn}</Link>
             <Link to="/staff-portal" className="inline-flex min-h-[48px] items-center justify-center rounded-[14px] border border-[#5B616B] px-4 text-[15px] font-semibold text-white">{c.rota}</Link>
           </div>
         </section>
@@ -95,7 +92,7 @@ const CarerToday: React.FC<{ user: User; onLogout: () => void; onBack?: () => vo
         <section className="rounded-2xl border border-[#EBD3A0] bg-status-due-soft p-4">
           <div className="font-bold text-status-due">{c.finishTitle}</div>
           <p className="mt-1 text-[15px] text-ink">{c.finish}</p>
-          <Link to="/visit/sample-cl0583" className={`${btnSecondary} mt-3`}>{c.finishBtn}</Link>
+          <Link to="/visit-app" className={`${btnSecondary} mt-3`}>{c.finishBtn}</Link>
         </section>
 
         <section className={card}>

@@ -11,7 +11,7 @@ export interface Bi { en: string; es: string }
 export const L = (en: string, es: string): Bi => ({ en, es });
 export const tx = (v: Bi | string, lang: Lang): string => (typeof v === 'string' ? v : v[lang]);
 
-export const card = 'rounded-2xl border border-line bg-white p-5 shadow-soft';
+export const card = 'min-w-0 rounded-2xl border border-line bg-white p-5 shadow-soft';
 
 export const PageHead: React.FC<{
   title: string; accent: string; sub: string; children?: React.ReactNode;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-24 — APP3 to APP6: every screen on the dashboards canvas is built
+- New, EN and ES: staff joining board, client record (step-through), carer visit in five parts, live-in home tablet, member dashboard with the ICE card, member home tablet, family dashboard, three video screens, emails and notifications, Angels Remote welfare calls.
+- "View as" now also opens Family, Member, the home tablets and Angels Remote from the owner's login.
+- Sample data only, labelled on screen. Nothing is saved, sent, charged or called. Welfare calls stay marked "coming soon".
+
 ## 2026-11-24 — APP2: lead nurse diary and messages
 - Lead nurse diary: week grid with assessments, reviews, interviews and visits; a list by day on phones (EN and ES).
 - New Messages screen: conversation list with filters, staff-only notes marked so they are never mistaken for a reply. Replies stay in memory; nothing is sent until the database and email exist.

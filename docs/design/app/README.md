@@ -15,16 +15,16 @@ one as a React page in `pages/app/` with Tailwind, inside `components/app/AppShe
 | `CarerToday.dc.html` | Carer phone, today | Carer, nurse | APP1 |
 | `LeadNurseDiary.dc.html`, `LeadNurseDiaryPhone.dc.html` | Diary | Lead nurse | APP2 |
 | `Messages.dc.html`, `MessagesPhone.dc.html` | Messages | All staff | APP2 (replies kept in memory only) |
-| `NickiStepThrough.dc.html` | Stepped through to a client | Nicki, Lee | no |
-| `StaffJoining.dc.html` | Staff joining | Tracy | no |
-| `AdminEmails.dc.html` | Emails and notifications | Lee | no |
-| `CarerVisit.dc.html` | Carer phone, during a visit | Carer | no (old visit app still used) |
-| `LiveInTablet.dc.html` | Home tablet, live-in carer | Carer | no |
-| `ClientTablet.dc.html`, `MemberPhone.dc.html`, `Member.dc.html` | Member dashboard | Member | no |
-| `Family.dc.html`, `FamilyPhone.dc.html` | Family dashboard | Family | no |
-| `VideoIncomingTablet.dc.html`, `VideoCallPhone.dc.html`, `VideoCareReview.dc.html` | Video calls | Member, family, lead nurse | no |
-| `RemoteCalls.dc.html` | Angels Remote, welfare calls | Remote caller | no |
-| `MemberIce.dc.html` | ICE upgrade card | Member | no |
+| `NickiStepThrough.dc.html` | Stepped through to a client | Nicki, Lee | APP3 (overview tab; other tabs wait for care records) |
+| `StaffJoining.dc.html` | Staff joining | Tracy | APP3 |
+| `AdminEmails.dc.html` | Emails and notifications | Lee | APP6 (nothing is sent; Dutch text not written) |
+| `CarerVisit.dc.html` | Carer phone, during a visit | Carer | APP4 (held on screen only) |
+| `LiveInTablet.dc.html` | Home tablet, live-in carer | Carer | APP4 |
+| `ClientTablet.dc.html`, `MemberPhone.dc.html`, `Member.dc.html` | Member dashboard | Member | APP5 (reached by View as; members have no login yet) |
+| `Family.dc.html`, `FamilyPhone.dc.html` | Family dashboard | Family | APP5 |
+| `VideoIncomingTablet.dc.html`, `VideoCallPhone.dc.html`, `VideoCareReview.dc.html` | Video calls | Member, family, lead nurse | APP6 (layout only, no real call) |
+| `RemoteCalls.dc.html` | Angels Remote, welfare calls | Remote caller | APP6 (marked coming soon) |
+| `MemberIce.dc.html` | ICE upgrade card | Member | APP5 (on the member dashboard, both states) |
 | `canvas.json` | Board layout and titles | | |
 
 Not on the canvas: **Lee's own overview** (the owner's home). It was designed directly in code in
@@ -38,3 +38,15 @@ Notes
   until the screen reads from the database (phase 0).
 - The files use `<x-dc>` and a script wrapper. Ignore the wrapper; port the markup inside.
 - Every visible string must exist in English and Spanish.
+
+## Drawn on the canvas but not built yet
+These need the database, a provider or a decision, so they were left out and not faked:
+- the search box in the top bar;
+- Messages: translate, attach, hand over, video call from a conversation;
+- Diary: day and month views, booking an assessment, the reminders themselves;
+- Tracy: approve lines, amend, record payment, credit note, resend, hold, charge card, export hours;
+- Lead nurse tabs: Care records, Incidents, Scorecard; Nicki tabs: Families, Care quality, Incidents;
+- Carer: directions, speaking a note, adding a photo;
+- Staff joining: send invite, check documents, send revised contract, sign for Angels;
+- Emails: brand settings, delivery log, edit wording, send test, earlier versions; Dutch text;
+- real video calls; placing welfare calls and the ICE handover; joining ICE from the member dashboard.

@@ -32,6 +32,8 @@ export interface JobApplication {
     consentApplication: boolean;
     /** Optional, unticked by default: keep details for future vacancies (see config/recruitment.ts RECRUITMENT_RETENTION_MONTHS). */
     consentFutureVacancies: boolean;
+    /** Optional CV. Metadata only here; the file itself is kept by api.cv (browser storage now, Supabase Storage later). */
+    cv?: { key: string; name: string; size: number; type: string };
     status: ApplicationStatus;
     routeTo: ApplicationRouteTo;
     createdAt: string;

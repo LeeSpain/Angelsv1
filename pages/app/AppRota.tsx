@@ -112,7 +112,7 @@ const AppRota: React.FC = () => {
         </form>
       )}
 
-      <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS]} value={region} onChange={setRegion} />
+      <FilterPills label={c.region} options={[c.all, ...STAFF_REGIONS.map((r) => displayRegion(r, lang))]} value={region} onChange={setRegion} />
 
       {weekShifts.length === 0 && <Empty>{c.empty}</Empty>}
 

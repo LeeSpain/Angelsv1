@@ -10,6 +10,8 @@ import { PublicNav, PublicFooter, SmartImage, REGIONS, REGION_REDIRECTS } from "
 type RegionContent = {
   name: string;
   image: string;
+  /** Stock photo shown until the Angels image is added at `image` (public/images/regions/). */
+  imageFallback: string;
   towns: string[];
   status: "live" | "comingSoon";
   en: { tagline: string; intro: string; highlights: string[] };
@@ -19,7 +21,8 @@ type RegionContent = {
 const regionData: Record<string, RegionContent> = {
   almeria: {
     name: "Almería",
-    image: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=1400",
+    image: "/images/regions/almeria.jpg",
+    imageFallback: "https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?auto=format&fit=crop&q=80&w=1400",
     towns: ["Almería", "Mojácar", "Roquetas de Mar", "Vera", "Garrucha", "Turre"],
     status: "live",
     en: {
@@ -47,7 +50,8 @@ const regionData: Record<string, RegionContent> = {
   },
   murcia: {
     name: "Murcia",
-    image: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1400",
+    image: "/images/regions/murcia.jpg",
+    imageFallback: "https://images.unsplash.com/photo-1551601651-2a8555f1a136?auto=format&fit=crop&q=80&w=1400",
     towns: ["Murcia", "Cartagena", "Mar Menor", "Los Alcázares", "Mazarrón", "Águilas"],
     status: "live",
     en: {
@@ -75,7 +79,8 @@ const regionData: Record<string, RegionContent> = {
   },
   alicante: {
     name: "Alicante",
-    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
+    image: "/images/regions/alicante.jpg",
+    imageFallback: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
     towns: ["Alicante", "Benidorm", "Torrevieja", "Jávea", "Dénia", "Calpe", "Altea"],
     status: "live",
     en: {
@@ -103,7 +108,8 @@ const regionData: Record<string, RegionContent> = {
   },
   "costa-del-sol": {
     name: "Costa del Sol",
-    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1400",
+    image: "/images/regions/costa-del-sol.jpg",
+    imageFallback: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&q=80&w=1400",
     towns: ["Marbella", "Málaga", "Estepona", "Fuengirola", "Benalmádena", "Torremolinos", "Mijas"],
     status: "comingSoon",
     en: {
@@ -131,7 +137,8 @@ const regionData: Record<string, RegionContent> = {
   },
   "costa-blanca-north": {
     name: "Costa Blanca North",
-    image: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
+    image: "/images/regions/costa-blanca-north.jpg",
+    imageFallback: "https://images.unsplash.com/photo-1548263514-07d0f98e6b9c?auto=format&fit=crop&q=80&w=1400",
     towns: ["Dénia", "Calpe"],
     status: "comingSoon",
     en: {
@@ -169,6 +176,10 @@ const pageCopy = {
     cta: "Book a free assessment",
     ctaComingSoon: "Register your interest",
     cta2: "Contact the local team",
+    servicesTitleSoon: "Available now",
+    liveInLive: "Live-in care is also available anywhere in Spain, with extra costs outside our areas.",
+    liveInSoon: (name: string) => `Live-in care is available in ${name} now, with extra costs while we build our local team.`,
+    liveInLink: "Get live-in prices",
     otherTitle: "Other care areas",
     backHome: "All services",
   },
@@ -181,6 +192,10 @@ const pageCopy = {
     cta: "Solicitar valoración gratuita",
     ctaComingSoon: "Registrar mi interés",
     cta2: "Contactar con el equipo local",
+    servicesTitleSoon: "Disponible ahora",
+    liveInLive: "El cuidado interno también está disponible en cualquier lugar de España, con costes adicionales fuera de nuestras zonas.",
+    liveInSoon: (name: string) => `El cuidado interno ya está disponible en ${name}, con costes adicionales mientras formamos nuestro equipo local.`,
+    liveInLink: "Ver precios de cuidado interno",
     otherTitle: "Otras zonas",
     backHome: "Todos los servicios",
   },
@@ -202,6 +217,8 @@ export default function RegionPage() {
   const rc = region[language];
   const c = pageCopy[language];
   const others = REGIONS.filter((r) => r.slug !== slug);
+  const soon = region.status === "comingSoon";
+  const shownServices = soon ? [c.services[3]] : c.services;
 
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -209,7 +226,7 @@ export default function RegionPage() {
 
       {/* HERO */}
       <section className="relative">
-        <SmartImage src={region.image} alt={region.name} className="h-[420px] w-full sm:h-[480px]" />
+        <SmartImage src={region.image} fallbackSrc={region.imageFallback} alt={region.name} className="h-[420px] w-full sm:h-[480px]" />
         <div className="absolute inset-0 bg-gradient-to-t from-char/85 via-char/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
@@ -258,6 +275,10 @@ export default function RegionPage() {
                 {c.cta2}
               </a>
             </div>
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+              {soon ? c.liveInSoon(region.name) : c.liveInLive}{" "}
+              <Link to="/get-prices" className="font-bold text-red-dark hover:text-red-deep">{c.liveInLink}</Link>
+            </p>
           </div>
 
           <div className="space-y-8">
@@ -273,10 +294,10 @@ export default function RegionPage() {
             </div>
 
             <div className="rounded-3xl border border-line bg-white p-8 shadow-soft">
-              <h2 className="text-xl font-bold tracking-tight">{c.servicesTitle}</h2>
+              <h2 className="text-xl font-bold tracking-tight">{soon ? c.servicesTitleSoon : c.servicesTitle}</h2>
               <ul className="mt-5 space-y-3.5">
-                {c.services.map((s, i) => {
-                  const Icon = serviceIcons[i % serviceIcons.length];
+                {shownServices.map((s, i) => {
+                  const Icon = soon ? Home : serviceIcons[i % serviceIcons.length];
                   return (
                     <li key={s} className="flex items-center gap-3 text-[15px] font-medium text-ink-soft">
                       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-red-soft">

@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2, Phone } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, REGIONS, BRAND } from "../components/public/PublicShell";
-import { CARE_TYPES, CareTypeId } from "../config/rates";
+import { CARE_TYPES, CareTypeId, OTHER_AREA, isLiveInOutsideAreas, isPricedRegion } from "../config/rates";
 
 const copy = {
   en: {
@@ -21,7 +21,9 @@ const copy = {
     forLabel: "2. Care is for",
     forOptions: ["A relative", "Me", "A friend or neighbour"],
     areaLabel: "Area",
-    areaOther: "Somewhere else",
+    areaOther: "Somewhere else in Spain",
+    townLabel: "Town or village (optional)",
+    liveInNote: "Live-in care is available anywhere in Spain. Outside our areas there are extra costs, which we agree with you before anything starts.",
     areaComingSoonSuffix: "(opening soon)",
     whenLabel: "When should care start?",
     whenOptions: ["As soon as possible", "Within a month", "Later, I'm planning ahead"],
@@ -50,7 +52,9 @@ const copy = {
     forLabel: "2. Los cuidados son para",
     forOptions: ["Un familiar", "Mí", "Un amigo o vecino"],
     areaLabel: "Área",
-    areaOther: "Otro lugar",
+    areaOther: "Otro lugar de España",
+    townLabel: "Localidad (opcional)",
+    liveInNote: "El cuidado interno está disponible en cualquier lugar de España. Fuera de nuestras zonas hay costes adicionales, que acordamos contigo antes de empezar.",
     areaComingSoonSuffix: "(próxima apertura)",
     whenLabel: "¿Cuándo deberían empezar los cuidados?",
     whenOptions: ["Lo antes posible", "En un mes", "Más adelante, estoy planificando"],
@@ -82,6 +86,7 @@ export default function GetPrices() {
     careType: "home-help" as CareTypeId,
     careForWhom: c.forOptions[0],
     area: REGIONS[0].name,
+    town: "",
     when: c.whenOptions[0],
     fullName: "",
     email: "",
@@ -177,10 +182,20 @@ export default function GetPrices() {
                       {r.status === "comingSoon" ? ` ${c.areaComingSoonSuffix}` : ""}
                     </option>
                   ))}
-                  <option value="Somewhere else">{c.areaOther}</option>
+                  <option value={OTHER_AREA}>{c.areaOther}</option>
                 </select>
               </label>
             </div>
+
+            {!isPricedRegion(form.area) && (
+              <label className="block">
+                <span className={labelCls}>{c.townLabel}</span>
+                <input value={form.town} onChange={(e) => set("town", e.target.value)} className={inputCls} autoComplete="address-level2" />
+              </label>
+            )}
+            {isLiveInOutsideAreas(form.careType, form.area) && (
+              <p className="rounded-2xl bg-red-soft px-4 py-3 text-[15px] font-semibold text-red-deep">{c.liveInNote}</p>
+            )}
 
             <label className="block">
               <span className={labelCls}>{c.whenLabel}</span>

@@ -165,6 +165,18 @@ export function getCareType(id: string | undefined): CareTypeOption | undefined 
   return CARE_TYPES.find((c) => c.id === id);
 }
 
+/** The area value the forms store when someone chooses "Somewhere else". */
+export const OTHER_AREA = "Somewhere else";
+
+/**
+ * Live-in care can be arranged anywhere in Spain, at extra cost (Lee, 24 Nov 2026). Everything else needs a local
+ * team. This is the one rule the forms, the prices page and the staff enquiries all use. What the extra costs are,
+ * and what they come to, is Lee's to supply (docs/QUESTIONS.md #12): nothing here invents an amount.
+ */
+export function isLiveInOutsideAreas(careType: string | undefined, area: string | undefined): boolean {
+  return (careType || "").toLowerCase() === "live-in" && !isPricedRegion(area);
+}
+
 export function isPricedRegion(region: string | undefined): boolean {
   return !!region && (PRICED_REGIONS as readonly string[]).includes(region);
 }

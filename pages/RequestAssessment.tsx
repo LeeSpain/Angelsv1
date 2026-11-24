@@ -4,9 +4,11 @@ import { ArrowLeft, CheckCircle2, Loader2, Phone } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, BRAND } from "../components/public/PublicShell";
+import { isLiveInOutsideAreas } from "../config/rates";
 
 interface RequestState {
   area?: string;
+  town?: string;
   careType?: string;
   fullName?: string;
   email?: string;
@@ -17,6 +19,7 @@ interface RequestState {
 const copy = {
   en: {
     back: "Back to the times",
+    liveInNote: "Live-in care is available anywhere in Spain. Outside our areas there are extra costs, which we agree with you in writing before anything starts.",
     title: "We'll arrange your visit with you",
     text: "Tell us when suits you and how soon care is needed. Our care team will call to fix a time, usually within one working day.",
     urgentLabel: "How soon is care needed?",
@@ -45,6 +48,7 @@ const copy = {
   },
   es: {
     back: "Volver a las horas",
+    liveInNote: "El cuidado interno está disponible en cualquier lugar de España. Fuera de nuestras zonas hay costes adicionales, que acordamos contigo por escrito antes de empezar.",
     title: "Organizaremos tu visita contigo",
     text: "Dinos qué te viene bien y con qué urgencia se necesitan los cuidados. Nuestro equipo te llamará para fijar una hora, normalmente en un día laborable.",
     urgentLabel: "¿Con qué urgencia se necesitan los cuidados?",
@@ -102,6 +106,7 @@ export default function RequestAssessment() {
         kind: "request",
         routeTo: "office",
         area: state.area,
+        town: state.town,
         careType: state.careType,
         fullName: state.fullName,
         email: state.email,
@@ -157,6 +162,9 @@ export default function RequestAssessment() {
           </button>
           <h1 className="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">{c.title}</h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-soft">{c.text}</p>
+          {isLiveInOutsideAreas(state.careType, state.area) && (
+            <p className="max-w-2xl rounded-2xl bg-red-soft px-4 py-3 text-[15px] font-semibold text-red-deep">{c.liveInNote}</p>
+          )}
         </div>
       </section>
 

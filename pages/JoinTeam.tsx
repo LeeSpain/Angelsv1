@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Loader2, Paperclip, X } from "lucide-react";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, REGIONS } from "../components/public/PublicShell";
@@ -34,7 +34,14 @@ const copy = {
     consentFutureVacancies: (months: number) => `I would also like Angels to keep my details for ${months} months to consider me for future vacancies.`,
     submit: "Send my application",
     sending: "Sending…",
-    cvNote: "You can attach your CV and documents later, once we have spoken. We never ask for bank details at this stage.",
+    cvLabel: "Your CV (optional)",
+    cvHelp: "PDF or Word, up to 5 MB. No CV? Just tell us about your experience above.",
+    cvChoose: "Attach your CV",
+    cvChange: "Choose a different file",
+    cvRemove: "Remove",
+    cvBadType: "Please attach a PDF or Word file.",
+    cvTooBig: "That file is over 5 MB. Please attach a smaller one.",
+    cvNote: "Only the lead nurse who reads your application sees your CV. We never ask for bank details or ID at this stage, and we ask for other documents only after an offer.",
     error: "Something went wrong sending your application. Please try again, or call us.",
     sentPrefix: "Thank you,",
     sentTitleLeadNurse: (area: string) => `We have it. Your application has gone to the lead nurse for ${area}, [name]. We will reply within two working days. You can check where it has reached at any time.`,
@@ -67,7 +74,14 @@ const copy = {
     consentFutureVacancies: (months: number) => `También me gustaría que Angels conservara mis datos durante ${months} meses para futuras vacantes.`,
     submit: "Enviar mi solicitud",
     sending: "Enviando…",
-    cvNote: "Podrás adjuntar tu CV y documentos más adelante, una vez hayamos hablado. Nunca pedimos datos bancarios en esta fase.",
+    cvLabel: "Tu CV (opcional)",
+    cvHelp: "PDF o Word, hasta 5 MB. ¿No tienes CV? Cuéntanos tu experiencia arriba.",
+    cvChoose: "Adjuntar tu CV",
+    cvChange: "Elegir otro archivo",
+    cvRemove: "Quitar",
+    cvBadType: "Adjunta un archivo PDF o Word.",
+    cvTooBig: "Ese archivo supera los 5 MB. Adjunta uno más pequeño.",
+    cvNote: "Solo la enfermera referente que lee tu solicitud ve tu CV. Nunca pedimos datos bancarios ni documentos de identidad en esta fase, y el resto de documentos solo tras una oferta.",
     error: "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo o llámanos.",
     sentPrefix: "Gracias,",
     sentTitleLeadNurse: (area: string) => `La tenemos. Tu solicitud ha llegado a la enfermera referente de ${area}, [nombre]. Te responderemos en un plazo de dos días laborables. Puedes ver en qué punto está cuando quieras.`,
@@ -93,6 +107,8 @@ export default function JoinTeam() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvError, setCvError] = useState<string | null>(null);
   const [routedTo, setRoutedTo] = useState<{ routeTo: "lead_nurse" | "office"; area: string } | null>(null);
 
   const [form, setForm] = useState({
@@ -113,6 +129,16 @@ export default function JoinTeam() {
   const toggle = (key: "languages" | "availability", value: string) =>
     setForm((p) => ({ ...p, [key]: p[key].includes(value) ? p[key].filter((v) => v !== value) : [...p[key], value] }));
 
+  const CV_EXT = /\.(pdf|doc|docx)$/i;
+  const pickCv = (file: File | undefined) => {
+    setCvError(null);
+    if (!file) return;
+    if (!CV_EXT.test(file.name) || (file.type && !api.cv.accept.includes(file.type))) { setCvError(c.cvBadType); return; }
+    if (file.size > api.cv.maxBytes) { setCvError(c.cvTooBig); return; }
+    setCvFile(file);
+  };
+  const kb = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
   const firstName = form.fullName.split(" ")[0] || "";
 
   const submit = async (e: React.FormEvent) => {
@@ -121,7 +147,8 @@ export default function JoinTeam() {
     setError(null);
     try {
       const routing = routeApplication(form.area);
-      await api.application.create({ ...form, routeTo: routing.routeTo, leadNurseName: routing.leadNurseName });
+      const cv = cvFile ? await api.cv.save(cvFile) : undefined;
+      await api.application.create({ ...form, cv, routeTo: routing.routeTo, leadNurseName: routing.leadNurseName });
       setRoutedTo({ routeTo: routing.routeTo, area: form.area });
       setSent(true);
       window.scrollTo({ top: 0 });
@@ -284,6 +311,27 @@ export default function JoinTeam() {
               <span className={labelCls}>{c.noteLabel}</span>
               <textarea rows={4} value={form.note} onChange={(e) => set("note", e.target.value)} className={`${inputCls} resize-none`} />
             </label>
+
+            <div>
+              <span id="cv-label" className={labelCls}>{c.cvLabel}</span>
+              {cvFile ? (
+                <div className="flex flex-wrap items-center gap-3 rounded-2xl border-[1.5px] border-line bg-white px-4 py-3">
+                  <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-red-soft text-red-deep"><FileText className="h-5 w-5" /></span>
+                  <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-semibold">{cvFile.name}</span><span className="text-sm text-ink-mute">{kb(cvFile.size)}</span></span>
+                  <button type="button" onClick={() => { setCvFile(null); setCvError(null); }} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3 text-sm font-bold text-red-deep hover:bg-red-soft">
+                    <X className="h-4 w-4" /> {c.cvRemove}
+                  </button>
+                </div>
+              ) : (
+                <label className="flex min-h-[64px] cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-ink-mute bg-white px-4 py-3 transition-colors focus-within:border-red hover:border-red hover:bg-red-soft/40">
+                  <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-red-soft text-red-deep"><Paperclip className="h-5 w-5" /></span>
+                  <span className="font-bold text-red-dark">{c.cvChoose}</span>
+                  <input type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-labelledby="cv-label" aria-describedby="cv-help" onChange={(e) => { pickCv(e.target.files?.[0]); e.target.value = ""; }} className="sr-only" />
+                </label>
+              )}
+              <p id="cv-help" className="mt-1.5 text-sm text-ink-mute">{c.cvHelp}</p>
+              {cvError && <p role="alert" className="mt-1.5 text-sm font-semibold text-red-deep">{cvError}</p>}
+            </div>
 
             <label className="flex items-start gap-3">
               <input

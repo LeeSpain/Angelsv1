@@ -15,6 +15,7 @@ Claude's best understanding of what Spanish and EU law needs, written 18 Nov 202
 | Never ask pay history | Not asked on the form. Interviewers must not ask it on a call or at a meeting either. Add to the interview notes for lead nurses | Lawyer | |
 | Duties for employers with 50 or more staff | Angels has more than 50 people on payroll, so these probably apply and are outside the app: an equality plan with a pay audit, a pay register, and planned LGTBI equality measures that include how staff who interview are trained. Gestor to confirm which are already in place | Gestor | |
 | No trawling of candidates' social media | The app has no such step. Lead nurses should not look up candidates' personal social media as part of selection | Lawyer | |
+| CV attached to an application (new, 24 Nov 2026) | Optional PDF or Word file, up to 5 MB, seen only by the people who read applications. It is personal data covered by the same consent as the form. It is deleted when an application is closed unless the applicant ticked the keep-for-12-months box. The privacy notice must name CVs. Today the file stays in the browser it was sent from (no storage yet), so nobody but that device sees it | Lawyer |
 | No automatic decisions | The AI assistant never ranks, rejects or shortlists a person. Only a person closes an application (EU AI Act treats hiring tools as high risk) | Lawyer | |
 
 ## 2. Joining documents (asked only after an offer)

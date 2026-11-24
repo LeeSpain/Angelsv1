@@ -3,12 +3,13 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Phone } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter, BRAND } from "../components/public/PublicShell";
-import { CARE_COMPARISON, IVA_RATE, getCareType, isPricedRegion } from "../config/rates";
+import { CARE_COMPARISON, IVA_RATE, OTHER_AREA, getCareType, isLiveInOutsideAreas, isPricedRegion } from "../config/rates";
 
 interface PriceRequestState {
   careType?: string;
   careForWhom?: string;
   area?: string;
+  town?: string;
   when?: string;
   fullName?: string;
   email?: string;
@@ -27,13 +28,18 @@ const copy = {
     comingSoonText: (area: string) =>
       `We don't have a local team in ${area} yet. Send us your situation and we'll be in touch as soon as we can arrange care — no prices to show for this area yet.`,
     comingSoonCta: "Tell us your situation",
+    liveInOutTitle: (place: string) => `We can arrange live-in care in ${place}`,
+    liveInOutText: (price: string, note: string) =>
+      `Live-in care is available anywhere in Spain. In our areas it is ${price} ${note}. Elsewhere there are extra costs, which we agree with you in writing before anything starts. Tell us where you are and what is needed, and our office team will come back to you.`,
+    liveInOutCta: "Tell us about the care you need",
+    yourPlace: "your area",
     yourChoice: "Your choice",
     whatYouGet: "What you get",
     bookCta: "Book my assessment visit",
     allCareTitle: "All our care, side by side",
     allCareText: (area: string) => `Needs change. Here is everything we offer in ${area}, so you know your options.`,
     comingSoonBadge: "Coming soon",
-    footerNote: `All prices are for Almería, Murcia and Alicante, plus ${IVA_RATE}% IVA. Your price is written into your contract, and we give 30 days' notice before any change.`,
+    footerNote: `All prices are for Almería, Murcia and Alicante, plus ${IVA_RATE}% IVA. Your price is written into your contract, and we give 30 days' notice before any change. Live-in care elsewhere in Spain has extra costs, agreed with you before it starts.`,
     nextTitle: "Ready for the next step?",
     nextText: "Book a visit from your local lead nurse. She'll meet you at home, agree the care plan with you and confirm your price.",
     steps: ["Choose a time for the home visit", "Agree your care plan and price", "Sign online and meet your carers"],
@@ -58,13 +64,18 @@ const copy = {
     comingSoonText: (area: string) =>
       `Todavía no tenemos equipo local en ${area}. Cuéntanos tu situación y te contactaremos en cuanto podamos organizar cuidados — todavía no hay precios para esta zona.`,
     comingSoonCta: "Cuéntanos tu situación",
+    liveInOutTitle: (place: string) => `Podemos organizar cuidado interno en ${place}`,
+    liveInOutText: (price: string, note: string) =>
+      `El cuidado interno está disponible en cualquier lugar de España. En nuestras zonas cuesta ${price} ${note}. En otros lugares hay costes adicionales, que acordamos contigo por escrito antes de empezar. Cuéntanos dónde estás y qué necesitas, y nuestro equipo de oficina te contactará.`,
+    liveInOutCta: "Cuéntanos qué cuidados necesitas",
+    yourPlace: "tu zona",
     yourChoice: "Tu elección",
     whatYouGet: "Qué incluye",
     bookCta: "Reservar mi valoración",
     allCareTitle: "Todos nuestros cuidados, lado a lado",
     allCareText: (area: string) => `Las necesidades cambian. Esto es todo lo que ofrecemos en ${area}, para que conozcas tus opciones.`,
     comingSoonBadge: "Próximamente",
-    footerNote: `Todos los precios son para Almería, Murcia y Alicante, más ${IVA_RATE}% de IVA. Tu precio queda escrito en tu contrato y avisamos con 30 días si cambia.`,
+    footerNote: `Todos los precios son para Almería, Murcia y Alicante, más ${IVA_RATE}% de IVA. Tu precio queda escrito en tu contrato y avisamos con 30 días si cambia. El cuidado interno en otros lugares de España tiene costes adicionales, acordados contigo antes de empezar.`,
     nextTitle: "¿Listo para el siguiente paso?",
     nextText: "Reserva una visita con tu enfermera referente local. Te visitará en casa, acordará el plan de cuidados contigo y confirmará tu precio.",
     steps: ["Elige una hora para la visita a domicilio", "Acuerda tu plan de cuidados y precio", "Firma online y conoce a tus cuidadores"],
@@ -91,13 +102,15 @@ export default function Prices() {
 
   const area = state.area || "Almería";
   const priced = isPricedRegion(area);
+  const liveInElsewhere = isLiveInOutsideAreas(state.careType, area);
+  const place = state.town || (area === OTHER_AREA ? c.yourPlace : area);
   const careType = getCareType(state.careType);
   const chosen = careType ? CARE_COMPARISON.find((row) => row.id === careType.id) : undefined;
   const firstName = (state.fullName || "").split(" ")[0] || (language === "en" ? "there" : "");
 
   const goToBook = () =>
     navigate("/book", { state: { area, careType: careType?.id, fullName: state.fullName, email: state.email, phone: state.phone } });
-  const goToRequest = () => navigate("/request", { state: { area, careType: careType?.id, fullName: state.fullName, email: state.email, phone: state.phone } });
+  const goToRequest = () => navigate("/request", { state: { area, town: state.town, careType: careType?.id, fullName: state.fullName, email: state.email, phone: state.phone } });
 
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -116,7 +129,26 @@ export default function Prices() {
         </div>
       </section>
 
-      {!priced && (
+      {liveInElsewhere && chosen && (
+        <section className="bg-warm pb-20">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <div className="rounded-[26px] border-2 border-red bg-white p-8 shadow-lift sm:p-10">
+              <h2 className="text-2xl font-extrabold tracking-tight">{c.liveInOutTitle(place)}</h2>
+              <p className="mt-3 leading-relaxed text-ink-soft">{c.liveInOutText(chosen[language].price, chosen[language].priceNote)}</p>
+              <button
+                type="button"
+                onClick={goToRequest}
+                className="group mt-7 inline-flex items-center gap-2.5 rounded-2xl bg-red-dark px-7 py-4 text-[15.5px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep"
+              >
+                {c.liveInOutCta}
+                <ArrowRight className="h-[18px] w-[18px] transition-transform group-hover:translate-x-1" />
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {!priced && !liveInElsewhere && (
         <section className="bg-warm pb-20">
           <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <div className="rounded-[26px] border-2 border-red-dark bg-white p-8 shadow-lift sm:p-10">

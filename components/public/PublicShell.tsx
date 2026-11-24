@@ -115,24 +115,28 @@ export const REGION_REDIRECTS: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 export function SmartImage({
   src,
+  fallbackSrc,
   alt,
   className = "",
   imgClassName = "",
 }: {
   src: string;
+  /** Tried if `src` fails to load. */
+  fallbackSrc?: string;
   alt: string;
   className?: string;
   imgClassName?: string;
 }) {
+  const [current, setCurrent] = useState(src);
   const [failed, setFailed] = useState(false);
   return (
     <div className={`relative overflow-hidden bg-gradient-to-br from-page via-white to-red-soft ${className}`}>
       {!failed && (
         <img
-          src={src}
+          src={current}
           alt={alt}
           loading="lazy"
-          onError={() => setFailed(true)}
+          onError={() => { if (fallbackSrc && current !== fallbackSrc) setCurrent(fallbackSrc); else setFailed(true); }}
           className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
         />
       )}

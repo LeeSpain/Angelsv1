@@ -61,3 +61,9 @@
 - [ ] Brand photo shoot replaces interim photography.
 
 *Update this file whenever scope moves — it is checked by the verify loop.*
+
+## App build from the dashboards canvas — started 24 Nov 2026
+- [x] **APP1.** Canvas added (`docs/design/app/`), new frame with a menu per role, owner overview,
+      lead nurse today, Nicki all regions, Tracy weekly sign-off, carer today. Sample data, labelled.
+- [ ] APP2 to APP6: the other 20 screens (order in `docs/BUILD-PLAN.md`).
+- [ ] Phase 0 after the screens: database, real login, forms saving. Lee creates the accounts then.

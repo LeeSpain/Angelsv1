@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ICE Alarm on the Angels dashboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 16px; font-family: Inter, system-ui, sans-serif; color: #23262B; background: #FAF8F6; font-size: 17px; line-height: 1.45">
+
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">On the member's Angels dashboard</div>
+</div>
+
+<div style="font-size: 14px; font-weight: 700; color: #4A4F57">BEFORE JOINING ICE</div>
+
+<section aria-label="Add ICE Alarm" style="background: #FFFFFF; border: 2px solid #23262B; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">Add ICE Alarm</h2><span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Upgrade</span></div>
+<div>Help at any hour from a team that answers day and night.</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 16px">
+<div>Someone to speak to at any time</div>
+<div>They step in if you miss your welfare call</div>
+<div>A pendant with an SOS button, if you want one</div>
+</div>
+<div style="font-weight: 700">From €24.99 a month, paid to ICE Alarm España</div>
+<button type="button" style="min-height: 60px; border-radius: 12px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 19px; font-weight: 800">Join ICE Alarm</button>
+<div style="color: #4A4F57; font-size: 14px">Your name, address and contacts are filled in for you, once you agree to share them. ICE Alarm España is a separate company with its own agreement.</div>
+</section>
+
+<div style="font-size: 14px; font-weight: 700; color: #4A4F57; margin-top: 8px">AFTER JOINING ICE</div>
+
+<section aria-label="ICE Alarm member" style="background: #23262B; color: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 800">ICE Alarm</h2><span style="background: #1C7A43; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Member, active</span></div>
+<div style="color: #E3E5E8">Pendant: none yet. Your daily welfare call is covered.</div>
+<button type="button" style="min-height: 72px; border-radius: 14px; border: 0; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 22px; font-weight: 800">Speak to ICE now</button>
+<div style="color: #C9CDD2; font-size: 14px">Answered at any hour. If your life is in danger, call 112.</div>
+<button type="button" style="min-height: 52px; border-radius: 12px; border: 1px solid #8A9099; background: transparent; color: #FFFFFF; font: inherit; font-weight: 700">Add a pendant</button>
+</section>
+
+<section aria-label="Who can see this" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-weight: 800">Who can see this</div>
+<div style="font-size: 16px">Your family and your Angels team can see that you are an ICE member. They cannot see your ICE payments.</div>
+</section>
+
+<div style="color: #4A4F57; font-size: 13px; text-align: center">Sample screen</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

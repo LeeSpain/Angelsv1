@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family dashboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #FAF8F6; min-height: 100vh; font-size: 16px; line-height: 1.45">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels Nursing Care</div>
+</div>
+<nav aria-label="Sections" style="flex: 1 1 400px; display: flex; flex-wrap: wrap; gap: 4px">
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 700; border-bottom: 3px solid {{accent}}">Today</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57">Diary</a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57">Messages<span style="background: #C0392B; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 999px">1</span></a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57">Invoices</a>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57">Documents</a>
+</nav>
+<button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">English</button>
+<div style="font-weight: 600">Sarah</div>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Mum's care, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">today</span></h1>
+<div style="color: #4A4F57; margin-top: 4px">Wednesday 18 November · live, updated 08:50 · sample data</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Ask for a change</button>
+<button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Message the team</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 2 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Who is with her" style="background: #E8F3EC; border: 1px solid #B9DCC6; border-radius: 16px; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<div aria-hidden="true" style="width: 60px; height: 60px; border-radius: 30px; background: #FFFFFF; border: 2px solid #1C5E36; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #1C5E36">AM</div>
+<div style="flex: 1 1 240px">
+<div style="font-size: 22px; font-weight: 800; color: #123F24">Ana is with Mum now</div>
+<div style="color: #123F24">Arrived 07:58 · leaves about 09:00 · her regular carer since March</div>
+</div>
+<button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #1C5E36; background: #FFFFFF; font: inherit; font-weight: 700; color: #123F24">About Ana</button>
+</section>
+
+<section aria-label="How today is going" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">How today is going</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="flex: 1 1 130px; background: #F5F6F7; border-radius: 10px; padding: 12px 14px"><div style="font-size: 13px; color: #4A4F57">Mood</div><div style="font-weight: 700; font-size: 18px">Good</div></div>
+<div style="flex: 1 1 130px; background: #F5F6F7; border-radius: 10px; padding: 12px 14px"><div style="font-size: 13px; color: #4A4F57">Breakfast</div><div style="font-weight: 700; font-size: 18px">Ate a little</div></div>
+<div style="flex: 1 1 130px; background: #F5F6F7; border-radius: 10px; padding: 12px 14px"><div style="font-size: 13px; color: #4A4F57">Morning tablets</div><div style="font-weight: 700; font-size: 18px">Taken</div></div>
+<div style="flex: 1 1 130px; background: #F5F6F7; border-radius: 10px; padding: 12px 14px"><div style="font-size: 13px; color: #4A4F57">Moving about</div><div style="font-weight: 700; font-size: 18px">As usual</div></div>
+</div>
+<div style="border-top: 1px solid #EEF0F2; padding-top: 14px"><div style="font-size: 13px; color: #4A4F57">From Ana, 08:50</div><div>"A good morning. She did her exercises and we sat on the terrace."</div></div>
+</section>
+
+<section aria-label="The last seven days" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 19px; font-weight: 700">The last seven days</h2></div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; text-align: center">
+<thead><tr style="color: #4A4F57; font-size: 13px">
+<th scope="col" style="padding: 10px 20px; text-align: left; font-weight: 600; border-bottom: 1px solid #E3E5E8"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Measure</span></th>
+<th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Thu</th><th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Fri</th><th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Sat</th><th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Sun</th><th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Mon</th><th scope="col" style="padding: 10px 6px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Tue</th><th scope="col" style="padding: 10px 6px; font-weight: 700; border-bottom: 1px solid #E3E5E8; color: #23262B">Today</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 600; border-bottom: 1px solid #EEF0F2">Mood</th><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Good</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Good</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">OK</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2; font-weight: 700; color: #6B4300">Low</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">OK</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Good</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2; font-weight: 700">Good</td></tr>
+<tr><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 600; border-bottom: 1px solid #EEF0F2">Eating</th><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Well</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Well</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Well</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2; font-weight: 700; color: #6B4300">Little</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Well</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2">Well</td><td style="padding: 12px 6px; border-bottom: 1px solid #EEF0F2; font-weight: 700; color: #6B4300">Little</td></tr>
+<tr><th scope="row" style="padding: 12px 20px; text-align: left; font-weight: 600">Tablets</th><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px">Taken</td><td style="padding: 12px 6px; font-weight: 700">Taken</td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 20px; border-top: 1px solid #E3E5E8; color: #4A4F57; font-size: 13px">Mum has chosen to share her wellbeing with you. She can change this at any time.</div>
+</section>
+
+</div>
+
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="To do" style="background: #FFF1CC; border: 1px solid #E9CF8A; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; color: #4A3000">1 thing for you to do</div>
+<div style="color: #4A3000; font-size: 15px">Sign the updated consent form. It takes two minutes.</div>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #6B4300; background: #FFFFFF; font: inherit; font-weight: 700; color: #4A3000">Read and sign</button>
+</section>
+
+<section aria-label="Coming up" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 18px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 19px; font-weight: 700">Coming up</h2></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 80px; font-weight: 700">Thu 08:00</div><div style="flex: 1"><div style="font-weight: 600">Morning visit</div><div style="color: #4A4F57; font-size: 13px">Ana M.</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 80px; font-weight: 700">Fri 10:00</div><div style="flex: 1"><div style="font-weight: 600">Hospital appointment</div><div style="color: #4A4F57; font-size: 13px">Ana goes with her until 13:00</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px"><div style="flex: 0 0 80px; font-weight: 700">Sat 08:00</div><div style="flex: 1"><div style="font-weight: 600">Morning visit</div><div style="color: #6B4300; font-size: 13px; font-weight: 600">Carmen P. covering for Ana</div></div></div>
+</section>
+
+<section aria-label="Invoices" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">Invoices</h2>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Last week · €146.30</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Paid by card</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Week before · €146.30</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Paid by card</span></div>
+<div style="color: #4A4F57; font-size: 13px">Card ending 4417, charged automatically.</div>
+<a href="#" style="font-weight: 600">Change how you pay</a>
+</section>
+
+<section aria-label="The team" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">Mum's team</h2>
+<div><div style="font-weight: 600">Ana M. · regular carer</div><div style="color: #4A4F57; font-size: 13px">Speaks English and Spanish</div></div>
+<div><div style="font-weight: 600">Carmen P. · cover carer</div><div style="color: #4A4F57; font-size: 13px">Speaks Spanish and some English</div></div>
+<div><div style="font-weight: 600">Lead Nurse 1 · in charge of her care</div><div style="color: #4A4F57; font-size: 13px">Next care plan review in 4 months</div></div>
+</section>
+
+<section aria-label="Urgent help" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700">Need us urgently?</div>
+<button type="button" style="min-height: 52px; border-radius: 10px; border: 1px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-weight: 700">Call the office, any hour</button>
+<div style="color: #4A4F57; font-size: 13px">If someone's life is in danger, call 112.</div>
+</section>
+
+</div>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

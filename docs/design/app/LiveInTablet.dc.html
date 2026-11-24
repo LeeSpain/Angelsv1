@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home tablet, live-in carer</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="width: 1100px; min-height: 860px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; font-size: 17px; line-height: 1.4">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; gap: 16px; padding: 12px 24px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px; color: #FFFFFF">A</div>
+<div style="flex: 1">
+<div style="font-weight: 800; font-size: 20px">Wednesday 18 November, 12:20</div>
+<div style="font-size: 14px; color: #C9CDD2">Client CL0537 · Sofía V. on duty since 08:02 · unlocked with her PIN · sample data</div>
+</div>
+<button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">Key facts</button>
+<button type="button" style="min-height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid #FFFFFF; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 700">Lock screen</button>
+</header>
+
+<main style="flex: 1; display: grid; grid-template-columns: 320px 1fr 300px; gap: 20px; padding: 20px 24px">
+
+<section aria-label="Today" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; overflow: hidden; align-self: start">
+<div style="padding: 16px 18px; border-bottom: 1px solid #E3E5E8"><h1 style="margin: 0; font-size: 22px; font-weight: 800">Today, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">step by step</span></h1></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 56px; font-weight: 700">08:00</div><div style="flex: 1"><div style="font-weight: 600">Morning tablets</div><div style="font-size: 14px; color: #1C5E36; font-weight: 600">Given 08:10</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 56px; font-weight: 700">09:00</div><div style="flex: 1"><div style="font-weight: 600">Breakfast and wash</div><div style="font-size: 14px; color: #1C5E36; font-weight: 600">Done</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 56px; font-weight: 700">11:00</div><div style="flex: 1"><div style="font-weight: 600">Exercises from the physio</div><div style="font-size: 14px; color: #1C5E36; font-weight: 600">Done</div></div></div>
+<div style="display: flex; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #EEF0F2; background: #FFF1CC"><div style="flex: 0 0 56px; font-weight: 800; color: #4A3000">13:00</div><div style="flex: 1"><div style="font-weight: 700; color: #4A3000">Lunchtime tablets</div><div style="font-size: 14px; color: #4A3000">Due in 40 minutes</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 56px; font-weight: 700">14:00</div><div style="flex: 1"><div style="font-weight: 600">Your break, 2 hours</div><div style="font-size: 14px; color: #4A4F57">Tap "Start my break"</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 56px; font-weight: 700">16:30</div><div style="flex: 1"><div style="font-weight: 600">Video call with her daughter</div><div style="font-size: 14px; color: #4A4F57">The tablet will ring</div></div></div>
+<div style="display: flex; gap: 12px; padding: 12px 18px"><div style="flex: 0 0 56px; font-weight: 700">21:00</div><div style="flex: 1"><div style="font-weight: 600">Night tablets</div><div style="font-size: 14px; color: #4A4F57">Later</div></div></div>
+</section>
+
+<section aria-label="Record now" style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800">Record now</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 2px solid #6B4300; background: #FFF1CC; font: inherit; text-align: left; padding: 16px; color: #4A3000"><div style="font-size: 20px; font-weight: 800">Medication</div><div style="font-size: 14px; font-weight: 600">Lunchtime tablets due 13:00</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; text-align: left; padding: 16px; color: #23262B"><div style="font-size: 20px; font-weight: 800">Food and drink</div><div style="font-size: 14px; color: #4A4F57">Last: breakfast, ate well</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; text-align: left; padding: 16px; color: #23262B"><div style="font-size: 20px; font-weight: 800">Personal care</div><div style="font-size: 14px; color: #4A4F57">Wash, toilet, skin check</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; text-align: left; padding: 16px; color: #23262B"><div style="font-size: 20px; font-weight: 800">Mood and sleep</div><div style="font-size: 14px; color: #4A4F57">Three quick taps</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #23262B; background: #23262B; font: inherit; text-align: left; padding: 16px; color: #FFFFFF"><div style="font-size: 20px; font-weight: 800">Speak a note</div><div style="font-size: 14px; color: #C9CDD2">Talk, and it is written for you</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; text-align: left; padding: 16px; color: #23262B"><div style="font-size: 20px; font-weight: 800">Start my break</div><div style="font-size: 14px; color: #4A4F57">Breaks today: none yet</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; text-align: left; padding: 16px; color: #23262B"><div style="font-size: 20px; font-weight: 800">Night call</div><div style="font-size: 14px; color: #4A4F57">Log each time you are woken</div></button>
+<button type="button" style="min-height: 104px; border-radius: 16px; border: 2px solid #C0392B; background: #FDECEA; font: inherit; text-align: left; padding: 16px; color: #5E1A13"><div style="font-size: 20px; font-weight: 800">Fall or incident</div><div style="font-size: 14px; font-weight: 600">Tells your lead nurse at once</div></button>
+</div>
+<button type="button" style="min-height: 64px; border-radius: 16px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 20px; font-weight: 800">Call the office, answered at any hour</button>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 20px; align-self: start">
+
+<section aria-label="Shift progress" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 16px 18px">
+<h2 style="margin: 0 0 10px; font-size: 18px; font-weight: 800">Today's record</h2>
+<div style="height: 12px; background: #EEF0F2; border-radius: 6px"><div style="width: 55%; height: 12px; background: #1C5E36; border-radius: 6px"></div></div>
+<div style="font-size: 14px; color: #4A4F57; margin-top: 8px">6 of 11 parts recorded. Nothing overdue.</div>
+</section>
+
+<section aria-label="Shift notes" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; overflow: hidden">
+<div style="padding: 14px 18px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Shift notes</h2></div>
+<div style="padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="font-size: 13px; color: #4A4F57">Sofía V. · 11:55</div><div style="font-size: 15px">Did all her exercises. In good spirits.</div></div>
+<div style="padding: 12px 18px; border-bottom: 1px solid #EEF0F2"><div style="font-size: 13px; color: #4A4F57">Sofía V. · 09:40</div><div style="font-size: 15px">Ate all her breakfast, two cups of tea.</div></div>
+<div style="padding: 12px 18px"><div style="font-size: 13px; color: #4A4F57">Night log · 03:10</div><div style="font-size: 15px">Woken once, helped to the toilet, back asleep by 03:30.</div></div>
+</section>
+
+<section aria-label="Handover" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 16px; padding: 16px 18px">
+<h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 800">Handover</h2>
+<div style="font-size: 14px; color: #4A4F57">Next carer arrives Thursday 14:00. You write the handover, and she signs that she has read it.</div>
+<button type="button" style="margin-top: 12px; width: 100%; min-height: 52px; border-radius: 12px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 700; color: #23262B">Start handover notes</button>
+</section>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1100,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

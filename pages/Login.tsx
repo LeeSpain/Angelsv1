@@ -25,6 +25,7 @@ const copy = {
     backToLogin: "Back to login",
     recovery: "Forgotten password?",
     quick: "Quick access",
+    demo: ["Owner", "Nicki, all regions", "Lead nurse", "Tracy, office", "HR manager", "Carer", "Accountant"],
     quickHint: "Demo only: click a role to sign in without a password. Hidden on the live site.",
     patient: "Looking to arrange care?",
     patientCta: "Book a free assessment",
@@ -46,6 +47,7 @@ const copy = {
     backToLogin: "Volver al acceso",
     recovery: "¿Contraseña olvidada?",
     quick: "Acceso rápido",
+    demo: ["Propietario", "Nicki, todas las zonas", "Enfermera responsable", "Tracy, oficina", "RR. HH.", "Cuidador", "Contable"],
     quickHint: "Solo demostración: pulsa un rol para entrar sin contraseña. Oculto en el sitio real.",
     patient: "¿Buscas organizar cuidados?",
     patientCta: "Solicitar valoración gratuita",
@@ -177,10 +179,13 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[
-              { label: "Admin", email: "admin@angelsnursing.es", icon: Shield },
-              { label: "HR Manager", email: "hr@angelsnursing.es", icon: TrendingUp },
-              { label: "Clinical Staff", email: "elena.r@angels.es", icon: UserCheck },
-              { label: "Accountant", email: "billing@external.es", icon: Calculator },
+              { label: c.demo[0], email: "owner@angelsnursing.es", icon: Shield },
+              { label: c.demo[1], email: "adviser@angelsnursing.es", icon: Shield },
+              { label: c.demo[2], email: "leadnurse@angelsnursing.es", icon: UserCheck },
+              { label: c.demo[3], email: "admin@angelsnursing.es", icon: Shield },
+              { label: c.demo[4], email: "hr@angelsnursing.es", icon: TrendingUp },
+              { label: c.demo[5], email: "elena.r@angels.es", icon: UserCheck },
+              { label: c.demo[6], email: "billing@external.es", icon: Calculator },
             ].map((p) => (
               <button
                 key={p.email}

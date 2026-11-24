@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Staff joining</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">All regions</button>
+<div style="flex: 1 1 220px"></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 700">T</div>
+<div style="font-weight: 600">Tracy</div>
+</div>
+</header>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; gap: 4px; padding: 0 16px; overflow-x: auto">
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">This week</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Invoices</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Payments</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Reminders</a>
+<a href="#" style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 700; border-bottom: 3px solid {{accent}}; white-space: nowrap">Staff joining<span style="background: #C0392B; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 999px">6</span></a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Staff admin</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Contracts</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Messages</a>
+</nav>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Staff joining, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">in progress</span></h1>
+<div style="color: #4A4F57; margin-top: 4px">6 people joining across 3 regions · sample data</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Contract templates</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Start a new joiner</button>
+</div>
+</div>
+
+<section aria-label="Joining in numbers" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 180px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Waiting for the joiner</div>
+<div style="font-size: 34px; font-weight: 800">2</div>
+<div style="color: #4A4F57; font-size: 13px">Reminded automatically</div>
+</div>
+<div style="flex: 1 1 180px; background: #FFF1CC; border: 1px solid #E9CF8A; border-radius: 14px; padding: 18px">
+<div style="color: #6B4300; font-weight: 600; font-size: 13px">Waiting for you</div>
+<div style="font-size: 34px; font-weight: 800; color: #6B4300">2</div>
+<div style="color: #6B4300; font-size: 13px">1 invite, 1 ID check</div>
+</div>
+<div style="flex: 1 1 180px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">With the lawyer</div>
+<div style="font-size: 34px; font-weight: 800">1</div>
+<div style="color: #4A4F57; font-size: 13px">2 days, 1 comment</div>
+</div>
+<div style="flex: 1 1 180px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Waiting for a company signature</div>
+<div style="font-size: 34px; font-weight: 800">1</div>
+<div style="color: #4A4F57; font-size: 13px">Lee, Nicki or Tracy can sign</div>
+</div>
+<div style="flex: 1 1 180px; background: #FDECEA; border: 1px solid #F3B9B2; border-radius: 14px; padding: 18px">
+<div style="color: #8E2A20; font-weight: 600; font-size: 13px">Starting within 7 days, not cleared</div>
+<div style="font-size: 34px; font-weight: 800; color: #8E2A20">2</div>
+<div style="color: #8E2A20; font-size: 13px">Cannot go on the rota yet</div>
+</div>
+</section>
+
+<section aria-label="Joining pipeline" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Where each joiner is</h2></div>
+<div style="overflow-x: auto">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 12px; padding: 16px 20px; min-width: 1120px">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; font-size: 14px">1. Offer accepted</div>
+<div style="border: 1px solid #E9CF8A; background: #FFFBEF; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Elena R.</div>
+<div style="color: #4A4F57; font-size: 13px">Carer · Costa Blanca · starts 1 Dec</div>
+<div style="color: #6B4300; font-size: 13px; font-weight: 600; margin-top: 6px">Chosen by Lead Nurse 3. Invite not sent.</div>
+<button type="button" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Send invite</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; font-size: 14px">2. Details and documents</div>
+<div style="border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Marta S.</div>
+<div style="color: #4A4F57; font-size: 13px">Carer · Almería · starts 24 Nov</div>
+<div style="height: 8px; background: #EEF0F2; border-radius: 4px; margin-top: 8px"><div style="width: 57%; height: 8px; background: #23262B; border-radius: 4px"></div></div>
+<div style="color: #4A4F57; font-size: 13px; margin-top: 6px">4 of 7 documents in. Reminded yesterday.</div>
+</div>
+<div style="border: 1px solid #E9CF8A; background: #FFFBEF; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Paul D.</div>
+<div style="color: #4A4F57; font-size: 13px">Nurse · Costa Cálida · starts 1 Dec</div>
+<div style="color: #6B4300; font-size: 13px; font-weight: 600; margin-top: 6px">ID and registration number waiting for your check.</div>
+<button type="button" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Check documents</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; font-size: 14px">3. Contract</div>
+<div style="border: 2px solid #23262B; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Isabel T.</div>
+<div style="color: #4A4F57; font-size: 13px">Live-in carer · Costa Cálida · starts 26 Nov</div>
+<div style="color: #1B4F8A; font-size: 13px; font-weight: 600; margin-top: 6px">With the lawyer since Monday. 1 comment.</div>
+<div style="color: #4A4F57; font-size: 12px; margin-top: 6px">Open below</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; font-size: 14px">4. Signatures</div>
+<div style="border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Rosa L.</div>
+<div style="color: #4A4F57; font-size: 13px">Carer · Almería · starts 23 Nov</div>
+<div style="font-size: 13px; margin-top: 6px"><span style="color: #1C5E36; font-weight: 600">Signed by Rosa.</span> Needs a company signature.</div>
+<button type="button" style="margin-top: 10px; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Sign for Angels</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; font-size: 14px">5. Registered and cleared</div>
+<div style="border: 1px solid #B9DCC6; background: #F3FAF5; border-radius: 12px; padding: 12px">
+<div style="font-weight: 700">Julia N.</div>
+<div style="color: #4A4F57; font-size: 13px">Carer · Costa Blanca · starts 20 Nov</div>
+<div style="color: #1C5E36; font-size: 13px; font-weight: 600; margin-top: 6px">Social security registration confirmed by the gestor. Can go on the rota.</div>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="Isabel T. checklist" style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Isabel T. · joining checklist</h2>
+<div style="color: #4A4F57; font-size: 13px">Live-in carer · Costa Cálida · chosen by Lead Nurse 2 · starts 26 November</div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span>Personal and bank details</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Done</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span>ID and right to work, checked by Tracy</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Done</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span>Certificates and training</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Done</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span>Policy pack and data protection, signed online</span><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Signed</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span style="font-weight: 700">Employment contract</span><span style="background: #E6EFFA; color: #1B4F8A; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">With lawyer</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span>Social security registration by the gestor</span><span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">After contract</span></div>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px"><span>App login, uniform and first shift</span><span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">After registration</span></div>
+<div style="padding: 12px 20px; border-top: 1px solid #E3E5E8; color: #4A4F57; font-size: 13px">Isabel cannot be put on the rota until every step is done.</div>
+</section>
+
+<section aria-label="Contract and lawyer" style="flex: 2 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<div>
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Contract: live-in carer</h2>
+<div style="color: #4A4F57; font-size: 13px">From template "Live-in carer 2026", with one change to the rest-period clause</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open contract</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 0; padding: 8px 20px">
+<div style="display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 96px; color: #4A4F57; font-size: 13px">Mon 10:12</div><div style="flex: 1"><span style="font-weight: 600">Tracy</span> drafted the contract from the template.</div></div>
+<div style="display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 96px; color: #4A4F57; font-size: 13px">Mon 10:15</div><div style="flex: 1">Sent to <span style="font-weight: 600">the lawyer</span>, because it differs from the approved template.</div></div>
+<div style="display: flex; gap: 14px; padding: 10px 0"><div style="flex: 0 0 96px; color: #4A4F57; font-size: 13px">Tue 16:40</div><div style="flex: 1"><span style="font-weight: 600">Lawyer:</span> "Clause 6, rest periods. Please use the standard live-in wording, then I will approve."</div></div>
+</div>
+
+<div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: flex-end">
+<div style="flex: 1; display: flex"><textarea aria-label="Reply to the lawyer" rows="2" placeholder="Reply to the lawyer" style="flex: 1; min-height: 52px; border: 1px solid #C9CDD2; border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; box-sizing: border-box"></textarea></div>
+<button type="button" style="min-height: 52px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Send revised</button>
+</div>
+</div>
+
+<div style="border-top: 1px solid #E3E5E8; padding: 16px 20px">
+<h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 700">Who signs, in order</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<div style="flex: 1 1 150px; border: 1px solid #C9CDD2; border-radius: 12px; padding: 12px"><div style="font-size: 12px; color: #4A4F57; font-weight: 600">Step 1 · approves</div><div style="font-weight: 700">Lawyer</div><div style="font-size: 13px; color: #1B4F8A; font-weight: 600">Reviewing</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px"><div style="font-size: 12px; color: #4A4F57; font-weight: 600">Step 2 · signs</div><div style="font-weight: 700">Isabel T.</div><div style="font-size: 13px; color: #4A4F57">On her phone, code by SMS</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px"><div style="font-size: 12px; color: #4A4F57; font-weight: 600">Step 3 · signs</div><div style="font-weight: 700">Lee, Nicki or Tracy</div><div style="font-size: 13px; color: #4A4F57">One signs for Angels, in the app</div></div>
+<div style="flex: 1 1 150px; border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px"><div style="font-size: 12px; color: #4A4F57; font-weight: 600">Step 4 · receives</div><div style="font-weight: 700">Gestor</div><div style="font-size: 13px; color: #4A4F57">Registers before day one</div></div>
+</div>
+<div style="color: #4A4F57; font-size: 13px; margin-top: 12px">The signed copy goes to Isabel and onto her staff record. The lawyer sees only the contracts sent to them.</div>
+</div>
+</section>
+
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

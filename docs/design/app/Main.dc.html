@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead nurse dashboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">Almería region</button>
+<div style="flex: 1 1 220px; display: flex">
+<label style="flex: 1; display: flex; align-items: center; gap: 8px; background: #33373D; border-radius: 10px; padding: 0 12px; min-height: 44px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CDD2" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search</span>
+<input type="search" placeholder="Search clients, carers, visits" style="flex: 1; background: transparent; border: 0; outline: 0; color: #FFFFFF; font: inherit; min-width: 0">
+</label>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">ES</button>
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #FFFFFF; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 700">EN</button>
+<div style="display: flex; align-items: center; gap: 8px; padding-left: 8px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 700">LN</div>
+<div style="font-weight: 600">Lead Nurse 1</div>
+</div>
+</div>
+</header>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; gap: 4px; padding: 0 16px; overflow-x: auto">
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 700; border-bottom: 3px solid {{accent}}; white-space: nowrap">Today</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Diary</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Rota</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Clients</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Staff</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Recruiting</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Care records</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Incidents</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Scorecard</a>
+</nav>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Almería, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">today</span></h1>
+<div style="color: #4A4F57; margin-top: 4px">Wednesday 18 November · sample data</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">New assessment</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Add shift</button>
+</div>
+</div>
+
+<section aria-label="Next assessment" style="background: #FDECEA; border: 1px solid #F3B9B2; border-radius: 14px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<div style="flex: 0 0 auto; background: #C0392B; color: #FFFFFF; border-radius: 12px; padding: 10px 14px; text-align: center">
+<div style="font-size: 12px; font-weight: 700">TODAY</div>
+<div style="font-size: 24px; font-weight: 800">15:00</div>
+</div>
+<div style="flex: 1 1 320px">
+<div style="font-weight: 700; font-size: 17px; color: #5E1A13">Initial assessment in 45 minutes</div>
+<div style="color: #5E1A13; font-size: 14px">Enquiry E-1047, Mojácar · leave by 14:35 · 2 more assessments this week</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #8E2A20; background: #FFFFFF; font: inherit; font-weight: 600; color: #5E1A13">Open diary</button>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; font: inherit; font-weight: 700; color: #FFFFFF">Open assessment form</button>
+</div>
+</section>
+
+<section aria-label="Today in numbers" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Visits today</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em">31</div>
+<div style="color: #4A4F57; font-size: 13px">24 done, 5 under way, 2 to come</div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Carers on shift</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em">9</div>
+<div style="color: #4A4F57; font-size: 13px">1 late to clock in</div>
+</div>
+<div style="flex: 1 1 210px; background: #FDECEA; border: 1px solid #F3B9B2; border-radius: 14px; padding: 18px">
+<div style="color: #8E2A20; font-weight: 600; font-size: 13px">Shifts without cover</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em; color: #8E2A20">3</div>
+<div style="color: #8E2A20; font-size: 13px">This week, needs action</div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Hours this week</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em">188</div>
+<div style="color: #4A4F57; font-size: 13px">of 196 planned</div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="Needs you now" style="flex: 2 1 560px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Needs you now</h2>
+<span style="background: #C0392B; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 999px">5 open</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<span style="flex: 0 0 auto; background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Late</span>
+<div style="flex: 1 1 260px">
+<div style="font-weight: 600">Carer 12 minutes late to clock in</div>
+<div style="color: #4A4F57; font-size: 13px">Client CL0604, Arboleas · due 09:00 · Carer: Ana M.</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Call carer</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<span style="flex: 0 0 auto; background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">No cover</span>
+<div style="flex: 1 1 260px">
+<div style="font-weight: 600">Saturday morning visit has no carer</div>
+<div style="color: #4A4F57; font-size: 13px">Client CL0611, Albox · 08:00 to 10:00 · 3 carers available nearby</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; font: inherit; font-weight: 700; color: #FFFFFF">Find cover</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<span style="flex: 0 0 auto; background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Medication</span>
+<div style="flex: 1 1 260px">
+<div style="font-weight: 600">Lunchtime dose not recorded</div>
+<div style="color: #4A4F57; font-size: 13px">Client CL0598, Vera · due 13:00 · Carer: Lucía R.</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Review</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<span style="flex: 0 0 auto; background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Document</span>
+<div style="flex: 1 1 260px">
+<div style="font-weight: 600">Food-handling certificate expires in 9 days</div>
+<div style="color: #4A4F57; font-size: 13px">Carer: Carmen P. · 2 automatic reminders sent</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Message carer</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px">
+<span style="flex: 0 0 auto; background: #E6EFFA; color: #1B4F8A; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Care plan</span>
+<div style="flex: 1 1 260px">
+<div style="font-weight: 600">Care plan review due this week</div>
+<div style="color: #4A4F57; font-size: 13px">Client CL0587, Mojácar · last reviewed 6 months ago</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open plan</button>
+</div>
+</section>
+
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Live-in homes" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px">
+<h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700">Live-in homes</h2>
+<div style="display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #E8F3EC; color: #1C5E36; display: flex; align-items: center; justify-content: center; font-weight: 700">SV</div>
+<div style="flex: 1">
+<div style="font-weight: 600">CL0537, Los Gallardos</div>
+<div style="color: #4A4F57; font-size: 13px">Sofía V. on duty since 08:02 · tablet online</div>
+</div>
+<span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">All recorded</span>
+</div>
+<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #EEF0F2; color: #4A4F57; font-size: 13px">Next handover: Thursday 14:00 · last note 25 minutes ago</div>
+</section>
+
+<section aria-label="Recruiting" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px">
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Recruiting</h2>
+<a href="#" style="font-weight: 600; font-size: 14px">Open pipeline</a>
+</div>
+<div style="display: flex; gap: 8px">
+<div style="flex: 1; background: #F5F6F7; border-radius: 10px; padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800">4</div><div style="font-size: 12px; color: #4A4F57">Applied</div></div>
+<div style="flex: 1; background: #F5F6F7; border-radius: 10px; padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800">2</div><div style="font-size: 12px; color: #4A4F57">Interview</div></div>
+<div style="flex: 1; background: #F5F6F7; border-radius: 10px; padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800">1</div><div style="font-size: 12px; color: #4A4F57">Documents</div></div>
+<div style="flex: 1; background: #E8F3EC; border-radius: 10px; padding: 10px; text-align: center"><div style="font-size: 22px; font-weight: 800; color: #1C5E36">1</div><div style="font-size: 12px; color: #1C5E36">Ready</div></div>
+</div>
+</section>
+
+</div>
+</div>
+
+<section aria-label="Today's visits" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Today's visits</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-weight: 600">All 31</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Under way 5</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Problems 2</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #4A4F57; font-size: 13px">
+<th scope="col" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Time</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Client</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Town</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Carer</th>
+<th scope="col" style="padding: 12px 12px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Clocked in</th>
+<th scope="col" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2; font-weight: 600">08:00 to 09:00</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">CL0590</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Arboleas</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Ana M.</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">07:58</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2"><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Done</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2; font-weight: 600">09:00 to 10:00</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">CL0604</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Arboleas</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Ana M.</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Not yet</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2"><span style="background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Late 12 min</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2; font-weight: 600">09:00 to 11:00</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">CL0612</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Albox</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Carmen P.</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">08:57</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2"><span style="background: #E6EFFA; color: #1B4F8A; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Under way</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2; font-weight: 600">09:30 to 10:30</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">CL0577</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Mojácar</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Lead Nurse 1</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">09:31</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2"><span style="background: #E6EFFA; color: #1B4F8A; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Under way</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2; font-weight: 600">12:30 to 13:30</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">CL0598</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Vera</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">Lucía R.</td>
+<td style="padding: 14px 12px; border-bottom: 1px solid #EEF0F2">12:28</td>
+<td style="padding: 14px 20px; border-bottom: 1px solid #EEF0F2"><span style="background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Dose not recorded</span></td>
+</tr>
+<tr>
+<td style="padding: 14px 20px; font-weight: 600">18:00 to 19:00</td>
+<td style="padding: 14px 12px">CL0583</td>
+<td style="padding: 14px 12px">Turre</td>
+<td style="padding: 14px 12px">Carmen P.</td>
+<td style="padding: 14px 12px">Not due</td>
+<td style="padding: 14px 20px"><span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">To come</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 20px; border-top: 1px solid #E3E5E8"><a href="#" style="font-weight: 600">Show all 31 visits</a></div>
+</section>
+
+<section aria-label="Region scorecard" style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">My region this week</h2>
+<a href="#" style="font-weight: 600; font-size: 14px">Open scorecard</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">On-time arrivals</div>
+<div style="font-size: 30px; font-weight: 800">94%</div>
+<div style="height: 8px; background: #EEF0F2; border-radius: 4px; margin-top: 8px"><div style="width: 94%; height: 8px; background: #1C5E36; border-radius: 4px"></div></div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Staff documents complete</div>
+<div style="font-size: 30px; font-weight: 800">22 of 24</div>
+<div style="height: 8px; background: #EEF0F2; border-radius: 4px; margin-top: 8px"><div style="width: 92%; height: 8px; background: #B26A00; border-radius: 4px"></div></div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Active clients</div>
+<div style="font-size: 30px; font-weight: 800">28</div>
+<div style="color: #4A4F57; font-size: 13px; margin-top: 4px">27 hourly, 1 live-in</div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Region margin</div>
+<div style="font-size: 30px; font-weight: 800">[margin %]</div>
+<div style="color: #4A4F57; font-size: 13px; margin-top: 4px">Arrives with the money phase</div>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

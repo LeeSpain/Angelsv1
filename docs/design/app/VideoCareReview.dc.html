@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Care review by video</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="flex: 1 1 300px">
+<div style="font-weight: 700; font-size: 18px">Care review · client CL0537</div>
+<div style="font-size: 13px; color: #C9CDD2">Video call · 18 minutes · sample screen</div>
+</div>
+<span style="background: #33373D; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px">Not recorded</span>
+<span style="background: #33373D; color: #FFFFFF; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px">Logged on the client record</span>
+</header>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; box-sizing: border-box">
+
+<section aria-label="Video call" style="flex: 3 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 14px">
+<div style="flex: 2 1 380px; min-height: 380px; background: #33373D; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #FFFFFF; position: relative">
+<div aria-hidden="true" style="width: 110px; height: 110px; border-radius: 55px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 40px">CL</div>
+<div style="font-size: 14px; color: #E3E5E8">[live video from the home tablet]</div>
+<div style="position: absolute; left: 12px; bottom: 12px; background: #17191C; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">The client, with Sofía V. · Los Gallardos</div>
+</div>
+<div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 14px">
+<div style="flex: 1; min-height: 183px; background: #33373D; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #E3E5E8; font-size: 14px; position: relative">[Sarah]
+<div style="position: absolute; left: 12px; bottom: 12px; background: #17191C; color: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Sarah, daughter · abroad</div>
+</div>
+<div style="flex: 1; min-height: 183px; background: #33373D; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #E3E5E8; font-size: 14px; position: relative">[you]
+<div style="position: absolute; left: 12px; bottom: 12px; background: #17191C; color: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Lead Nurse 1</div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 12px">
+<button type="button" style="flex: 1 1 110px; min-height: 52px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 700; color: #23262B">Mute</button>
+<button type="button" style="flex: 1 1 110px; min-height: 52px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 700; color: #23262B">Camera off</button>
+<button type="button" style="flex: 1 1 110px; min-height: 52px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 700; color: #23262B">Add someone</button>
+<button type="button" style="flex: 1 1 110px; min-height: 52px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 700; color: #23262B">Show care plan</button>
+<button type="button" style="flex: 1 1 110px; min-height: 52px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; font: inherit; font-weight: 800; color: #FFFFFF">End call</button>
+</div>
+</section>
+
+<section aria-label="Review notes" style="flex: 2 1 380px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Review, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">as you talk</span></h1>
+<div style="color: #4A4F57; font-size: 13px">Only you can see these notes during the call</div>
+</div>
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; min-height: 48px; box-sizing: border-box; border-bottom: 1px solid #EEF0F2"><input type="checkbox" checked="" style="width: 24px; height: 24px; accent-color: #1C5E36"><span>The last 4 weeks, from the carers' records</span></label>
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; min-height: 48px; box-sizing: border-box; border-bottom: 1px solid #EEF0F2"><input type="checkbox" checked="" style="width: 24px; height: 24px; accent-color: #1C5E36"><span>Moving about and falls</span></label>
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; min-height: 48px; box-sizing: border-box; border-bottom: 1px solid #EEF0F2"><input type="checkbox" style="width: 24px; height: 24px"><span style="font-weight: 600">Eating and medication</span></label>
+<label style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; min-height: 48px; box-sizing: border-box; border-bottom: 1px solid #EEF0F2"><input type="checkbox" style="width: 24px; height: 24px"><span>What the client and family want changed</span></label>
+<div style="padding: 14px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700">What we agreed</div>
+<div style="display: flex"><textarea aria-label="What we agreed" rows="4" placeholder="Type or speak what was agreed" style="flex: 1; min-height: 110px; border: 1px solid #C9CDD2; border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; box-sizing: border-box"></textarea></div>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Save to the care record</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Send a summary to the family</button>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

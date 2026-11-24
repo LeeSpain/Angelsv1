@@ -49,7 +49,27 @@ through one function that Supabase replaces later. Do not deepen the localStorag
 
 Briefs for phases 0 to 7 are written just before each starts. Do not start a phase without one.
 
+## The app build (from 24 Nov 2026)
+
+The signed-in app is now built screen by screen from `docs/design/app/` (the 25-screen dashboards
+canvas). The old dashboards are being retired one at a time. Lee creates the database after the
+screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) until phase 0.
+
+| Id | Slice | Status |
+|----|-------|--------|
+| APP1 | New frame, per-role tabs, owner overview, lead nurse today, Nicki all regions, Tracy sign-off, carer today | done |
+| APP2 | Lead nurse diary, Messages | next |
+| APP3 | Tracy staff joining, Nicki step-through to a client | |
+| APP4 | Carer visit (five parts), live-in home tablet | |
+| APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | |
+| APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | |
+
 ## Done so far
+
+- APP1 (24 Nov 2026): app designs added to the repo; new app frame with a menu per role; owner
+  overview (designed in code, not on the canvas), lead nurse today, Nicki all regions, Tracy weekly
+  sign-off and carer today built in EN and ES; owner "View as". 6 of 26 screens built. Old screens
+  still open inside the new frame. See `docs/briefs/APP1-role-screens.md`.
 
 - WS9 (19 Nov 2026): full staff app redesign (home, sidebar, headers, plain wording, red actions).
 - WS8 (18 Nov 2026): demo-only Quick access sign-in, draft legal pages, staff job-applications list.

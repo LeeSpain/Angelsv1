@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-24 — APP1: the app, rebuilt from the dashboards canvas (first six screens)
+- Added the 25 approved app designs to `docs/design/app/`. They had never been in the repository.
+- New app frame: charcoal top bar and a row of tabs that belongs to each role. The old shared sidebar is no longer used.
+- New screens, EN and ES: owner overview, lead nurse today, Nicki all regions, Tracy weekly sign-off, carer phone today.
+- The owner can open every role's screen with "View as".
+- Figures are the canvas's sample day and are labelled "sample data". The owner's "From the website" block shows real counts.
+- Old screens stay reachable inside the new frame until rebuilt.
+
 ## WS14 — Staff screens final pass
 - Spanish for every staff screen (config/staffEs.ts + components/StaffTranslator.tsx; add a line there to cover new text).
 - Oversized rounded corners flattened across staff pages; remaining jargon replaced with plain wording (EN and ES).

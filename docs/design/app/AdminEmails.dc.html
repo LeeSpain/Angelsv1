@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin, emails and notifications</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels</div>
+</div>
+<div style="flex: 1 1 220px"></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 700">L</div>
+<div style="font-weight: 600">Lee · admin</div>
+</div>
+</header>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; gap: 4px; padding: 0 16px; overflow-x: auto">
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Overview</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Regions</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">People</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Money</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 700; border-bottom: 3px solid {{accent}}; white-space: nowrap">Emails and notifications</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Prices</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Settings</a>
+</nav>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Emails and notifications, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">every template</span></h1>
+<div style="color: #4A4F57; margin-top: 4px">Each message the app sends, with its switches · sample list</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Brand settings</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Delivery log</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Pause all optional messages</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="Templates" style="flex: 3 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid #E3E5E8">
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">All</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Enquiries</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Clients and families</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-weight: 700">Staff joining</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Staff day to day</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Money</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Alerts</button>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 820px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #4A4F57; font-size: 13px">
+<th scope="col" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Message</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Goes to</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Email</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">SMS</th>
+<th scope="col" style="padding: 12px 20px 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">App alert</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">Invite to join</div><div style="color: #4A4F57; font-size: 13px">When Tracy sends the invite</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Joiner</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">No app yet</td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">Documents still needed</div><div style="color: #4A4F57; font-size: 13px">Every 2 days until complete</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Joiner</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="false" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #8A9099; background: #FFFFFF; color: #3A3F46; font: inherit; font-weight: 700">Off</button></td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">No app yet</td>
+</tr>
+<tr style="background: #FFF6F5">
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; border-left: 4px solid #C0392B"><div style="font-weight: 700">Contract ready to sign</div><div style="color: #4A4F57; font-size: 13px">When the contract is approved · shown on the right</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Joiner</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">No app yet</td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">Company signature needed</div><div style="color: #4A4F57; font-size: 13px">When the joiner has signed</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Lee, Nicki, Tracy</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="false" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #8A9099; background: #FFFFFF; color: #3A3F46; font: inherit; font-weight: 700">Off</button></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="false" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #8A9099; background: #FFFFFF; color: #3A3F46; font: inherit; font-weight: 700">Off</button></td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">Your signed contract</div><div style="color: #4A4F57; font-size: 13px">When the company has signed</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Joiner, gestor</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 999px; background: #EEF0F2; color: #3A3F46; font-weight: 700; white-space: nowrap">Always on</span></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">Not used</td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">Not used</td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">Welcome and app login</div><div style="color: #4A4F57; font-size: 13px">When cleared to start</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Joiner</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+<td style="padding: 12px 20px 12px 10px; border-bottom: 1px solid #EEF0F2; color: #4A4F57">No app yet</td>
+</tr>
+<tr>
+<td style="padding: 12px 20px"><div style="font-weight: 700">New joiner cleared</div><div style="color: #4A4F57; font-size: 13px">When every step is done</div></td>
+<td style="padding: 12px 10px">Lead nurse</td>
+<td style="padding: 12px 10px"><button type="button" aria-pressed="false" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #8A9099; background: #FFFFFF; color: #3A3F46; font: inherit; font-weight: 700">Off</button></td>
+<td style="padding: 12px 10px; color: #4A4F57">Not used</td>
+<td style="padding: 12px 20px 12px 10px"><button type="button" aria-pressed="true" style="min-height: 44px; min-width: 64px; border-radius: 999px; border: 2px solid #1C5E36; background: #E8F3EC; color: #1C5E36; font: inherit; font-weight: 700">On</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 12px 20px; border-top: 1px solid #E3E5E8; color: #4A4F57; font-size: 13px">"Always on" messages are legal or safety messages and cannot be switched off. Every change here is logged with your name.</div>
+</section>
+
+<section aria-label="Template preview" style="flex: 2 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Contract ready to sign</h2>
+<div style="display: flex; border: 1px solid #C9CDD2; border-radius: 10px; overflow: hidden">
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 0; background: #23262B; font: inherit; font-weight: 700; color: #FFFFFF">EN</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 0; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">ES</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border: 0; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">NL</button>
+</div>
+</div>
+
+<div style="padding: 16px 20px; background: #F5F6F7">
+<div style="font-size: 13px; color: #4A4F57; margin-bottom: 8px">From: Angels Nursing Care · Subject: Your contract is ready to sign</div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; overflow: hidden">
+<div style="background: #C0392B; padding: 20px 24px; display: flex; align-items: center; gap: 12px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #C0392B">A</div>
+<div style="color: #FFFFFF; font-weight: 800; font-size: 20px">Angels Nursing Care</div>
+</div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 22px; font-weight: 800">Your contract is ready, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">[first name]</span></div>
+<div>Your contract as [job title] in [region] is ready for you to read and sign. It takes a few minutes on your phone.</div>
+<div>Your start date is [start date]. You will get your signed copy by email as soon as we have signed too.</div>
+<div><a href="#" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; background: #C0392B; color: #FFFFFF; text-decoration: none; font-weight: 700">Read and sign</a></div>
+<div style="color: #4A4F57; font-size: 13px">Questions? Reply to this email or call [office phone].</div>
+</div>
+<div style="border-top: 1px solid #E3E5E8; padding: 16px 24px; color: #4A4F57; font-size: 12px">Andalucía Nursing Care S.L.U. · [registered address] · [company number] · Privacy notice</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-top: 1px solid #E3E5E8">
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Edit wording</button>
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Send test to me</button>
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Earlier versions</button>
+</div>
+<div style="padding: 0 20px 16px; color: #4A4F57; font-size: 13px">Words in square brackets are filled in automatically for each person.</div>
+</section>
+
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

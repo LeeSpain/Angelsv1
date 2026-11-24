@@ -15,7 +15,7 @@ import { Chip, Empty, Field, FilterPills, PageHead, SectionHead, Stat, Tone, btn
 const copy = {
   en: {
     title: 'Team,', accent: 'people and documents', sub: 'Who works for Angels, whether their documents are in order, and leave waiting for an answer.',
-    add: 'Add a staff member', close: 'Close', joining: 'Staff joining',
+    add: 'Add a staff member', close: 'Close', joining: 'Staff joining', recruiting: 'Recruiting',
     s: ['Active staff', 'Documents in order', 'Need attention', 'Leave to answer'],
     search: 'Search by name', all: 'All regions', region: 'Region', cols: ['Name', 'Role', 'Region', 'Documents'],
     comp: { Compliant: 'In order', 'Docs Expiring': 'Expiring soon', 'Non-Compliant': 'Not in order', 'Missing Docs': 'Missing', Unknown: 'Not checked' } as Record<string, string>,
@@ -30,7 +30,7 @@ const copy = {
   },
   es: {
     title: 'Equipo,', accent: 'personas y documentos', sub: 'Quién trabaja en Angels, si sus documentos están en regla y las ausencias pendientes de respuesta.',
-    add: 'Añadir personal', close: 'Cerrar', joining: 'Incorporaciones',
+    add: 'Añadir personal', close: 'Cerrar', joining: 'Incorporaciones', recruiting: 'Selección',
     s: ['Personal activo', 'Documentos en regla', 'Requieren atención', 'Ausencias por responder'],
     search: 'Buscar por nombre', all: 'Todas las zonas', region: 'Zona', cols: ['Nombre', 'Puesto', 'Zona', 'Documentos'],
     comp: { Compliant: 'En regla', 'Docs Expiring': 'Caducan pronto', 'Non-Compliant': 'No en regla', 'Missing Docs': 'Faltan', Unknown: 'Sin comprobar' } as Record<string, string>,
@@ -87,6 +87,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
   return (
     <>
       <PageHead title={c.title} accent={c.accent} sub={c.sub}>
+        <Link to="/recruiting" className={btnSecondary}>{c.recruiting}</Link>
         <Link to="/joining" className={btnSecondary}>{c.joining}</Link>
         <button type="button" onClick={() => setAdding(!adding)} className={btnPrimary}>{adding ? c.close : c.add}</button>
       </PageHead>

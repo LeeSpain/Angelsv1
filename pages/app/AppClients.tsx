@@ -4,7 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { Client } from '../../types';
 import { STAFF_REGIONS, displayRegion } from '../../config/regions';
-import { Chip, Empty, Field, FilterPills, PageHead, SectionHead, Tone, btnPrimary, btnSecondary, card, fmtDate, inputCls, tdCls, thCls } from '../../components/app/ui';
+import { Chip, Empty, Field, FilterPills, PageHead, Tone, btnPrimary, btnSecondary, card, inputCls, tdCls, thCls } from '../../components/app/ui';
 
 /**
  * Clients and enquiries. Replaces the old "Clients" screen (pages/Clients.tsx).
@@ -14,7 +14,7 @@ import { Chip, Empty, Field, FilterPills, PageHead, SectionHead, Tone, btnPrimar
 
 const copy = {
   en: {
-    title: 'Clients,', accent: 'and enquiries', sub: 'Everyone Angels cares for, and the enquiries waiting for an assessment. Open a client to see their full record.',
+    title: 'Clients,', accent: 'everyone we care for', sub: 'Open a client to see their full record. New enquiries are under Enquiries.',
     add: 'Add a client', close: 'Close', search: 'Search by name or town', all: 'All regions',
     cols: ['Client', 'Region', 'Main need', 'Status', 'Care level'], none: 'No clients match.', open: 'Open a client to see their full record.',
     status: { Active: 'Active', Assessment: 'Assessment', Inactive: 'Inactive', Lead: 'Enquiry' } as Record<string, string>,
@@ -22,12 +22,12 @@ const copy = {
     first: 'First name', last: 'Last name', region: 'Region', town: 'Town', phone: 'Phone', condition: 'Main need', save: 'Save client', saving: 'Saving…',
     details: 'Details', contact: 'Contact', born: 'Born', billing: 'Pays', gp: 'GP', access: 'Getting in',
     conditions: 'Conditions', meds: 'Medication', allergies: 'Allergies', contacts: 'Emergency contacts', notes: 'Latest notes', nothing: 'None recorded',
-    enquiries: 'From the website', prices: 'Price enquiries', requests: 'Assessment bookings and requests', noEnq: 'Nothing yet. Enquiries appear here when a visitor sends a form.',
+    enquiries: 'Enquiries', enqCount: (n: number) => (n === 1 ? '1 enquiry from the website or by phone.' : `${n} enquiries from the website or by phone.`), openEnq: 'Open enquiries', prices: 'Price enquiries', requests: 'Assessment bookings and requests', noEnq: 'Nothing yet. Enquiries appear here when a visitor sends a form.',
     enqNote: 'These are stored on this device only until the database is connected, so the whole team cannot see them yet.',
     booking: 'Booked a time', request: 'Asked for a call', when: 'Received',
   },
   es: {
-    title: 'Clientes,', accent: 'y consultas', sub: 'Todas las personas a las que Angels cuida, y las consultas a la espera de valoración. Abre un cliente para ver su ficha completa.',
+    title: 'Clientes,', accent: 'todas las personas que cuidamos', sub: 'Abre un cliente para ver su ficha completa. Las consultas nuevas están en Consultas.',
     add: 'Añadir cliente', close: 'Cerrar', search: 'Buscar por nombre o localidad', all: 'Todas las zonas',
     cols: ['Cliente', 'Zona', 'Necesidad principal', 'Estado', 'Nivel de cuidado'], none: 'Ningún cliente coincide.', open: 'Abre un cliente para ver su ficha completa.',
     status: { Active: 'Activo', Assessment: 'Valoración', Inactive: 'Inactivo', Lead: 'Consulta' } as Record<string, string>,
@@ -35,7 +35,7 @@ const copy = {
     first: 'Nombre', last: 'Apellidos', region: 'Zona', town: 'Localidad', phone: 'Teléfono', condition: 'Necesidad principal', save: 'Guardar cliente', saving: 'Guardando…',
     details: 'Datos', contact: 'Contacto', born: 'Nacimiento', billing: 'Pago', gp: 'Médico', access: 'Acceso a la casa',
     conditions: 'Enfermedades', meds: 'Medicación', allergies: 'Alergias', contacts: 'Contactos de urgencia', notes: 'Últimas notas', nothing: 'Nada registrado',
-    enquiries: 'Desde la web', prices: 'Consultas de precios', requests: 'Reservas y solicitudes de valoración', noEnq: 'Aún nada. Las consultas aparecen aquí cuando un visitante envía un formulario.',
+    enquiries: 'Consultas', enqCount: (n: number) => (n === 1 ? '1 consulta de la web o por teléfono.' : `${n} consultas de la web o por teléfono.`), openEnq: 'Abrir consultas', prices: 'Consultas de precios', requests: 'Reservas y solicitudes de valoración', noEnq: 'Aún nada. Las consultas aparecen aquí cuando un visitante envía un formulario.',
     enqNote: 'Se guardan solo en este dispositivo hasta que se conecte la base de datos, así que el resto del equipo aún no puede verlas.',
     booking: 'Reservó una hora', request: 'Pidió una llamada', when: 'Recibida',
   },
@@ -132,27 +132,9 @@ const AppClients: React.FC = () => {
           )}
       </section>
 
-      <section className={card}>
-        <SectionHead title={c.enquiries} right={<Chip tone={prices.length + requests.length ? 'due' : 'grey'}>{prices.length + requests.length}</Chip>} />
-        {prices.length + requests.length === 0 ? <div className="mt-3"><Empty>{c.noEnq}</Empty></div> : (
-          <div className="mt-3 grid gap-5 lg:grid-cols-2">
-            {[[c.prices, prices], [c.requests, requests]].map(([title, items]: any) => (
-              <div key={title}>
-                <h3 className="font-bold">{title}</h3>
-                <ul className="mt-1 divide-y divide-line">
-                  {[...items].reverse().map((e: any) => (
-                    <li key={e.id} className="py-2.5">
-                      <div className="font-semibold">{e.fullName || e.name || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.email}</div>
-                      <div className="text-sm text-ink-soft">{[e.area || e.region, e.careType || e.serviceType, e.phone, e.email].filter(Boolean).join(' · ')}</div>
-                      <div className="text-sm text-ink-mute">{[e.kind === 'booking' ? c.booking : e.kind === 'request' ? c.request : '', e.createdAt ? `${c.when} ${fmtDate(e.createdAt, lang)}` : ''].filter(Boolean).join(' · ')}</div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
-        <p className="mt-3 text-sm text-ink-mute">{c.enqNote}</p>
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+        <div><h2 className="text-[20px] font-bold">{c.enquiries}</h2><p className="text-ink-soft">{c.enqCount(prices.length + requests.length)}</p></div>
+        <Link to="/enquiries" className={btnSecondary}>{c.openEnq}</Link>
       </section>
     </>
   );

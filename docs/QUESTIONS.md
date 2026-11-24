@@ -14,5 +14,7 @@ Agents add a line here when a decision belongs to Lee. Lee (or the reviewer) ans
 | 7 | 2026-11-18 | WS2 | Prices page: only the services chosen on the form, or the whole rate card? | The services the visitor chose, plus a button to see the full rate card for their area (Lee, 18 Nov). Matches the WS2 default. |
 | 8 | 2026-11-18 | WS1 | Name of the fifth region, so it can show as "opening soon". | Costa Blanca North (Dénia and Calpe) (Lee, 18 Nov). Shown "opening soon" beside Costa del Sol. Note: both towns are in Alicante province, so Lee to confirm they are not already covered by the live Alicante area. |
 | 9 | 2026-11-18 | all | Legal company name and CIF for the footer. | Andalucia Nursing Care, S.L.U., CIF B09987256, Avenida la Luz (CC El Zoco) 16, 04638 Mojácar, Almería. Taken from Lee's own filings and client contract. Gestor to confirm S.L. or S.L.U. (see docs/LEGAL-CHECKS.md). |
+| 10 | 2026-11-24 | APP9 | A new law (Real Decreto-ley 39/2026, in force 19 Nov 2026) says job adverts must state the starting pay. Our adverts show none (question 4). What is the starting pay or pay band for each role (live-in carer, hourly carer, night carer, nurse) in each area? Until answered the adverts stay as they are and must not be used for real hiring. | |
+| 11 | 2026-11-24 | APP8 | Nicki is clinical advisor and not in touch with end users, so welfare calls were taken out of her menu. The platform brief had her making them. Who makes welfare calls when they launch? | |
 
 ## Done

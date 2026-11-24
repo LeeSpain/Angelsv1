@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LiveCounts from '../../components/app/LiveCounts';
 import { api } from '../../services/api';
 import { User } from '../../types';
 import { SAMPLE_JOINING, SAMPLE_OPENING, SAMPLE_REGIONS, SAMPLE_TOTALS, SAMPLE_WEEK } from '../../config/sampleDay';
@@ -34,7 +35,7 @@ const copy = {
     p: ['Joining in progress', 'Waiting for a company signature', 'Starting within 7 days, not cleared', 'With the lawyer'],
     web: 'From the website', live: 'Live', webNote: 'Counted from what visitors have sent on this device. They reach the whole team once the database is connected.',
     w: ['Price enquiries', 'Assessment requests', 'Job applications to read'],
-    openEnquiries: 'Open clients', openApps: 'Open recruiting',
+    openEnquiries: 'Open enquiries', openApps: 'Open recruiting',
   },
   es: {
     title: 'Angels,', accent: 'hoy', sample: 'datos de ejemplo', hello: (n: string) => `Hola, ${n}.`,
@@ -54,7 +55,7 @@ const copy = {
     p: ['Incorporaciones en curso', 'A la espera de firma de la empresa', 'Empiezan en 7 días, sin autorizar', 'Con el abogado'],
     web: 'Desde la web', live: 'Real', webNote: 'Contado a partir de lo enviado por los visitantes en este dispositivo. Llegará a todo el equipo cuando se conecte la base de datos.',
     w: ['Consultas de precios', 'Solicitudes de valoración', 'Candidaturas por leer'],
-    openEnquiries: 'Abrir clientes', openApps: 'Abrir selección',
+    openEnquiries: 'Abrir consultas', openApps: 'Abrir selección',
   },
 };
 
@@ -90,6 +91,8 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
         <Btn to="/sign-off" primary>{c.signOff}</Btn>
       </PageHead>
 
+      <LiveCounts lang={lang} />
+
       <section className="flex flex-wrap gap-4">
         <Stat label={c.visits} value={String(t.visitsToday)} hint={c.visitsHint} />
         <Stat label={c.draft} value={w.draftTotal} hint={c.draftHint(w.lines)} />
@@ -120,7 +123,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link to="/clients" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openEnquiries}</Link>
+            <Link to="/enquiries" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openEnquiries}</Link>
             <Link to="/recruiting" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openApps}</Link>
           </div>
           <p className="mt-3 text-sm text-ink-mute">{c.webNote}</p>

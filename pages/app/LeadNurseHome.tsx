@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LiveCounts from '../../components/app/LiveCounts';
 import { api } from '../../services/api';
 import { SAMPLE_LEAD_NURSE_REGION } from '../../config/sampleDay';
 import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnPrimary, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
@@ -92,6 +93,8 @@ const LeadNurseHome: React.FC = () => {
         <Btn to="/clients">{c.newAssessment}</Btn>
         <Btn to="/rota" primary>{c.addShift}</Btn>
       </PageHead>
+
+      <LiveCounts lang={lang} />
 
       <section aria-label={c.nextTitle} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-red-tint bg-red-soft px-5 py-4">
         <div className="rounded-xl bg-red-dark px-3.5 py-2.5 text-center text-white">

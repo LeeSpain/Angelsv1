@@ -64,10 +64,18 @@ screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) un
 | APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | done |
 | APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | done |
 | APP8 | Click-through audit, one client record under Clients, Nicki as clinical advisor, phone and tablet fit | done |
+| APP9 | Gaps for carers, families, members, office and applicants: messages, late and swap requests, incident log, enquiries list, requests inbox, care plan view, notice choices, application status | done |
 | APP7 | Old dashboards retired: Clients, Rota, Team, Recruiting, Money, Documents, Settings, carer rota and profile rebuilt in the new frame | done |
 
 ## Done so far
 
+- APP9 (24 Nov 2026): built what each person was missing. New screens `/enquiries`, `/incidents`,
+  `/requests`, `/carer-messages`, `/report-incident`, `/family/messages`, `/family/notifications`,
+  `/member/plan`, `/member/messages`, `/careers/application`. All records go through
+  `services/api.ts` (threads, requests, incident log, enquiry steps, prefs). Tested end to end as
+  carer, family, member and office; swept in EN and ES at 390, 768, 1024 and 1440; every link and
+  button followed as every role. Not real yet: no database or email, so records stay in the
+  browser they were typed in. Lee to answer questions 10 and 11 in `docs/QUESTIONS.md`.
 - APP8 (24 Nov 2026): crawl of every link and button as every role, with nothing left that goes
   nowhere; `/clients/:id` is the one client record (the sample `ClientRecord` screen and its tab
   were removed); the `regional_manager` role is now Nicki as clinical advisor with read-only

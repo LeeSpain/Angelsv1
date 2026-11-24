@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import Standalone from '../../components/app/Standalone';
+import { api } from '../../services/api';
 import { BRAND } from '../../components/public/PublicShell';
 import { dateLabel } from '../../components/app/ui';
 
@@ -18,8 +19,8 @@ const copy = {
     call: 'Call my family', carers: 'My carers', ask: 'Ask the office', full: 'My full dashboard',
     carersBody: 'Sofía is with you until Thursday. Elena arrives on Thursday at 14:00. [Photos come from their staff profiles]',
     how: 'How is your care today?', opts: ['Good', 'All right', 'Not good'], note: 'Your answer goes to the nurse in charge, not to your carer.',
-    thanks: 'Thank you. Nothing was sent from this sample screen.',
-    help: 'I need help now', helpSub: 'This rings the Angels office, where someone answers at any hour.',
+    thanks: 'Thank you. Your answer has gone to your nurse.',
+    help: 'I need help now', helpSub: 'This rings the Angels office, answered at any hour. If your life is in danger, call 112.',
   },
   es: {
     hello: 'Buenas tardes,', name: '[nombre]', sample: 'pantalla de ejemplo', today: 'Hoy',
@@ -28,8 +29,8 @@ const copy = {
     call: 'Llamar a mi familia', carers: 'Mis cuidadoras', ask: 'Preguntar a la oficina', full: 'Mi panel completo',
     carersBody: 'Sofía está contigo hasta el jueves. Elena llega el jueves a las 14:00. [Las fotos vienen de sus perfiles de personal]',
     how: '¿Cómo es tu cuidado hoy?', opts: ['Bien', 'Regular', 'Mal'], note: 'Tu respuesta llega a la enfermera responsable, no a tu cuidadora.',
-    thanks: 'Gracias. Desde esta pantalla de ejemplo no se ha enviado nada.',
-    help: 'Necesito ayuda ahora', helpSub: 'Esto llama a la oficina de Angels, donde atienden a cualquier hora.',
+    thanks: 'Gracias. Tu respuesta ha llegado a tu enfermera.',
+    help: 'Necesito ayuda ahora', helpSub: 'Esto llama a la oficina de Angels, a cualquier hora. Si tu vida corre peligro, llama al 112.',
   },
 };
 
@@ -49,7 +50,7 @@ const MemberTablet: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
         <p className="text-[18px] text-ink-soft">{dateLabel(lang)} · {c.sample}</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <section className="min-w-0 rounded-3xl border border-line bg-white p-5 shadow-soft">
           <h2 className="text-[18px] font-bold text-ink-soft">{c.today}</h2>
           <div className="mt-2 flex items-center gap-4">
@@ -57,12 +58,12 @@ const MemberTablet: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
             <div><div className="text-[24px] font-extrabold leading-8">{c.here}</div><div className="text-[18px] text-ink-soft">{c.until}</div></div>
           </div>
           <ul className="mt-3 divide-y divide-line text-[20px]">
-            {c.items.map(([t, w]) => <li key={t} className="flex gap-4 py-2.5"><span className="w-[76px] shrink-0 font-bold tabular-nums">{t}</span><span>{w}</span></li>)}
+            {c.items.map(([t, w]) => <li key={t} className="flex gap-4 py-1.5"><span className="w-[76px] shrink-0 font-bold tabular-nums">{t}</span><span>{w}</span></li>)}
           </ul>
           {showCarers && <p className="mt-3 rounded-2xl bg-warm p-3 text-[18px] text-ink-soft">{c.carersBody}</p>}
         </section>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <Link to="/member/tablet/call" className={big}>{c.call}</Link>
             <button type="button" aria-expanded={showCarers} onClick={() => setShowCarers(!showCarers)} className={big}>{c.carers}</button>
@@ -74,7 +75,7 @@ const MemberTablet: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
             <h2 className="text-[22px] font-bold">{c.how}</h2>
             <div className="mt-3 grid grid-cols-3 gap-3" role="group" aria-label={c.how}>
               {c.opts.map((o, i) => (
-                <button key={o} type="button" aria-pressed={answer === i} onClick={() => setAnswer(i)}
+                <button key={o} type="button" aria-pressed={answer === i} onClick={() => { setAnswer(i); api.requests.create({ kind: 'care-feedback', from: 'Home tablet', fromRole: 'member', text: ['good', 'all right', 'not good'][i] }); }}
                   className={`min-h-[64px] rounded-2xl border-2 px-1 text-[20px] font-bold ${answer === i ? 'border-char bg-char text-white' : 'border-[#C9CDD2] bg-white'}`}>{o}</button>
               ))}
             </div>

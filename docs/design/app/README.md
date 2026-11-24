@@ -57,3 +57,7 @@ canvas screens (`components/app/ui.tsx`): Clients and enquiries, Rota, Team, Rec
 Documents, Settings, and the carer's "My rota" and "Me". They work on real records from
 `services/api.ts`. Still to be drawn and then extended: the rota planner, care plan and medication
 editors, invoice and credit note screens (listed in `docs/PLATFORM-BRIEF.md`, "Screens not drawn yet").
+
+Added in APP9, also not on the canvas and built in the same frame: Enquiries, Incidents and
+complaints, Requests, carer Messages and incident report, family Messages and notice choices,
+the member's care plan and Messages, and the public "Where is my application?" page.

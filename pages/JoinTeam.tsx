@@ -42,8 +42,8 @@ const copy = {
     talkFirstText: "Call",
     error: "Something went wrong sending your application. Please try again, or call us.",
     sentPrefix: "Thank you,",
-    sentTitleLeadNurse: (area: string) => `We have it. Your application has gone to the lead nurse for ${area}, [name]. We will reply within two working days. We have also sent this to your email.`,
-    sentTitleOffice: "We have it. Your application has gone to Nicki and Tracy in the office. We will reply within two working days. We have also sent this to your email.",
+    sentTitleLeadNurse: (area: string) => `We have it. Your application has gone to the lead nurse for ${area}, [name]. We will reply within two working days. You can check where it has reached at any time.`,
+    sentTitleOffice: "We have it. Your application has gone to Nicki and Tracy in the office. We will reply within two working days. You can check where it has reached at any time.",
     backToCareers: "Back to careers",
     askQuestion: "Ask a question",
   },
@@ -80,8 +80,8 @@ const copy = {
     talkFirstText: "Llama al",
     error: "Algo salió mal al enviar tu solicitud. Inténtalo de nuevo o llámanos.",
     sentPrefix: "Gracias,",
-    sentTitleLeadNurse: (area: string) => `La tenemos. Tu solicitud ha llegado a la enfermera referente de ${area}, [nombre]. Te responderemos en un plazo de dos días laborables. También lo hemos enviado a tu email.`,
-    sentTitleOffice: "La tenemos. Tu solicitud ha llegado a Nicki y Tracy en la oficina. Te responderemos en un plazo de dos días laborables. También lo hemos enviado a tu email.",
+    sentTitleLeadNurse: (area: string) => `La tenemos. Tu solicitud ha llegado a la enfermera referente de ${area}, [nombre]. Te responderemos en un plazo de dos días laborables. Puedes ver en qué punto está cuando quieras.`,
+    sentTitleOffice: "La tenemos. Tu solicitud ha llegado a Nicki y Tracy en la oficina. Te responderemos en un plazo de dos días laborables. Puedes ver en qué punto está cuando quieras.",
     backToCareers: "Volver a empleo",
     askQuestion: "Hacer una pregunta",
   },
@@ -161,6 +161,9 @@ export default function JoinTeam() {
               <div className="flex flex-wrap gap-3">
                 <Link to="/careers" className="inline-flex min-h-[56px] items-center gap-2 rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
                   <ArrowLeft className="h-4 w-4" /> {c.backToCareers}
+                </Link>
+                <Link to="/careers/application" className="inline-flex min-h-[56px] items-center rounded-2xl bg-red-dark px-7 text-[17px] font-bold text-white hover:bg-red-deep">
+                  {language === "en" ? "Where is my application?" : "¿Cómo va mi candidatura?"}
                 </Link>
                 <Link to="/ask-angels" className="inline-flex min-h-[56px] items-center rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
                   {c.askQuestion}

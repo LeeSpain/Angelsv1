@@ -350,6 +350,91 @@ export const api = {
         },
     },
 
+    /**
+     * Added 24 Nov 2026 with the app screens. Same single data door as everything above, so
+     * phase 0 replaces these with database tables in one place (see docs/BUILD-PLAN.md).
+     */
+    incidentLog: {
+        /** Status and outcome for an incident or complaint: a person opens, reviews and closes it. */
+        states: async (): Promise<Record<string, { status: string; outcome?: string; by?: string; at?: string }>> => {
+            await delay();
+            return db.get('incident_states', {});
+        },
+        setState: async (id: string, status: string, outcome: string, by: string) => {
+            await delay();
+            const all = db.get<Record<string, unknown>>('incident_states', {});
+            db.set('incident_states', { ...all, [id]: { status, outcome, by, at: new Date().toISOString() } });
+            return { success: true };
+        },
+    },
+
+    enquiry: {
+        /** Where each website or phone enquiry has reached. Only a person moves it. */
+        states: async (): Promise<Record<string, string>> => {
+            await delay();
+            return db.get('enquiry_states', {});
+        },
+        setState: async (id: string, status: string) => {
+            await delay();
+            const all = db.get<Record<string, string>>('enquiry_states', {});
+            db.set('enquiry_states', { ...all, [id]: status });
+            return { success: true };
+        },
+    },
+
+    /** Small requests from carers, families and members that a person at Angels answers. */
+    requests: {
+        list: async (): Promise<any[]> => {
+            await delay();
+            return db.get('requests', []);
+        },
+        create: async (data: { kind: string; from: string; fromRole: string; text: string; about?: string }) => {
+            await delay();
+            const current = db.get<any[]>('requests', []);
+            const item = { ...data, id: `rq${Date.now()}`, status: 'open', createdAt: new Date().toISOString() };
+            db.set('requests', [item, ...current]);
+            return item;
+        },
+        close: async (id: string, by: string) => {
+            await delay();
+            const current = db.get<any[]>('requests', []);
+            db.set('requests', current.map((r) => (r.id === id ? { ...r, status: 'done', doneBy: by, doneAt: new Date().toISOString() } : r)));
+            return { success: true };
+        },
+    },
+
+    /** One conversation per carer and per family with the team. */
+    threads: {
+        all: async (): Promise<Record<string, any[]>> => {
+            await delay();
+            return db.get('threads', {});
+        },
+        get: async (threadId: string): Promise<any[]> => {
+            await delay();
+            return db.get<Record<string, any[]>>('threads', {})[threadId] || [];
+        },
+        send: async (threadId: string, from: string, side: 'them' | 'team', text: string, title?: string) => {
+            await delay();
+            const all = db.get<Record<string, any[]>>('threads', {});
+            const msg = { id: `tm${Date.now()}`, from, side, text, title, at: new Date().toISOString() };
+            db.set('threads', { ...all, [threadId]: [...(all[threadId] || []), msg] });
+            return msg;
+        },
+    },
+
+    prefs: {
+        get: async (key: string): Promise<any> => {
+            await delay();
+            return db.get<Record<string, unknown>>('prefs', {})[key];
+        },
+        set: async (key: string, value: unknown) => {
+            await delay();
+            const all = db.get<Record<string, unknown>>('prefs', {});
+            db.set('prefs', { ...all, [key]: value });
+            return { success: true };
+        },
+    },
+
     timesheets: {
         list: async (staffId: string): Promise<TimesheetEntry[]> => {
             await delay();

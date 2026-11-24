@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
+import LiveCounts from '../../components/app/LiveCounts';
 import { SAMPLE_OPENING, SAMPLE_REGIONS, SAMPLE_TOTALS } from '../../config/sampleDay';
 import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
 
@@ -68,6 +69,8 @@ const NickiHome: React.FC<{ owner?: boolean }> = ({ owner }) => {
         <Btn to="/clients">{c.stepThrough}</Btn>
         <Btn to="/messages" primary>{c.messageAll}</Btn>
       </PageHead>
+
+      <LiveCounts lang={lang} />
 
       {!owner && <p className="rounded-2xl border border-[#BCD3EE] bg-status-info-soft px-4 py-3 text-status-info">{c.role}</p>}
 

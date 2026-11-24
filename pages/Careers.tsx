@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, MapPin, Users, Clock3, Languages } from "lucide-react";
+import { ArrowRight, MapPin, Users, Clock3, Languages, Home, HeartHandshake, Moon, Stethoscope, Check } from "lucide-react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { PublicNav, PublicFooter } from "../components/public/PublicShell";
-import { OPEN_ROLES } from "../config/recruitment";
+import { OPEN_ROLES, RoleId } from "../config/recruitment";
 
 const copy = {
   en: {
@@ -14,7 +14,15 @@ const copy = {
     seeRoles: "See open roles",
     sendDetails: "Send your details",
     rolesTitle: "Open roles",
-    applyInArea: "Apply in",
+    rolesIn: "Choose your area",
+    apply: "Apply",
+    heroChip: "A lead nurse in every area",
+    phoneNext: "Next visit",
+    phoneClock: "Clock in",
+    phoneNote: "Clock in and out on your phone",
+    phoneLeft: "Day or night",
+    phoneLead: "Your lead nurse",
+    phoneCall: "Call",
     notSeeTitle: "Do not see your role, or your area?",
     notSeeCta: "Tell us about you",
     comingSoonNote: "Costa del Sol is opening soon. Apply there now and we will contact you when it does.",
@@ -49,7 +57,15 @@ const copy = {
     seeRoles: "Ver puestos abiertos",
     sendDetails: "Envía tus datos",
     rolesTitle: "Puestos abiertos",
-    applyInArea: "Solicitar en",
+    rolesIn: "Elige tu zona",
+    apply: "Solicitar",
+    heroChip: "Una enfermera referente en cada zona",
+    phoneNext: "Próxima visita",
+    phoneClock: "Fichar entrada",
+    phoneNote: "Ficha entrada y salida desde el móvil",
+    phoneLeft: "De día o de noche",
+    phoneLead: "Tu enfermera referente",
+    phoneCall: "Llamar",
     notSeeTitle: "¿No ves tu puesto, o tu zona?",
     notSeeCta: "Cuéntanos sobre ti",
     comingSoonNote: "La Costa del Sol abre pronto. Solicita ahora y te contactaremos cuando abra.",
@@ -78,77 +94,158 @@ const copy = {
   },
 };
 
+const ROLE_ICON: Record<RoleId, React.ComponentType<{ className?: string }>> = {
+  "live-in-carer": Home,
+  "home-carer": HeartHandshake,
+  "night-carer": Moon,
+  "registered-nurse": Stethoscope,
+};
+
+const AREAS = ["Almería", "Murcia", "Alicante"];
+
+/** A phone showing a carer's next visit: the "clock in on your phone" promise, drawn instead of described. */
+function CarerPhone({ c }: { c: (typeof copy)["en"] }) {
+  return (
+    <div className="relative mx-auto w-[270px] flex-none rounded-[38px] bg-white/10 p-2.5 ring-1 ring-white/20">
+      <div className="flex flex-col gap-4 rounded-[30px] bg-white px-4 pb-5 pt-6 text-ink">
+        <div className="mx-auto h-1.5 w-16 rounded-full bg-line" />
+        <div className="flex flex-col gap-1.5 rounded-2xl bg-char p-4 text-white">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">{c.phoneNext}</span>
+          <span className="text-2xl font-extrabold tracking-[-0.03em]">09:00 – 10:00</span>
+          <span className="mb-2 text-[13px] text-white/70">Arboleas</span>
+          <span className="flex min-h-[48px] items-center justify-center rounded-xl bg-red-dark text-[15px] font-bold">{c.phoneClock}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-red-soft text-red-deep"><Stethoscope className="h-5 w-5" /></span>
+          <span className="flex min-w-0 flex-1 flex-col"><span className="text-[11px] font-semibold text-ink-mute">{c.phoneLeft}</span><span className="text-[14px] font-bold">{c.phoneLead}</span></span>
+          <span className="flex min-h-[40px] items-center rounded-xl bg-red-soft px-3 text-[13px] font-bold text-red-deep">{c.phoneCall}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Careers() {
   const { language } = useLanguage();
   const c = copy[language];
+  const [area, setArea] = useState(AREAS[0]);
 
   return (
     <div className="min-h-screen bg-white text-ink">
       <PublicNav />
 
-      <section className="bg-warm py-16 lg:py-24">
-        <div className="mx-auto flex max-w-7xl flex-col items-start gap-6 px-4 sm:px-6 lg:px-8">
-          <span className="inline-flex items-center rounded-full bg-red-soft px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-red-dark">{c.eyebrow}</span>
-          <h1 className="max-w-4xl text-5xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-7xl">
-            {c.title1} <em className="font-display font-medium italic text-red">{c.titleAccent}</em>
-          </h1>
-          <p className="max-w-2xl text-xl leading-relaxed text-ink-soft">{c.intro}</p>
-          <div className="flex flex-wrap gap-3">
-            <a href="#roles" className="inline-flex min-h-[56px] items-center rounded-2xl bg-red-dark px-7 text-[17px] font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep">
-              {c.seeRoles}
-            </a>
-            <Link to="/careers/apply" className="inline-flex min-h-[56px] items-center rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
-              {c.sendDetails}
-            </Link>
+      {/* HERO: words on the left, a photograph on the right */}
+      <section className="overflow-hidden bg-warm">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:py-20">
+          <div className="flex flex-col items-start gap-6">
+            <span className="inline-flex items-center rounded-full bg-red-soft px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-red-dark">{c.eyebrow}</span>
+            <h1 className="text-5xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-6xl xl:text-7xl">
+              {c.title1} <em className="font-display font-medium italic text-red">{c.titleAccent}</em>
+            </h1>
+            <p className="max-w-xl text-xl leading-relaxed text-ink-soft">{c.intro}</p>
+            <div className="flex flex-wrap gap-3">
+              <a href="#roles" className="inline-flex min-h-[56px] items-center rounded-2xl bg-red-dark px-7 text-[17px] font-semibold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep">
+                {c.seeRoles}
+              </a>
+              <Link to="/careers/apply" className="inline-flex min-h-[56px] items-center rounded-2xl border-[1.5px] border-ink-mute px-7 text-[17px] font-semibold text-ink">
+                {c.sendDetails}
+              </Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <img
+              src="/images/hero-home.jpg"
+              alt=""
+              className="aspect-[4/5] w-full rounded-[32px] object-cover object-[50%_35%] shadow-lift"
+              width={928}
+              height={1152}
+              loading="eager"
+            />
+            <span className="absolute -bottom-4 left-4 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 text-[15px] font-bold shadow-lift sm:left-[-1.5rem]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-status-ok-soft text-status-ok"><Check className="h-4 w-4" /></span>
+              {c.heroChip}
+            </span>
           </div>
         </div>
       </section>
 
+      {/* ROLES: choose an area once, then every role is one row with one button */}
       <section id="roles" className="scroll-mt-24 bg-white py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-9 text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.rolesTitle}</h2>
-          <div className="flex flex-col">
-            {OPEN_ROLES.map((role) => (
-              <div key={role.id} className="grid grid-cols-1 gap-3 border-t-[1.5px] border-ink py-8 sm:grid-cols-[1fr_1.4fr] sm:items-center">
-                <span className="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">{role[language].title}</span>
-                <span className="flex flex-col gap-3">
-                  <span className="max-w-xl text-[17px] leading-relaxed text-ink-soft">{role[language].text}</span>
-                  <span className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-sm font-semibold text-ink-mute">{c.applyInArea}</span>
-                    {role.areas.map((area) => (
-                      <Link
-                        key={area}
-                        to="/careers/apply"
-                        state={{ role: role.id, area }}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-red-soft px-3.5 py-1.5 text-[13px] font-bold text-red-deep transition-colors hover:bg-red-tint"
-                      >
-                        {area} <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    ))}
-                  </span>
-                </span>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 className="text-3xl font-extrabold tracking-[-0.02em] sm:text-4xl">{c.rolesTitle}</h2>
+            <div>
+              <span id="area-label" className="mb-2 block text-sm font-semibold text-ink-mute">{c.rolesIn}</span>
+              <div role="radiogroup" aria-labelledby="area-label" className="inline-flex rounded-2xl bg-page p-1.5">
+                {AREAS.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    role="radio"
+                    aria-checked={area === a}
+                    onClick={() => setArea(a)}
+                    className={`min-h-[46px] rounded-xl px-4 text-[15px] font-bold transition-colors sm:px-5 ${area === a ? "bg-white text-red-dark shadow-soft" : "text-ink-soft hover:text-ink"}`}
+                  >
+                    {a}
+                  </button>
+                ))}
               </div>
-            ))}
-            <Link to="/careers/apply" className="flex flex-wrap items-center justify-between gap-3 border-y-[1.5px] border-ink py-7">
-              <span className="text-xl font-bold sm:text-2xl">{c.notSeeTitle}</span>
-              <span className="text-base font-bold text-red-dark">{c.notSeeCta}</span>
-            </Link>
+            </div>
           </div>
-          <p className="mt-5 text-sm text-ink-mute">{c.comingSoonNote}</p>
+
+          <ul className="mt-8">
+            {OPEN_ROLES.map((role) => {
+              const Icon = ROLE_ICON[role.id];
+              return (
+                <li key={role.id} className="grid grid-cols-[56px_1fr] items-center gap-x-5 gap-y-4 border-t border-line py-7 sm:grid-cols-[56px_1fr_auto]">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-soft text-red-dark"><Icon className="h-7 w-7" /></span>
+                  <span className="flex flex-col gap-1.5">
+                    <span className="text-2xl font-extrabold tracking-[-0.02em]">{role[language].title}</span>
+                    <span className="max-w-xl text-[16px] leading-relaxed text-ink-soft">{role[language].text}</span>
+                    {role.pay && <span className="text-[15px] font-bold text-ink">{role.pay[language]}</span>}
+                  </span>
+                  <Link
+                    to="/careers/apply"
+                    state={{ role: role.id, area }}
+                    className="col-span-2 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-red-dark px-6 text-[15px] font-bold text-white shadow-red transition-all hover:-translate-y-0.5 hover:bg-red-deep sm:col-span-1"
+                    aria-label={`${c.apply}: ${role[language].title}, ${area}`}
+                  >
+                    {c.apply} · {area} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </li>
+              );
+            })}
+            <li className="border-t border-line">
+              <Link to="/careers/apply" className="flex min-h-[72px] flex-wrap items-center justify-between gap-3 py-5">
+                <span className="text-xl font-bold">{c.notSeeTitle}</span>
+                <span className="text-base font-bold text-red-dark">{c.notSeeCta}</span>
+              </Link>
+            </li>
+          </ul>
+          <p className="mt-3 text-sm text-ink-mute">{c.comingSoonNote}</p>
         </div>
       </section>
 
+      {/* WORKING WITH US: a phone, and four plain lines */}
       <section className="bg-char py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">{c.workTitle}</h2>
-          <div className="mt-11 grid gap-9 sm:grid-cols-2 lg:grid-cols-4">
-            {c.work.map((w) => (
-              <div key={w.title} className="flex flex-col gap-2.5 border-l-4 border-red pl-5">
-                <w.icon className="h-5 w-5 text-red" />
-                <span className="text-xl font-bold text-white">{w.title}</span>
-                <span className="text-[15px] leading-relaxed text-white/70">{w.text}</span>
-              </div>
-            ))}
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+          <div className="flex flex-col items-center gap-4">
+            <CarerPhone c={c} />
+            <span className="text-sm font-semibold text-white/60">{c.phoneNote}</span>
+          </div>
+          <div>
+            <h2 className="max-w-xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-4xl">{c.workTitle}</h2>
+            <ul className="mt-9 flex flex-col gap-7">
+              {c.work.map((w) => (
+                <li key={w.title} className="flex items-start gap-4">
+                  <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-red/15 text-red"><w.icon className="h-5 w-5" /></span>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-xl font-bold text-white">{w.title}</span>
+                    <span className="max-w-lg text-[16px] leading-relaxed text-white/70">{w.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

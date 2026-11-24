@@ -46,7 +46,7 @@ const shellCopy = {
       livein: "Live-in Care",
       respite: "Respite Care",
       welfare: "Welfare Calls",
-      about: "Our Standards",
+      about: "How it works",
       careers: "Work with us",
       contact: "Contact",
       login: "Client & Staff Login",
@@ -82,7 +82,7 @@ const shellCopy = {
       livein: "Cuidador Interno",
       respite: "Respiro y Vacaciones",
       welfare: "Llamadas de Bienestar",
-      about: "Nuestros Estándares",
+      about: "Cómo funciona",
       careers: "Trabaja con nosotros",
       contact: "Contacto",
       login: "Acceso Clientes y Personal",
@@ -393,7 +393,7 @@ export function PublicFooter() {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-red">{c.footerCompany}</h4>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/70">
-              <li><a href="/#standards" className="hover:text-white">{c.footerLinks.about}</a></li>
+              <li><a href="/#how" className="hover:text-white">{c.footerLinks.about}</a></li>
               <li><Link to="/app" className="hover:text-white">{c.footerLinks.theApp}</Link></li>
               <li><Link to="/ask-angels" className="hover:text-white">{c.footerLinks.askAngels}</Link></li>
               <li><Link to="/careers" className="hover:text-white">{c.footerLinks.careers}</Link></li>

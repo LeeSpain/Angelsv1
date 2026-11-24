@@ -63,10 +63,16 @@ screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) un
 | APP4 | Carer visit (five parts), live-in home tablet | done |
 | APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | done |
 | APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | done |
+| APP8 | Click-through audit, one client record under Clients, Nicki as clinical advisor, phone and tablet fit | done |
 | APP7 | Old dashboards retired: Clients, Rota, Team, Recruiting, Money, Documents, Settings, carer rota and profile rebuilt in the new frame | done |
 
 ## Done so far
 
+- APP8 (24 Nov 2026): crawl of every link and button as every role, with nothing left that goes
+  nowhere; `/clients/:id` is the one client record (the sample `ClientRecord` screen and its tab
+  were removed); the `regional_manager` role is now Nicki as clinical advisor with read-only
+  oversight; guards tightened so each role only sees links it can open; all screens checked at
+  390, 768, 1024 and 1440px. The carer's live-in tablet screen still scrolls (it holds a full day).
 - APP7 (24 Nov 2026): **the old dashboard system is gone.** Clients (with website enquiries), Rota,
   Team (with leave), Recruiting, Money (invoices, expenses, download), Documents, Settings and the
   carer's "My rota" and "Me" were rebuilt in the same frame, layout and components as the canvas

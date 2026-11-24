@@ -128,7 +128,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
       </div>
 
       <section className={card}>
-        <SectionHead title={c.regions} right={<Link to="/all-regions" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.regionsBtn}</Link>} />
+        <SectionHead title={c.regions} right={<Link to="/all-regions" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.regionsBtn}</Link>} />
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-[15px]">
             <thead>
@@ -162,7 +162,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className={card}>
-          <SectionHead title={c.money} right={<Link to="/sign-off" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.moneyLink}</Link>} />
+          <SectionHead title={c.money} right={<Link to="/sign-off" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.moneyLink}</Link>} />
           <ul className="mt-2 divide-y divide-line">
             {c.m.map((label, i) => (
               <li key={label} className="flex items-center justify-between gap-3 py-3">
@@ -172,7 +172,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           </ul>
         </section>
         <section className={card}>
-          <SectionHead title={c.people} right={<Link to="/team" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.peopleLink}</Link>} />
+          <SectionHead title={c.people} right={<Link to="/team" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.peopleLink}</Link>} />
           <ul className="mt-2 divide-y divide-line">
             {c.p.map((label, i) => (
               <li key={label} className="flex items-center justify-between gap-3 py-3">

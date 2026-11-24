@@ -204,7 +204,7 @@ const Member: React.FC<{ onLogout: () => void }> = ({ onLogout }) => {
                   <p className="mt-2 text-[14px] leading-5 text-[#C9CDD2]">{c.iceSmall}</p>
                 </>
               )}
-              <button type="button" onClick={() => setIceJoined(!iceJoined)} className="mt-3 text-[14px] font-semibold underline">{c.iceToggle[iceJoined ? 0 : 1]}</button>
+              <button type="button" onClick={() => setIceJoined(!iceJoined)} className="mt-2 min-h-[44px] text-[14px] font-semibold underline">{c.iceToggle[iceJoined ? 0 : 1]}</button>
             </section>
           </div>
         </div>

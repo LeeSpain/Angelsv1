@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-24 — APP8: everything connects; one client record; Nicki as clinical advisor; phone and tablet fit
+- Every link and button on the public site and in the app was followed as every role. Fixed: the footer link to a section that did not exist, links that bounced a lead nurse back to her home, and a link shown to roles who could not open it.
+- The separate sample "Client record" tab is gone. Clients is one list; each client opens a full record with nine working tabs (overview, care plan, visits, medication, family, care team, messages, documents, invoices) on real records. Notes, care plan tasks, medicines and contacts can be added.
+- Nicki's view is clinical oversight: she sees clients, team, rota, recruiting, joining, money (read-only), messages, documents and emails (read-only). Family conversations are read-only for her and for Lee, with staff-only notes. Welfare calls are no longer in her menu.
+- Phone and tablet: every screen tested at 390, 768, 1024 and 1440 wide with no sideways scrolling. The member's home tablet screen fits one screen in both directions. Small tap targets enlarged to 44px.
+
 ## 2026-11-24 — APP7: old dashboards retired
 - Clients, Rota, Team, Recruiting, Money, Documents, Settings and the carer's rota and profile rebuilt in the new frame and layout (EN and ES). Every signed-in screen now shares one layout.
 - Top bar, menu and content aligned on one centred grid. Owner menu shortened so it fits without scrolling.

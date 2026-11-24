@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import { Client } from '../../types';
@@ -13,9 +14,9 @@ import { Chip, Empty, Field, FilterPills, PageHead, SectionHead, Tone, btnPrimar
 
 const copy = {
   en: {
-    title: 'Clients,', accent: 'and enquiries', sub: 'Everyone Angels cares for, and the enquiries waiting for an assessment.',
+    title: 'Clients,', accent: 'and enquiries', sub: 'Everyone Angels cares for, and the enquiries waiting for an assessment. Open a client to see their full record.',
     add: 'Add a client', close: 'Close', search: 'Search by name or town', all: 'All regions',
-    cols: ['Client', 'Region', 'Status', 'Care level'], none: 'No clients match.', pick: 'Choose a client from the list to see their record.',
+    cols: ['Client', 'Region', 'Main need', 'Status', 'Care level'], none: 'No clients match.', open: 'Open a client to see their full record.',
     status: { Active: 'Active', Assessment: 'Assessment', Inactive: 'Inactive', Lead: 'Enquiry' } as Record<string, string>,
     level: { Low: 'Low', Medium: 'Medium', High: 'High', Standard: 'Standard', Pending: 'To assess' } as Record<string, string>,
     first: 'First name', last: 'Last name', region: 'Region', town: 'Town', phone: 'Phone', condition: 'Main need', save: 'Save client', saving: 'Saving…',
@@ -26,9 +27,9 @@ const copy = {
     booking: 'Booked a time', request: 'Asked for a call', when: 'Received',
   },
   es: {
-    title: 'Clientes,', accent: 'y consultas', sub: 'Todas las personas a las que Angels cuida, y las consultas a la espera de valoración.',
+    title: 'Clientes,', accent: 'y consultas', sub: 'Todas las personas a las que Angels cuida, y las consultas a la espera de valoración. Abre un cliente para ver su ficha completa.',
     add: 'Añadir cliente', close: 'Cerrar', search: 'Buscar por nombre o localidad', all: 'Todas las zonas',
-    cols: ['Cliente', 'Zona', 'Estado', 'Nivel de cuidado'], none: 'Ningún cliente coincide.', pick: 'Elige un cliente de la lista para ver su ficha.',
+    cols: ['Cliente', 'Zona', 'Necesidad principal', 'Estado', 'Nivel de cuidado'], none: 'Ningún cliente coincide.', open: 'Abre un cliente para ver su ficha completa.',
     status: { Active: 'Activo', Assessment: 'Valoración', Inactive: 'Inactivo', Lead: 'Consulta' } as Record<string, string>,
     level: { Low: 'Bajo', Medium: 'Medio', High: 'Alto', Standard: 'Estándar', Pending: 'Por valorar' } as Record<string, string>,
     first: 'Nombre', last: 'Apellidos', region: 'Zona', town: 'Localidad', phone: 'Teléfono', condition: 'Necesidad principal', save: 'Guardar cliente', saving: 'Guardando…',
@@ -51,9 +52,9 @@ const AppClients: React.FC = () => {
   const [requests, setRequests] = useState<any[]>([]);
   const [q, setQ] = useState('');
   const [region, setRegion] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
   const [form, setForm] = useState({ firstName: '', lastName: '', region: STAFF_REGIONS[0] as string, city: '', phone: '', primaryCondition: '' });
 
   const load = () => api.clients.list().then(setClients).catch(() => setClients([]));
@@ -67,7 +68,6 @@ const AppClients: React.FC = () => {
     const text = `${x.firstName} ${x.lastName} ${x.city}`.toLowerCase();
     return text.includes(q.toLowerCase()) && (region === 0 || displayRegion(x.region) === STAFF_REGIONS[region - 1]);
   }), [clients, q, region]);
-  const open = clients.find((x) => x.id === openId);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,13 +75,12 @@ const AppClients: React.FC = () => {
     try {
       const created = await api.clients.create({ ...form, region: form.region as any, status: 'Assessment', careLevel: 'Pending', allergies: [], emergencyContacts: [] } as any);
       await load();
-      setOpenId(created.id);
+      navigate(`/clients/${created.id}`);
       setAdding(false);
       setForm({ firstName: '', lastName: '', region: STAFF_REGIONS[0], city: '', phone: '', primaryCondition: '' });
     } finally { setSaving(false); }
   };
 
-  const list = (items: string[] | undefined) => (items && items.length ? items.join(', ') : c.nothing);
 
   return (
     <>
@@ -103,8 +102,7 @@ const AppClients: React.FC = () => {
         </form>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-        <section className={card}>
+      <section className={card}>
           <div className="flex flex-wrap items-center gap-3">
             <label className="min-w-[220px] flex-1"><span className="sr-only">{c.search}</span>
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.search} className={inputCls} />
@@ -117,12 +115,13 @@ const AppClients: React.FC = () => {
                 <thead><tr className="border-b border-line">{c.cols.map((h) => <th key={h} scope="col" className={thCls}>{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-line">
                   {shown.map((x) => (
-                    <tr key={x.id} className={openId === x.id ? 'bg-red-soft' : ''}>
+                    <tr key={x.id}>
                       <td className={tdCls}>
-                        <button type="button" onClick={() => setOpenId(x.id)} className="text-left font-semibold text-ink underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{x.firstName} {x.lastName}</button>
+                        <Link to={`/clients/${x.id}`} className="font-semibold text-ink underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{x.firstName} {x.lastName}</Link>
                         <div className="text-sm text-ink-soft">{x.city}</div>
                       </td>
                       <td className={tdCls}>{displayRegion(x.region)}</td>
+                      <td className={tdCls}>{x.primaryCondition}</td>
                       <td className={tdCls}><Chip tone={statusTone[x.status] || 'grey'}>{c.status[x.status] || x.status}</Chip></td>
                       <td className={tdCls}>{c.level[x.careLevel] || x.careLevel}</td>
                     </tr>
@@ -131,41 +130,7 @@ const AppClients: React.FC = () => {
               </table>
             </div>
           )}
-        </section>
-
-        <section className={card} aria-live="polite">
-          {!open ? <Empty>{c.pick}</Empty> : (
-            <>
-              <SectionHead title={`${open.firstName} ${open.lastName}`} right={<Chip tone={statusTone[open.status] || 'grey'}>{c.status[open.status] || open.status}</Chip>} />
-              <p className="text-ink-soft">{open.city} · {displayRegion(open.region)}{open.primaryCondition ? ` · ${open.primaryCondition}` : ''}</p>
-              <dl className="mt-3 divide-y divide-line">
-                {[
-                  [c.contact, [open.phone, open.email].filter(Boolean).join(' · ') || c.nothing],
-                  [c.born, fmtDate(open.dob, lang) || c.nothing],
-                  [c.billing, open.billingType || c.nothing],
-                  [c.gp, [open.gpName, open.gpClinic, open.gpPhone].filter(Boolean).join(' · ') || c.nothing],
-                  [c.access, open.accessInstructions || c.nothing],
-                  [c.conditions, list((open.medicalConditions || []).map((m: any) => m.name || m.condition || String(m)))],
-                  [c.meds, list((open.medications || []).map((m: any) => [m.name, m.dosage].filter(Boolean).join(' ')))],
-                  [c.allergies, list(open.allergies)],
-                  [c.contacts, list((open.emergencyContacts || []).map((e: any) => [e.name, e.relationship, e.phone].filter(Boolean).join(', ')))],
-                ].map(([k, v]) => (
-                  <div key={k} className="grid gap-1 py-2.5 sm:grid-cols-[150px_1fr]"><dt className="text-sm font-semibold text-ink-soft">{k}</dt><dd>{v}</dd></div>
-                ))}
-              </dl>
-              <h3 className="mt-4 font-bold">{c.notes}</h3>
-              {(open.recentNotes || []).length === 0 ? <p className="text-ink-soft">{c.nothing}</p> : (
-                <ul className="mt-1 divide-y divide-line">
-                  {(open.recentNotes || []).slice(0, 4).map((n: any, i: number) => (
-                    <li key={n.id || i} className="py-2.5"><div className="text-sm font-semibold text-ink-soft">{[n.author || n.authorName, fmtDate(n.date || n.timestamp, lang)].filter(Boolean).join(' · ')}</div><div>{n.content || n.text || n.note}</div></li>
-                  ))}
-                </ul>
-              )}
-              <button type="button" onClick={() => setOpenId(null)} className={`${btnSecondary} mt-4`}>{c.close}</button>
-            </>
-          )}
-        </section>
-      </div>
+      </section>
 
       <section className={card}>
         <SectionHead title={c.enquiries} right={<Chip tone={prices.length + requests.length ? 'due' : 'grey'}>{prices.length + requests.length}</Chip>} />

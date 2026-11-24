@@ -31,7 +31,7 @@ const copy = {
     viewAs: 'View as', viewAsLabel: 'View the app as another role', mine: 'My own view',
     viewing: (who: string) => `You are viewing the app as: ${who}.`, back: 'Back to my view',
     signOut: 'Sign out', sections: 'Sections', language: 'Language', home: 'Angels Nursing Care, home',
-    roles: { owner: 'Owner', senior: 'Care and business adviser', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer', family: 'Family', member: 'Member', remote: 'Remote team' },
+    roles: { owner: 'Owner', senior: 'Clinical advisor', leadNurse: 'Lead nurse', office: 'Office admin', hr: 'HR', accountant: 'Accountant', carer: 'Carer', family: 'Family', member: 'Member', remote: 'Remote team' },
     remoteBrand: 'Angels Remote',
   },
   es: {
@@ -39,7 +39,7 @@ const copy = {
     viewAs: 'Ver como', viewAsLabel: 'Ver la aplicación como otro perfil', mine: 'Mi propia vista',
     viewing: (who: string) => `Estás viendo la aplicación como: ${who}.`, back: 'Volver a mi vista',
     signOut: 'Cerrar sesión', sections: 'Secciones', language: 'Idioma', home: 'Angels Nursing Care, inicio',
-    roles: { owner: 'Propietario', senior: 'Asesora de cuidados y negocio', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador', family: 'Familia', member: 'Cliente', remote: 'Equipo remoto' },
+    roles: { owner: 'Propietario', senior: 'Asesora clínica', leadNurse: 'Enfermera responsable', office: 'Administración', hr: 'RR. HH.', accountant: 'Contable', carer: 'Cuidador', family: 'Familia', member: 'Cliente', remote: 'Equipo remoto' },
     remoteBrand: 'Angels Remote',
   },
 };
@@ -100,7 +100,7 @@ const AppShell: React.FC<{
     <div className="flex min-h-screen flex-col bg-page font-sans text-ink">
       <header className="bg-char text-white">
       <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
-        <Link to="/dashboard" aria-label={c.home} className="flex items-center">
+        <Link to="/dashboard" aria-label={c.home} className="flex min-h-[44px] items-center">
           <img src="/brand/angels-logo-horizontal-white.svg" alt="Angels Nursing Care" className="h-9 w-auto" />
         </Link>
 

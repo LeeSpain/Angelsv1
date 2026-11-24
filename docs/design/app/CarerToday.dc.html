@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carer app, today</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1080px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; font-size: 16px; line-height: 1.4">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 10px 16px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="flex: 1; font-weight: 700; font-size: 17px">Angels</div>
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">ES</button>
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #FFFFFF; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 700">EN</button>
+</header>
+
+<main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px">
+
+<div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">Hello, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">Ana</span></h1>
+<div style="color: #4A4F57; font-size: 14px; margin-top: 2px">Wednesday 18 November · 4 visits today · sample data</div>
+</div>
+
+<section aria-label="Next visit" style="background: #FFFFFF; border: 2px solid #23262B; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 13px; font-weight: 700; color: #4A4F57">NEXT VISIT</span><span style="font-size: 13px; color: #4A4F57">12 minutes' drive</span></div>
+<div>
+<div style="font-size: 26px; font-weight: 800">09:00 to 10:00</div>
+<div style="font-size: 17px; font-weight: 600">Client CL0604 · Arboleas</div>
+<div style="color: #4A4F57; font-size: 14px">Wash and dress, breakfast, morning tablets</div>
+</div>
+<button type="button" style="min-height: 64px; border-radius: 14px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 20px; font-weight: 800">Clock in</button>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Directions</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Key facts</button>
+</div>
+</section>
+
+<section aria-label="To finish" style="background: #FFF1CC; border: 1px solid #E9CF8A; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 700; color: #6B4300">1 thing to finish</div>
+<div style="color: #4A3000; font-size: 15px">Yesterday 18:00, CL0583: the visit note is missing.</div>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #6B4300; background: #FFFFFF; font: inherit; font-weight: 700; color: #4A3000">Finish it now</button>
+</section>
+
+<section aria-label="Today's visits" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Today</h2></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="flex: 0 0 52px; font-weight: 700">08:00</div>
+<div style="flex: 1"><div style="font-weight: 600">CL0590 · Arboleas</div><div style="color: #4A4F57; font-size: 13px">In 07:58, out 08:58</div></div>
+<span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Complete</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EEF0F2; background: #FFF6F5">
+<div style="flex: 0 0 52px; font-weight: 800">09:00</div>
+<div style="flex: 1"><div style="font-weight: 700">CL0604 · Arboleas</div><div style="color: #4A4F57; font-size: 13px">1 hour</div></div>
+<span style="background: #23262B; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Next</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="flex: 0 0 52px; font-weight: 700">12:30</div>
+<div style="flex: 1"><div style="font-weight: 600">CL0598 · Vera</div><div style="color: #4A4F57; font-size: 13px">1 hour · lunchtime tablets</div></div>
+<span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Later</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px">
+<div style="flex: 0 0 52px; font-weight: 700">18:00</div>
+<div style="flex: 1"><div style="font-weight: 600">CL0583 · Turre</div><div style="color: #4A4F57; font-size: 13px">1 hour</div></div>
+<span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Later</span>
+</div>
+</section>
+
+<section aria-label="My week" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 14px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">My hours this week</div>
+<div style="font-size: 26px; font-weight: 800">21 h</div>
+<div style="color: #4A4F57; font-size: 12px">All visits complete</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 14px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">My documents</div>
+<div style="font-size: 26px; font-weight: 800">All in date</div>
+<div style="color: #4A4F57; font-size: 12px">Next renewal in 4 months</div>
+</div>
+</section>
+
+</main>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-top: 1px solid #E3E5E8; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 10px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 13px; font-weight: 700">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: {{accent}}"></span>Today</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 13px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>My rota</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 13px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>Messages</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 13px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>Me</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

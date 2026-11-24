@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tracy weekly sign-off</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels</div>
+</div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">All regions</button>
+<div style="flex: 1 1 220px; display: flex">
+<div style="flex: 1; display: flex; align-items: center; gap: 8px; background: #33373D; border-radius: 10px; padding: 0 12px; min-height: 44px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CDD2" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input type="search" aria-label="Search" placeholder="Search clients, invoices, payments" style="flex: 1; background: transparent; border: 0; outline: 0; color: #FFFFFF; font: inherit; min-width: 0">
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600">ES</button>
+<button type="button" style="min-height: 44px; min-width: 44px; border-radius: 10px; border: 1px solid #FFFFFF; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 700">EN</button>
+<div style="display: flex; align-items: center; gap: 8px; padding-left: 8px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 700">T</div>
+<div style="font-weight: 600">Tracy</div>
+</div>
+</div>
+</header>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; gap: 4px; padding: 0 16px; overflow-x: auto">
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 700; border-bottom: 3px solid {{accent}}; white-space: nowrap">This week</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Invoices</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Payments</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Reminders</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Clients</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Staff admin</a>
+<a href="#" style="display: flex; align-items: center; min-height: 48px; padding: 0 14px; text-decoration: none; font-weight: 500; color: #4A4F57; border-bottom: 3px solid transparent; white-space: nowrap">Enquiries</a>
+</nav>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.02em">Week 46, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">sign-off</span></h1>
+<div style="color: #4A4F57; margin-top: 4px">Monday 9 to Sunday 15 November · sample data</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Export hours for gestor</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Approve 68 clean lines</button>
+</div>
+</div>
+
+<section aria-label="This week in numbers" style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 210px; background: #E8F3EC; border: 1px solid #B9DCC6; border-radius: 14px; padding: 18px">
+<div style="color: #1C5E36; font-weight: 600; font-size: 13px">Clean lines, ready to approve</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em; color: #1C5E36">68</div>
+<div style="color: #1C5E36; font-size: 13px">Hours match plan and contract price</div>
+</div>
+<div style="flex: 1 1 210px; background: #FDECEA; border: 1px solid #F3B9B2; border-radius: 14px; padding: 18px">
+<div style="color: #8E2A20; font-weight: 600; font-size: 13px">Exceptions to check</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em; color: #8E2A20">6</div>
+<div style="color: #8E2A20; font-size: 13px">Shown first in the table</div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Draft invoices this week</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em">€18,940</div>
+<div style="color: #4A4F57; font-size: 13px">Before IVA, 74 invoices</div>
+</div>
+<div style="flex: 1 1 210px; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px">
+<div style="color: #4A4F57; font-weight: 600; font-size: 13px">Unpaid from earlier weeks</div>
+<div style="font-size: 36px; font-weight: 800; letter-spacing: -0.02em">€3,260</div>
+<div style="color: #4A4F57; font-size: 13px">7 invoices, reminders running</div>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="Sign-off table" style="flex: 3 1 680px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Hours, invoice, payment</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-weight: 600">All 74</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Exceptions 6</button>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Clean 68</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="text-align: left; color: #4A4F57; font-size: 13px">
+<th scope="col" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Client</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8; text-align: right">Planned</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8; text-align: right">Stamped</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8; text-align: right">Invoice</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Pays by</th>
+<th scope="col" style="padding: 12px 10px; font-weight: 600; border-bottom: 1px solid #E3E5E8">Checks</th>
+<th scope="col" style="padding: 12px 20px; font-weight: 600; border-bottom: 1px solid #E3E5E8"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Action</span></th>
+</tr>
+</thead>
+<tbody>
+<tr style="background: #FFF9F8">
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0604 · Hourly</div><div style="color: #8E2A20; font-size: 13px; font-weight: 600">No clock-out on Tuesday's visit</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">14 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right; font-weight: 700; color: #8E2A20">13 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€247.00</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Card, confirm first</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Check hours</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Amend</button></td>
+</tr>
+<tr style="background: #FFF9F8">
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0598 · Hourly</div><div style="color: #8E2A20; font-size: 13px; font-weight: 600">1.5 hours over the plan</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">7 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right; font-weight: 700; color: #8E2A20">8.5 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€161.50</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Bank transfer</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Check hours</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Amend</button></td>
+</tr>
+<tr style="background: #FFF9F8">
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0611 · Hourly</div><div style="color: #8E2A20; font-size: 13px; font-weight: 600">Late cancellation, chargeable under contract</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">6 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right; font-weight: 700; color: #8E2A20">4 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€76.00</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Card, automatic</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Decide charge</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Amend</button></td>
+</tr>
+<tr style="background: #FFF9F8">
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0537 · Live-in</div><div style="color: #8E2A20; font-size: 13px; font-weight: 600">One day corrected by hand by Lead Nurse 1</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">7 days</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right; font-weight: 700">7 days</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€945.00</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Card, automatic</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">See change</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Review</button></td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0590 · Hourly</div><div style="color: #4A4F57; font-size: 13px">7 visits, all stamped</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">7 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">7 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€133.00</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Card, automatic</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Clean</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Open</button></td>
+</tr>
+<tr>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="font-weight: 700">CL0612 · Hourly</div><div style="color: #4A4F57; font-size: 13px">7 visits, all stamped</div></td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">14 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">14 h</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2; text-align: right">€266.00</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2">Bank transfer</td>
+<td style="padding: 12px 10px; border-bottom: 1px solid #EEF0F2"><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Clean</span></td>
+<td style="padding: 12px 20px; border-bottom: 1px solid #EEF0F2; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Open</button></td>
+</tr>
+<tr>
+<td style="padding: 12px 20px"><div style="font-weight: 700">CL0577 · Hourly</div><div style="color: #4A4F57; font-size: 13px">3 visits, all stamped</div></td>
+<td style="padding: 12px 10px; text-align: right">3 h</td>
+<td style="padding: 12px 10px; text-align: right">3 h</td>
+<td style="padding: 12px 10px; text-align: right">€57.00</td>
+<td style="padding: 12px 10px">Card, confirm first</td>
+<td style="padding: 12px 10px"><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Clean</span></td>
+<td style="padding: 12px 20px; text-align: right"><button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Open</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid #E3E5E8">
+<a href="#" style="font-weight: 600">Show all 74 lines</a>
+<div style="color: #4A4F57; font-size: 13px">Prices shown before 10% IVA</div>
+</div>
+</section>
+
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-label="Unpaid invoices" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #E3E5E8">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Unpaid and reminders</h2>
+<a href="#" style="font-weight: 600; font-size: 14px">All 7</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-weight: 700">CL0571 · €945.00</div><span style="background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">13 days</span></div>
+<div style="color: #4A4F57; font-size: 13px">Final notice sent. Goes to Lee tomorrow.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Record payment</button>
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Pause reminders</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-weight: 700">CL0583 · €190.00</div><span style="background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">5 days</span></div>
+<div style="color: #4A4F57; font-size: 13px">Reminder 3 sent. Next one tomorrow at 09:00.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Charge card</button>
+<button type="button" style="flex: 1 1 120px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Pause reminders</button>
+</div>
+</div>
+<div style="padding: 14px 20px; color: #4A4F57; font-size: 13px">Reminders go out every 36 hours, in daytime only.</div>
+</section>
+
+<section aria-label="Card charges" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px">
+<h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700">Card charges</h2>
+<div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #EEF0F2"><span>Automatic, due today</span><span style="font-weight: 700">12 · €2,310</span></div>
+<div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #EEF0F2"><span>Waiting for payer approval</span><span style="font-weight: 700">3 · €412</span></div>
+<div style="display: flex; justify-content: space-between; padding: 8px 0"><span>Failed, retry tomorrow</span><span style="font-weight: 700; color: #8E2A20">1 · €133</span></div>
+</section>
+
+<section aria-label="Quick actions" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px">
+<h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700">Quick actions</h2>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Record payment</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Credit note</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Resend invoice</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Hold invoice</button>
+</div>
+</section>
+
+</div>
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1440}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Client screen on the home tablet</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="width: 1100px; min-height: 860px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #23262B; background: #FAF8F6; font-size: 22px; line-height: 1.35">
+
+<header style="display: flex; align-items: center; gap: 16px; padding: 20px 32px">
+<div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 12px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 28px; color: #FFFFFF">A</div>
+<div style="flex: 1">
+<h1 style="margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.02em">Good afternoon, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">[first name]</span></h1>
+<div style="color: #4A4F57; font-size: 22px">Wednesday 18 November · sample screen</div>
+</div>
+<div style="font-size: 52px; font-weight: 800; letter-spacing: -0.02em">12:20</div>
+</header>
+
+<main style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 32px 28px">
+
+<section aria-label="Today" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 28px; font-weight: 800">Today</h2>
+
+<div style="display: flex; align-items: center; gap: 16px; background: #E8F3EC; border-radius: 16px; padding: 16px">
+<div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 36px; background: #FFFFFF; border: 3px solid #1C5E36; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; color: #1C5E36">SV</div>
+<div><div style="font-size: 26px; font-weight: 800; color: #123F24">Sofía is here with you</div><div style="font-size: 20px; color: #123F24">Until Thursday afternoon</div></div>
+</div>
+
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 96px; font-size: 26px; font-weight: 800">13:00</div><div style="font-size: 24px">Lunch</div></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 96px; font-size: 26px; font-weight: 800">16:30</div><div style="font-size: 24px">Video call with Sarah</div></div>
+<div style="display: flex; gap: 18px; align-items: baseline; padding: 8px 0"><div style="flex: 0 0 96px; font-size: 26px; font-weight: 800">Thu</div><div style="font-size: 24px">Elena arrives at 14:00</div></div>
+</section>
+
+<section aria-label="What would you like to do" style="display: flex; flex-direction: column; gap: 18px">
+<button type="button" style="min-height: 120px; border-radius: 20px; border: 2px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-size: 30px; font-weight: 800">Call my family</button>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px">
+<button type="button" style="min-height: 120px; border-radius: 20px; border: 2px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-size: 26px; font-weight: 800">My carers</button>
+<button type="button" style="min-height: 120px; border-radius: 20px; border: 2px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-size: 26px; font-weight: 800">Ask the office</button>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 24px; font-weight: 800">How is your care today?</div>
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
+<button type="button" style="min-height: 76px; border-radius: 14px; border: 2px solid #1C5E36; background: #E8F3EC; color: #123F24; font: inherit; font-size: 24px; font-weight: 800">Good</button>
+<button type="button" style="min-height: 76px; border-radius: 14px; border: 2px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-size: 24px; font-weight: 800">All right</button>
+<button type="button" style="min-height: 76px; border-radius: 14px; border: 2px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-size: 24px; font-weight: 800">Not good</button>
+</div>
+<div style="font-size: 18px; color: #4A4F57">Your answer goes to the nurse in charge, not to your carer.</div>
+</div>
+
+<button type="button" style="min-height: 120px; border-radius: 20px; border: 2px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 30px; font-weight: 800">I need help now</button>
+<div style="font-size: 18px; color: #4A4F57; text-align: center">This rings the Angels office, where someone answers at any hour.</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1100,"height":860}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

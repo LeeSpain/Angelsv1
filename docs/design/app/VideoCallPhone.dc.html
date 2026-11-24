@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video call on a family phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#F7B4AB}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; background: #17191C; font-size: 16px; line-height: 1.4">
+
+<header style="display: flex; align-items: center; gap: 10px; padding: 14px 16px">
+<div style="flex: 1">
+<div style="font-weight: 800; font-size: 20px">Mum</div>
+<div style="font-size: 14px; color: #C9CDD2">04:12 · good connection</div>
+</div>
+<span style="background: #33373D; color: #FFFFFF; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 999px">Not recorded</span>
+</header>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 0 16px">
+
+<div style="flex: 1; min-height: 430px; background: #33373D; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; position: relative">
+<div aria-hidden="true" style="width: 120px; height: 120px; border-radius: 60px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 44px">M</div>
+<div style="color: #E3E5E8; font-size: 15px">[live video of Mum from the home tablet]</div>
+<div style="position: absolute; right: 12px; bottom: 12px; width: 96px; height: 128px; background: #5B616B; border: 2px solid #FFFFFF; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #FFFFFF; text-align: center">[you]</div>
+<div style="position: absolute; left: 12px; bottom: 12px; background: #17191C; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600">Sofía is with her</div>
+</div>
+
+<button type="button" style="min-height: 52px; border-radius: 12px; border: 1px solid #5B616B; background: #23262B; color: #FFFFFF; font: inherit; font-weight: 700">Add Lead Nurse 1 to the call</button>
+
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px">
+<button type="button" style="min-height: 72px; border-radius: 16px; border: 0; background: #33373D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700">Mute</button>
+<button type="button" style="min-height: 72px; border-radius: 16px; border: 0; background: #33373D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700">Camera off</button>
+<button type="button" style="min-height: 72px; border-radius: 16px; border: 0; background: #33373D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700">Sound only</button>
+<button type="button" style="min-height: 72px; border-radius: 16px; border: 0; background: #C0392B; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 800">End call</button>
+</div>
+
+<div style="padding: 0 16px 16px; font-size: 13px; color: #C9CDD2; text-align: center">Sample screen. If the picture breaks up, the call carries on with sound only.</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

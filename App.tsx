@@ -2,7 +2,15 @@
 import { StaffTranslator } from './components/StaffTranslator';
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
+import AppShell, { AppStateProvider, useAppState } from './components/app/AppShell';
+import { groupForRole } from './config/appNav';
+import OwnerHome from './pages/app/OwnerHome';
+import NickiHome from './pages/app/NickiHome';
+import LeadNurseHome from './pages/app/LeadNurseHome';
+import TracySignOff from './pages/app/TracySignOff';
+import CarerToday from './pages/app/CarerToday';
+import LeadNurseDiary from './pages/app/LeadNurseDiary';
+import AppMessages from './pages/app/AppMessages';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
@@ -13,7 +21,6 @@ import Legal from './pages/Legal';
 import HRPersonnel from './pages/HRPersonnel';
 import FinanceROI from './pages/FinanceROI';
 import Schedule from './pages/Schedule';
-import Messages from './pages/Messages';
 import Login from './pages/Login';
 import Settings from './pages/Settings';
 import Documents from './pages/Documents';
@@ -59,6 +66,30 @@ function AppContent() {
     localStorage.removeItem('token');
   };
 
+  // The owner can look at the app as another role ("View as"). Held in memory only.
+  const { viewAs, setViewAs } = useAppState();
+  const role = user && user.role === 'super_admin' && viewAs ? viewAs : user?.role;
+  const group = role ? groupForRole(role) : null;
+  const toLogin = <Navigate to="/auth" replace />;
+  const home = <Navigate to="/dashboard" replace />;
+
+  /** A screen rebuilt from the dashboards canvas (docs/design/app/). */
+  const fresh = (el: React.ReactNode) => (user ? <AppShell user={user} onLogout={handleLogout}>{el}</AppShell> : toLogin);
+  /** A screen from the old dashboards, shown in the new frame until it is rebuilt. */
+  const legacy = (el: React.ReactNode) => (user ? <AppShell user={user} onLogout={handleLogout} legacy>{el}</AppShell> : toLogin);
+
+  const dashboard = () => {
+    if (!user || !role) return toLogin;
+    switch (group) {
+      case 'owner': return fresh(<OwnerHome user={user} />);
+      case 'senior': return fresh(<NickiHome />);
+      case 'leadNurse': return fresh(<LeadNurseHome />);
+      case 'office': return fresh(<TracySignOff />);
+      case 'carer': return <CarerToday user={user} onLogout={handleLogout} onBack={viewAs ? () => setViewAs(null) : undefined} />;
+      default: return legacy(<Dashboard user={{ ...user, role }} />);
+    }
+  };
+
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -77,29 +108,29 @@ function AppContent() {
         <Route path="/app" element={<AppPage />} />
         <Route path="/ask-angels" element={<AskAngels />} />
         
-        {/* PROTECTED ROUTES */}
-        <Route path="/dashboard" element={user ? (user.role === 'nurse' || user.role === 'carer' ? <StaffTranslator className="staff-skin"><StaffPortal onLogout={handleLogout} /></StaffTranslator> : <Layout user={user} onLogout={handleLogout}><Dashboard user={user} /></Layout>) : <Navigate to="/auth" replace />} />
-        <Route path="/clients" element={user ? <Layout user={user} onLogout={handleLogout}><Clients /></Layout> : <Navigate to="/auth" replace />} />
-        
-        {/* CONSOLIDATED HR & FINANCE MODULES */}
-        <Route path="/hr-personnel" element={user ? <Layout user={user} onLogout={handleLogout}><HRPersonnel /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/finance-roi" element={user ? <Layout user={user} onLogout={handleLogout}><FinanceROI /></Layout> : <Navigate to="/auth" replace />} />
-        
-        {/* REDIRECTS FOR DEPRECATED PATHS */}
+        {/* SIGNED-IN APP: each role has its own home (config/appNav.ts) */}
+        <Route path="/dashboard" element={dashboard()} />
+        <Route path="/all-regions" element={group === 'owner' || group === 'senior' ? fresh(<NickiHome />) : user ? home : toLogin} />
+        <Route path="/diary" element={group === 'leadNurse' ? fresh(<LeadNurseDiary />) : user ? home : toLogin} />
+        <Route path="/messages" element={fresh(<AppMessages />)} />
+        <Route path="/sign-off" element={group === 'owner' || group === 'office' ? fresh(<TracySignOff />) : user ? home : toLogin} />
+
+        {/* OLD DASHBOARD SCREENS, in the new frame until each is rebuilt from the canvas */}
+        <Route path="/clients" element={legacy(<Clients />)} />
+        <Route path="/hr-personnel" element={legacy(<HRPersonnel />)} />
+        <Route path="/finance-roi" element={legacy(<FinanceROI />)} />
         <Route path="/staff" element={<Navigate to="/hr-personnel" replace />} />
         <Route path="/billing" element={<Navigate to="/finance-roi" replace />} />
-
-        <Route path="/schedule" element={user ? <Layout user={user} onLogout={handleLogout}><Schedule /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/applications" element={user ? <Layout user={user} onLogout={handleLogout}><Applications user={user} /></Layout> : <Navigate to="/auth" replace />} />
+        <Route path="/schedule" element={legacy(<Schedule />)} />
+        <Route path="/applications" element={user ? legacy(<Applications user={user} />) : toLogin} />
         <Route path="/legal/:doc" element={<Legal />} />
-        <Route path="/messages" element={user ? <Layout user={user} onLogout={handleLogout}><Messages /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/documents" element={user ? <Layout user={user} onLogout={handleLogout}><Documents /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/settings" element={user ? <Layout user={user} onLogout={handleLogout}><Settings user={user} onUpdateUser={()=>{}} /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/ai-assistant" element={user ? <Layout user={user} onLogout={handleLogout}><AIAssistant /></Layout> : <Navigate to="/auth" replace />} />
-        <Route path="/accountant" element={user ? <Layout user={user} onLogout={handleLogout}><AccountantDashboard /></Layout> : <Navigate to="/auth" replace />} />
-        
-        <Route path="/staff-portal" element={user ? <StaffTranslator className="staff-skin"><StaffPortal onLogout={handleLogout} /></StaffTranslator> : <Navigate to="/auth" replace />} />
-        <Route path="/visit/:visitsId" element={user ? <StaffTranslator className="staff-skin"><StaffVisitApp /></StaffTranslator> : <Navigate to="/auth" replace />} />
+        <Route path="/documents" element={legacy(<Documents />)} />
+        <Route path="/settings" element={user ? legacy(<Settings user={user} onUpdateUser={()=>{}} />) : toLogin} />
+        <Route path="/ai-assistant" element={legacy(<AIAssistant />)} />
+        <Route path="/accountant" element={legacy(<AccountantDashboard />)} />
+
+        <Route path="/staff-portal" element={user ? <StaffTranslator className="staff-skin"><StaffPortal onLogout={handleLogout} /></StaffTranslator> : toLogin} />
+        <Route path="/visit/:visitsId" element={user ? <StaffTranslator className="staff-skin"><StaffVisitApp /></StaffTranslator> : toLogin} />
 
         <Route path="/regions/:slug" element={<RegionPage />} />
         <Route path="/onboarding/:id" element={<StaffTranslator className="staff-skin"><ClientOnboarding /></StaffTranslator>} />
@@ -112,5 +143,5 @@ function AppContent() {
   );
 }
 
-function App() { return <AppContent />; }
+function App() { return <AppStateProvider><AppContent /></AppStateProvider>; }
 export default App;

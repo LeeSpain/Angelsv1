@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lead nurse diary, phone</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1240px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; font-size: 15px; line-height: 1.4">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 10px 16px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="flex: 1; font-weight: 700; font-size: 17px">Diary</div>
+<button type="button" aria-label="Alerts, 3 new" style="min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid #5B616B; background: transparent; display: flex; align-items: center; justify-content: center; gap: 6px; color: #FFFFFF; font: inherit; font-weight: 700">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+<span style="background: #C0392B; font-size: 12px; padding: 2px 8px; border-radius: 999px">3</span>
+</button>
+</header>
+
+<main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px">
+
+<section aria-label="Next assessment" style="background: #C0392B; color: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 13px; font-weight: 700">INITIAL ASSESSMENT IN 45 MINUTES</div>
+<div style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Today, 15:00</div>
+<div style="font-size: 16px; font-weight: 600">Enquiry E-1047, Mojácar · leave by 14:35</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #FFFFFF; background: transparent; font: inherit; font-weight: 700; color: #FFFFFF">Directions</button>
+<button type="button" style="min-height: 48px; border-radius: 10px; border: 1px solid #FFFFFF; background: #FFFFFF; font: inherit; font-weight: 700; color: #8E2A20">Open form</button>
+</div>
+</section>
+
+<section aria-label="Week" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px">
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Mon</div><div style="font-weight: 800">16</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #C0392B; margin: 4px auto 0"></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Tue</div><div style="font-weight: 800">17</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: transparent; margin: 4px auto 0"></div></div>
+<div style="background: #23262B; color: #FFFFFF; border: 1px solid #23262B; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px">Wed</div><div style="font-weight: 800">18</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #F3B9B2; margin: 4px auto 0"></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Thu</div><div style="font-weight: 800">19</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #C0392B; margin: 4px auto 0"></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Fri</div><div style="font-weight: 800">20</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: #C0392B; margin: 4px auto 0"></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Sat</div><div style="font-weight: 800">21</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: transparent; margin: 4px auto 0"></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 10px; padding: 8px 0; text-align: center"><div style="font-size: 12px; color: #4A4F57">Sun</div><div style="font-weight: 800">22</div><div aria-hidden="true" style="width: 6px; height: 6px; border-radius: 3px; background: transparent; margin: 4px auto 0"></div></div>
+</section>
+<div style="font-size: 12px; color: #4A4F57; margin-top: -8px">A red dot marks a day with an initial assessment.</div>
+
+<section aria-label="Today" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Today, Wednesday 18</h2></div>
+<div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="flex: 0 0 52px; font-weight: 700">09:30</div>
+<div style="flex: 1"><div style="font-weight: 600">Visit · CL0577</div><div style="color: #4A4F57; font-size: 13px">Mojácar · done</div></div>
+</div>
+<div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="flex: 0 0 52px; font-weight: 700; color: #8E2A20">14:35</div>
+<div style="flex: 1"><div style="font-weight: 600; color: #8E2A20">Time to leave</div><div style="color: #4A4F57; font-size: 13px">20 minutes' drive to Mojácar</div></div>
+</div>
+<div style="display: flex; gap: 12px; padding: 12px 16px; background: #FDECEA">
+<div style="flex: 0 0 52px; font-weight: 800; color: #5E1A13">15:00</div>
+<div style="flex: 1"><div style="font-weight: 700; color: #5E1A13">Initial assessment · E-1047</div><div style="color: #5E1A13; font-size: 13px">Confirmed · daughter joining by video</div></div>
+</div>
+</section>
+
+<section aria-label="Coming up" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 14px 16px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Coming up</h2></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-weight: 700">Thu 10:00 · Assessment E-1049</div><span style="background: #FFF1CC; color: #6B4300; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Not confirmed</span></div>
+<div style="color: #4A4F57; font-size: 13px">Vera · family reminded twice, no reply yet</div>
+<button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Call the family</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-bottom: 1px solid #EEF0F2">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-weight: 700">Fri 12:00 · Assessment E-1051</div><span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Confirmed</span></div>
+<div style="color: #4A4F57; font-size: 13px">Albox · urgent start after hospital discharge</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 16px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><div style="font-weight: 700">Mon's assessment · E-1042</div><span style="background: #FDECEA; color: #8E2A20; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; white-space: nowrap">Write-up due</span></div>
+<div style="color: #4A4F57; font-size: 13px">Turre · care plan and quote not sent</div>
+<button type="button" style="min-height: 44px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; font: inherit; font-weight: 700; color: #FFFFFF">Finish write-up</button>
+</div>
+</section>
+
+<button type="button" style="min-height: 52px; border-radius: 12px; border: 1px solid #23262B; background: #23262B; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700">Book assessment</button>
+
+</main>
+
+<nav aria-label="Sections" style="background: #FFFFFF; border-top: 1px solid #E3E5E8; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px 10px">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>Today</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 700">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: {{accent}}"></span>Diary</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>Rota</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>Clients</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; text-decoration: none; font-size: 12px; font-weight: 500; color: #4A4F57">
+<span aria-hidden="true" style="width: 28px; height: 4px; border-radius: 2px; background: transparent"></span>More</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

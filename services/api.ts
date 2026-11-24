@@ -34,7 +34,10 @@ export const isDemoMode = (): boolean => {
 };
 
 const DEMO_USERS: Array<{ id: string; name: string; email: string; role: UserRole }> = [
-    { id: 'demo-admin', name: 'Demo Admin', email: 'admin@angelsnursing.es', role: 'admin' },
+    { id: 'demo-owner', name: 'Demo Owner', email: 'owner@angelsnursing.es', role: 'super_admin' },
+    { id: 'demo-senior', name: 'Demo Care Adviser', email: 'adviser@angelsnursing.es', role: 'regional_manager' },
+    { id: 'demo-lead', name: 'Demo Lead Nurse', email: 'leadnurse@angelsnursing.es', role: 'lead_nurse' },
+    { id: 'demo-admin', name: 'Demo Office Admin', email: 'admin@angelsnursing.es', role: 'admin' },
     { id: 'demo-hr', name: 'Demo HR Manager', email: 'hr@angelsnursing.es', role: 'hr_finance' },
     { id: 'demo-clinical', name: 'Demo Clinical Staff', email: 'elena.r@angels.es', role: 'nurse' },
     { id: 'demo-accountant', name: 'Demo Accountant', email: 'billing@external.es', role: 'accountant' },

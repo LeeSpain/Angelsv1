@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step through to a client</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Fraunces:ital,wght@1,600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#23262B}a:hover{color:#A93226}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #23262B; background: #F5F6F7; min-height: 100vh; font-size: 15px; line-height: 1.45">
+
+<header style="background: #23262B; color: #FFFFFF; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 12px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 10px; background: {{accent}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px; color: #FFFFFF">A</div>
+<div style="font-weight: 700; font-size: 18px">Angels</div>
+</div>
+<div style="flex: 1 1 220px; display: flex">
+<div style="flex: 1; display: flex; align-items: center; gap: 8px; background: #33373D; border-radius: 10px; padding: 0 12px; min-height: 44px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CDD2" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input type="search" aria-label="Search" placeholder="Find any client, family member or staff member" style="flex: 1; background: transparent; border: 0; outline: 0; color: #FFFFFF; font: inherit; min-width: 0">
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<div aria-hidden="true" style="width: 40px; height: 40px; border-radius: 20px; background: #5B616B; display: flex; align-items: center; justify-content: center; font-weight: 700">N</div>
+<div style="font-weight: 600">Nicki</div>
+</div>
+</header>
+
+<nav aria-label="Where you are" style="background: #FFFFFF; border-bottom: 1px solid #E3E5E8; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 24px">
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">All regions</a>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4F57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Almería</a>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4F57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Lead Nurse 1</a>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4F57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+<a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Clients</a>
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A4F57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+<span style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #23262B; color: #FFFFFF; font-weight: 700">Client CL0590</span>
+</nav>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Client CL0590, <span style="font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: #A93226">Arboleas</span></h1>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px">
+<span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Hourly care, 7 hours a week</span>
+<span style="background: #EEF0F2; color: #3A3F46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Lead Nurse 1</span>
+<span style="background: #E8F3EC; color: #1C5E36; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px">Nothing open</span>
+<span style="color: #4A4F57; font-size: 13px; align-self: center">Sample data</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; color: #23262B; font: inherit; font-weight: 600">Message lead nurse</button>
+<button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #C0392B; background: #C0392B; color: #FFFFFF; font: inherit; font-weight: 700">Add senior note</button>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 12px; padding: 10px 16px; color: #4A4F57; font-size: 13px">You are viewing a record in Lead Nurse 1's region. Each record you open is logged with your name and the time.</div>
+
+<nav aria-label="Client record sections" style="display: flex; gap: 6px; overflow-x: auto">
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #23262B; color: #FFFFFF; text-decoration: none; font-weight: 700">Overview</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Care plan</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Visits</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Medication</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Family</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Care team</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Messages</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Documents</a>
+<a href="#" style="flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #FFFFFF; border: 1px solid #C9CDD2; text-decoration: none; font-weight: 600">Invoices</a>
+</nav>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<section aria-label="The client" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; padding: 18px 20px">
+<h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700">The client</h2>
+<div style="color: #4A4F57; font-size: 14px; margin-bottom: 12px">[About me: life story, routines, likes and dislikes]</div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF0F2"><span>Care plan reviewed</span><span style="font-weight: 700">2 months ago</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF0F2"><span>Medication today</span><span style="font-weight: 700; color: #1C5E36">3 of 3 recorded</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF0F2"><span>Visits, last 7 days</span><span style="font-weight: 700">7 of 7 on time</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid #EEF0F2"><span>Incidents, last 3 months</span><span style="font-weight: 700">None</span></div>
+<button type="button" style="margin-top: 12px; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open care plan</button>
+</section>
+
+<section aria-label="Care team" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Care team</h2></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #EEF0F2; display: flex; align-items: center; justify-content: center; font-weight: 700">AM</div>
+<div style="flex: 1"><div style="font-weight: 600">Ana M. · regular carer</div><div style="color: #4A4F57; font-size: 13px">Clocked in 07:58 today · documents complete</div></div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #EEF0F2; display: flex; align-items: center; justify-content: center; font-weight: 700">CP</div>
+<div style="flex: 1"><div style="font-weight: 600">Carmen P. · cover carer</div><div style="color: #6B4300; font-size: 13px; font-weight: 600">Certificate expires in 9 days</div></div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 20px">
+<div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #EEF0F2; display: flex; align-items: center; justify-content: center; font-weight: 700">L1</div>
+<div style="flex: 1"><div style="font-weight: 600">Lead Nurse 1</div><div style="color: #4A4F57; font-size: 13px">Signed the care plan · next review in 4 months</div></div>
+<button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open</button>
+</div>
+</section>
+
+<section aria-label="Family and contacts" style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Family and contacts</h2></div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+<div><div style="font-weight: 600">Sarah · daughter, lead contact</div><div style="color: #4A4F57; font-size: 13px">Sees wellbeing and billing · last message 08:31 today</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="flex: 1 1 130px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open conversation</button>
+<button type="button" style="flex: 1 1 130px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">See what she sees</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 20px">
+<div><div style="font-weight: 600">Mark · son, pays the invoices</div><div style="color: #4A4F57; font-size: 13px">Sees billing only · card on file, automatic</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="flex: 1 1 130px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">Open conversation</button>
+<button type="button" style="flex: 1 1 130px; min-height: 44px; border-radius: 10px; border: 1px solid #C9CDD2; background: #FFFFFF; font: inherit; font-weight: 600; color: #23262B">See what he sees</button>
+</div>
+</div>
+</section>
+
+</div>
+
+<section aria-label="Recent activity" style="background: #FFFFFF; border: 1px solid #E3E5E8; border-radius: 14px; overflow: hidden">
+<div style="padding: 16px 20px; border-bottom: 1px solid #E3E5E8"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Recent activity</h2></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 110px; color: #4A4F57; font-size: 13px">Today 08:58</div><div style="flex: 1">Visit completed by Ana M. Note added, medication recorded.</div></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 110px; color: #4A4F57; font-size: 13px">Today 08:31</div><div style="flex: 1">Extra visit booked for Friday 10:00 to 13:00 after a family request.</div></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><div style="flex: 0 0 110px; color: #4A4F57; font-size: 13px">Monday</div><div style="flex: 1">Week 46 invoice approved by Tracy and paid by card.</div></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px"><div style="flex: 0 0 110px; color: #4A4F57; font-size: 13px">Last week</div><div style="flex: 1">Family consent updated: Mark changed to billing only.</div></div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#E74C3C"},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent ?? '#E74C3C' };
+}
+}
+</script>
+</body>
+</html>

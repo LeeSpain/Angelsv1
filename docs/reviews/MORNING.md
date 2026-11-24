@@ -1,3 +1,15 @@
+# Morning summary (reviewer, updated 24 Nov 2026)
+
+## Merge status
+Nothing to merge: the whole stack, including slice/app1-role-screens (APP1 to APP9, tip 1368e2b), is already in main (32d06d1). Verify 10/10 GREEN and npm test 10/10 on that tip.
+
+## APP1 to APP9: ready for Lee, three decisions
+New app screens for every role. Checked: EN/ES parity, backend untouched, no new localStorage, no automatic application decisions. Please decide: (1) confirm or remove the "From 24.99 euro a month" ICE Alarm line on the Member screen; (2) answer questions 10 to 12 in docs/QUESTIONS.md (starting pay on adverts, welfare calls, live-in outside our areas); (3) hard-coded sample figures in the app are replaced when the database arrives. Details in docs/reviews/APP1-APP9.md.
+
+## Next
+Phase 0 (Supabase database and real login). No further slice waiting.
+
+---
 # Morning summary (reviewer, updated 19 Nov 2026)
 
 ## Merge status

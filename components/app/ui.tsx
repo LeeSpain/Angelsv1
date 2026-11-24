@@ -88,3 +88,38 @@ export const dateLabel = (lang: Lang) => {
   const s = new Date().toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+
+/* ---- Forms, tables and empty states for the working screens ---- */
+export const inputCls = 'min-h-[44px] w-full rounded-xl border border-[#C9CDD2] bg-white px-3 text-[15px] text-ink outline-none focus:border-red-dark';
+export const thCls = 'px-2 py-2 text-sm font-semibold text-ink-soft';
+export const tdCls = 'px-2 py-3 align-top';
+
+export const Field: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className }) => (
+  <label className={`block ${className || ''}`}>
+    <span className="mb-1 block text-sm font-semibold text-ink">{label}</span>
+    {children}
+  </label>
+);
+
+export const Empty: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="rounded-xl border border-dashed border-[#C9CDD2] bg-page p-6 text-center text-ink-soft">{children}</p>
+);
+
+export const FilterPills: React.FC<{ label: string; options: string[]; value: number; onChange: (i: number) => void }> = ({ label, options, value, onChange }) => (
+  <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+    {options.map((o, i) => (
+      <button key={o} type="button" aria-pressed={value === i} onClick={() => onChange(i)}
+        className={`min-h-[40px] rounded-full border px-4 text-sm font-semibold ${value === i ? 'border-char bg-char text-white' : 'border-[#C9CDD2] bg-white text-ink-soft hover:text-ink'}`}>
+        {o}
+      </button>
+    ))}
+  </div>
+);
+
+export const fmtDate = (iso: string | undefined, lang: Lang) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString(lang === 'es' ? 'es-ES' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+export const fmtMoney = (n: number | undefined, lang: Lang) =>
+  new Intl.NumberFormat(lang === 'es' ? 'es-ES' : 'en-IE', { style: 'currency', currency: 'EUR' }).format(n || 0);

@@ -56,10 +56,10 @@ const copy = {
 };
 
 const ALERTS: Array<{ tone: Tone; tag: Bi; title: Bi; detail: Bi; action: Bi; to: string }> = [
-  { tone: 'due', tag: L('Late', 'Retraso'), title: L('Carer 12 minutes late to clock in', 'Cuidadora con 12 minutos de retraso al fichar'), detail: L('Client CL0604, Arboleas · due 09:00 · Carer: Ana M.', 'Cliente CL0604, Arboleas · previsto 09:00 · Cuidadora: Ana M.'), action: L('Open rota', 'Abrir cuadrante'), to: '/schedule' },
-  { tone: 'red', tag: L('No cover', 'Sin cubrir'), title: L('Saturday morning visit has no carer', 'La visita del sábado por la mañana no tiene cuidador'), detail: L('Client CL0611, Albox · 08:00 to 10:00 · 3 carers available nearby', 'Cliente CL0611, Albox · 08:00 a 10:00 · 3 cuidadores disponibles cerca'), action: L('Find cover', 'Buscar cobertura'), to: '/schedule' },
+  { tone: 'due', tag: L('Late', 'Retraso'), title: L('Carer 12 minutes late to clock in', 'Cuidadora con 12 minutos de retraso al fichar'), detail: L('Client CL0604, Arboleas · due 09:00 · Carer: Ana M.', 'Cliente CL0604, Arboleas · previsto 09:00 · Cuidadora: Ana M.'), action: L('Open rota', 'Abrir cuadrante'), to: '/rota' },
+  { tone: 'red', tag: L('No cover', 'Sin cubrir'), title: L('Saturday morning visit has no carer', 'La visita del sábado por la mañana no tiene cuidador'), detail: L('Client CL0611, Albox · 08:00 to 10:00 · 3 carers available nearby', 'Cliente CL0611, Albox · 08:00 a 10:00 · 3 cuidadores disponibles cerca'), action: L('Find cover', 'Buscar cobertura'), to: '/rota' },
   { tone: 'red', tag: L('Medication', 'Medicación'), title: L('Lunchtime dose not recorded', 'Dosis del mediodía sin registrar'), detail: L('Client CL0598, Vera · due 13:00 · Carer: Lucía R.', 'Cliente CL0598, Vera · prevista 13:00 · Cuidadora: Lucía R.'), action: L('Review', 'Revisar'), to: '/clients' },
-  { tone: 'due', tag: L('Document', 'Documento'), title: L('Food-handling certificate expires in 9 days', 'El carné de manipulador de alimentos caduca en 9 días'), detail: L('Carer: Carmen P. · 2 automatic reminders sent', 'Cuidadora: Carmen P. · 2 recordatorios automáticos enviados'), action: L('Open staff', 'Abrir personal'), to: '/hr-personnel' },
+  { tone: 'due', tag: L('Document', 'Documento'), title: L('Food-handling certificate expires in 9 days', 'El carné de manipulador de alimentos caduca en 9 días'), detail: L('Carer: Carmen P. · 2 automatic reminders sent', 'Cuidadora: Carmen P. · 2 recordatorios automáticos enviados'), action: L('Open staff', 'Abrir personal'), to: '/team' },
   { tone: 'info', tag: L('Care plan', 'Plan'), title: L('Care plan review due this week', 'Revisión del plan de cuidados esta semana'), detail: L('Client CL0587, Mojácar · last reviewed 6 months ago', 'Cliente CL0587, Mojácar · última revisión hace 6 meses'), action: L('Open client', 'Abrir cliente'), to: '/clients' },
 ];
 
@@ -90,7 +90,7 @@ const LeadNurseHome: React.FC = () => {
     <>
       <PageHead title={`${SAMPLE_LEAD_NURSE_REGION},`} accent={c.accent} sub={`${dateLabel(lang)} · ${c.sample}`}>
         <Btn to="/clients">{c.newAssessment}</Btn>
-        <Btn to="/schedule" primary>{c.addShift}</Btn>
+        <Btn to="/rota" primary>{c.addShift}</Btn>
       </PageHead>
 
       <section aria-label={c.nextTitle} className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-red-tint bg-red-soft px-5 py-4">
@@ -140,7 +140,7 @@ const LeadNurseHome: React.FC = () => {
           </section>
 
           <section className={card}>
-            <SectionHead title={c.recruiting} right={<Link to="/applications" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.pipeline}</Link>} />
+            <SectionHead title={c.recruiting} right={<Link to="/recruiting" className="text-sm font-bold text-red-dark hover:text-red-deep">{c.pipeline}</Link>} />
             <div className="mt-3 grid grid-cols-4 gap-2 text-center">
               {c.stages.map((s, i) => (
                 <div key={s} className="rounded-xl bg-page px-1 py-3">
@@ -177,7 +177,7 @@ const LeadNurseHome: React.FC = () => {
             </tbody>
           </table>
         </div>
-        <Link to="/schedule" className={`${btnSecondary} mt-4`}>{c.showAll}</Link>
+        <Link to="/rota" className={`${btnSecondary} mt-4`}>{c.showAll}</Link>
       </section>
 
       <section>

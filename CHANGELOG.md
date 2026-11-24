@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-24 — APP7: old dashboards retired
+- Clients, Rota, Team, Recruiting, Money, Documents, Settings and the carer's rota and profile rebuilt in the new frame and layout (EN and ES). Every signed-in screen now shares one layout.
+- Top bar, menu and content aligned on one centred grid. Owner menu shortened so it fits without scrolling.
+- Removed all old dashboard pages and the components and packages only they used. Old addresses redirect.
+- Old joining links that stored ID and bank details in the browser are switched off.
+
 ## 2026-11-24 — APP3 to APP6: every screen on the dashboards canvas is built
 - New, EN and ES: staff joining board, client record (step-through), carer visit in five parts, live-in home tablet, member dashboard with the ICE card, member home tablet, family dashboard, three video screens, emails and notifications, Angels Remote welfare calls.
 - "View as" now also opens Family, Member, the home tablets and Angels Remote from the owner's login.

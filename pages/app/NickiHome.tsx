@@ -11,7 +11,7 @@ import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btn
 
 const copy = {
   en: {
-    title: 'All regions,', accent: 'today', sample: 'sample data', messageAll: 'Message all lead nurses',
+    title: 'All regions,', accent: 'today', sample: 'sample data', messageAll: 'Message all lead nurses', stepThrough: 'Step through to a client',
     visits: 'Visits today', visitsHint: 'Across 3 regions',
     exceptions: 'Open exceptions', exceptionsHint: (n: number) => `${n} need a senior eye`,
     assessments: 'Assessments this week', assessmentsHint: (n: number) => `${n} write-ups overdue`,
@@ -27,7 +27,7 @@ const copy = {
     score: '[score]',
   },
   es: {
-    title: 'Todas las zonas,', accent: 'hoy', sample: 'datos de ejemplo', messageAll: 'Escribir a todas las enfermeras',
+    title: 'Todas las zonas,', accent: 'hoy', sample: 'datos de ejemplo', messageAll: 'Escribir a todas las enfermeras', stepThrough: 'Abrir la ficha de un cliente',
     visits: 'Visitas de hoy', visitsHint: 'En 3 zonas',
     exceptions: 'Incidencias abiertas', exceptionsHint: (n: number) => `${n} requieren supervisión`,
     assessments: 'Valoraciones esta semana', assessmentsHint: (n: number) => `${n} informes con retraso`,
@@ -63,6 +63,7 @@ const NickiHome: React.FC = () => {
   return (
     <>
       <PageHead title={c.title} accent={c.accent} sub={`${dateLabel(lang)} · ${c.sample}`}>
+        <Btn to="/client-record">{c.stepThrough}</Btn>
         <Btn to="/messages" primary>{c.messageAll}</Btn>
       </PageHead>
 
@@ -95,7 +96,7 @@ const NickiHome: React.FC = () => {
                 ))}
               </dl>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link to="/schedule" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openRegion}</Link>
+                <Link to="/rota" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.openRegion}</Link>
                 <Link to="/messages" className={`${btnSecondary} min-h-[40px] text-sm`}>{c.message}</Link>
               </div>
             </article>

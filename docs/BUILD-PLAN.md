@@ -63,9 +63,24 @@ screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) un
 | APP4 | Carer visit (five parts), live-in home tablet | done |
 | APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | done |
 | APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | done |
+| APP7 | Old dashboards retired: Clients, Rota, Team, Recruiting, Money, Documents, Settings, carer rota and profile rebuilt in the new frame | done |
 
 ## Done so far
 
+- APP7 (24 Nov 2026): **the old dashboard system is gone.** Clients (with website enquiries), Rota,
+  Team (with leave), Recruiting, Money (invoices, expenses, download), Documents, Settings and the
+  carer's "My rota" and "Me" were rebuilt in the same frame, layout and components as the canvas
+  screens, EN and ES, on real records from `services/api.ts`. The top bar, menu and page content now
+  share one centred 1440px grid. The rota refuses a carer whose documents are not verified.
+  Deleted: every old page (`Dashboard`, `Clients`, `Schedule`, `HRPersonnel`, `FinanceROI`,
+  `AccountantDashboard`, `Documents`, `Settings`, `Messages`, `Applications`, `AIAssistant`,
+  `StaffPortal`, `StaffVisitApp`, both onboarding forms), `Layout`, `StaffTranslator`, the old
+  message, chat and contract components, and three unused packages (`@google/genai`,
+  `react-signature-canvas`, `recharts`). Old addresses redirect to the new ones.
+  Deliberately dropped, not rebuilt: the AI assistant settings screen, theme and "visual assets"
+  controls, the demo "fiscal" reports and charts, pay rates on staff records, and the old joining
+  links that collected ID and bank details into the browser (now a "not active yet" page).
+  The note above this one saying old screens remain is superseded.
 - APP3 to APP6 (24 Nov 2026): the remaining 17 canvas screens. Staff joining, client record
   (step-through), carer visit in five parts, live-in home tablet, member dashboard with the ICE
   card, member home tablet, family dashboard, three video screens, emails and notifications, and

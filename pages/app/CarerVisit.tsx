@@ -154,7 +154,7 @@ const CarerVisit: React.FC = () => {
             <h2 className="text-lg font-bold">{c.p5}</h2>
             {left > 0 && <p className="mt-1 text-[15px] text-status-due">{c.leftList(left)}</p>}
             <button type="button" disabled={left > 0} onClick={() => setFinished(true)} className={`${btnPrimary} mt-3 w-full disabled:cursor-not-allowed disabled:border-[#C9CDD2] disabled:bg-[#C9CDD2]`}>{c.finish}</button>
-            <Link to="/staff-portal" className={`${btnSecondary} mt-2 w-full`}>{c.couldNot}</Link>
+            <Link to="/my-rota" className={`${btnSecondary} mt-2 w-full`}>{c.couldNot}</Link>
           </section>
         </main>
       )}

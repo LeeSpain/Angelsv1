@@ -3,16 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Eye, ArrowLeft } from 'lucide-react';
 import { User } from '../../types';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { StaffTranslator } from '../StaffTranslator';
 import { SAMPLE_LEAD_NURSE_REGION } from '../../config/sampleDay';
 import { groupForRole, TABS, VIEW_AS } from '../../config/appNav';
 
 /**
  * The frame for every signed-in office screen: charcoal top bar, then one row of tabs that
  * belongs to the person's role. Drawn on the "Angels dashboards" canvas (docs/design/app/).
- *
- * `legacy` wraps a screen that has not been rebuilt from the canvas yet, so it keeps the old
- * skin and its Spanish translator. New screens translate themselves and must not set it.
+
  */
 
 interface AppState {
@@ -68,9 +65,8 @@ const initials = (name: string) => (name || '?').split(' ').map((p) => p[0]).sli
 const AppShell: React.FC<{
   user: User;            // the person signed in
   onLogout: () => void;
-  legacy?: boolean;
   children: React.ReactNode;
-}> = ({ user, onLogout, legacy, children }) => {
+}> = ({ user, onLogout, children }) => {
   const { language, setLanguage } = useLanguage();
   const lang = language === 'es' ? 'es' : 'en';
   const c = copy[lang];
@@ -102,7 +98,8 @@ const AppShell: React.FC<{
 
   return (
     <div className="flex min-h-screen flex-col bg-page font-sans text-ink">
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-char px-4 py-3 text-white sm:px-6">
+      <header className="bg-char text-white">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
         <Link to="/dashboard" aria-label={c.home} className="flex items-center">
           <img src="/brand/angels-logo-horizontal-white.svg" alt="Angels Nursing Care" className="h-9 w-auto" />
         </Link>
@@ -142,19 +139,23 @@ const AppShell: React.FC<{
             <LogOut className="h-[18px] w-[18px]" />
           </button>
         </div>
+      </div>
       </header>
 
       {viewingAs && (
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-status-info-soft px-4 py-2.5 text-[15px] text-status-info sm:px-6">
+        <div className="bg-status-info-soft text-[15px] text-status-info">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <span className="font-semibold">{c.viewing(viewingAs[lang])}</span>
           <button type="button" onClick={() => pickView('')} className="inline-flex min-h-[40px] items-center gap-2 rounded-[10px] border border-status-info bg-white px-3 font-semibold">
             <ArrowLeft className="h-4 w-4" /> {c.back}
           </button>
         </div>
+        </div>
       )}
 
       {tabs.length > 0 && (
-        <nav aria-label={c.sections} className="flex gap-1 overflow-x-auto border-b border-line bg-white px-2 sm:px-4">
+        <nav aria-label={c.sections} className="border-b border-line bg-white">
+          <div className="mx-auto flex w-full max-w-[1440px] gap-1 overflow-x-auto px-2 sm:px-3">
           {tabs.map((t) => {
             const active = location.pathname === t.path;
             return (
@@ -168,16 +169,11 @@ const AppShell: React.FC<{
               </Link>
             );
           })}
+          </div>
         </nav>
       )}
 
-      {legacy ? (
-        <StaffTranslator className="contents">
-          <main className="dashboard-root w-full flex-1" data-dashboard-theme="light">{children}</main>
-        </StaffTranslator>
-      ) : (
-        <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 p-4 sm:p-6">{children}</main>
-      )}
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 p-4 sm:p-6">{children}</main>
     </div>
   );
 };

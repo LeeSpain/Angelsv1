@@ -125,7 +125,7 @@ const LeadNurseHome: React.FC = () => {
           </ul>
         </section>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-5">
           <section className={card}>
             <SectionHead title={c.liveIn} />
             <div className="mt-3 flex items-start gap-3">

@@ -42,3 +42,6 @@ Lead nurse diary · Messages · Tracy staff joining · Nicki step-through to a c
 (five parts) · Live-in home tablet · Member (tablet, phone, laptop) · Family (laptop, phone) ·
 Lee's emails and notifications · Video calls · Angels Remote · ICE card. Then phase 0 (database,
 real login) replaces `config/sampleDay.ts` and `services/api.ts`.
+
+## Update, same day
+APP2 to APP6 were built straight after APP1 on Lee's instruction ("do everything, do not stop"). See `docs/BUILD-PLAN.md` and `docs/design/app/README.md` for what each slice covered and what was left out.

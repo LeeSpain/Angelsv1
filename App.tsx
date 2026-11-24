@@ -11,6 +11,17 @@ import TracySignOff from './pages/app/TracySignOff';
 import CarerToday from './pages/app/CarerToday';
 import LeadNurseDiary from './pages/app/LeadNurseDiary';
 import AppMessages from './pages/app/AppMessages';
+import StaffJoining from './pages/app/StaffJoining';
+import ClientRecord from './pages/app/ClientRecord';
+import CarerVisit from './pages/app/CarerVisit';
+import LiveInTablet from './pages/app/LiveInTablet';
+import Family from './pages/app/Family';
+import Member from './pages/app/Member';
+import MemberTablet from './pages/app/MemberTablet';
+import AdminEmails from './pages/app/AdminEmails';
+import RemoteCalls from './pages/app/RemoteCalls';
+import { VideoCallPhone, VideoCareReview, VideoIncomingTablet } from './pages/app/VideoScreens';
+import { VIEW_AS } from './config/appNav';
 import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
@@ -67,9 +78,9 @@ function AppContent() {
   };
 
   // The owner can look at the app as another role ("View as"). Held in memory only.
-  const { viewAs, setViewAs } = useAppState();
-  const role = user && user.role === 'super_admin' && viewAs ? viewAs : user?.role;
-  const group = role ? groupForRole(role) : null;
+  const { viewAs } = useAppState();
+  const view = user && user.role === 'super_admin' && viewAs ? VIEW_AS.find((v) => v.key === viewAs) : undefined;
+  const group = user ? (view ? view.group : groupForRole(user.role)) : null;
   const toLogin = <Navigate to="/auth" replace />;
   const home = <Navigate to="/dashboard" replace />;
 
@@ -79,16 +90,21 @@ function AppContent() {
   const legacy = (el: React.ReactNode) => (user ? <AppShell user={user} onLogout={handleLogout} legacy>{el}</AppShell> : toLogin);
 
   const dashboard = () => {
-    if (!user || !role) return toLogin;
+    if (!user) return toLogin;
     switch (group) {
       case 'owner': return fresh(<OwnerHome user={user} />);
       case 'senior': return fresh(<NickiHome />);
       case 'leadNurse': return fresh(<LeadNurseHome />);
       case 'office': return fresh(<TracySignOff />);
-      case 'carer': return <CarerToday user={user} onLogout={handleLogout} onBack={viewAs ? () => setViewAs(null) : undefined} />;
-      default: return legacy(<Dashboard user={{ ...user, role }} />);
+      case 'remote': return fresh(<RemoteCalls />);
+      case 'carer': return <CarerToday user={user} onLogout={handleLogout} />;
+      case 'family': return <Family onLogout={handleLogout} />;
+      case 'member': return <Member onLogout={handleLogout} />;
+      default: return legacy(<Dashboard user={user} />);
     }
   };
+  /** Show a screen only to the groups it belongs to; everyone else goes to their own home. */
+  const only = (groups: string[], el: React.ReactNode) => (!user ? toLogin : group && groups.includes(group) ? el : home);
 
   return (
     <BrowserRouter>
@@ -110,10 +126,20 @@ function AppContent() {
         
         {/* SIGNED-IN APP: each role has its own home (config/appNav.ts) */}
         <Route path="/dashboard" element={dashboard()} />
-        <Route path="/all-regions" element={group === 'owner' || group === 'senior' ? fresh(<NickiHome />) : user ? home : toLogin} />
-        <Route path="/diary" element={group === 'leadNurse' ? fresh(<LeadNurseDiary />) : user ? home : toLogin} />
+        <Route path="/all-regions" element={only(['owner', 'senior'], fresh(<NickiHome />))} />
+        <Route path="/client-record" element={only(['owner', 'senior'], fresh(<ClientRecord />))} />
+        <Route path="/diary" element={only(['leadNurse'], fresh(<LeadNurseDiary />))} />
+        <Route path="/care-review" element={only(['leadNurse', 'senior'], fresh(<VideoCareReview />))} />
         <Route path="/messages" element={fresh(<AppMessages />)} />
-        <Route path="/sign-off" element={group === 'owner' || group === 'office' ? fresh(<TracySignOff />) : user ? home : toLogin} />
+        <Route path="/sign-off" element={only(['owner', 'office'], fresh(<TracySignOff />))} />
+        <Route path="/joining" element={only(['owner', 'office'], fresh(<StaffJoining />))} />
+        <Route path="/emails" element={only(['owner'], fresh(<AdminEmails />))} />
+        <Route path="/remote-calls" element={only(['senior', 'remote'], fresh(<RemoteCalls />))} />
+        <Route path="/visit-app" element={only(['carer'], <CarerVisit />)} />
+        <Route path="/home-tablet" element={only(['carer'], <LiveInTablet onLogout={handleLogout} />)} />
+        <Route path="/family/call" element={only(['family', 'member'], <VideoCallPhone />)} />
+        <Route path="/member/tablet" element={only(['member'], <MemberTablet onLogout={handleLogout} />)} />
+        <Route path="/member/tablet/call" element={only(['member'], <VideoIncomingTablet />)} />
 
         {/* OLD DASHBOARD SCREENS, in the new frame until each is rebuilt from the canvas */}
         <Route path="/clients" element={legacy(<Clients />)} />

@@ -59,13 +59,25 @@ screens exist, so screens use the canvas's sample day (`config/sampleDay.ts`) un
 |----|-------|--------|
 | APP1 | New frame, per-role tabs, owner overview, lead nurse today, Nicki all regions, Tracy sign-off, carer today | done |
 | APP2 | Lead nurse diary, Messages | done |
-| APP3 | Tracy staff joining, Nicki step-through to a client | next |
-| APP4 | Carer visit (five parts), live-in home tablet | |
-| APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | |
-| APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | |
+| APP3 | Tracy staff joining, Nicki step-through to a client | done |
+| APP4 | Carer visit (five parts), live-in home tablet | done |
+| APP5 | Member (tablet, phone, laptop), Family (laptop, phone) | done |
+| APP6 | Lee's emails and notifications, video calls, Angels Remote, ICE card | done |
 
 ## Done so far
 
+- APP3 to APP6 (24 Nov 2026): the remaining 17 canvas screens. Staff joining, client record
+  (step-through), carer visit in five parts, live-in home tablet, member dashboard with the ICE
+  card, member home tablet, family dashboard, three video screens, emails and notifications, and
+  Angels Remote. **All 25 canvas screens plus the owner overview are built, in EN and ES.**
+  Members, the home tablet and Angels Remote have no login yet and are reached through the
+  owner's "View as". Everything is on the canvas's sample day; taps are held on screen only and
+  nothing is saved, sent or charged. What was left out is listed in `docs/design/app/README.md`.
+  Not rebuilt (still the old screens, inside the new frame): Clients, Rota, Team, Money,
+  Documents, Settings, Recruiting, Accountant view, the old staff portal and onboarding forms.
+  `components/Layout.tsx` and `pages/Messages.tsx` are no longer routed and can be deleted.
+- **Next: phase 0** (database, real login with passwords checked, roles for member and remote
+  caller, forms saving, audit log). Blocked on Lee creating the Supabase project and Resend account.
 - APP2 (24 Nov 2026): lead nurse diary (week grid on laptop, list by day on phone) and the new
   Messages screen (family, staff and team conversations, staff-only notes). Replies are kept in
   memory only; nothing is sent. The old Messages page is no longer routed. 8 of 26 screens built.

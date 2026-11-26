@@ -18,61 +18,57 @@ The area pages show the picture full width, 480 px tall on a laptop and 420 px t
 fade across the bottom and the page title over it, bottom left. So:
 
 - Wide, 21:9 (about 2400 × 1000).
-- People and the main subject in the **middle third** (a phone shows only the centre).
+- The landmark in the **middle third** (a phone shows only the centre).
 - Bottom third calm and not too bright (the title sits there). Sky or sea at the top is good.
-- No text, signs with readable words, logos, watermarks or badges anywhere.
+- No people, text, signs with readable words, logos, watermarks or badges anywhere.
 
 ## Shared style block (paste first, every time)
 
 ```
-Photorealistic editorial photograph, shot on a full-frame camera with a 35mm lens, shallow depth of field.
-Warm, natural late-morning Mediterranean light, soft shadows, gentle golden tones, clear pale-blue sky.
-Match the colour grade, lighting and realism of the attached reference photo. Do not copy its people.
-Calm, warm, dignified and family-first: a professional carer and an older person who are relaxed together.
-The carer wears plain white scrubs with no logo. Natural skin, natural hands with five fingers, kind real
-expressions, not posed like stock photography. Spanish coastal setting, authentic and specific to the place.
-Wide cinematic 21:9 composition, subjects in the middle third, calm uncluttered lower third, space at the top
-for sky. No text, no signs with words, no logos, no watermark, no frames or borders.
+Photorealistic travel and editorial photograph, shot on a full-frame camera with a 24mm lens at golden-morning
+light, crisp and clean. Warm, natural Mediterranean light, soft long shadows, gentle golden tones, clear
+pale-blue sky with a few thin clouds. Match the colour grade, warmth and realism of the attached reference
+photo. No people in the frame (or only tiny, distant, out-of-focus figures). Authentic and specific to the
+place, not a generic postcard. Wide cinematic 21:9 composition with the main landmark in the middle third,
+open sky across the top, and a calm, uncluttered, slightly darker foreground in the lower third. No text, no
+signs with words, no logos, no watermark, no frames or borders, no drones-eye distortion.
 ```
 
-## Scenes (paste after the style block)
+## Scenes (paste after the style block). Area heroes show the place and its landmark, not people.
 
-### Almería → `public/images/regions/almeria.jpg`
+### Almería → `public/images/regions/almeria.jpg` (in use, 26 Nov 2026)
 ```
-Scene: a whitewashed terrace above Mojácar, with the sea far below and dry golden hills behind. A carer in
-white scrubs sits at a small iron table sharing a late breakfast of toast, tomatoes and coffee with a smiling
-older man in a linen shirt. Agave and a pot of geraniums in the foreground, a few white cube houses on the
-hillside behind them, soft sea haze. Quiet, sunny, independent, unhurried.
-```
-
-### Murcia → `public/images/regions/murcia.jpg`
-```
-Scene: a garden path under orange and lemon trees in the Murcia countryside, ripe fruit on the branches. A
-carer in white scrubs walks slowly beside an older woman who holds her arm and laughs, a straw hat in her
-other hand. In the soft background a calm shallow lagoon (the Mar Menor) and a thin strip of land on the
-horizon. Fresh, green, gentle, supportive.
+Scene: the Alcazaba of Almería, the great sandy-stone Moorish fortress on its hill, its long walls climbing
+the slope above the white city, with the bay and the deep-blue Mediterranean behind it. Golden morning light
+on the ramparts. Palm trees and agave in the foreground. Dry, warm, majestic.
 ```
 
-### Alicante → `public/images/regions/alicante.jpg`
+### Murcia → `public/images/regions/murcia.jpg` (in use, 26 Nov 2026)
 ```
-Scene: a palm-lined seafront promenade in Alicante in the morning, the bay behind and a castle on a rocky
-hill in the soft distance. A carer in white scrubs and an older woman in a light cardigan sit on a bench
-looking at a tablet together and smiling. A few distant, out-of-focus walkers. Bright, lively, reassuring.
-```
-
-### Costa del Sol (opening soon) → `public/images/regions/costa-del-sol.jpg`
-```
-Scene: a bright white villa terrace near Marbella with pink bougainvillea, a blue sea behind and a hazy
-mountain range above it. A live-in carer in white scrubs pours tea for an older couple sitting together at a
-round table; the couple hold hands. Relaxed, homely, secure. Slightly softer, "coming soon" feel: a little
-more empty space around the people.
+Scene: the baroque bell tower of Murcia Cathedral rising above terracotta rooftops and orange trees heavy
+with fruit, the calm Segura river in the foreground reflecting the warm stone. Soft golden light, a clear
+blue sky. Green, fertile and elegant.
 ```
 
-### Costa Blanca North (opening soon) → `public/images/regions/costa-blanca-north.jpg`
+### Alicante → `public/images/regions/alicante.jpg` (still to do; the page shows a stock photo until then)
 ```
-Scene: a sunny balcony overlooking the bay at Calpe, with a great rock rising from the sea in the distance
-and terracotta pots with lavender and rosemary in the foreground. A carer in white scrubs kneels beside an
-older man in a blue shirt, showing him something on a tablet, both smiling. Warm, open, hopeful, spacious.
+Scene: Santa Bárbara Castle on its rocky hill above Alicante, seen across the bay, with the palm-lined
+Explanada promenade and its wavy mosaic paving in the foreground and the sea sparkling to one side. Bright
+morning light. Lively, open and sunny.
+```
+
+### Costa del Sol (opening soon) → `public/images/regions/costa-del-sol.jpg` (in use, 26 Nov 2026)
+```
+Scene: the white old town of Marbella spilling down to the sea, with the rounded mountain La Concha rising
+behind it and a gentle blue sea in front. Bougainvillea in the foreground. Calm, bright and unhurried, with
+a little more open sky than the others.
+```
+
+### Costa Blanca North (opening soon) → `public/images/regions/costa-blanca-north.jpg` (in use, 26 Nov 2026)
+```
+Scene: the Peñón de Ifach, the huge rock rising from the sea at Calpe, seen across a calm blue bay with a
+sweep of white buildings and a pale beach below it. Soft morning haze on the rock. Lavender and rosemary in
+the foreground. Spacious and hopeful.
 ```
 
 ## Careers photo (a different picture, so Careers does not reuse the homepage hero)

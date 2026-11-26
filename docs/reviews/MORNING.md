@@ -1,3 +1,15 @@
+# Morning summary (reviewer, updated 26 Nov 2026)
+
+## Merge status
+Nothing to merge: the whole stack is already in main (caa7381, which includes slice/app1-role-screens tip b8260d4). The two newest commits on that slice (careers hero image hook, area hero images) were reviewed this run: verify 10/10 GREEN, npm test 10/10, backend untouched, no new text, no prices, no localStorage change. Details in docs/reviews/APP1-APP9.md.
+
+## New since 24 Nov: image-only changes, ready for Lee
+Careers page now looks for careers-hero.jpg and falls back to the home photo. Four area photos were added (Almeria, Murcia, Costa del Sol, Costa Blanca North). Please glance at the images on a phone and confirm you hold the rights to them. The three open decisions from the 24 Nov note (ICE Alarm 24.99 line, questions 10 to 12, sample figures) still stand.
+
+## Next
+Phase 0 (Supabase database and real login). No further slice waiting.
+
+---
 # Morning summary (reviewer, updated 24 Nov 2026)
 
 ## Merge status

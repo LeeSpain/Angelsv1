@@ -17,3 +17,7 @@ Reviewed 24 Nov 2026. Tip is already merged into main (32d06d1) by another sessi
 2. `pages/app/Member.tsx` states "From 24.99 euro a month, paid to ICE Alarm España". I cannot find where Lee confirmed this. Confirm it or remove it before real members see it.
 3. Open questions 10, 11 and 12 in docs/QUESTIONS.md (starting pay on adverts under the new law, who makes welfare calls, live-in outside our areas) are unanswered. Careers adverts must not be used for real hiring until 10 is answered.
 4. Process: no draft pull request report exists, as the work went straight to main.
+
+
+## Addendum 26 Nov 2026: commits 6c24c43 and b8260d4 (tip b8260d4)
+Verdict: ready for Lee. verify 10/10 GREEN, npm test 10/10. Changes: Careers hero src with onError fallback to hero-home.jpg (no text added, EN/ES unaffected); four region JPGs in public/images/regions; docs/design/IMAGE-PROMPTS.md edited. No backend, services or price changes; no application-decision code touched. Already merged to main (caa7381) by another session.

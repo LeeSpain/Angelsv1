@@ -154,7 +154,8 @@ export default function Careers() {
           </div>
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <img
-              src="/images/hero-home.jpg"
+              src="/images/careers-hero.jpg"
+              onError={(e) => { const el = e.currentTarget; if (!el.src.endsWith("/images/hero-home.jpg")) el.src = "/images/hero-home.jpg"; }}
               alt=""
               className="aspect-[4/5] w-full rounded-[32px] object-cover object-[50%_35%] shadow-lift"
               width={928}

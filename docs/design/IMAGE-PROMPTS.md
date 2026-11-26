@@ -78,8 +78,8 @@ older man in a blue shirt, showing him something on a tablet, both smiling. Warm
 ## Careers photo (a different picture, so Careers does not reuse the homepage hero)
 
 Replaces the homepage photo on `/careers`. Portrait, not wide. Save as `public/images/careers-hero.jpg`,
-1600 × 2000 px (4:5), under 400 KB. **Then tell Claude to switch the Careers page to it**: today `/careers`
-still shows the homepage hero.
+1600 × 2000 px (4:5), under 400 KB. The Careers page already looks for this file and shows the homepage
+photo until it exists, so there is nothing to change in the code.
 
 ```
 Photorealistic editorial photograph, portrait 4:5, shot on a full-frame camera with a 50mm lens, shallow

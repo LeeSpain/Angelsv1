@@ -1,3 +1,15 @@
+# Morning summary (reviewer, updated 29 Nov 2026)
+
+## Merge status
+Nothing to merge: the whole stack is already in main (648b136, which includes slice/app1-role-screens tip 90e51c5). Verify 10/10 GREEN and npm test 10/10 on that tip.
+
+## New since 26 Nov: one image change, ready for Lee
+The Home help service page now shows a real hero photo (with English and Spanish alt text). Nothing else changed. Please confirm you hold the rights to the photo and glance at it on a phone. The open decisions from the 24 Nov note (ICE Alarm 24.99 line, questions 10 to 12, sample figures) still stand.
+
+## Next
+Phase 0 (Supabase database and real login). No further slice waiting.
+
+---
 # Morning summary (reviewer, updated 26 Nov 2026)
 
 ## Merge status

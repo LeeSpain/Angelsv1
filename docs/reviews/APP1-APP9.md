@@ -21,3 +21,9 @@ Reviewed 24 Nov 2026. Tip is already merged into main (32d06d1) by another sessi
 
 ## Addendum 26 Nov 2026: commits 6c24c43 and b8260d4 (tip b8260d4)
 Verdict: ready for Lee. verify 10/10 GREEN, npm test 10/10. Changes: Careers hero src with onError fallback to hero-home.jpg (no text added, EN/ES unaffected); four region JPGs in public/images/regions; docs/design/IMAGE-PROMPTS.md edited. No backend, services or price changes; no application-decision code touched. Already merged to main (caa7381) by another session.
+
+## Addendum 29 Nov 2026: commit 90e51c5 (tip 90e51c5)
+Reviewed. Already merged into main (648b136). One new photo (public/images/services/home-help.jpg) and a small change in pages/ServicePage.tsx so the Home help page shows it, with alt text in English and Spanish. Other service pages keep the placeholder.
+- `npm run verify`: 10/10 GREEN. `npm test`: 10/10 pass.
+- No new public claims, no prices, no localStorage change, backend/ untouched, no application decision logic.
+- For Lee: confirm you hold the rights to the photo, and glance at it on a phone.

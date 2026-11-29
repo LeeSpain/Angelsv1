@@ -6,6 +6,14 @@ import { PublicNav, PublicFooter, BRAND } from "../components/public/PublicShell
 import { getService, SERVICE_NAMES, ServiceSlug } from "../config/services";
 import NotFound from "./NotFound";
 
+/** Real photos, added as Lee supplies them. Others show the placeholder. */
+const SERVICE_PHOTOS: Partial<Record<ServiceSlug, { en: string; es: string }>> = {
+  "home-help": {
+    en: "A carer holding the hand of a smiling older woman on a sunny whitewashed terrace above the sea",
+    es: "Una cuidadora sostiene la mano de una mujer mayor sonriente en una terraza encalada y soleada sobre el mar",
+  },
+};
+
 const SERVICE_ICONS: Record<ServiceSlug, React.ComponentType<{ className?: string }>> = {
   "home-help": Home,
   nursing: Stethoscope,
@@ -123,13 +131,22 @@ export default function ServicePage() {
               </a>
             </div>
           </div>
-          <div
-            role="img"
-            aria-label="Photo placeholder"
-            className="flex aspect-[5/4] items-center justify-center rounded-[26px] bg-red-tint p-8 text-center"
-          >
-            <span className="max-w-xs text-[15px] font-semibold text-red-deep">{c.photoPlaceholder(SERVICE_NAMES[service.slug][language])}</span>
-          </div>
+          {SERVICE_PHOTOS[service.slug] ? (
+            <img
+              src={`/images/services/${service.slug}.jpg`}
+              alt={SERVICE_PHOTOS[service.slug]![language]}
+              className="aspect-[5/4] w-full rounded-[26px] object-cover object-[52%_50%] shadow-soft"
+              loading="eager"
+            />
+          ) : (
+            <div
+              role="img"
+              aria-label="Photo placeholder"
+              className="flex aspect-[5/4] items-center justify-center rounded-[26px] bg-red-tint p-8 text-center"
+            >
+              <span className="max-w-xs text-[15px] font-semibold text-red-deep">{c.photoPlaceholder(SERVICE_NAMES[service.slug][language])}</span>
+            </div>
+          )}
         </div>
       </section>
 

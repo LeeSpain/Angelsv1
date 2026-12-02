@@ -75,6 +75,10 @@ const TracySignOff: React.FC = () => {
   const c = copy[lang];
   const w = SAMPLE_WEEK;
   const [filter, setFilter] = useState(0);
+  const showTable = (i: number) => {
+    setFilter(i);
+    document.getElementById('signoff-table')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const rows = LINES.filter((l) => (filter === 1 ? !l.clean : filter === 2 ? l.clean : true));
 
   return (
@@ -86,13 +90,13 @@ const TracySignOff: React.FC = () => {
       <LiveCounts lang={lang} />
 
       <section className="flex flex-wrap gap-4">
-        <Stat label={c.clean} value={String(w.cleanLines)} hint={c.cleanHint} />
-        <Stat label={c.exceptions} value={String(w.exceptions)} hint={c.exceptionsHint} warn />
-        <Stat label={c.draft} value={w.draftTotal} hint={c.draftHint(w.lines)} />
-        <Stat label={c.unpaid} value={w.unpaidTotal} hint={c.unpaidHint(w.unpaidCount)} />
+        <Stat label={c.clean} value={String(w.cleanLines)} hint={c.cleanHint} onClick={() => showTable(2)} />
+        <Stat label={c.exceptions} value={String(w.exceptions)} hint={c.exceptionsHint} warn onClick={() => showTable(1)} />
+        <Stat label={c.draft} value={w.draftTotal} hint={c.draftHint(w.lines)} to="/money" />
+        <Stat label={c.unpaid} value={w.unpaidTotal} hint={c.unpaidHint(w.unpaidCount)} to="/money" />
       </section>
 
-      <section className={card}>
+      <section id="signoff-table" className={`${card} scroll-mt-24`}>
         <SectionHead
           title={c.table}
           right={
@@ -122,14 +126,14 @@ const TracySignOff: React.FC = () => {
               {rows.map((l) => (
                 <tr key={l.id} className={l.clean ? '' : 'bg-[#FFFCF5]'}>
                   <td className="px-2 py-3">
-                    <div className="font-semibold">{l.id} · {tx(l.kind, lang)}</div>
+                    <Link to="/clients" className="font-semibold underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{l.id} · {tx(l.kind, lang)}</Link>
                     <div className="text-sm text-ink-soft">{tx(l.note, lang)}</div>
                   </td>
                   <td className="px-2 py-3 tabular-nums">{tx(l.planned, lang)}</td>
                   <td className="px-2 py-3 tabular-nums">{tx(l.stamped, lang)}</td>
                   <td className="px-2 py-3 font-semibold tabular-nums">{l.invoice}</td>
                   <td className="px-2 py-3">{tx(l.pays, lang)}</td>
-                  <td className="px-2 py-3"><Chip tone={l.tone}>{tx(l.check, lang)}</Chip></td>
+                  <td className="px-2 py-3"><Chip tone={l.tone} to={l.clean ? undefined : l.tone === 'red' ? '/money' : l.tone === 'info' ? '/clients' : '/rota'}>{tx(l.check, lang)}</Chip></td>
                 </tr>
               ))}
             </tbody>
@@ -145,7 +149,7 @@ const TracySignOff: React.FC = () => {
             {UNPAID.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
                 <div className="min-w-[200px] flex-1">
-                  <div className="font-semibold tabular-nums">{u.id} · {u.amount}</div>
+                  <Link to="/money" className="font-semibold tabular-nums underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{u.id} · {u.amount}</Link>
                   <div className="text-sm text-ink-soft">{tx(u.note, lang)}</div>
                 </div>
                 <Chip tone={u.tone}>{c.days(u.days)}</Chip>
@@ -160,9 +164,11 @@ const TracySignOff: React.FC = () => {
           <SectionHead title={c.cards} />
           <ul className="mt-2 divide-y divide-line">
             {[[c.cardDue, w.cardDue], [c.cardWaiting, w.cardWaiting], [c.cardFailed, w.cardFailed]].map(([label, v]: any) => (
-              <li key={label} className="flex items-center justify-between gap-3 py-3">
-                <span>{label}</span>
-                <span className="font-bold tabular-nums">{v.n} · {v.total}</span>
+              <li key={label}>
+                <Link to="/money" className="flex items-center justify-between gap-3 py-3 hover:text-red-dark">
+                  <span>{label}</span>
+                  <span className="font-bold tabular-nums">{v.n} · {v.total} →</span>
+                </Link>
               </li>
             ))}
           </ul>

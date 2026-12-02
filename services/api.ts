@@ -350,6 +350,12 @@ export const api = {
             db.set('leave_requests', [item, ...current]);
             return item;
         },
+        /** A carer withdraws a request that nobody has answered yet. */
+        cancel: async (id: string) => {
+            await delay();
+            const current = db.get('leave_requests', []);
+            db.set('leave_requests', current.filter((r: LeaveRequest) => !(r.id === id && String(r.status) === 'Pending')));
+        },
         updateStatus: async (id: string, status: LeaveRequest['status'], reviewedBy: string) => {
             await delay();
             const current = db.get('leave_requests', []);

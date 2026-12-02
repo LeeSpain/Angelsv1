@@ -112,10 +112,10 @@ const LeadNurseHome: React.FC = () => {
       </section>
 
       <section className="flex flex-wrap gap-4">
-        <Stat label={c.visits} value="31" hint={c.visitsHint} />
-        <Stat label={c.carers} value="9" hint={c.carersHint} />
-        <Stat label={c.noCover} value="3" hint={c.noCoverHint} warn />
-        <Stat label={c.hours} value="188" hint={c.hoursHint} />
+        <Stat label={c.visits} value="31" hint={c.visitsHint} to="/diary" />
+        <Stat label={c.carers} value="9" hint={c.carersHint} to="/team" />
+        <Stat label={c.noCover} value="3" hint={c.noCoverHint} warn to="/rota" />
+        <Stat label={c.hours} value="188" hint={c.hoursHint} to="/rota" />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -134,7 +134,7 @@ const LeadNurseHome: React.FC = () => {
             <div className="mt-3 flex items-start gap-3">
               <div aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-page text-sm font-bold text-ink-soft">SV</div>
               <div className="flex-1">
-                <div className="font-semibold">CL0537, Los Gallardos</div>
+                <Link to="/clients" className="font-semibold underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">CL0537, Los Gallardos</Link>
                 <div className="text-sm text-ink-soft">{c.liveInWho}</div>
                 <div className="mt-2"><Chip tone="ok">{c.allRecorded}</Chip></div>
                 <div className="mt-2 text-sm text-ink-mute">{c.liveInNext}</div>
@@ -170,11 +170,11 @@ const LeadNurseHome: React.FC = () => {
               {VISITS.map((v) => (
                 <tr key={v.client + v.time}>
                   <td className="whitespace-nowrap px-2 py-3 tabular-nums">{v.time}</td>
-                  <td className="px-2 py-3 font-semibold">{v.client}</td>
+                  <td className="px-2 py-3 font-semibold"><Link to="/clients" className="underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{v.client}</Link></td>
                   <td className="px-2 py-3">{v.town}</td>
                   <td className="px-2 py-3">{v.carer}</td>
                   <td className="px-2 py-3 tabular-nums">{tx(v.clock, lang)}</td>
-                  <td className="px-2 py-3"><Chip tone={v.tone}>{tx(v.status, lang)}</Chip></td>
+                  <td className="px-2 py-3"><Chip tone={v.tone} to="/diary">{tx(v.status, lang)}</Chip></td>
                 </tr>
               ))}
             </tbody>
@@ -186,9 +186,9 @@ const LeadNurseHome: React.FC = () => {
       <section>
         <SectionHead title={c.week} />
         <div className="mt-3 flex flex-wrap gap-4">
-          <Stat label={c.onTime} value="94%" hint=" " />
-          <Stat label={c.docs} value={c.docsVal} hint=" " />
-          <Stat label={c.clients} value="28" hint={c.clientsHint} />
+          <Stat label={c.onTime} value="94%" hint=" " to="/rota" />
+          <Stat label={c.docs} value={c.docsVal} hint=" " to="/documents" />
+          <Stat label={c.clients} value="28" hint={c.clientsHint} to="/clients" />
           <Stat label={c.margin} value={c.marginVal} hint={c.marginHint} />
         </div>
       </section>

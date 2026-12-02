@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LiveCounts from '../../components/app/LiveCounts';
 import { SAMPLE_OPENING, SAMPLE_REGIONS, SAMPLE_TOTALS } from '../../config/sampleDay';
-import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
+import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, dateLabel, L, tx, Bi, ValueRow } from '../../components/app/ui';
 
 /**
  * All regions: Nicki's overview, also the owner's "Regions" tab.
@@ -75,11 +75,11 @@ const NickiHome: React.FC<{ owner?: boolean }> = ({ owner }) => {
       {!owner && <p className="rounded-2xl border border-[#BCD3EE] bg-status-info-soft px-4 py-3 text-status-info">{c.role}</p>}
 
       <section className="flex flex-wrap gap-4">
-        <Stat label={c.visits} value={String(t.visitsToday)} hint={c.visitsHint} />
-        <Stat label={c.exceptions} value={String(t.openExceptions)} hint={c.exceptionsHint(t.seniorEye)} warn />
-        <Stat label={c.assessments} value={String(t.assessmentsThisWeek)} hint={c.assessmentsHint(t.writeUpsOverdue)} />
-        <Stat label={c.family} value={String(t.familyWaiting)} hint={c.familyHint(t.longestWaitHours)} />
-        <Stat label={c.liveIn} value={String(t.liveInHomes)} hint={c.liveInHint} />
+        <Stat label={c.visits} value={String(t.visitsToday)} hint={c.visitsHint} to="/rota" />
+        <Stat label={c.exceptions} value={String(t.openExceptions)} hint={c.exceptionsHint(t.seniorEye)} warn to="/incidents" />
+        <Stat label={c.assessments} value={String(t.assessmentsThisWeek)} hint={c.assessmentsHint(t.writeUpsOverdue)} to="/clients" />
+        <Stat label={c.family} value={String(t.familyWaiting)} hint={c.familyHint(t.longestWaitHours)} to="/messages" />
+        <Stat label={c.liveIn} value={String(t.liveInHomes)} hint={c.liveInHint} to="/clients" />
       </section>
 
       <section>
@@ -92,7 +92,7 @@ const NickiHome: React.FC<{ owner?: boolean }> = ({ owner }) => {
                   <h3 className="text-lg font-bold">{r.name}</h3>
                   <p className="text-sm text-ink-soft">{r.leadNurse} · {r.where[lang]}</p>
                 </div>
-                <Chip tone={r.open >= 4 ? 'red' : 'due'}>{c.open(r.open)}</Chip>
+                <Chip tone={r.open >= 4 ? 'red' : 'due'} to="/incidents">{c.open(r.open)}</Chip>
               </div>
               <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
                 {[[c.kVisits, r.visits], [c.kCarers, r.carersOn], [c.kLiveIn, r.liveIn], [c.kOnTime, r.onTime]].map(([k, v]) => (
@@ -135,10 +135,7 @@ const NickiHome: React.FC<{ owner?: boolean }> = ({ owner }) => {
           <SectionHead title={c.quality} />
           <ul className="mt-2 divide-y divide-line">
             {c.q.map((label, i) => (
-              <li key={label} className="flex items-center justify-between gap-3 py-3">
-                <span>{label}</span>
-                <span className="text-lg font-bold tabular-nums">{QUALITY[i] ?? c.score}</span>
-              </li>
+              <ValueRow key={label} to={['/clients', '/incidents', '/incidents', '/documents', '/messages'][i]} label={label} value={QUALITY[i] ?? c.score} />
             ))}
           </ul>
         </section>

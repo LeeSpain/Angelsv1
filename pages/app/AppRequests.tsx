@@ -21,6 +21,7 @@ const copy = {
       late: (t: string) => `Running about ${t} minutes late`, swap: (t: string) => `Asks to swap the shift on ${t}`, 'family-change': (t: string) => `Asks for a change: ${t}`,
       'visit-change': (t: string) => `Asks to change a visit: ${t}`, 'out-today': () => 'Is out today: no visit needed', 'plan-agreed': () => 'Agrees with the care plan',
       'plan-talk': () => 'Wants to talk about the care plan: please ring', 'care-feedback': (t: string) => `How was your care today: ${t}`,
+      'cant-make': (t: string) => `Cannot make the shift on ${t}: please find cover`, 'sick-today': () => 'Is unwell and cannot work today: please find cover',
     } as Record<string, (t: string) => string>,
     about: 'About',
   },
@@ -32,13 +33,13 @@ const copy = {
     k: {
       late: (t: string) => `Llega unos ${t} minutos tarde`, swap: (t: string) => `Pide cambiar el turno del ${t}`, 'family-change': (t: string) => `Pide un cambio: ${t}`,
       'visit-change': (t: string) => `Pide cambiar una visita: ${t}`, 'out-today': () => 'Hoy no está en casa: no hace falta visita', 'plan-agreed': () => 'Está de acuerdo con el plan de cuidados',
-      'plan-talk': () => 'Quiere hablar del plan de cuidados: llamar', 'care-feedback': (t: string) => `Cómo ha sido tu cuidado hoy: ${({ good: 'bien', 'all right': 'regular', 'not good': 'mal' } as Record<string, string>)[t] || t}`,
+      'plan-talk': () => 'Quiere hablar del plan de cuidados: llamar', 'cant-make': (t: string) => `No puede hacer el turno del ${t}: buscar cobertura`, 'sick-today': () => 'Está mala y hoy no puede trabajar: buscar cobertura', 'care-feedback': (t: string) => `Cómo ha sido tu cuidado hoy: ${({ good: 'bien', 'all right': 'regular', 'not good': 'mal' } as Record<string, string>)[t] || t}`,
     } as Record<string, (t: string) => string>,
     about: 'Sobre',
   },
 };
 
-const tone = (r: any): Tone => (r.kind === 'late' || r.kind === 'plan-talk' || (r.kind === 'care-feedback' && r.text === 'not good') ? 'red' : r.kind === 'plan-agreed' || (r.kind === 'care-feedback' && r.text === 'good') ? 'ok' : 'due');
+const tone = (r: any): Tone => (r.kind === 'late' || r.kind === 'cant-make' || r.kind === 'sick-today' || r.kind === 'plan-talk' || (r.kind === 'care-feedback' && r.text === 'not good') ? 'red' : r.kind === 'plan-agreed' || (r.kind === 'care-feedback' && r.text === 'good') ? 'ok' : 'due');
 
 const AppRequests: React.FC<{ user: User }> = ({ user }) => {
   const { language } = useLanguage();

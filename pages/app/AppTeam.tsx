@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
-import { LeaveRequest, Staff, User } from '../../types';
+import { LeaveRequest, Shift, Staff, User } from '../../types';
 import { STAFF_REGIONS, displayRegion } from '../../config/regions';
 import { Chip, Empty, Field, FilterPills, PageHead, SectionHead, Stat, Tone, btnPrimary, btnSecondary, card, fmtDate, inputCls, tdCls, thCls } from '../../components/app/ui';
 
@@ -24,7 +24,7 @@ const copy = {
     newNote: 'A new person starts as "Not checked" and cannot go on the rota until their documents are verified.',
     contact: 'Contact', started: 'Started', employment: 'Contract', docs: 'Documents', noDocs: 'No documents on file.', expires: 'expires', doc: { verified: 'Verified', pending: 'To check', rejected: 'Rejected' } as Record<string, string>,
     canRota: 'Can go on the rota', cannotRota: 'Cannot go on the rota yet',
-    leave: 'Leave requests', noLeave: 'No leave requests.', approve: 'Approve', decline: 'Decline',
+    leave: 'Leave requests', noLeave: 'No leave requests.', approve: 'Approve', decline: 'Decline', clash: (n: number) => `${n} ${n === 1 ? 'visit' : 'visits'} to cover`, noClash: 'No visits affected', openRota: 'Open rota',
     lt: { Annual: 'Annual leave', Sick: 'Sick leave', Personal: 'Personal', Maternity: 'Maternity or paternity', Unpaid: 'Unpaid' } as Record<string, string>,
     ls: { Pending: 'Waiting', Approved: 'Approved', Rejected: 'Declined' } as Record<string, string>,
   },
@@ -39,7 +39,7 @@ const copy = {
     newNote: 'Una persona nueva empieza como «Sin comprobar» y no puede entrar en el cuadrante hasta verificar sus documentos.',
     contact: 'Contacto', started: 'Inicio', employment: 'Contrato', docs: 'Documentos', noDocs: 'No hay documentos archivados.', expires: 'caduca', doc: { verified: 'Verificado', pending: 'Por comprobar', rejected: 'Rechazado' } as Record<string, string>,
     canRota: 'Puede entrar en el cuadrante', cannotRota: 'Aún no puede entrar en el cuadrante',
-    leave: 'Solicitudes de ausencia', noLeave: 'No hay solicitudes de ausencia.', approve: 'Aprobar', decline: 'Rechazar',
+    leave: 'Solicitudes de ausencia', noLeave: 'No hay solicitudes de ausencia.', approve: 'Aprobar', decline: 'Rechazar', clash: (n: number) => `${n} ${n === 1 ? 'visita' : 'visitas'} por cubrir`, noClash: 'Ninguna visita afectada', openRota: 'Abrir cuadrante',
     lt: { Annual: 'Vacaciones', Sick: 'Baja médica', Personal: 'Asuntos propios', Maternity: 'Maternidad o paternidad', Unpaid: 'Sin sueldo' } as Record<string, string>,
     ls: { Pending: 'En espera', Approved: 'Aprobada', Rejected: 'Rechazada' } as Record<string, string>,
   },
@@ -63,6 +63,8 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', role: 0, region: STAFF_REGIONS[0] as string });
 
   const load = () => api.staff.list().then(setStaff).catch(() => setStaff([]));
+  const [shiftList, setShiftList] = useState<Shift[]>([]);
+  useEffect(() => { api.shifts.list().then(setShiftList).catch(() => {}); }, []);
   const loadLeave = () => api.leaveRequests.list().then(setLeave).catch(() => setLeave([]));
   useEffect(() => { load(); loadLeave(); }, []);
 
@@ -173,6 +175,7 @@ const AppTeam: React.FC<{ user: User }> = ({ user }) => {
                 <div className="min-w-[220px] flex-1">
                   <div className="font-semibold">{l.staffName} · {c.lt[l.type] || l.type}</div>
                   <div className="text-sm text-ink-soft">{fmtDate(l.startDate, lang)} – {fmtDate(l.endDate, lang)}{l.reason ? ` · ${l.reason}` : ''}</div>
+                  {(() => { const n = shiftList.filter((x) => x.staffId === l.staffId && x.date >= l.startDate && x.date <= l.endDate).length; return n > 0 ? <Link to="/rota" className="text-sm font-semibold text-status-due underline">{c.clash(n)} · {c.openRota}</Link> : <div className="text-sm text-ink-mute">{c.noClash}</div>; })()}
                 </div>
                 <Chip tone={String(l.status) === 'Pending' ? 'due' : String(l.status) === 'Approved' ? 'ok' : 'grey'}>{c.ls[String(l.status)] || String(l.status)}</Chip>
                 {String(l.status) === 'Pending' && (

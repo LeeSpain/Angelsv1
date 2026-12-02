@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 — Click-through dashboards, carer time off
+- Every number tile and list row on the Owner, Nicki, Lead Nurse, Tracy sign-off and Carer home screens now opens the screen where you act on it (money, rota, team, incidents, enquiries, joining). Exceptions and Clean tiles on sign-off filter the table; status chips such as "Check hours" go to the right screen.
+- Carer: Today shows the carer's own visits when the account is linked to a staff record, a Time off card, and an "I am unwell today" button. My rota has a holiday summary, a day count and a clash warning when asking for time off, a Withdraw button, "Can't make it" beside "Ask to swap" on each visit, and a message-the-office link.
+- Office: a fourth live count, "Time off to answer"; each leave request shows how many visits need cover with a link to the rota; new request types "can't make it" and "sick today" appear in Requests.
+- Open question 13 (holiday allowance, out-of-hours sick cover, extra carer features).
+
 ## 2026-11-24 — CV upload, live-in care anywhere in Spain, area image prompts
 - Apply form: an optional CV (PDF or Word, up to 5 MB) with checks for the wrong kind and too large a file. The lead nurse downloads it from Recruiting. It is deleted when an application is closed unless the applicant ticked the keep box. Until the database exists the file stays in the browser it was sent from.
 - Live-in care can be arranged anywhere in Spain, at extra cost. Said the same way on: the Get prices form (new "town" box and note), the price page (live-in price in our areas, extra costs elsewhere, no amounts), the request form (now pre-filled from the prices form), the live-in service page FAQ, every area page, and the homepage Areas section. Coming-soon area pages now list only live-in care as available. Staff: enquiries outside our areas are flagged "quote the extra costs"; Clients, Team and Rota have an "Elsewhere in Spain" region (Resto de España).

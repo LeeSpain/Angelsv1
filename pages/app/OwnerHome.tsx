@@ -5,7 +5,7 @@ import LiveCounts from '../../components/app/LiveCounts';
 import { api } from '../../services/api';
 import { User } from '../../types';
 import { SAMPLE_JOINING, SAMPLE_OPENING, SAMPLE_REGIONS, SAMPLE_TOTALS, SAMPLE_WEEK } from '../../config/sampleDay';
-import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, dateLabel, L, tx, Bi } from '../../components/app/ui';
+import { AlertRow, Btn, Chip, PageHead, SampleNote, SectionHead, Stat, Tone, btnSecondary, card, dateLabel, L, tx, Bi, ValueRow } from '../../components/app/ui';
 
 /**
  * The owner's overview: the business in one screen, for the person running it.
@@ -94,11 +94,11 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
       <LiveCounts lang={lang} />
 
       <section className="flex flex-wrap gap-4">
-        <Stat label={c.visits} value={String(t.visitsToday)} hint={c.visitsHint} />
-        <Stat label={c.draft} value={w.draftTotal} hint={c.draftHint(w.lines)} />
-        <Stat label={c.unpaid} value={w.unpaidTotal} hint={c.unpaidHint(w.unpaidCount)} warn />
-        <Stat label={c.exceptions} value={String(t.openExceptions)} hint={c.exceptionsHint(t.seniorEye)} />
-        <Stat label={c.margin} value={c.marginVal} hint={c.marginHint} />
+        <Stat label={c.visits} value={String(t.visitsToday)} hint={c.visitsHint} to="/all-regions" />
+        <Stat label={c.draft} value={w.draftTotal} hint={c.draftHint(w.lines)} to="/money" />
+        <Stat label={c.unpaid} value={w.unpaidTotal} hint={c.unpaidHint(w.unpaidCount)} warn to="/money" />
+        <Stat label={c.exceptions} value={String(t.openExceptions)} hint={c.exceptionsHint(t.seniorEye)} to="/sign-off" />
+        <Stat label={c.margin} value={c.marginVal} hint={c.marginHint} to="/money" />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -116,10 +116,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           <SectionHead title={c.web} right={<Chip tone="ok">{c.live}</Chip>} />
           <ul className="mt-2 divide-y divide-line">
             {c.w.map((label, i) => (
-              <li key={label} className="flex items-center justify-between gap-3 py-3">
-                <span>{label}</span>
-                <span className="text-lg font-bold tabular-nums">{web[i]}</span>
-              </li>
+              <ValueRow key={label} to={['/enquiries', '/enquiries', '/recruiting'][i]} label={label} value={web[i]} />
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -142,13 +139,13 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
             <tbody className="divide-y divide-line">
               {SAMPLE_REGIONS.map((r) => (
                 <tr key={r.name}>
-                  <td className="px-2 py-3 font-semibold">{r.name}</td>
+                  <td className="px-2 py-3 font-semibold"><Link to="/all-regions" className="underline decoration-[#C9CDD2] underline-offset-4 hover:text-red-dark">{r.name}</Link></td>
                   <td className="px-2 py-3">{r.leadNurse}</td>
                   <td className="px-2 py-3 tabular-nums">{r.visits}</td>
                   <td className="px-2 py-3 tabular-nums">{r.carersOn}</td>
                   <td className="px-2 py-3 tabular-nums">{r.liveIn}</td>
                   <td className="px-2 py-3 tabular-nums">{r.onTime}</td>
-                  <td className="px-2 py-3"><Chip tone={r.open >= 4 ? 'red' : 'due'}>{c.open(r.open)}</Chip></td>
+                  <td className="px-2 py-3"><Chip tone={r.open >= 4 ? 'red' : 'due'} to="/sign-off">{c.open(r.open)}</Chip></td>
                 </tr>
               ))}
               {SAMPLE_OPENING.map((r) => (
@@ -168,9 +165,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           <SectionHead title={c.money} right={<Link to="/sign-off" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.moneyLink}</Link>} />
           <ul className="mt-2 divide-y divide-line">
             {c.m.map((label, i) => (
-              <li key={label} className="flex items-center justify-between gap-3 py-3">
-                <span>{label}</span><span className="font-bold tabular-nums">{money[i]}</span>
-              </li>
+              <ValueRow key={label} to={['/sign-off', '/sign-off', '/money', '/money'][i]} label={label} value={money[i]} />
             ))}
           </ul>
         </section>
@@ -178,9 +173,7 @@ const OwnerHome: React.FC<{ user: User }> = ({ user }) => {
           <SectionHead title={c.people} right={<Link to="/team" className="inline-flex min-h-[44px] items-center text-sm font-bold text-red-dark hover:text-red-deep">{c.peopleLink}</Link>} />
           <ul className="mt-2 divide-y divide-line">
             {c.p.map((label, i) => (
-              <li key={label} className="flex items-center justify-between gap-3 py-3">
-                <span>{label}</span><span className="font-bold tabular-nums">{people[i]}</span>
-              </li>
+              <ValueRow key={label} to="/joining" label={label} value={people[i]} />
             ))}
           </ul>
         </section>

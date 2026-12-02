@@ -1,3 +1,15 @@
+# Morning summary (reviewer, updated 2 Dec 2026)
+
+## Merge status
+Nothing to merge: the whole stack is already in main (6c8a4e3, which includes slice/app1-role-screens tip d5ca335). Verify 10/10 GREEN and npm test 10/10 on main.
+
+## New since 29 Nov: carer time off and click-through dashboards, ready for Lee
+Dashboards now click through to the detail, and carers can ask for holiday, report sick and ask for cover (and withdraw a request nobody has answered). The office sees a leave count. Please answer question 13 in docs/QUESTIONS.md: how many holiday days a carer gets and how they are counted, who answers a sick-today alert out of hours, and whether carers should see open shifts, give availability and see payslips in the app. Until then the app shows days approved and waiting only. Earlier open decisions (ICE Alarm 24.99 line, questions 10 to 12) still stand. Details in docs/reviews/APP10.md.
+
+## Next
+Phase 0 (Supabase database and real login). No further slice waiting.
+
+---
 # Morning summary (reviewer, updated 29 Nov 2026)
 
 ## Merge status
